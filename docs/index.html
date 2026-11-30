@@ -124,6 +124,50 @@ function menu(){if(clockUsable())completeResearch();document.querySelector('#hud
  }
 
  // 21D-2: separate test save manager. No production globals or local save writes.
+ 
+ // 21D-5/6/7: run the current combat engine in an opaque-origin iframe.
+ // No session, production globals, network, storage or result transfer.
+ let blackLabSandboxClose=null;
+ function blackLabSandbox(uid,data,exit){
+   if(cloudUser?.id!==uid||!validCloudSave(data)||blackLabSandboxClose)return;
+   const engine=Array.from(document.scripts).find(x=>!x.src&&x.textContent.includes('// All balance values live here;'));
+   if(!engine)throw Error('테스트 엔진 원본 없음');
+   let code=engine.textContent;
+   function swap(from,to){if(code.split(from).length!==2)throw Error('테스트 엔진 버전 불일치');code=code.replace(from,to)}
+   swap("const cloud=window.supabase?.createClient(CLOUD_URL,CLOUD_KEY)||null;","const cloud=null;");
+   swap("function menu(){if(clockUsable())completeResearch();","function menu(){return sandboxMenu();if(clockUsable())completeResearch();");
+   swap("let dt=Math.min(.1,elapsed);","let dt=Math.min(.1,elapsed)*sandboxSpeed;");
+   swap("if(p.hp<=0){p.hp=0;end(false);return}","if(sandboxGod)p.hp=p.maxHp;if(p.hp<=0){p.hp=0;end(false);return}");
+   swap("bootCloud();requestAnimationFrame(frame);",[
+     "let sandboxGod=false,sandboxSpeed=1,sandboxStarted=false;",
+     "function sandboxMenu(){document.querySelector('#hud').hidden=true;mode='menu';p=null;touch=null;let root=shell('<div class=\"eyebrow\">BLACK LAB / OFFLINE SANDBOX</div><h2>독립 전투 실험</h2><div class=\"uicard details\">TEST ONLY · 세션 종료 시 모든 전투 결과 폐기</div>');let g=uiSection(root,'출격 요원','choicegrid');for(const a of AGENTS.filter(owned))uiButton(g,a.name,a.signature.name,()=>{selectAgent(a.id);sandboxMenu()},a.id===progression.selectedAgent?'selected':'');uiButton(root,'작전 준비','현재 테스트 성장 상태로 출격',setup,'primary');}",
+     "window.addEventListener('message',e=>{if(e.source!==parent)return;const m=e.data;if(!m||m.kind!=='aiu-sandbox')return;if(m.command==='init'&&!sandboxStarted){if(!validCloudSave(m.save))return;sandboxStarted=true;const base=freshSave();Object.assign(profile,base.profile,m.save.profile);Object.assign(progression,base.progression,m.save.progression);researchServer=false;progression.researchJobs=[];if(progression.development)progression.development.jobs=[];restoreAgent();sandboxMenu();requestAnimationFrame(frame);return}if(!sandboxStarted)return;if(m.command==='god'){sandboxGod=!!m.value;return}if(m.command==='speed'&&[1,2,4].includes(m.value)){sandboxSpeed=m.value;return}if(mode!=='play'||!p)return;if(m.command==='heal')p.hp=p.maxHp;if(m.command==='spawn')for(let i=0;i<10;i++)addEnemy();if(m.command==='boss'&&!boss){const mark=bossSchedule().find((v,i)=>!bossMarks.includes(i));if(Number.isFinite(mark)){time=Math.max(time,mark);tickBoss(0)}}if(m.command==='vfx'&&['slash','ring','pulse','impact','fire','beam','line'].includes(m.value))effect(m.value,p.x,p.y,100,AGENTS[agentIndex].color,{x2:p.x+180,y2:p.y-60});if(m.command==='end')end(false)});",
+     "parent.postMessage({kind:'aiu-sandbox-ready'},'*');"
+   ].join('\n'));
+   const styles=Array.from(document.querySelectorAll('style')).map(x=>x.textContent).join('\n');
+   const markup='<canvas id="game"></canvas><div id="hud" hidden><div id="xpLabel" class="meterLabel"></div><div id="xp"><div id="fill"></div></div><div id="stats"><span id="left"></span><span id="clock"></span><span id="right"></span></div><div id="hpLabel" class="meterLabel"></div><div id="hpbar"><div id="hpfill"></div></div><div id="bossStatus"></div><div id="bossMeter" hidden><div id="bossFill"></div></div><div id="fps"></div><div id="comboHud"></div><div id="itemHud"></div><div id="loadout"></div><div id="skillHud"></div></div><button id="pauseBtn" hidden>Ⅱ</button><div id="panel">BLACK LAB · 로딩 중</div>';
+   const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:#11131d;display:flex;flex-direction:column';
+   const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:4px;padding:6px;background:#241b32;align-items:center';
+   const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.title='BLACK LAB · isolated combat';frame.style.cssText='border:0;width:100%;flex:1;min-height:0';
+   let closed=false,ready=false,god=false,speed=1;
+   const send=(command,value)=>{if(ready&&!closed)frame.contentWindow?.postMessage({kind:'aiu-sandbox',command,value},'*')};
+   const add=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.style.cssText='min-width:0;width:auto;margin:0;padding:6px 9px;font-size:12px';b.onclick=fn;controls.append(b);return b};
+   const badge=document.createElement('b');badge.textContent='TEST ONLY';badge.style.color='#d7baff';controls.append(badge);
+   const close=()=>{if(closed)return;closed=true;clearTimeout(timeout);clearInterval(check);window.removeEventListener('message',receive);overlay.remove();blackLabSandboxClose=null;if(cloudUser?.id===uid&&mode==='blackLabSandbox')exit()};
+   add('실험 종료',close);
+   const gb=add('무적 OFF',()=>{god=!god;gb.textContent='무적 '+(god?'ON':'OFF');send('god',god)});
+   const sb=add('1×',()=>{speed=speed===1?2:speed===2?4:1;sb.textContent=speed+'×';send('speed',speed)});
+   add('회복',()=>send('heal'));add('적 10체',()=>send('spawn'));add('근원체',()=>send('boss'));add('전투 종료',()=>send('end'));
+   const effects=document.createElement('select');for(const k of ['slash','ring','pulse','impact','fire','beam','line']){const o=document.createElement('option');o.value=k;o.textContent=k;effects.append(o)}controls.append(effects);add('VFX 재생',()=>send('vfx',effects.value));
+   const receive=e=>{if(closed||ready||e.source!==frame.contentWindow||e.origin!=='null'||e.data?.kind!=='aiu-sandbox-ready')return;ready=true;clearTimeout(timeout);send('init',data)};
+   window.addEventListener('message',receive);
+   const timeout=setTimeout(()=>{if(!ready){close();alert('독립 테스트 엔진 실행 실패')}},12000);
+   let checking=false;const check=setInterval(async()=>{if(checking||closed)return;checking=true;try{if(cloudUser?.id!==uid||!cloudReady){close();return}const q=await cloud.rpc('aiu_test_status');if(q.error||q.data?.access_allowed!==true||q.data?.tools_allowed!==true||q.data?.ranking_eligible!==false||q.data?.environment!=='test')close()}catch(_){close()}finally{checking=false}},15000);
+   blackLabSandboxClose=close;mode='blackLabSandbox';
+   overlay.append(controls,frame);document.body.append(overlay);
+   frame.srcdoc='<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; connect-src \'none\'; object-src \'none\'; form-action \'none\'; base-uri \'none\'"><style>'+styles+'</style>'+markup+'<script>'+code.replace(/<\/script/gi,'<\\/script')+'<'+'/script></html>';
+ }
+
  const blackLabPending=new Map();
  const BLACK_LAB_PRESETS=[
    ['fresh','신규 요원','초기 상태 · 크레딧 0'],
@@ -190,6 +234,13 @@ function menu(){if(clockUsable())completeResearch();document.querySelector('#hud
        return;
      }
      if(d.save_exists){
+       const combat=uiSection(body,'COMBAT / VFX SANDBOX','sectionlist');
+       uiButton(combat,'독립 전투 실험실','운영 저장·서버 통신 차단 · 실험 결과 폐기',async()=>{
+         if(busy||!current())return;lock(true);
+         try{const {t:latest,d:loaded}=await read();if(!current())return;if(latest.tools_allowed!==true||!loaded?.save_exists)throw Error('테스트 저장 접근 불가');blackLabSandbox(uid,loaded.save_data,()=>{mode='blackLab';refresh()})}
+         catch(_){if(current())info.textContent='독립 실험실 실행 실패 · 권한 및 엔진 확인'}
+         finally{lock(false)}
+       },'primary');
        const currencies=[['credits','크레딧'],['cores','에테르'],['prisms','프리즘'],['alloy','변칙 합금'],['tacticalData','전술 데이터 코어'],['residualCore','잔류핵']];
        const wallet=uiSection(body,'02 / RESOURCE CONTROL','sectionlist');
        const balances=document.createElement('div');balances.className='choicegrid three';
@@ -854,6 +905,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushCloud(
 // Native Android back: preserve combat selections and save before exit.
 let nativeBackAt=0,nativeBackMode='',nativeExitSaving=false;
 window.aiuNativeBack=function(){
+ if(blackLabSandboxClose){blackLabSandboxClose();return 'handled'}
  if(shopBusy||developmentBusy||missionClaimBusy||runAuditStarting||researchBusy||authBusy||nativeExitSaving||personnelIdentityBusy||mode==='patching')return 'saving';
  if(document.activeElement?.matches('input,textarea')){document.activeElement.blur();return 'handled'}
  if(mode==='play'){nativeBackAt=0;pause();return 'handled'}
