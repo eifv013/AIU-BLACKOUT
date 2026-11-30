@@ -20,6 +20,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         immersive();
+        new GamePatch(this, getBridge()).start();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 if (getBridge() == null || getBridge().getWebView() == null) return;
