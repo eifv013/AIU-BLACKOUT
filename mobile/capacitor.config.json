@@ -1,0 +1,8 @@
+{
+  "appId": "com.aiustudio.blackout",
+  "appName": "AIU: BLACKOUT",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
