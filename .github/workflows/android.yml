@@ -48,6 +48,10 @@ jobs:
           cp -R ../docs/. www/
           npx cap add android
           npx cap sync android
+      - name: Install native Android activity
+        working-directory: mobile
+        run: |
+          cp native/MainActivity.java android/app/src/main/java/com/aiustudio/blackout/MainActivity.java
       - name: Configure portrait and fullscreen
         working-directory: mobile
         run: |
