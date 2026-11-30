@@ -122,45 +122,123 @@ function menu(){if(clockUsable())completeResearch();document.querySelector('#hud
      b.dataset.blackLabEntry='1';
    }).catch(()=>{});
  }
+
+ // 21D-2: separate test save manager. No production globals or local save writes.
+ const blackLabPending=new Map();
+ const BLACK_LAB_PRESETS=[
+   ['fresh','신규 요원','초기 상태 · 크레딧 0'],
+   ['early','초반 성장','크레딧 10,000 · SECTOR 03 개방'],
+   ['mid','중반 성장','크레딧 100,000 · SECTOR 10 개방'],
+   ['endgame','후반 성장','크레딧 1,000,000 · SECTOR 20 개방'],
+   ['copy_production','내 운영 저장본 복제','서버 저장본 복사 · 운영 원본 변경 없음']
+ ];
+ function blackLabValidLoad(d){
+   return d?.success===true&&d.environment==='test'&&d.ranking_eligible===false&&typeof d.save_exists==='boolean'&&(!d.save_exists||(validCloudSave(d.save_data)&&Number.isSafeInteger(d.save_version)&&d.save_version>=1));
+ }
  async function blackLabOpen(uid){
    if(!cloud||!cloudReady||cloudUser?.id!==uid||mode!=='menu'||p||cloudBusy||cloudDirty||cloudConflict||authBusy||combatFinishPending||combatFinishSending||runAuditStarting||researchBusy||developmentBusy||shopBusy||missionClaimBusy||personnelIdentityBusy)return;
    mode='blackLab';
-   const root=shell('<div class="eyebrow">AIU / RESTRICTED DEVELOPMENT FACILITY</div><h2>BLACK LAB</h2><div class="uicard details">서버 권한 확인 중 · 운영 저장본과 분리된 읽기 전용 실험실</div>');
+   const root=shell('<div class="eyebrow">AIU / RESTRICTED DEVELOPMENT FACILITY</div><h2>BLACK LAB</h2><div class="uicard details">서버 권한 확인 중</div>');
    const current=()=>root.isConnected&&mode==='blackLab'&&cloudReady&&cloudUser?.id===uid;
-   const exit=()=>{if(root.isConnected&&mode==='blackLab')menu()};
+   const info=root.querySelector('.details');
+   const body=document.createElement('div');root.append(body);
+   let busy=false;
+   let selected='fresh';
+   const exit=()=>{if(current()&&!busy)menu()};
    back(root,exit);
-   try{
+   const home=root.querySelector('.navHome');if(home)home.onclick=exit;
+   function lock(on){busy=on;root.querySelectorAll('button,input,select').forEach(b=>b.disabled=on)}
+   async function authorize(){
      const access=await cloud.rpc('aiu_account_access');
-     if(!current())return;
+     if(!current())throw Error('계정 변경');
      if(access.error)throw access.error;
      const a=access.data;
      if(a?.registered!==true||a?.ranking_excluded!==true||a?.black_lab_role_eligible!==true||!['tester','admin'].includes(a.role))throw Error('접근 권한 없음');
      const status=await cloud.rpc('aiu_test_status');
-     if(!current())return;
+     if(!current())throw Error('계정 변경');
      if(status.error)throw status.error;
      const t=status.data;
      if(t?.test_role_eligible!==true||t?.role!==a.role||t?.ranking_eligible!==false||t?.environment!=='test')throw Error('테스트 환경 확인 실패');
-     const info=root.querySelector('.details');
-     info.textContent='권한: '+a.role.toUpperCase()+' · 공식 랭킹 제외 · 운영 데이터 변경 없음';
-     if(t.access_allowed!==true){
-       info.textContent+=' / 테스트 환경 비활성화';
+     return t;
+   }
+   async function read(){
+     const t=await authorize();
+     if(t.access_allowed!==true)return {t,d:null};
+     const loaded=await cloud.rpc('aiu_test_load');
+     if(!current())throw Error('계정 변경');
+     if(loaded.error)throw loaded.error;
+     if(!blackLabValidLoad(loaded.data))throw Error('테스트 저장 응답 오류');
+     return {t,d:loaded.data};
+   }
+   function render(t,d,message=''){
+     if(!current())return;
+     body.replaceChildren();
+     info.textContent='권한: '+t.role.toUpperCase()+' · TEST ONLY · 공식 랭킹 제외'+(message?' / '+message:'');
+     if(!d){info.textContent+=' / 테스트 환경 비활성화';uiButton(body,'상태 다시 확인','서버 권한 및 환경 확인',refresh);return}
+     const g=uiSection(body,'01 / TEST SAVE','sectionlist');
+     const card=document.createElement('div');card.className='uicard details';
+     card.textContent=d.save_exists?'저장 버전 '+d.save_version+' · 보유 요원 '+d.save_data.progression.owned.length+'종 · 크레딧 '+String(d.save_data.profile.credits??0)+(d.source_save_version!=null?' · 운영 원본 버전 '+d.source_save_version:''):'테스트 저장본 없음';
+     g.append(card);
+     uiButton(g,'상태 다시 확인','테스트 서버 데이터 조회',refresh);
+     if(t.tools_allowed!==true){info.textContent+=' / 읽기 전용';return}
+     const pending=blackLabPending.get(uid);
+     if(pending){
+       const x=uiSection(body,'02 / PENDING REQUEST','sectionlist');
+       uiButton(x,'동일 요청 재시도','응답 미확인 · 기존 요청 ID와 버전 유지',()=>submit(pending),'primary');
+       uiButton(x,'요청 상태 다시 조회','서버 저장본 확인 · 요청 ID 유지',refresh);
        return;
      }
-     const loaded=await cloud.rpc('aiu_test_load');
-     if(!current())return;
-     if(loaded.error)throw loaded.error;
-     const d=loaded.data;
-     if(d?.success!==true||d.environment!=='test'||d.ranking_eligible!==false||typeof d.save_exists!=='boolean')throw Error('테스트 저장 응답 오류');
-     if(!d.save_exists){info.textContent+=' / 테스트 저장본 없음';return;}
-     if(!validCloudSave(d.save_data)||!Number.isSafeInteger(d.save_version)||d.save_version<1)throw Error('테스트 저장 형식 오류');
-     const g=uiSection(root,'TEST SAVE / READ ONLY','sectionlist');
-     const card=document.createElement('div');card.className='uicard details';
-     card.textContent='저장 버전 '+d.save_version+' · 보유 요원 '+d.save_data.progression.owned.length+'종 · 크레딧 '+String(d.save_data.profile.credits??0);
-     g.append(card);
-     info.textContent+=' / 테스트 저장본 확인 완료';
-   }catch(e){
-     if(current())root.querySelector('.details').textContent='BLACK LAB 접근 실패 · 서버 권한 및 연결 상태를 확인하세요.';
+     const presets=uiSection(body,'02 / SELECT PRESET','choicegrid');
+     for(const [id,label,desc] of BLACK_LAB_PRESETS)uiButton(presets,label,desc,()=>{selected=id;render(t,d,message)},selected===id?'selected':'');
+     const actions=uiSection(body,'03 / TEST SAVE CONTROL','sectionlist');
+     const note=document.createElement('div');note.className='uicard details';note.textContent='선택한 프리셋으로 테스트 저장본만 '+(d.save_exists?'교체합니다. 기존 테스트 진행은 초기화됩니다.':'생성합니다.')+' 운영 저장본은 변경하지 않습니다.';actions.append(note);
+     uiButton(actions,d.save_exists?'테스트 저장본 초기화':'테스트 저장본 생성',BLACK_LAB_PRESETS.find(x=>x[0]===selected)[1],()=>{
+       if(busy||!current())return;
+       if(!confirm((d.save_exists?'기존 테스트 저장본을 교체하시겠습니까?':'테스트 저장본을 생성하시겠습니까?')+' 운영 저장본에는 적용되지 않습니다.'))return;
+       if(!globalThis.crypto?.randomUUID){info.textContent='보안 요청 ID 생성 불가 · HTTPS 환경에서 다시 시도하세요.';return;}
+       const req={p_request:crypto.randomUUID(),p_preset:selected,p_reset:d.save_exists,p_expected_version:d.save_exists?d.save_version:null};
+       blackLabPending.set(uid,req);
+       submit(req);
+     },'primary');
    }
+   async function refresh(){
+     if(busy||!current())return;
+     lock(true);
+     try{const {t,d}=await read();if(current())render(t,d)}
+     catch(e){if(current()){body.replaceChildren();info.textContent='BLACK LAB 상태 조회 실패 · 권한 및 연결 확인';uiButton(body,'다시 확인','서버 상태 재조회',refresh)}}
+     finally{if(current())lock(false);else busy=false}
+   }
+   async function submit(req){
+     if(busy||!current()||blackLabPending.get(uid)!==req)return;
+     lock(true);
+     info.textContent='테스트 저장 요청 처리 중 · 운영 데이터 변경 없음';
+     try{
+       const t=await authorize();
+       if(t.access_allowed!==true||t.tools_allowed!==true)throw Error('테스트 도구 비활성화');
+       const q=await cloud.rpc('aiu_test_initialize',req);
+       if(!current())return;
+       if(q.error)throw q.error;
+       const d=q.data;
+       if(!blackLabValidLoad(d)||!d.save_exists||typeof d.duplicate!=='boolean'||d.preset!==req.p_preset)throw Error('테스트 저장 응답 오류');
+       blackLabPending.delete(uid);
+       render(t,d,d.duplicate?'기존 요청 결과 확인':'테스트 저장 완료');
+     }catch(e){
+       if(current()){
+         body.replaceChildren();
+         info.textContent='저장 결과 미확인 · 동일 요청 ID로 재시도하거나 상태를 조회하세요.';
+         uiButton(body,'동일 요청 재시도','중복 생성 및 초기화 방지',()=>submit(req),'primary');
+         uiButton(body,'상태 다시 확인','서버 저장본 및 권한 조회',refresh);
+         uiButton(body,'요청 종료 및 서버 상태 재조회','자동 재시도 중단 · 서버 저장본 확인 후 새 요청 가능',async()=>{
+           if(busy||!current()||!confirm('기존 요청의 자동 재시도를 중단하시겠습니까? 이미 서버에서 완료된 변경은 취소되지 않습니다.'))return;
+           lock(true);
+           try{const {t,d}=await read();if(!current())return;blackLabPending.delete(uid);render(t,d,'서버 상태 재확인')}
+           catch(_){if(current())info.textContent='서버 상태 확인 실패 · 기존 요청 유지'}
+           finally{if(current())lock(false);else busy=false}
+         });
+       }
+     }finally{if(current())lock(false);else busy=false}
+   }
+   await refresh();
  }
 
 function databaseMenu(){mode='database';let root=shell('<div class="eyebrow">INTELLIGENCE ARCHIVE</div><h2>통합 도감</h2>');let g=uiSection(root,'요원 및 전술','navgrid');rewardMark(uiButton(g,'요원 도감','숙련도 · 달성 보상',agentCodex),masteryRewardCount());uiButton(g,'고유 무기 도감',AGENTS.length+'명 시작 무기 및 계열',signatureCodex);uiButton(g,'스킬 도감','기본 · 진화 · 융합 · 각성',()=>showCodex(false));g=uiSection(root,'현장 정보','navgrid');uiButton(g,'아이템 도감','보급품 · 전술 장비',itemCodex);uiButton(g,'유물 도감','80종 · 시너지 20종',artifactCodex);uiButton(g,'이상현상 도감','이상체 · 근원체',anomalyCodex);back(root,menu)}
