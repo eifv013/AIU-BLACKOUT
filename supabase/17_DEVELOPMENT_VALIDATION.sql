@@ -19,7 +19,7 @@ begin
  day_key:=(clock_timestamp() at time zone 'Asia/Seoul')::date::text;
  if h->>'day' is distinct from day_key then h:=h||jsonb_build_object('day',day_key,'accelerations',0,'boostHours',0);end if;
  if p_action='unlock' then
-  if slot_count>=3 or coalesce((g->>'sectorUnlocked')::int,0)<case when slot_count=1 then 4 else 9 end then raise exception 'Slot unavailable';end if;
+  if slot_count>=3 or coalesce((g->>'sectorUnlocked')::int,0)<(case when slot_count=1 then 4 else 9 end) then raise exception 'Slot unavailable';end if;
   cost:=case when slot_count=1 then 10000 else 35000 end;mat:=case when slot_count=1 then 20 else 60 end;
   h:=jsonb_set(h,array['slots',p_kind],to_jsonb(slot_count+1));
  else
