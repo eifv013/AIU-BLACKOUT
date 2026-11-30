@@ -64,6 +64,23 @@ jobs:
           s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"')
           p.write_text(s)
           PY
+      - name: Apply AIU launcher icon
+        working-directory: mobile
+        run: |
+          RES=android/app/src/main/res
+          mkdir -p "$RES/drawable" "$RES/mipmap-anydpi-v26"
+          cp native/icon.xml "$RES/drawable/aiu_launcher.xml"
+          python3 - <<'PY'
+          from pathlib import Path
+          res = Path('android/app/src/main/res')
+          for name in ('ic_launcher', 'ic_launcher_round'):
+              for old in res.glob('mipmap*/'+name+'.*'):
+                  old.unlink()
+              folder = res/'mipmap-anydpi'
+              folder.mkdir(exist_ok=True)
+              (folder/(name+'.xml')).write_text('<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/aiu_launcher" android:inset="0dp"/>')
+              (res/'mipmap-anydpi-v26'/(name+'.xml')).write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@drawable/aiu_launcher"/></adaptive-icon>')
+          PY
       - name: Build debug APK
         working-directory: mobile/android
         run: |
