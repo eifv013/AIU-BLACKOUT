@@ -456,14 +456,135 @@ function menu(){if(clockUsable())completeResearch();document.querySelector('#hud
      finally{lock(false)}
    }
    // 21E feature sections are added below.
-   async function accounts(){note(body,'계정 관리 연결 준비 중')}
-   async function accountDetail(){note(body,'계정 상세 연결 준비 중')}
-   async function server(){note(body,'서버 제어 연결 준비 중')}
-   async function release(){note(body,'배포 관리 연결 준비 중')}
-   async function combat(){note(body,'전투 관리 연결 준비 중')}
-   async function runDetail(){note(body,'전투 상세 연결 준비 중')}
-   async function audit(){note(body,'감사 기록 연결 준비 중')}
-   async function auditDetail(){note(body,'감사 상세 연결 준비 중')}
+
+   const PAGE=30;
+   function pager(parent,offset,total,set){
+     const g=document.createElement('div');g.className='choicegrid';
+     uiButton(g,'이전','',()=>{set(Math.max(0,offset-PAGE));refresh()},'',offset===0);
+     uiButton(g,'다음','',()=>{set(offset+PAGE);refresh()},'',offset+PAGE>=total);
+     parent.append(g);note(parent,(total?offset+1:0)+'–'+Math.min(total,offset+PAGE)+' / '+total);
+   }
+   function toggle(parent,label,value){return select(parent,label,[['false','OFF'],['true','ON']],String(value===true))}
+   function mutationInfo(parent){if(status?.mutations_allowed!==true){note(parent,'읽기 전용 모드 · 변경 기능 비활성화');return false}return true}
+   async function accounts(){
+     const g=uiSection(body,'PERSONNEL / SEARCH','sectionlist');
+     const query=fields(g,'UID 또는 이메일',accountSearch);
+     query.maxLength=254;
+     const role=select(g,'권한',['all','player','tester','admin'],roleFilter);
+     uiButton(g,'검색','',()=>{accountSearch=query.value.trim();roleFilter=role.value;accountOffset=0;refresh()},'primary');
+     const d=await rpc('aiu_admin_accounts',{p_search:accountSearch,p_role:roleFilter,p_limit:PAGE,p_offset:accountOffset});
+     if(d?.success!==true||!Array.isArray(d.accounts))throw Error('계정 목록 응답 오류');
+     for(const x of d.accounts)uiButton(g,x.email||x.user_id,x.role.toUpperCase()+' · '+(x.ranking_excluded?'랭킹 제외':'일반 자격')+' · '+x.user_id,()=>{target=x.user_id;go('account')});
+     pager(g,accountOffset,d.total,n=>accountOffset=n);
+   }
+   async function accountDetail(){
+     if(!target)throw Error('대상 계정 미선택');
+     const d=await rpc('aiu_admin_account_detail',{p_user:target});
+     const x=d?.account;if(d?.success!==true||x?.user_id!==target)throw Error('계정 상세 응답 오류');
+     uiButton(body,'계정 목록','',()=>go('accounts'));
+     rows(uiSection(body,'ACCOUNT / DETAILS','sectionlist'),x);
+     if(x.production_save_exists){
+       const w=await rpc('aiu_admin_wallet_status',{p_user:target});
+       const a=w?.account;if(w?.success!==true||a?.user_id!==target)throw Error('재화 조회 응답 오류');
+       rows(uiSection(body,'WALLET / BALANCES','sectionlist'),a.wallet);
+       if(!CENTRAL_WALLET_LIVE_READY)note(body,'재화 지급·회수 잠금 · 전투 및 기존 저장 방식 충돌 방지 검증 이후 활성화');
+       else if(status.mutations_allowed===true&&a.adjustment_role_eligible===true){
+         const g=uiSection(body,'WALLET / ADJUSTMENT','sectionlist');
+         const c=select(g,'재화',['credits','cores','prisms','alloy','tacticalData','residualCore'],'credits'),type=select(g,'변경 종류',[['grant','지급'],['revoke','회수']],'grant'),amount=fields(g,'수량','100','number'),why=reason(g);
+         uiButton(g,'재화 변경','현재 저장 버전 '+a.save_version,()=>perform(()=>mutate('aiu_admin_adjust_wallet',{p_user:target,p_expected_version:a.save_version,p_currency:c.value,p_action:type.value,p_amount:integer(amount,1,1000000000)},why,'재화 변경 · '+c.value+' '+type.value+' '+amount.value)),'primary');
+       }
+     }
+     if(!mutationInfo(body)||target===uid||x.role==='admin')return;
+     const g=uiSection(body,'ACCOUNT / ROLE CONTROL','sectionlist'),why=reason(g);
+     if(['player','tester'].includes(x.role)){
+       const newRole=x.role==='player'?'tester':'player';
+       uiButton(g,newRole==='tester'?'테스트 권한 부여':'테스트 권한 회수','권한 부여 이후 공식 랭킹 영구 제외',()=>mutate('aiu_admin_set_account_role',{p_user:target,p_expected_role:x.role,p_new_role:newRole},why,'계정 권한 변경 '+x.role+' → '+newRole+' · 랭킹 영구 제외'));
+     }
+     if(!x.ranking_excluded)uiButton(g,'공식 랭킹 영구 제외','되돌릴 수 없음',()=>mutate('aiu_admin_exclude_ranking',{p_user:target},why,'공식 랭킹 영구 제외'));
+   }
+   async function server(){
+     const d=await rpc('aiu_admin_server_status');if(d?.success!==true)throw Error('서버 상태 응답 오류');
+     const g=uiSection(body,'LIVE SERVICE / CONTROL','sectionlist');
+     rows(g,d.live);rows(g,d.test);rows(g,d.ranking);
+     note(g,'점검 및 콘텐츠 제어는 설정 기반입니다. 운영 RPC 강제 적용과 정산 보호가 완료되기 전 활성화하지 마세요.');
+     if(mutationInfo(g)){
+       const why=reason(g);
+       for(const [key,value,label] of [['maintenance',d.live?.maintenance_enabled,'점검'],['emergency',d.live?.emergency_enabled,'긴급 제한'],['test_environment',d.test?.enabled,'테스트 환경'],['test_tools',d.test?.tools_enabled,'테스트 도구'],['ranking_environment',d.ranking?.enabled,'랭킹'],['ranking_rewards',d.ranking?.reward_enabled,'랭킹 보상']]){
+         if(typeof value!=='boolean')continue;
+         const blocked=!value; // activation stays locked until server/client integration.
+         uiButton(g,label+' '+(value?'OFF':'ON'),blocked?'통합 검증 전 활성화 잠금':'현재 활성화 · 비활성화 요청',()=>mutate('aiu_admin_set_server_flag',{p_flag:key,p_enabled:!value,p_expected_enabled:value},why,label+' 비활성화'),'',blocked);
+       }
+     }
+     const c=uiSection(body,'CONTENT / AVAILABILITY','sectionlist');
+     for(const x of d.content||[]){
+       const card=document.createElement('div');card.className='uicard';c.append(card);
+       note(card,x.content_key+' · '+(x.enabled?'ON':'OFF')+' · '+(x.message||''));
+       if(status.mutations_allowed===true){
+         const msg=fields(card,'안내 메시지',x.message||''),why=reason(card);
+         uiButton(card,x.enabled?'비활성화':'활성화',x.enabled?'콘텐츠 차단 연결 전 잠금':'기존 제한 해제',()=>mutate('aiu_admin_set_content',{p_content:x.content_key,p_enabled:!x.enabled,p_expected_enabled:x.enabled,p_message:msg.value,p_reason:undefined},why,'콘텐츠 상태 변경 '+x.content_key),'',x.enabled);
+       }
+     }
+   }
+   function isoDate(e,required){if(!e.value){if(required)throw Error('게시 시작일시 필요');return null}const d=new Date(e.value);if(!Number.isFinite(d.getTime()))throw Error('잘못된 날짜');return d.toISOString()}
+   function localDate(value){if(!value)return '';const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+   function noticeForm(parent,x){
+     const title=fields(parent,'제목',x?.title||''),content=fields(parent,'본문',x?.body||'','textarea'),cat=select(parent,'분류',['notice','update','maintenance','event','emergency'],x?.category||'notice'),priority=fields(parent,'우선순위 0–100',x?.priority??0,'number'),enabled=toggle(parent,'게시 활성화',x?.enabled),starts=fields(parent,'게시 시작 (기기 현지 시간)',localDate(x?.starts_at||new Date().toISOString()),'datetime-local'),ends=fields(parent,'게시 종료 (선택)',localDate(x?.ends_at),'datetime-local'),why=reason(parent);
+     uiButton(parent,x?'공지 수정':'공지 생성','예약 및 비활성화 지원',()=>perform(()=>mutate('aiu_admin_save_notice',{p_notice:x?.id??null,p_expected_revision:x?.revision??null,p_title:title.value.trim(),p_body:content.value,p_category:cat.value,p_priority:integer(priority,0,100),p_enabled:enabled.value==='true',p_starts_at:isoDate(starts,true),p_ends_at:isoDate(ends,false)},why,x?'공지 변경':'신규 공지 생성')),'primary');
+   }
+   async function release(){
+     const d=await rpc('aiu_admin_release_status',{p_limit:PAGE,p_offset:noticeOffset});if(d?.success!==true)throw Error('배포 조회 응답 오류');
+     const g=uiSection(body,'PLATFORM / RELEASE','sectionlist');
+     for(const x of d.releases||[]){
+       const c=document.createElement('div');c.className='uicard';g.append(c);note(c,x.platform.toUpperCase()+' · '+(x.release_ready?'배포 준비 완료':'비활성화'));rows(c,x);
+       if(status.mutations_allowed!==true)continue;
+       const latest=fields(c,'최신 버전',x.latest_version||''),minimum=fields(c,'최소 지원 버전',x.minimum_version||''),store=x.platform==='web'?null:fields(c,'공식 스토어 URL',x.store_url||''),ready=toggle(c,'배포 준비',x.release_ready),required=toggle(c,'필수 업데이트',x.update_required),msg=fields(c,'업데이트 안내',x.update_message||'','textarea'),why=reason(c);
+       uiButton(c,'배포 설정 저장','실제 스토어 출시 후 활성화',()=>perform(()=>{
+         if(ready.value==='true'||required.value==='true')throw Error('배포 활성화는 실제 스토어 및 클라이언트 검증 이후 허용');
+         mutate('aiu_admin_set_platform_release',{p_platform:x.platform,p_expected_revision:x.revision,p_latest:latest.value.trim()||null,p_minimum:minimum.value.trim()||null,p_store_url:store?.value.trim()||null,p_ready:false,p_required:false,p_message:msg.value},why,'배포 설정 저장 '+x.platform);
+       }),'primary');
+     }
+     const patch=uiSection(body,'DATA PATCH / METADATA','sectionlist');rows(patch,d.content_patch);
+     note(patch,'실제 콘텐츠 배포 및 무결성 검증 파이프라인 구축 전 활성화 금지');
+     if(status.mutations_allowed===true&&d.content_patch){
+       const x=d.content_patch,version=fields(patch,'데이터 버전',x.data_version,'number'),msg=fields(patch,'패치 안내',x.patch_message||'','textarea'),why=reason(patch);
+       uiButton(patch,'패치 설정 저장','배포 비활성 상태 유지',()=>perform(()=>mutate('aiu_admin_set_content_patch',{p_expected_revision:x.revision,p_data_version:integer(version,0,9007199254740991),p_ready:false,p_message:msg.value},why,'콘텐츠 패치 메타데이터 변경')));
+     }
+     const n=uiSection(body,'NOTICE / MANAGEMENT','sectionlist');
+     if(status.mutations_allowed===true){const c=document.createElement('details'),h=document.createElement('summary');h.textContent='신규 공지';c.append(h);noticeForm(c,null);n.append(c)}
+     for(const x of d.notices||[]){
+       const c=document.createElement('details'),h=document.createElement('summary');h.textContent=(x.enabled?'게시 설정 ON':'OFF')+' · '+x.title;c.append(h);rows(c,x);if(status.mutations_allowed===true)noticeForm(c,x);n.append(c);
+     }
+     pager(n,noticeOffset,d.notice_count,k=>noticeOffset=k);
+   }
+   async function combat(){
+     const g=uiSection(body,'COMBAT / SEARCH','sectionlist');
+     const f=select(g,'작전 상태',['all','open','reported','flagged','abandoned','pending','settled','legacy'],runFilter);
+     uiButton(g,'조회','',()=>{runFilter=f.value;runOffset=0;refresh()});
+     const d=await rpc('aiu_admin_combat_runs',{p_user:null,p_status:runFilter,p_limit:PAGE,p_offset:runOffset});if(d?.success!==true||!Array.isArray(d.runs))throw Error('작전 목록 응답 오류');
+     for(const x of d.runs)uiButton(g,String(x.status).toUpperCase()+' · '+String(x.operation??'작전'),x.run_id+' · '+(x.settled?'정산 완료':'정산 없음'),()=>{runId=x.run_id;go('run')});
+     pager(g,runOffset,d.total,n=>runOffset=n);
+   }
+   async function runDetail(){
+     if(!runId)throw Error('작전 미선택');
+     const d=await rpc('aiu_admin_combat_detail',{p_run:runId});if(d?.success!==true||d.run_id!==runId)throw Error('작전 상세 응답 오류');
+     uiButton(body,'작전 목록','',()=>go('combat'));
+     for(const [k,label] of [['run','원본 작전'],['server_snapshot','서버 스냅샷'],['calculated_rewards','계산 보상'],['settlement_receipt','정산 영수증'],['growth_receipt','성장 영수증'],['clear_receipt','클리어 영수증'],['reviews','검토 이력']])details(body,label,d[k]);
+     if(!mutationInfo(body))return;
+     const g=uiSection(body,'COMBAT / REVIEW','sectionlist'),type=select(g,'검토 상태',[['reviewed','검토 완료'],['investigation_required','추가 조사'],['recovery_requested','복구 검토 요청'],['rejected','기각']],'reviewed'),why=reason(g);
+     uiButton(g,'검토 기록 저장','원본 전투·보상 변경 없음',()=>mutate('aiu_admin_review_combat',{p_run:runId,p_review_status:type.value},why,'작전 검토 기록 추가'),'primary');
+   }
+   async function audit(){
+     const g=uiSection(body,'AUDIT / SEARCH','sectionlist'),f=select(g,'분류',['all','account','wallet','server','content','ranking','combat','test'],logFilter);
+     uiButton(g,'조회','',()=>{logFilter=f.value;logOffset=0;refresh()});
+     const d=await rpc('aiu_admin_audit_logs',{p_category:logFilter,p_actor:null,p_target:null,p_limit:PAGE,p_offset:logOffset});if(d?.success!==true||!Array.isArray(d.logs))throw Error('감사 기록 응답 오류');
+     for(const x of d.logs)uiButton(g,x.category+' / '+x.action,String(x.created_at)+' · '+x.reason,()=>{auditId=x.id;go('auditDetail')});
+     pager(g,logOffset,d.total,n=>logOffset=n);
+   }
+   async function auditDetail(){
+     if(!auditId)throw Error('감사 기록 미선택');
+     const d=await rpc('aiu_admin_audit_detail',{p_audit_id:auditId});if(d?.success!==true)throw Error('감사 상세 응답 오류');
+     uiButton(body,'감사 기록 목록','',()=>go('audit'));rows(body,d.audit);for(const k of ['request_data','before_data','after_data','result_data'])details(body,k,d.audit?.[k]);
+   }
    await refresh();
  }
 
