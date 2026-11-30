@@ -16,6 +16,23 @@
 @keyframes frameSpark{0%,100%{opacity:0;transform:translateY(0)}40%{opacity:.7}85%{opacity:0;transform:translateY(-35px)}}
 @keyframes framePulse{50%{box-shadow:inset 0 0 17px color-mix(in srgb,var(--frameTone) 30%,transparent),0 0 10px color-mix(in srgb,var(--frameTone) 40%,transparent)}}
 @media(prefers-reduced-motion:reduce){#panel .profileFrame,#panel .frameFx *{animation:none!important}#panel .frameSweep,#panel .frameSpark{display:none}}
+
+#panel .combatResult{display:grid;gap:12px;text-align:left}
+#panel .combatResult .resultHero{padding:18px 12px;border:1px solid #8b754e;background:linear-gradient(155deg,#272333,#151b28 60%);border-radius:12px;text-align:center}
+#panel .combatResult .resultHero h1,#panel .combatResult .resultHero h2{margin:7px 0;color:#dfc58e}
+#panel .combatResult .resultHero.failure h1{color:#dda1aa}
+#panel .combatResult .resultStatus{display:block;color:#9ac8ae;font-size:12px;letter-spacing:.06em}
+#panel .combatResult .resultStatus.pending{color:#dfc58e}
+#panel .combatResult .resultStatus.error{color:#dda1aa}
+#panel .combatResult .resultGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#panel .combatResult .resultCell{padding:10px 3px;border:1px solid #3b4355;background:#1a2231;border-radius:8px;text-align:center;min-width:0}
+#panel .combatResult .resultCell small{display:block;font-size:11px;color:#b7bdca;overflow-wrap:anywhere}
+#panel .combatResult .resultCell strong{display:block;margin-top:5px;font-size:clamp(13px,4vw,20px);font-variant-numeric:tabular-nums;color:var(--result-tone,#dfc58e);overflow-wrap:anywhere}
+#panel .combatResult .resultNote{padding:10px;border-left:3px solid #ac925e;background:#202838;color:#d7dce7;font-size:13px;line-height:1.5}
+#panel .combatResult .resultTitle{font-size:12px;letter-spacing:.08em;color:#c6aa76;margin:0}
+#panel .combatResult .resultPulse{animation:resultPulse 1.8s ease-in-out infinite}
+@keyframes resultPulse{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){#panel .combatResult .resultPulse{animation:none}}
 </style><canvas id="game"></canvas><div id="hud"><div id="xpLabel" class="meterLabel"></div><div id="xp"><div id="fill"></div></div><div id="stats"><span id="left"></span><span id="clock"></span><span id="right"></span></div><div id="hpLabel" class="meterLabel"></div><div id="hpbar"><div id="hpfill"></div></div><div id="bossStatus"></div><div id="bossMeter" hidden><div id="bossFill"></div></div><div id="fps"></div><div id="comboHud" style="font-size:11px;color:#e5c88f"></div><div id="itemHud" style="font-size:11px;color:#a7e3c8"></div><div id="loadout" style="font-size:12px;margin-top:8px;color:#c9b1ef"></div><div id="skillHud"></div></div><button id="pauseBtn" hidden aria-label="일시정지">Ⅱ</button><div id="panel"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';
 // All balance values live here; art can replace the drawing functions below.
@@ -383,29 +400,47 @@ async function finishServerCombat(win){
  if(!combatFinishPending){try{const saved=readCombatFinish(uid);if(saved&&saved.payload.p_run!==a.id)throw Error('기존 미정산 작전 존재');combatFinishPending=saved||{uid,payload};}catch(e){show('<h2>정산 기록 확인 필요</h2><p>저장 공간 또는 미정산 기록을 확인한 뒤 다시 시도하세요.</p>');button('다시 확인',()=>finishServerCombat(win));return;}}
  await submitServerCombatFinish();
 }
+function combatResultCell(label,value,tone='#dfc58e'){const cell=document.createElement('div');cell.className='resultCell';cell.style.setProperty('--result-tone',tone);const name=document.createElement('small'),number=document.createElement('strong');name.textContent=label;number.textContent=value;cell.append(name,number);return cell;}
+function combatResultNote(root,message){const el=document.createElement('div');el.className='resultNote';el.textContent=message;root.append(el);}
+function combatResultRoot(title,status,kind=''){const root=shell('<div class="combatResult"></div>').firstElementChild;const hero=document.createElement('header');hero.className='resultHero '+(kind==='failure'?'failure':'');const tag=document.createElement('div');tag.className='eyebrow';tag.textContent='AIU / OPERATION DEBRIEF';const h=document.createElement('h1');h.textContent=title;const state=document.createElement('span');state.className='resultStatus '+(kind==='pending'?'pending resultPulse':kind==='error'?'error':'');state.setAttribute('role','status');state.textContent=status;hero.append(tag,h,state);root.append(hero);return root;}
+function combatResultGrid(root,heading,items){const h=document.createElement('h3');h.className='resultTitle';h.textContent=heading;const grid=document.createElement('div');grid.className='resultGrid';for(const [label,value,tone] of items)grid.append(combatResultCell(label,value,tone));root.append(h,grid);}
+function renderCombatSettlementPending(recovery=false){const root=combatResultRoot(recovery?'미정산 작전 확인':'작전 정산 중','SERVER VERIFICATION / 서버 확인 중','pending');combatResultNote(root,'서버에서 재화와 숙련도를 확인하고 있습니다. 정산이 완료될 때까지 신규 출격이 제한됩니다.');}
+function renderCombatSettlementError(flagged=false){const root=combatResultRoot(flagged?'작전 검증 보류':'작전 정산 확인 필요',flagged?'REPORT FLAGGED / 검증 보류':'SETTLEMENT PENDING / 정산 대기','error');combatResultNote(root,flagged?'서버 검증에서 보류된 작전입니다. 보상은 로컬에서 지급하지 않았습니다. 기록을 보존하고 운영자 확인이 필요합니다.':'보상은 로컬에서 지급하지 않았습니다. 저장된 동일 요청으로 정산을 다시 확인하세요.');if(!flagged)uiButton(root,'정산 다시 확인','동일 작전 ID로 재요청',submitServerCombatFinish,'primary');}
+function renderServerCombatResult(pending,a,previousSector,liveRun){
+ const q=pending.payload,v=a.rewards,n=x=>x.toLocaleString('ko-KR'),root=combatResultRoot(q.p_win?'격리 성공':'작전 실패',a.duplicate===true?'SERVER VERIFIED / 기존 정산 확인':'SERVER VERIFIED / 서버 정산 완료',q.p_win?'':'failure');
+ combatResultGrid(root,'01 / OPERATION RECORD',[['생존 시간',Math.floor(q.p_seconds/60)+':'+String(q.p_seconds%60).padStart(2,'0')],['적 처치',n(q.p_kills)],['근원체',n(q.p_bosses)]]);
+ combatResultGrid(root,'02 / SETTLEMENT REWARDS',[['크레딧','+'+n(v.credits),'#dfc58e'],['에테르','+'+n(v.cores),'#bba2ee'],['변칙 합금','+'+n(v.alloy),'#bcc7d7'],['전술 데이터 코어','+'+n(v.tacticalData),'#8fb9e5'],['잔류핵','+'+n(v.residualCore),'#d5a0e8'],['프리즘','+'+n(v.prisms),'#8bd5d8']]);
+ combatResultGrid(root,'03 / AGENT GROWTH',[['숙련 XP','+'+n(a.mastery_xp)],['현재 숙련 XP',Number.isSafeInteger(a.mastery_total)&&a.mastery_total>=0?n(a.mastery_total):'—'],['작전 레벨',n(q.p_level)]]);
+ if(Number.isInteger(a.unlocked_sector)&&a.unlocked_sector>=0&&a.unlocked_sector<=19){const label='SECTOR '+String(a.unlocked_sector+1).padStart(2,'0');combatResultNote(root,a.duplicate!==true&&Number.isInteger(previousSector)&&a.unlocked_sector>previousSector?'신규 구역 해금 · '+label:'현재 해금 구역 · '+label);}
+ if(a.duplicate!==true&&a.progression?.recorded===true&&a.progression?.duplicate!==true&&a.progression?.first_clear===true)combatResultNote(root,'서버 최초 작전 클리어 기록 등록');
+ if(a.duplicate===true)combatResultNote(root,'이전에 지급된 보상을 확인했습니다. 추가 지급되지 않습니다.');
+ if(liveRun)uiButton(root,'재도전','동일 작전 재출격',start,'primary');else uiButton(root,'작전 준비','출격 구역 및 요원 확인',setup,'primary');
+ uiButton(root,'본부 복귀','작전 종료',menu);
+}
 async function submitServerCombatFinish(){
  const pending=combatFinishPending;
  if(!pending||combatFinishSending||cloudUser?.id!==pending.uid||currentCombatServerMode()!=='server')return;
  combatFinishSending=true;
- show('<h2>작전 정산 중</h2><p>서버에서 보상 및 숙련도를 확인하고 있습니다.</p>');
+ const liveRun=runAudit?.id===pending.payload.p_run&&runAudit?.uid===pending.uid;
+ renderCombatSettlementPending(!liveRun);
  try{
   persistCombatFinish(pending);
   const q=await cloud.rpc('aiu_run_finish_v2',pending.payload);
   if(cloudUser?.id!==pending.uid||combatFinishPending!==pending||currentCombatServerMode()!=='server')return;
   if(q.error)throw q.error;
   const a=q.data;
+  if(a?.settled===false&&a.status==='flagged'){renderCombatSettlementError(true);return;}
   if(a?.settled!==true||a.server_managed!==true||a.run_id!==pending.payload.p_run||!validCloudSave(a.save_data)||!Number.isSafeInteger(a.save_version)||a.save_version<cloudVersion||!a.rewards)throw Error('서버 정산 응답 확인 필요');
   const keys=['credits','cores','alloy','tacticalData','residualCore','prisms'];
   if(keys.some(k=>!Number.isSafeInteger(a.rewards[k])||a.rewards[k]<0)||!Number.isSafeInteger(a.mastery_xp)||a.mastery_xp<0)throw Error('서버 보상 형식 오류');
+  const previousSector=progression.sectorUnlocked;
   applySave(a.save_data);cloudVersion=a.save_version;cloudDirty=false;cloudStatus='서버 정산 완료';
   if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;}
   clearCombatFinish(pending);
   combatFinishPending=null;runAudit=null;
-  const v=a.rewards;
-  show(`<h1>${pending.payload.p_win?'격리 성공':'작전 실패'}</h1><p>생존 ${pending.payload.p_seconds}초 · 처치 ${pending.payload.p_kills}</p><p>연구 크레딧 +${v.credits} · 에테르 +${v.cores}</p><p>변칙 합금 +${v.alloy} · 전술 데이터 코어 +${v.tacticalData} · 잔류핵 +${v.residualCore} · 프리즘 +${v.prisms}</p><p>요원 숙련 XP +${a.mastery_xp}</p><p>서버 정산 완료</p>`);
-  button('재도전',start);button('본부 복귀',menu);
+  renderServerCombatResult(pending,a,previousSector,liveRun);
  }catch(e){
-  if(cloudUser?.id===pending.uid&&combatFinishPending===pending){show('<h2>작전 정산 확인 필요</h2><p>보상은 로컬에서 지급하지 않았습니다. 동일 요청으로 다시 확인하세요.</p>');button('정산 다시 확인',submitServerCombatFinish);}
+  if(cloudUser?.id===pending.uid&&combatFinishPending===pending)renderCombatSettlementError();
  }finally{combatFinishSending=false;}
 }
 function end(win){if(mode==='end')return;if(runAudit?.serverManaged||currentCombatServerMode()==='server'){sound(win?'level':'hurt');mode='end';void finishServerCombat(win);return;}if(operationMode==='endless'){progression.endlessBest=Math.max(progression.endlessBest||0,Math.floor(time))}sound(win?'level':'hurt');mode='end';let earned=Math.floor((runCredits+kills*.18+time/20+(win?50:0))*DIFF[diffIndex].reward*(1+progression.creditsBoost*.05)*(1+(win?(p.hqLevels?.command||0)*.02:0)));profile.credits+=earned;if(win){profile.clears++;progression.prisms+=1;if(operationMode==='campaign'&&stageIndex===progression.sectorUnlocked)progression.sectorUnlocked=Math.min(STAGES.length-1,stageIndex+1)}let active=AGENTS[agentIndex],firstClear=win&&operationMode==='campaign'&&!(progression.agentClears[active.id]||{})[stageIndex+':'+diffIndex],masteryGain=Math.floor((kills*.5+time/6+runBosses*50+(win?100:0))*(1+diffIndex*.15)*(1+(p.hqLevels?.training||0)*.02)+(firstClear?150:0));progression.mastery[active.id]=Math.min(100000,(progression.mastery[active.id]||0)+masteryGain);if(win&&operationMode==='campaign'){let c=progression.agentClears[active.id]||(progression.agentClears[active.id]={});c[stageIndex+':'+diffIndex]=true}progression.runs++;progression.kills+=kills;progression.seconds+=Math.floor(time);progression.bosses+=runBosses;progression.evolutions+=runEvolutions;progression.awakenings+=runAwakenings;let coreEarned=p.rewardCores+runBosses+Math.floor(runBosses*progression.coreBoost*.2)+(Math.random()<((runBosses*progression.coreBoost*.2)%1)?1:0);progression.cores+=coreEarned;let materials=materialRewards(win,operationMode,stageIndex,diffIndex,runBosses,kills,time);progression.alloy+=materials.alloy;progression.tacticalData+=materials.data;let residual=residualReward(win,operationMode,stageIndex,diffIndex,runBosses,Math.random(),p.hqLevels?.recycling||0);progression.residualCore+=residual;if(win&&diffIndex>=1)progression.hardClears++;if(win&&stageIndex===0&&operationMode==='campaign')progression.sector0++;periods();for(const q of [progression.daily,progression.weekly]){q.kills+=kills;q.seconds+=Math.floor(time);q.bosses+=runBosses;q.evolutions+=runEvolutions;q.clears+=+win}progression.records.unshift({agent:AGENTS[agentIndex].name,stage:operationMode==='campaign'?STAGES[stageIndex].name:operationLabel()+' / '+STAGES[stageIndex].name,diff:DIFF[diffIndex].name,time:Math.floor(time),kills,earned,win});progression.records=progression.records.slice(0,30);honorRecord(win);saveProfile();saveProgress();finishRunAudit(win,earned,coreEarned,materials,residual);show(`<h1>${win?'격리 성공':'작전 실패'}</h1><p>생존 ${Math.floor(time)}초 · 처치 ${kills} · LV ${p.level}</p><p>연구 크레딧 +${earned} · 에테르 +${coreEarned}</p><p>변칙 합금 +${materials.alloy} · 전술 데이터 코어 +${materials.data} · 잔류핵 +${residual}</p><p>요원 숙련 XP +${masteryGain} · Lv.${masteryLevel(active)}</p><p>최대 콤보 ${p.comboBest} · 치명타 ${p.critHits} · 약점 타격 ${p.weakHits}</p><p>전술 아이템 회수 ${p.itemCount}개 · 비콘 회수 기본 XP ${p.beaconXp}</p>`);button('재도전',start);button('메뉴',menu)}
