@@ -70,7 +70,34 @@ jobs:
           RES=android/app/src/main/res
           mkdir -p "$RES/drawable" "$RES/mipmap-anydpi-v26"
           cp native/icon.xml "$RES/drawable/aiu_launcher.xml"
-          python3 - <<'PY'
+          if [ -f native/vesper-icon.png ]; then
+            python3 -m pip install --quiet Pillow
+            python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          res=Path('android/app/src/main/res')
+          source=Image.open('native/vesper-icon.png').convert('RGB')
+          assert source.width==source.height, 'Launcher artwork must be square'
+          for name in ('ic_launcher','ic_launcher_round'):
+              for old in res.glob('mipmap*/'+name+'.*'):
+                  old.unlink()
+              for density,size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+                  folder=res/('mipmap-'+density)
+                  folder.mkdir(exist_ok=True)
+                  source.resize((size,size),Image.Resampling.LANCZOS).save(folder/(name+'.png'))
+          # Android adaptive masks crop the outer area: fit the original art inside the safe zone.
+          foreground=Image.new('RGB',(432,432),'#10121E')
+          art=source.resize((264,264),Image.Resampling.LANCZOS)
+          foreground.paste(art,(84,84))
+          folder=res/'drawable-nodpi'
+          folder.mkdir(exist_ok=True)
+          foreground.save(folder/'vesper_adaptive.png')
+          for name in ('ic_launcher','ic_launcher_round'):
+              (res/'mipmap-anydpi-v26'/(name+'.xml')).write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@drawable/vesper_adaptive"/></adaptive-icon>')
+          PY
+          else
+            echo "::warning::Vesper artwork not uploaded yet; using previous vector icon"
+            python3 - <<'PY'
           from pathlib import Path
           res = Path('android/app/src/main/res')
           for name in ('ic_launcher', 'ic_launcher_round'):
@@ -81,6 +108,7 @@ jobs:
               (folder/(name+'.xml')).write_text('<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/aiu_launcher" android:inset="0dp"/>')
               (res/'mipmap-anydpi-v26'/(name+'.xml')).write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@drawable/aiu_launcher"/></adaptive-icon>')
           PY
+          fi
       - name: Build debug APK
         working-directory: mobile/android
         run: |
