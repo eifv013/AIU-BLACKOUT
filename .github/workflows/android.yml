@@ -46,12 +46,14 @@ jobs:
           npm install --no-audit --no-fund
           mkdir -p www
           cp -R ../docs/. www/
+          cp www/index.html www/game.html
+          cp native/launcher.html www/index.html
           npx cap add android
           npx cap sync android
       - name: Install native Android activity
         working-directory: mobile
         run: |
-          cp native/MainActivity.java android/app/src/main/java/com/aiustudio/blackout/MainActivity.java
+          cp native/*.java android/app/src/main/java/com/aiustudio/blackout/
       - name: Configure portrait and fullscreen
         working-directory: mobile
         run: |
