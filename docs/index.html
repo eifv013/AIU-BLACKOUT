@@ -144,6 +144,7 @@ function menu(){if(clockUsable())completeResearch();document.querySelector('#hud
    const body=document.createElement('div');root.append(body);
    let busy=false;
    let selected='fresh';
+   let resource='credits',adjustment='set_currency',amount='1000';
    const exit=()=>{if(current()&&!busy)menu()};
    back(root,exit);
    const home=root.querySelector('.navHome');if(home)home.onclick=exit;
@@ -188,9 +189,35 @@ function menu(){if(clockUsable())completeResearch();document.querySelector('#hud
        uiButton(x,'요청 상태 다시 조회','서버 저장본 확인 · 요청 ID 유지',refresh);
        return;
      }
-     const presets=uiSection(body,'02 / SELECT PRESET','choicegrid');
+     if(d.save_exists){
+       const currencies=[['credits','크레딧'],['cores','에테르'],['prisms','프리즘'],['alloy','변칙 합금'],['tacticalData','전술 데이터 코어'],['residualCore','잔류핵']];
+       const wallet=uiSection(body,'02 / RESOURCE CONTROL','sectionlist');
+       const balances=document.createElement('div');balances.className='choicegrid three';
+       for(const [key,label] of currencies){const el=document.createElement('div');el.className='metric';const n=document.createElement('small');n.textContent=label;const v=document.createElement('strong');v.textContent=String((key==='credits'?d.save_data.profile:d.save_data.progression)[key]??0);el.append(n,v);balances.append(el)}wallet.append(balances);
+       const picker=document.createElement('select');picker.className='authfield';for(const [key,label] of currencies){const o=document.createElement('option');o.value=key;o.textContent=label;picker.append(o)}picker.value=resource;picker.onchange=()=>resource=picker.value;wallet.append(picker);
+       const kind=document.createElement('select');kind.className='authfield';for(const [key,label] of [['set_currency','수량 설정'],['add_currency','추가 지급']]){const o=document.createElement('option');o.value=key;o.textContent=label;kind.append(o)}kind.value=adjustment;kind.onchange=()=>adjustment=kind.value;wallet.append(kind);
+       const input=document.createElement('input');input.type='number';input.min='0';input.max='999999999';input.step='1';input.className='authfield';input.value=amount;input.oninput=()=>amount=input.value;wallet.append(input);
+       const quick=document.createElement('div');quick.className='choicegrid three';for(const n of [0,100,1000,10000,100000,1000000])uiButton(quick,String(n),'',()=>{amount=String(n);input.value=amount});wallet.append(quick);
+       uiButton(wallet,'테스트 재화 적용','선택한 재화만 변경',()=>{const n=Number(amount);if(!amount.trim()||!Number.isSafeInteger(n)||n<0||n>999999999){info.textContent='0~999,999,999 사이 정수를 입력하세요.';return}if(adjustment==='add_currency'&&n===0){info.textContent='추가 지급 수량은 1 이상이어야 합니다.';return}requestAction(d,adjustment,resource,n)},'primary');
+       const growth=uiSection(body,'03 / GROWTH CONTROL','sectionlist');
+       for(const [action,label,desc] of [
+         ['unlock_all_agents','전체 요원 해금','현재 서버 등록 요원'],
+         ['max_all_mastery','전체 숙련도 MAX','보유 요원 대상'],
+         ['max_basic_research','기본 연구 MAX','진행 중 기본 연구 제거'],
+         ['max_advanced_research','고급 연구 MAX','고급 전술 연구'],
+         ['max_hq','본부 시설 MAX','관련 건설 작업 제거'],
+         ['max_all_armory','무기 개조 MAX','관련 개조 작업 제거 · 첫 계열 장착'],
+         ['unlock_all_traits','전체 특성 해금','관련 특성 작업 제거 · 장착 초기화'],
+         ['max_development_slots','개발 슬롯 MAX','시설별 3개'],
+         ['max_all_growth','전체 성장 MAX','요원 · 연구 · 개조 · 특성 · 구역']
+       ])uiButton(growth,label,desc,()=>requestAction(d,action,'all',0),action==='max_all_growth'?'primary':'');
+       uiButton(growth,'전체 작전 구역 해금','SECTOR 20',()=>requestAction(d,'set_sector','sectorUnlocked',19));
+       uiButton(growth,'기본 연구 작업 제거','완료 보상 없이 작업만 제거',()=>requestAction(d,'clear_research_jobs','all',0));
+       uiButton(growth,'개발 작업 제거','완료 보상 없이 작업만 제거',()=>requestAction(d,'clear_development_jobs','all',0));
+     }
+     const presets=uiSection(body,'04 / SELECT PRESET','choicegrid');
      for(const [id,label,desc] of BLACK_LAB_PRESETS)uiButton(presets,label,desc,()=>{selected=id;render(t,d,message)},selected===id?'selected':'');
-     const actions=uiSection(body,'03 / TEST SAVE CONTROL','sectionlist');
+     const actions=uiSection(body,'05 / TEST SAVE CONTROL','sectionlist');
      const note=document.createElement('div');note.className='uicard details';note.textContent='선택한 프리셋으로 테스트 저장본만 '+(d.save_exists?'교체합니다. 기존 테스트 진행은 초기화됩니다.':'생성합니다.')+' 운영 저장본은 변경하지 않습니다.';actions.append(note);
      uiButton(actions,d.save_exists?'테스트 저장본 초기화':'테스트 저장본 생성',BLACK_LAB_PRESETS.find(x=>x[0]===selected)[1],()=>{
        if(busy||!current())return;
@@ -200,6 +227,13 @@ function menu(){if(clockUsable())completeResearch();document.querySelector('#hud
        blackLabPending.set(uid,req);
        submit(req);
      },'primary');
+   }
+   function requestAction(d,action,target,value){
+     if(busy||!current()||blackLabPending.has(uid)||!d.save_exists)return;
+     if(!confirm('테스트 저장본 변경: '+action+' / '+target+' / '+value+' · 운영 데이터에는 적용되지 않습니다.'))return;
+     if(!globalThis.crypto?.randomUUID){info.textContent='보안 요청 ID 생성 불가';return}
+     const req={p_request:crypto.randomUUID(),p_expected_version:d.save_version,p_action:action,p_target:target,p_value:value};
+     blackLabPending.set(uid,req);submit(req);
    }
    async function refresh(){
      if(busy||!current())return;
@@ -215,13 +249,14 @@ function menu(){if(clockUsable())completeResearch();document.querySelector('#hud
      try{
        const t=await authorize();
        if(t.access_allowed!==true||t.tools_allowed!==true)throw Error('테스트 도구 비활성화');
-       const q=await cloud.rpc('aiu_test_initialize',req);
+       const isAction=typeof req.p_action==='string';
+       const q=await cloud.rpc(isAction?'aiu_test_action':'aiu_test_initialize',req);
        if(!current())return;
        if(q.error)throw q.error;
        const d=q.data;
-       if(!blackLabValidLoad(d)||!d.save_exists||typeof d.duplicate!=='boolean'||d.preset!==req.p_preset)throw Error('테스트 저장 응답 오류');
+       if(!blackLabValidLoad(isAction?{...d,save_exists:true}:d)||typeof d.duplicate!=='boolean'||(isAction?(d.action!==req.p_action||d.target!==req.p_target||Number(d.value)!==req.p_value):(!d.save_exists||d.preset!==req.p_preset)))throw Error('테스트 저장 응답 오류');
        blackLabPending.delete(uid);
-       render(t,d,d.duplicate?'기존 요청 결과 확인':'테스트 저장 완료');
+       render(t,isAction?{...d,save_exists:true}:d,d.duplicate?'기존 요청 결과 확인':'테스트 저장 완료');
      }catch(e){
        if(current()){
          body.replaceChildren();
