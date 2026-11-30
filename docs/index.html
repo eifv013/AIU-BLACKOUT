@@ -120,6 +120,7 @@ function menu(){if(clockUsable())completeResearch();document.querySelector('#hud
      const section=uiSection(root,'06 / RESTRICTED ACCESS','navgrid');
      const b=uiButton(section,'BLACK LAB','테스트 전용 저장 환경 · 공식 랭킹 제외',()=>blackLabOpen(uid),'primary');
      b.dataset.blackLabEntry='1';
+     if(a.role==='admin'&&a.central_command_role_eligible===true)uiButton(section,'CENTRAL COMMAND','운영자 전용 · MFA 필수',()=>centralCommandOpen(uid),'primary');
    }).catch(()=>{});
  }
 
@@ -328,6 +329,141 @@ function menu(){if(clockUsable())completeResearch();document.querySelector('#hud
        }
      }finally{if(current())lock(false);else busy=false}
    }
+   await refresh();
+ }
+
+ // 21E-1/2: authenticated CENTRAL COMMAND dashboard and MFA.
+ const centralPending=new Map();
+ const CENTRAL_WALLET_LIVE_READY=false;
+ async function centralCommandOpen(uid){
+   if(!cloud||!cloudReady||cloudUser?.id!==uid||mode!=='menu'||p||cloudBusy||cloudDirty||cloudConflict||authBusy||combatFinishPending||combatFinishSending||runAuditStarting||researchBusy||developmentBusy||shopBusy||missionClaimBusy||personnelIdentityBusy)return;
+   mode='centralCommand';
+   const root=shell('<div class="eyebrow">AIU / RESTRICTED ADMINISTRATION</div><h2>CENTRAL COMMAND</h2><div class="uicard details">서버 권한 확인 중</div>');
+   const info=root.querySelector('.details'),body=document.createElement('div');root.append(body);
+   let busy=false,status=null,view='dashboard',accountSearch='',roleFilter='all',accountOffset=0,runFilter='all',runOffset=0,logFilter='all',logOffset=0,noticeOffset=0,target=null,runId=null,auditId=null;
+   const current=()=>root.isConnected&&mode==='centralCommand'&&cloudReady&&cloudUser?.id===uid;
+   const exit=()=>{if(current()&&!busy)menu()};
+   back(root,exit);const home=root.querySelector('.navHome');if(home)home.onclick=exit;
+   function lock(on){busy=on;root.querySelectorAll('button,input,textarea,select').forEach(x=>x.disabled=on)}
+   function check(){if(!current())throw Error('계정 변경')}
+   async function session(){const q=await cloud.auth.getSession();check();if(q.error||q.data?.session?.user?.id!==uid)throw Error('인증 세션 변경');}
+   async function rpc(name,args={}){await session();const q=await cloud.rpc(name,args);check();if(q.error)throw q.error;return q.data}
+   async function authorize(){
+     const a=await rpc('aiu_account_access');
+     if(a?.registered!==true||a.role!=='admin'||a.ranking_excluded!==true||a.central_command_role_eligible!==true)throw Error('운영자 접근 권한 없음');
+     const t=await rpc('aiu_admin_status');
+     if(t?.role!=='admin'||t.admin_role_eligible!==true||t.ranking_eligible!==false)throw Error('운영자 상태 확인 실패');
+     return t;
+   }
+   function note(parent,value){const e=document.createElement('div');e.className='uicard details';e.textContent=String(value);parent.append(e);return e}
+   function fields(parent,label,value='',type='text'){const l=document.createElement('label');l.textContent=label;const e=type==='textarea'?document.createElement('textarea'):document.createElement('input');if(type!=='textarea')e.type=type;e.className='authfield';e.value=String(value??'');l.append(e);parent.append(l);return e}
+   function select(parent,label,values,value){const l=document.createElement('label');l.textContent=label;const e=document.createElement('select');e.className='authfield';for(const item of values){const [k,n]=Array.isArray(item)?item:[item,item];const o=document.createElement('option');o.value=k;o.textContent=n;e.append(o)}e.value=String(value);l.append(e);parent.append(l);return e}
+   function rows(parent,obj){if(!obj||typeof obj!=='object'){note(parent,'데이터 없음');return}for(const [k,v] of Object.entries(obj)){if(v&&typeof v==='object')continue;note(parent,k+' : '+String(v??'—'))}}
+   function details(parent,label,obj){const d=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent=label;pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font-size:11px';pre.textContent=JSON.stringify(obj,null,2);d.append(summary,pre);parent.append(d)}
+   function go(v){if(busy||!current())return;view=v;refresh()}
+   function tabs(){const g=uiSection(body,'CENTRAL COMMAND / SECTIONS','navgrid');for(const [k,l] of [['dashboard','대시보드'],['accounts','계정 관리'],['server','서버 통제'],['release','업데이트 · 공지'],['combat','작전 기록'],['audit','감사 기록']])uiButton(g,l,'',()=>go(k),view===k?'selected':'')}
+   function reason(parent){return fields(parent,'변경 사유','','textarea')}
+   function integer(e,min,max){const x=Number(e.value);if(!e.value.trim()||!Number.isSafeInteger(x)||x<min||x>max)throw Error('정수 입력 범위 오류');return x}
+   function report(e){info.textContent='요청 실패 · '+String(e?.message||'서버 응답 오류').slice(0,250)}
+   function perform(fn){if(busy||!current())return;try{fn()}catch(e){report(e)}}
+   function mutate(name,args,why,label){
+     perform(()=>{
+       if(status?.mutations_allowed!==true)throw Error('운영자 변경 권한 없음');
+       if(centralPending.has(uid))throw Error('미확인 운영 명령 먼저 처리');
+       const p_reason=why.value.trim();if(!p_reason||p_reason.length>500)throw Error('변경 사유 1~500자 필요');
+       if(!confirm(label+'\n운영 서버 설정 또는 계정 데이터가 변경됩니다. 계속하시겠습니까?'))return;
+       if(!globalThis.crypto?.randomUUID)throw Error('보안 요청 ID 생성 불가');
+       const req={name,args:{...args,p_reason,p_request:crypto.randomUUID()}};
+       centralPending.set(uid,req);submit(req);
+     });
+   }
+   async function submit(req){
+     if(busy||!current()||centralPending.get(uid)!==req)return;
+     lock(true);info.textContent='운영 명령 처리 중';
+     let done=false;
+     try{
+       status=await authorize();if(status.mutations_allowed!==true)throw Error('운영자 변경 권한 없음');
+       const result=await rpc(req.name,req.args);
+       if(result?.success!==true||typeof result.duplicate!=='boolean'||result.request_id!==req.args.p_request||!result.audit_id)throw Error('감사 영수증 확인 실패');
+       centralPending.delete(uid);done=true;
+     }catch(e){if(current()){report(e);renderPending()}}
+     finally{lock(false)}
+     if(done&&current())await refresh('운영 명령 및 감사 기록 확인 완료');
+   }
+   function renderPending(){
+     body.replaceChildren();const req=centralPending.get(uid);if(!req)return;
+     note(body,'응답 미확인: '+req.name+' · 기존 요청 ID 유지');
+     uiButton(body,'동일 요청 재시도','중복 실행 방지',()=>submit(req),'primary');
+     uiButton(body,'요청 종료 및 서버 재조회','완료된 변경은 취소되지 않습니다.',()=>{
+       if(busy||!current()||!confirm('기존 요청 재시도를 중단하시겠습니까? 이미 확정된 변경은 취소되지 않습니다.'))return;
+       centralPending.delete(uid);refresh();
+     });
+   }
+   async function mfaPanel(){
+     note(body,'운영자 명령에는 인증 앱을 통한 AAL2 인증이 필요합니다.');
+     const f=await cloud.auth.mfa.listFactors();check();if(f.error)throw f.error;
+     const verified=(f.data?.totp||[]).filter(x=>x.status==='verified');
+     const g=uiSection(body,'MFA / AUTHENTICATOR','sectionlist');
+     function challenge(factorId,parent){
+       const otp=fields(parent,'인증 앱 6자리 코드','','text');otp.inputMode='numeric';otp.autocomplete='one-time-code';otp.maxLength=6;
+       uiButton(parent,'인증 확인','서버 AAL2 세션 발급',async()=>{
+         if(busy||!current())return;
+         if(!/^\d{6}$/.test(otp.value)){info.textContent='6자리 인증 코드를 입력하세요.';return}
+         lock(true);try{await session();const q=await cloud.auth.mfa.challengeAndVerify({factorId,code:otp.value});otp.value='';check();if(q.error)throw q.error;status=await authorize();if(status.mfa_verified!==true)throw Error('AAL2 인증 확인 실패')}
+         catch(e){if(current()){otp.value='';info.textContent='MFA 인증 실패 · 인증 앱의 최신 코드를 확인하세요.'}lock(false);return}
+         lock(false);await refresh('MFA 인증 완료');
+       },'primary');
+     }
+     if(verified.length){const factors=select(g,'인증 기기',verified.map(x=>[x.id,x.friendly_name||'인증 앱']),verified[0].id);const area=document.createElement('div');g.append(area);const render=()=>{area.replaceChildren();challenge(factors.value,area)};factors.onchange=render;render();return}
+     uiButton(g,'인증 앱 등록','TOTP 비밀키 생성',async()=>{
+       if(busy||!current()||!confirm('운영자 계정에 인증 앱을 등록하시겠습니까? 비밀키는 다른 사람에게 공유하지 마세요.'))return;
+       lock(true);try{await session();const q=await cloud.auth.mfa.enroll({factorType:'totp',friendlyName:'AIU-'+Date.now()});check();if(q.error)throw q.error;const d=q.data;if(!d?.id||!d.totp?.secret)throw Error('MFA 등록 정보 없음');g.replaceChildren();note(g,'인증 앱에 다음 키를 시간 기반(TOTP)으로 추가하세요. 이 키는 저장하거나 공유하지 마세요.');note(g,d.totp.secret);challenge(d.id,g)}
+       catch(e){if(current())info.textContent='MFA 등록 실패 · 인증 설정을 확인하세요.'}
+       finally{lock(false)}
+     },'primary');
+   }
+   async function dashboard(){
+     const d=await rpc('aiu_admin_dashboard');if(d?.success!==true)throw Error('대시보드 응답 오류');
+     const g=uiSection(body,'01 / PERSONNEL','choicegrid three');
+     for(const [k,n] of [['total_accounts','전체 계정'],['player_accounts','일반 계정'],['tester_accounts','테스트'],['admin_accounts','운영자'],['new_today','오늘 가입'],['signed_in_24h','24시간 로그인']]){
+       const c=document.createElement('div');c.className='metric';const l=document.createElement('small');l.textContent=n;const v=document.createElement('strong');v.textContent=String(d.accounts?.[k]??'—');c.append(l,v);g.append(c)}
+     note(body,'동시 접속자: '+(d.accounts?.online_tracking_available?String(d.accounts.online_now):'미집계'));
+     const economy=uiSection(body,'02 / ECONOMY','sectionlist');for(const [k,v] of Object.entries(d.economy?.currencies||{}))note(economy,k+' · 총 '+String(v.total)+' · 평균 '+String(v.average)+' · 이상값 '+String(v.invalid_count));
+     const combat=uiSection(body,'03 / COMBAT','sectionlist');rows(combat,d.combat);
+     const ops=uiSection(body,'04 / OPERATIONS','sectionlist');rows(ops,d.server?.live);rows(ops,d.audit);rows(ops,d.review_queue);
+     details(body,'정산 통계',d.settlement);details(body,'최근 운영 명령',d.recent_admin_actions);
+   }
+   async function refresh(message=''){
+     if(busy||!current())return;
+     lock(true);body.replaceChildren();info.textContent='서버 권한 확인 중';
+     try{
+       status=await authorize();
+       if(status.mfa_verified!==true){info.textContent='운영자 인증 필요 · AAL2';await mfaPanel();return}
+       if(status.access_allowed!==true){info.textContent='CENTRAL COMMAND 비활성화';uiButton(body,'상태 다시 확인','서버 운영 환경 조회',()=>refresh());return}
+       info.textContent=(status.mutations_allowed===true?'ADMIN / 변경 권한 활성':'ADMIN / 읽기 전용')+' · 공식 랭킹 제외'+(message?' / '+message:'');
+       if(centralPending.has(uid)){renderPending();return}
+       tabs();uiButton(body,'새로고침','서버 데이터 다시 조회',()=>refresh());
+       if(view==='dashboard')await dashboard();
+       else if(view==='accounts')await accounts();
+       else if(view==='account')await accountDetail();
+       else if(view==='server')await server();
+       else if(view==='release')await release();
+       else if(view==='combat')await combat();
+       else if(view==='run')await runDetail();
+       else if(view==='audit')await audit();
+       else if(view==='auditDetail')await auditDetail();
+     }catch(e){if(current()){body.replaceChildren();report(e);uiButton(body,'다시 확인','서버 권한 및 연결 확인',()=>refresh())}}
+     finally{lock(false)}
+   }
+   // 21E feature sections are added below.
+   async function accounts(){note(body,'계정 관리 연결 준비 중')}
+   async function accountDetail(){note(body,'계정 상세 연결 준비 중')}
+   async function server(){note(body,'서버 제어 연결 준비 중')}
+   async function release(){note(body,'배포 관리 연결 준비 중')}
+   async function combat(){note(body,'전투 관리 연결 준비 중')}
+   async function runDetail(){note(body,'전투 상세 연결 준비 중')}
+   async function audit(){note(body,'감사 기록 연결 준비 중')}
+   async function auditDetail(){note(body,'감사 상세 연결 준비 중')}
    await refresh();
  }
 
