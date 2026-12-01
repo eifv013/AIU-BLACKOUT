@@ -18,7 +18,12 @@ R=[
  ("(currentCombatServerMode()==='server'?'SERVER V2 PILOT · 지원품 '+selectedSupplies.size+'종 / ': '')",
   "(currentCombatServerMode()==='server'?'서버 정산 작전 · 지원품 '+selectedSupplies.size+'종 / ': '')"),
 ]
-for a,b in R:
+R2=[
+ # 출격 버튼 쪽에 남아 있던 두 번째 시범 제한 (setup 화면과 별개)
+ ("if(currentCombatServerMode()==='server'){if(operationMode!=='campaign'||stageIndex!==0||diffIndex!==0){alert('시범 작전은 SECTOR 01 일반 난이도만 지원합니다.');return;}if(!await checkServerCombatIdle())return;}",
+  "if(currentCombatServerMode()==='server'){if(!await checkServerCombatIdle())return;}"),
+]
+for a,b in R+R2:
     assert s.count(a)==1, a[:60]
     s=s.replace(a,b)
 open(p,'w',encoding='utf-8').write(s);print('patched',len(R))
