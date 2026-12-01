@@ -13,7 +13,7 @@ inp AS (
     SELECT p.*,
            (CASE p.operation WHEN 'rush' THEN 300 WHEN 'emergency' THEN 300 WHEN 'classified' THEN 600
                              WHEN 'exploration' THEN 600 WHEN 'endless' THEN 21600
-                             ELSE (ARRAY[600,900,1200,720,900])[p.sector + 1] END + 10) AS v_sec,
+                             ELSE (ARRAY[600,900,1200,720,900,900,900,720,900,1200,900,900,720,900,1200,900,900,1200,1200,1200])[p.sector + 1] END + 10) AS v_sec,
            (p.operation <> 'endless') AS v_win
     FROM p
 ),
