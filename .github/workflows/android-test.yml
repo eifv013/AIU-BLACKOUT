@@ -1,0 +1,140 @@
+name: Android TEST APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/test/**'
+      - '.github/workflows/android-test.yml'
+permissions:
+  contents: read
+concurrency:
+  group: android-test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify preinstalled Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$SDK"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          MANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$MANAGER"
+          echo "SDK: $SDK"
+          set +o pipefail
+          yes | "$MANAGER" --licenses
+          set -o pipefail
+          "$MANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+      - name: Install and prepare Android
+        working-directory: mobile
+        run: |
+          npm install --no-audit --no-fund
+          mkdir -p www
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('capacitor.config.json')
+          cfg=json.loads(p.read_text()); cfg['appId']='com.aiustudio.blackout.test'; cfg['appName']='AIU BLACKOUT TEST'; p.write_text(json.dumps(cfg))
+          for p in Path('native').glob('*.java'):
+              s=p.read_text().replace('package com.aiustudio.blackout;', 'package com.aiustudio.blackout.test;')
+              if p.name=='GamePatch.java':
+                  s=s.replace('/contents/docs/index.html?ref=main','/contents/docs/test/index.html?ref=main')
+                  s=s.replace('if(!source.contains("AIU: BLACKOUT SURVIVORS")','if(!source.contains("biqeyjrcrushhbsndlnr.supabase.co")||source.contains("wgupfihtptdnlnpzzbpz")||!source.contains("aiu-test:")||!source.contains("AIU: BLACKOUT SURVIVORS")')
+                  assert s.count('source.contains("aiu-test:")')==2
+              p.write_text(s)
+          game=Path('../docs/test/index.html').read_text()
+          assert 'biqeyjrcrushhbsndlnr.supabase.co' in game and 'wgupfihtptdnlnpzzbpz' not in game and 'aiu-test:' in game
+          assert all(x in game for x in ['AIU: BLACKOUT SURVIVORS','window.aiuNativeBack','bootCloud();requestAnimationFrame(frame);'])
+          Path('www/game.html').write_text(game)
+          PY
+          cp native/launcher.html www/index.html
+          npx cap add android
+          npx cap sync android
+      - name: Install native Android activity
+        working-directory: mobile
+        run: |
+          cp native/*.java android/app/src/main/java/com/aiustudio/blackout/test/
+      - name: Configure portrait and fullscreen
+        working-directory: mobile
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"')
+          p.write_text(s)
+          PY
+      - name: Apply AIU launcher icon
+        working-directory: mobile
+        run: |
+          RES=android/app/src/main/res
+          mkdir -p "$RES/drawable" "$RES/mipmap-anydpi-v26"
+          cp native/icon.xml "$RES/drawable/aiu_launcher.xml"
+          if [ -f native/vesper-icon.png ]; then
+            python3 -m pip install --quiet Pillow
+            python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          res=Path('android/app/src/main/res')
+          source=Image.open('native/vesper-icon.png').convert('RGB')
+          assert source.width==source.height, 'Launcher artwork must be square'
+          for name in ('ic_launcher','ic_launcher_round'):
+              for old in res.glob('mipmap*/'+name+'.*'):
+                  old.unlink()
+              for density,size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+                  folder=res/('mipmap-'+density)
+                  folder.mkdir(exist_ok=True)
+                  source.resize((size,size),Image.Resampling.LANCZOS).save(folder/(name+'.png'))
+          # Android adaptive masks crop the outer area: fit the original art inside the safe zone.
+          foreground=Image.new('RGB',(432,432),'#10121E')
+          art=source.resize((264,264),Image.Resampling.LANCZOS)
+          foreground.paste(art,(84,84))
+          folder=res/'drawable-nodpi'
+          folder.mkdir(exist_ok=True)
+          foreground.save(folder/'vesper_adaptive.png')
+          for name in ('ic_launcher','ic_launcher_round'):
+              (res/'mipmap-anydpi-v26'/(name+'.xml')).write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@drawable/vesper_adaptive"/></adaptive-icon>')
+          PY
+          else
+            echo "::warning::Vesper artwork not uploaded yet; using previous vector icon"
+            python3 - <<'PY'
+          from pathlib import Path
+          res = Path('android/app/src/main/res')
+          for name in ('ic_launcher', 'ic_launcher_round'):
+              for old in res.glob('mipmap*/'+name+'.*'):
+                  old.unlink()
+              folder = res/'mipmap-anydpi'
+              folder.mkdir(exist_ok=True)
+              (folder/(name+'.xml')).write_text('<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/aiu_launcher" android:inset="0dp"/>')
+              (res/'mipmap-anydpi-v26'/(name+'.xml')).write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@drawable/aiu_launcher"/></adaptive-icon>')
+          PY
+          fi
+      - name: Build debug APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk dist/AIU-BLACKOUT-TEST.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIU-BLACKOUT-TEST
+          path: dist/AIU-BLACKOUT-TEST.apk
+          if-no-files-found: error
+          retention-days: 14
