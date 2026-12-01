@@ -136,7 +136,7 @@ rep("if(k==='swarm'){for(let i=0;i<8;i++)addEnemy()}", "if(k==='swarm'&&!massive
 # 업데이트 루프, 작전 초기화, 그리기, 종료
 rep("stageEnvironment(dt);tickBreakables();", "stageEnvironment(dt);tickBreakables();tickMassiveWave();tickFieldOfficer(dt);", '업데이트 연결')
 rep("p.breakables=[];p.nextBreakable=20;", "p.breakables=[];p.nextBreakable=20;fieldInitRun();", '작전 초기화')
-rep("ctx.stroke();drawBreakables();", "ctx.stroke();drawBreakables();drawFieldOfficer();", '보급관 그리기')
+rep("drawBreakables();for(const h of hazards){", "drawBreakables();drawFieldOfficer();for(const h of hazards){", '보급관 그리기')
 rep("drawArtifactDirection();if(last-hudAt<100)return;", "drawArtifactDirection();drawFieldOfficerDirection();if(last-hudAt<100)return;", '보급관 방향 표시')
 rep("function end(win){if(mode==='end')return;", "function end(win){if(mode==='end')return;fieldClear();", '종료 시 보급권 기록 삭제')
 
