@@ -68,6 +68,34 @@ jobs:
         working-directory: mobile
         run: |
           cp native/*.java android/app/src/main/java/com/aiustudio/blackout/test/
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('android/app/src/main/java/com/aiustudio/blackout/test/MainActivity.java')
+          s=p.read_text()
+          anchor='        new GamePatch(this, getBridge()).start();'
+          assert s.count(anchor)==1
+          s=s.replace(anchor, '''        getBridge().getWebView().addJavascriptInterface(new Object() {
+                      @android.webkit.JavascriptInterface
+                      public void vibrate(String json) {
+                          try {
+                              org.json.JSONArray a = new org.json.JSONArray(json);
+                              if (a.length() < 1 || a.length() > 9) return;
+                              long[] timings = new long[a.length()+1];
+                              for (int i=0;i<a.length();i++) timings[i+1]=Math.max(0,Math.min(250,a.getInt(i)));
+                              android.os.Vibrator v;
+                              if (android.os.Build.VERSION.SDK_INT >= 31) {
+                                  android.os.VibratorManager manager = (android.os.VibratorManager)getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE);
+                                  v = manager == null ? null : manager.getDefaultVibrator();
+                              } else v = (android.os.Vibrator)getSystemService(android.content.Context.VIBRATOR_SERVICE);
+                              if (v == null || !v.hasVibrator()) return;
+                              if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createWaveform(timings,-1));
+                              else v.vibrate(timings,-1);
+                          } catch (Exception ignored) {}
+                      }
+                  }, "AIUHaptics");
+          '''+anchor)
+          p.write_text(s)
+          PY
       - name: Configure portrait and fullscreen
         working-directory: mobile
         run: |
@@ -76,6 +104,8 @@ jobs:
           p = Path('android/app/src/main/AndroidManifest.xml')
           s = p.read_text()
           s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"')
+          if 'android.permission.VIBRATE' not in s:
+              s = s.replace('</manifest>', '<uses-permission android:name="android.permission.VIBRATE" /></manifest>')
           p.write_text(s)
           PY
       - name: Apply AIU launcher icon
