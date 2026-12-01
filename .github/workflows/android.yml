@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      - '!docs/test/**'
       - 'mobile/**'
       - '.github/workflows/android.yml'
 permissions:
