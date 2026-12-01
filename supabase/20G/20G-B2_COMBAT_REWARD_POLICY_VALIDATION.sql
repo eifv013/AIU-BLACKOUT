@@ -7,8 +7,7 @@
 -- =====================================================================
 WITH p AS (
     SELECT *
-    FROM public.aiu_combat_reward_policy
-    WHERE NOT (operation = 'campaign' AND sector = 0 AND difficulty = 0)
+    FROM public.aiu_combat_reward_policy   -- 20G-B4 이후 기존 0/0 규칙도 같은 기준이라 90개 전부 검사
 ),
 inp AS (
     SELECT p.*,
