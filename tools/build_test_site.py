@@ -9,6 +9,8 @@ GitHub Pages에서 https://eifv013.github.io/AIU-BLACKOUT/test/ 로 열린다.
    모든 키 앞에 'aiu-test:'를 붙인다. 로그인 정보도 따로 저장되어 테스트 서버는 따로 로그인한다.
 2. 화면 구분: 브라우저 제목 앞에 [TEST], 화면 왼쪽 아래 작은 TEST 표시.
 3. 이메일 인증 복귀 주소를 테스트 주소로.
+4. 서버를 운영 DB가 아니라 테스트 DB(AIU BLACKOUT TEST, biqeyjrcrushhbsndlnr)로 연결 (2026-12-01 분리).
+   테스트 서버에서 만든 계정, 출격, 구매는 운영 데이터에 섞이지 않는다.
 
 사용: python3 tools/build_test_site.py <feature의 index.html> <출력 경로> <커밋 해시>
 """
@@ -58,6 +60,14 @@ if 'aiuTestBadge' not in s:
 # 3) 이메일 인증 복귀 주소
 replace_once("CLOUD_REDIRECT='https://eifv013.github.io/AIU-BLACKOUT/'",
              "CLOUD_REDIRECT='https://eifv013.github.io/AIU-BLACKOUT/test/'", '복귀 주소')
+
+# 4) 테스트 DB 연결 (공개용 키라 코드에 넣어도 됨)
+TEST_URL = 'https://biqeyjrcrushhbsndlnr.supabase.co'
+TEST_KEY = 'sb_publishable_OMdqIAeeKats2_Hj_DF8kQ_OpEmj677'
+replace_once("CLOUD_URL='https://wgupfihtptdnlnpzzbpz.supabase.co'", "CLOUD_URL='" + TEST_URL + "'", '테스트 DB 주소')
+replace_once("CLOUD_KEY='sb_publishable_YmWNt03rDXfnQdEnwY5hGA_udqUdPb0'", "CLOUD_KEY='" + TEST_KEY + "'", '테스트 DB 키')
+if 'wgupfihtptdnlnpzzbpz' in s:
+    raise SystemExit('[테스트 DB 연결] 운영 DB 주소가 남아 있음 - 중단')
 
 open(out, 'w', encoding='utf-8').write(s)
 print('테스트 페이지 생성:', out, commit[:7])
