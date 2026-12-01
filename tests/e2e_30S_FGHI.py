@@ -183,18 +183,13 @@ with sync_playwright() as pw:
     check('H12 작전 5종 x 20구역 보급관 시점: 보스 ±20초, 웨이브 구간과 겹치지 않음', not bad, bad[:3] or f'{len(ot)}개 일정 확인')
 
     # ------------------------------------------------------------------ 30S-I
-    for vw, vh, tag in ((390, 844, 'android'), (360, 640, 'small'), (412, 915, 'android_large'), (1280, 800, 'pc')):
+    # 30S-I HUD 표시는 사용자 지시로 제거 (UI는 기존 TEST와 동일 유지) → HUD가 기존과 같은지 확인
+    for vw, vh, tag in ((390, 844, 'android'), (360, 640, 'small'), (1280, 800, 'pc')):
         pg.set_viewport_size({'width': vw, 'height': vh})
-        r = ev("""async()=>{await T.run(0,0);time=300;p.field.earned=37;p.field.spent=0;fieldGain(3);resize&&resize();hudAt=0;draw();
-            const hud=document.querySelector('#creditHud'),fc=document.querySelector('#fieldCurrency'),tot=document.querySelector('#creditTotal');
-            const r1={amount:fc.querySelector('.fieldAmount').textContent,delta:fc.querySelector('.fieldDelta').textContent,total:tot.textContent,
-              over:hud.scrollWidth>hud.clientWidth+1,fcVis:fc.getBoundingClientRect().width>0,icon:!!fc.querySelector('svg'),
-              sameRow:Math.abs(fc.getBoundingClientRect().top-tot.getBoundingClientRect().top)<6};
-            mode='fieldShop';buyFieldOffer('med');mode='play';hudAt=0;draw();r1.after=fc.querySelector('.fieldAmount').textContent;r1.down=fc.querySelector('.fieldDelta').textContent;r1.cls=fc.querySelector('.fieldDelta').className;return r1}""")
-        pg.screenshot(path=f'{out}/30S-I_hud_{tag}_{vw}x{vh}.png', clip={'x': 0, 'y': 0, 'width': vw, 'height': min(vh, 260)})
-        check(f'I0 {tag} {vw}x{vh}: 보급권 40 표시, +3 → 구매 후 28, −12, 정산 예상과 같은 줄, 넘침 없음',
-              r['amount'] == '40' and r['delta'] == '+3' and r['total'].startswith('정산 예상') and not r['over'] and r['fcVis'] and r['icon']
-              and r['sameRow'] and r['after'] == '28' and r['down'] == '−12' and 'down' in r['cls'], r)
+        r = ev("""async()=>{await T.run(0,0);time=300;fieldGain(3);hudAt=0;draw();const tot=document.querySelector('#creditTotal');
+            return {chip:!!document.querySelector('#fieldCurrency'),total:tot.textContent,over:document.querySelector('#creditHud').scrollWidth>document.querySelector('#creditHud').clientWidth+1,earned:p.field.earned}}""")
+        check(f'I0 {tag} {vw}x{vh}: HUD 기존과 동일 (보급권 표시 없음, "예상 N CR"), 보급권 적립은 내부 동작', not r['chip'] and r['total'].startswith('예상 ') and not r['over'] and r['earned'] == 3, r)
+    pg.set_viewport_size({'width': 390, 'height': 844})
     pg.set_viewport_size({'width': 360, 'height': 640})
     ev("""async()=>{await T.run(0,0);p.field.earned=60;mode='fieldShop';buyFieldOffer('fire');renderFieldShop('')}""")
     over = ev("()=>[...panel.querySelectorAll('.fieldOffer')].some(b=>b.scrollWidth>b.clientWidth+1)")

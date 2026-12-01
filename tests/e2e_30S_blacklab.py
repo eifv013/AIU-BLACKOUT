@@ -30,9 +30,9 @@ with sync_playwright() as pw:
     check('B02 샌드박스 iframe 생성, 메뉴 표시', len(fr) == 1 and '독립 전투 실험' in fr[0].evaluate("document.body.innerText"), len(fr))
     f = fr[0]
     f.on = None
-    r = f.evaluate("""async()=>{const out={};out.cloud=cloud===null;out.hud=!!document.querySelector('#fieldCurrency');
+    r = f.evaluate("""async()=>{const out={};out.cloud=cloud===null;out.hud=!document.querySelector('#fieldCurrency');
         stageIndex=0;diffIndex=2;operationMode='campaign';mode='menu';try{await startAudited('menu')}catch(e){out.err=String(e)}out.mode=mode;out.field=!!(p&&p.field);return out}""")
-    check('B03 샌드박스 안에서 Ω 출격, 서버 연결 없음, 보급권 HUD 존재', r.get('cloud') and r.get('hud') and r.get('mode') == 'play' and r.get('field'), r)
+    check('B03 샌드박스 안에서 Ω 출격, 서버 연결 없음, HUD 기존과 동일', r.get('cloud') and r.get('hud') and r.get('mode') == 'play' and r.get('field'), r)
     r = f.evaluate("""()=>{p.next=1e12;const jump=t=>{time=t;const m=bossSchedule();bossMarks=m.map((v,i)=>i).filter(i=>m[i]<t);boss=null;hazards=[]};
         const ff=s=>{for(let i=0;i<s*30;i++){p.hp=p.maxHp;if(mode!=='play')return mode;update(1/30)}return mode};
         const o=fieldOfficerTimes()[0];jump(o-.05);ff(.1);const off=!!p.field.officer;p.x=p.field.officer.x;p.y=p.field.officer.y;const m=ff(.1);
@@ -46,8 +46,8 @@ with sync_playwright() as pw:
     r = f.evaluate("""()=>{runAudit={id:'lab-run'};fieldSave();fieldClear();const restored=fieldRestore();runAudit=null;window.__noStorage=!restored;return 1}""")
     check('B05b 저장소 없는 샌드박스에서도 기록 저장·복원 시도 시 오류 없음', f.evaluate('window.__noStorage') is True, '')
     r = f.evaluate("""()=>{document.querySelectorAll('.fieldOffer')[0].click();const after=fieldBalance();document.querySelector('.fieldShopBack').click();hudAt=0;draw();
-        return {after,mode,hud:document.querySelector('#fieldCurrency .fieldAmount').textContent}}""")
-    check('B06 샌드박스: 화면에서 구매 → 잔액 36, 전투 복귀, HUD 반영', r['after'] == 36 and r['mode'] == 'play' and r['hud'] == '36', r)
+        return {after,mode,hud:String(fieldBalance())}}""")
+    check('B06 샌드박스: 화면에서 구매 → 잔액 36, 전투 복귀', r['after'] == 36 and r['mode'] == 'play' and r['hud'] == '36', r)
     pg.screenshot(path=out + '/30S-BLACKLAB_hud.png')
     r = pg.evaluate("()=>({profile:profile.credits,runCredits})")
     check('B07 부모 화면(운영 엔진) 재화 변화 없음', r['profile'] == 0 and r['runCredits'] == 0, r)
