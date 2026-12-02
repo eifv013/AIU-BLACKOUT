@@ -584,3 +584,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 전체 음량 재상향
 - 4f51671 웹 BGM/SFX 및 네이티브 전달 게인 추가 2배(직전 대비 +6dB, 첫 상향 전 대비 4배). 26416fe 네이티브 시작 음량 및 상한 추가 2배, v3 저장값 마이그레이션. 기존 음소거/피크 보호 유지. 압축으로 실제 체감 증가폭은 다를 수 있음. 실기기 검증 및 TEST 웹 배포 미확인. LIVE 변경 없음.
+
+## 2026-12-03 HUD/UI/UX 효과음 교체
+- c543ed3: 13종 UI 효과음(click, xp, level, equip, upgrade, confirm, purchase, error, reward, artifact, evolution, fusion, awakening)을 외부 샘플 대신 자체 합성 전술 신호음으로 교체. 기존 SFX 게인/음소거/보이스 정리 및 전투 무기음/BGM 유지. 음원 스타일은 짧은 저자극 신호음으로 선택. 실제 청감, 프레임 성능, 구문 실행 및 TEST 웹 배포 미검증. LIVE 미변경.
