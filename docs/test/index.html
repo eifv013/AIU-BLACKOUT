@@ -1576,7 +1576,7 @@ function bgmTick(){
   const node=audio.createMediaElementSource(player), gain=audio.createGain();
   gain.gain.value=0;
   node.connect(gain).connect(bgmBus);
-  const track={scene,player,node,gain,level:custom?.035:1};
+  const track={scene,player,node,gain,level:custom ? .035 : 1};
   incomingMusic=track;
   player.play().then(()=>{
     if(incomingMusic!==track)return;
@@ -1602,7 +1602,7 @@ function bgmTick(){
   });
 }
 
-let localTitleUrl='', localTitleLoaded=false, localTitleRevision=0;
+let localTitleUrl='', localTitleLoad=null, localTitleRevision=0;
 const LOCAL_TITLE_CACHE='aiu-test-title-v1', LOCAL_TITLE_KEY='/__aiu-test-local-title.mp3';
 
 function setLocalTitle(blob){
@@ -1615,9 +1615,11 @@ function setLocalTitle(blob){
   bgmTick();
 }
 
-async function loadLocalTitle(){
-  if(localTitleLoaded)return;
-  localTitleLoaded=true;
+function loadLocalTitle(){
+  return localTitleLoad??=readLocalTitle();
+}
+
+async function readLocalTitle(){
   const revision=localTitleRevision;
   try{
     const store=await caches.open(LOCAL_TITLE_CACHE);
