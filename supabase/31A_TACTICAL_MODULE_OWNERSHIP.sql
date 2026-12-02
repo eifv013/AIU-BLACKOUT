@@ -31,7 +31,8 @@ begin
  select jsonb_build_object('slots',a.slot_count,'revision',a.revision,
  'owned',coalesce((select jsonb_agg(i.module_id order by i.module_id) from public.aiu_tactical_module_inventory i where i.user_id=uid),'[]'::jsonb),
  'equipped',coalesce((select jsonb_agg(i.module_id order by i.equipped_slot) from public.aiu_tactical_module_inventory i where i.user_id=uid and i.equipped_slot is not null),'[]'::jsonb),
- 'levels',coalesce((select jsonb_object_agg(i.module_id,i.level) from public.aiu_tactical_module_inventory i where i.user_id=uid),'{}'::jsonb))
+ 'levels',coalesce((select jsonb_object_agg(i.module_id,i.level) from public.aiu_tactical_module_inventory i where i.user_id=uid),'{}'::jsonb),
+ 'equipped_slots',coalesce((select jsonb_object_agg(i.equipped_slot::text,i.module_id) from public.aiu_tactical_module_inventory i where i.user_id=uid and i.equipped_slot is not null),'{}'::jsonb))
  into result from public.aiu_tactical_module_accounts a where a.user_id=uid;
  return result;
 end $$;
