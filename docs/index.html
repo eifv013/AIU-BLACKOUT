@@ -866,13 +866,13 @@ function restoreCombatSnapshot(v,r,uid){
 }
 async function resumeSavedCombat(run){
  if(serverRecoveryBusy||combatFinishSending||mode!=='combatRecovery'||!cloudUser?.id||currentCombatServerMode()!=='server')return false;
- const uid=cloudUser.id,v=readConfirmedCheckpoint(uid,run);if(!v||readCombatFinish(uid))return false;
+ const uid=cloudUser.id,v=readConfirmedCheckpoint(uid,run);if(!v)return false;try{if(readCombatFinish(uid))return false}catch(_){return false}
  serverRecoveryBusy=true;try{const before=await cloud.rpc('aiu_field_supply_status',{p_run:run.run_id});if(cloudUser?.id!==uid||before.error||!resumeFieldMatches(v,before.data))throw Error('보급 구매 기록 불일치 · 정산만 가능');
  const q=await cloud.rpc('aiu_combat_resume',{p_run:run.run_id});if(cloudUser?.id!==uid||q.error)throw q.error||Error('계정 변경');const r=q.data;
- if(r?.success!==true||r.resumed!==true||r.run_id!==run.run_id||r.epoch!==run.epoch+1||r.next_seq!==run.checkpoint.seq+1||r.source_save_version!==cloudVersion||r.policy_version!==run.policy_version||!combatLocalMatchesCheckpoint(v,{...r,epoch:run.epoch})||JSON.stringify(r.checkpoint)!==JSON.stringify(run.checkpoint)||!r.supplies||AGENTS.findIndex(a=>a.id===v.agent)<0||!STAGES[v.sector]||!DIFF[v.difficulty]||!OPERATIONS[v.operation])throw Error('복귀 승인 기록 불일치');
+ if(r?.success!==true||r.resumed!==true||r.run_id!==run.run_id||r.epoch!==run.epoch+1||r.next_seq!==run.checkpoint.seq+1||r.source_save_version!==cloudVersion||r.policy_version!==run.policy_version||!combatLocalMatchesCheckpoint(v,{...r,epoch:run.epoch})||!['seq','epoch','seconds','kills','bosses','level','run_credits','extra_cores'].every(k=>r.checkpoint?.[k]===run.checkpoint?.[k])||!r.supplies||AGENTS.findIndex(a=>a.id===v.agent)<0||!STAGES[v.sector]||!DIFF[v.difficulty]||!OPERATIONS[v.operation])throw Error('복귀 승인 기록 불일치');
  const after=await cloud.rpc('aiu_field_supply_status',{p_run:run.run_id});if(cloudUser?.id!==uid||after.error||!resumeFieldMatches(v,after.data))throw Error('보급 구매 기록 변경');
  restoreCombatSnapshot(v,r,uid);return true;
- }catch(e){if(cloudUser?.id===uid){alert(e.message||'작전 복귀 실패');await loadCloud(cloudUser)}return false}finally{serverRecoveryBusy=false}
+ }catch(e){if(cloudUser?.id===uid){alert(e.message||'작전 복귀 실패');p=null;mode='combatRecovery';try{await loadCloud(cloudUser)}catch(_){show('<h2>작전 복귀 확인 필요</h2><p>연결 상태를 확인한 뒤 다시 접속하세요.</p>')}}return false}finally{serverRecoveryBusy=false}
 }
 function clearCombatLocal(uid,run){try{localStorage.removeItem(combatLocalKey(uid,run));localStorage.removeItem(combatConfirmedKey(uid,run));localStorage.removeItem(combatRecoveryFenceKey(uid,run))}catch(_){}}
 
@@ -881,11 +881,11 @@ async function saveCombatCheckpoint(force=false){
  const a=runAudit;if(!a?.serverManaged||a.uid!==cloudUser?.id||!cloudReady||!p||currentCombatServerMode()!=='server'||!['play','pause','level','artifact','chest','fieldShop','unlock'].includes(mode))return false;
  const c=a.checkpoint||(a.checkpoint={epoch:0,seq:1,seconds:-1,bosses:0,level:1,credits:0,busy:false,pending:null,retryAt:0});
  if(c.blocked||c.busy||performance.now()<c.retryAt||c.seq>2000)return false;
- const seconds=Math.floor(time);if(!c.pending){if(seconds<=Math.max(0,c.seconds))return false;if(!force&&seconds-Math.max(0,c.seconds)<RECOVERY_CHECKPOINT_SECONDS&&runBosses===c.bosses&&p.level===c.level)return false;c.pending=combatCheckpointPayload(a);c.candidate=captureCheckpointCandidate(a,c.pending)}
+ const seconds=Math.floor(time);if(!c.pending){if(!['play','pause'].includes(mode)||p.hp<=0||seconds<=Math.max(0,c.seconds))return false;if(!force&&seconds-Math.max(0,c.seconds)<RECOVERY_CHECKPOINT_SECONDS&&runBosses===c.bosses&&p.level===c.level&&(a.recoveryRevision||0)===(c.revision??0))return false;c.pending=combatCheckpointPayload(a);c.candidate=captureCheckpointCandidate(a,c.pending)}
  const payload=c.pending;c.busy=true;try{const q=await cloud.rpc('aiu_combat_checkpoint_save',payload);if(runAudit!==a||cloudUser?.id!==a.uid)return false;
  if(q.error){const msg=String(q.error.message||'');if(/Combat session superseded|Combat session is not open|Checkpoint sequence conflict|Checkpoint sequence gap|Checkpoint regression/i.test(msg)){c.blocked=true;touch=null;if(mode!=='end'){mode='combatRecovery';await loadCloud(cloudUser)}return false}throw q.error}
  const r=q.data,cp=r?.checkpoint;if(r?.success!==true||r.run_id!==a.id||cp?.seq!==payload.p_seq||cp.epoch!==payload.p_epoch||cp.seconds!==payload.p_seconds||cp.kills!==payload.p_kills||cp.bosses!==payload.p_bosses||cp.level!==payload.p_level||cp.run_credits!==payload.p_run_credits||cp.extra_cores!==payload.p_extra_cores)throw Error('Checkpoint response mismatch');
- if(c.candidate)preserveConfirmedCheckpoint(a,payload,c.candidate);c.candidate=null;c.seconds=payload.p_seconds;c.bosses=payload.p_bosses;c.level=payload.p_level;c.credits=payload.p_run_credits;c.seq++;c.pending=null;c.retryAt=0;return true;
+ if(c.candidate){if(preserveConfirmedCheckpoint(a,payload,c.candidate))c.revision=JSON.parse(c.candidate).revision}c.candidate=null;c.seconds=payload.p_seconds;c.bosses=payload.p_bosses;c.level=payload.p_level;c.credits=payload.p_run_credits;c.seq++;c.pending=null;c.retryAt=0;return true;
  }catch(_){c.retryAt=performance.now()+3000;return false}finally{c.busy=false}}
 async function recoverCombatProgress(run){
  if(serverRecoveryBusy||combatFinishSending||currentCombatServerMode()!=='server'||!cloudUser?.id||!run?.run_id||!Number.isSafeInteger(run.source_save_version))return;
