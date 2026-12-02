@@ -836,7 +836,7 @@ async function beginServerRun(){const uid=cloudUser?.id;if(!COMBAT_V2_CLIENT_REA
 let serverRecoveryBlocked=false,serverRecoveryBusy=false;
 
 // 30R-E1: server progress checkpoint transport; not a full combat snapshot.
-const RECOVERY_CHECKPOINT_SECONDS=10;
+const RECOVERY_CHECKPOINT_SECONDS=5;
 
 // 30R-E2: local snapshot capture only. Not an authority for rewards or resume.
 const COMBAT_LOCAL_SCHEMA=2,COMBAT_LOCAL_INTERVAL=1000,COMBAT_LOCAL_LIMIT=1500000;
@@ -856,7 +856,7 @@ function combatRecoveryFenceKey(uid,run){return combatLocalKey(uid,run)+':fence'
 function fenceCombatRecovery(){const a=runAudit;if(!a?.serverManaged)return;a.recoveryRevision=(a.recoveryRevision||0)+1;try{localStorage.setItem(combatRecoveryFenceKey(a.uid,a.id),String(a.recoveryRevision))}catch(_){try{localStorage.removeItem(combatConfirmedKey(a.uid,a.id))}catch(_){}}}
 function combatConfirmedKey(uid,run){return combatLocalKey(uid,run)+':confirmed'}
 function checkpointIdentity(a,payload){return {run_id:a.id,source_save_version:a.sourceVersion,epoch:payload.p_epoch,agent:AGENTS[agentIndex].id,operation:operationMode,sector:stageIndex,difficulty:diffIndex,checkpoint:{seconds:payload.p_seconds,kills:payload.p_kills,bosses:payload.p_bosses,level:payload.p_level,run_credits:payload.p_run_credits,extra_cores:payload.p_extra_cores}}}
-function captureCheckpointCandidate(a,payload){try{if(!captureCombatLocal(true))return null;const raw=localStorage.getItem(combatLocalKey(a.uid,a.id)),v=JSON.parse(raw);return combatLocalMatchesCheckpoint(v,checkpointIdentity(a,payload))?raw:null}catch(_){return null}}
+function captureCheckpointCandidate(a,payload){try{if(!captureCombatLocal(true))return null;const raw=localStorage.getItem(combatLocalKey(a.uid,a.id)),v=JSON.parse(raw);return validResumeSnapshot(v,checkpointIdentity(a,payload))?raw:null}catch(_){return null}}
 function preserveConfirmedCheckpoint(a,payload,raw){try{if(!raw||raw.length>COMBAT_LOCAL_LIMIT||!combatLocalMatchesCheckpoint(JSON.parse(raw),checkpointIdentity(a,payload)))return false;const key=combatConfirmedKey(a.uid,a.id);localStorage.setItem(key,raw);return localStorage.getItem(key)===raw}catch(_){return false}}
 function validResumeSnapshot(v,run){
  if(!v||v.schema!==COMBAT_LOCAL_SCHEMA||!combatLocalMatchesCheckpoint(v,run)||!Number.isSafeInteger(v.revision)||v.revision<0||!Number.isFinite(v.seconds)||v.seconds<0||!Number.isFinite(v.spawn)||!Number.isFinite(v.cameraZoom)||v.cameraZoom<.5||v.cameraZoom>2)return false;
@@ -892,7 +892,7 @@ async function saveCombatCheckpoint(force=false){
  const a=runAudit;if(!a?.serverManaged||a.uid!==cloudUser?.id||!cloudReady||!p||currentCombatServerMode()!=='server'||!['play','pause','level','artifact','chest','fieldShop','unlock'].includes(mode))return false;
  const c=a.checkpoint||(a.checkpoint={epoch:0,seq:1,seconds:-1,bosses:0,level:1,credits:0,busy:false,pending:null,retryAt:0});
  if(c.blocked||c.busy||performance.now()<c.retryAt||c.seq>2000)return false;
- const seconds=Math.floor(time);if(!c.pending){if(!['play','pause'].includes(mode)||p.hp<=0||seconds<=Math.max(0,c.seconds))return false;if(!force&&seconds-Math.max(0,c.seconds)<RECOVERY_CHECKPOINT_SECONDS&&runBosses===c.bosses&&p.level===c.level&&(a.recoveryRevision||0)===(c.revision??0))return false;c.pending=combatCheckpointPayload(a);c.candidate=captureCheckpointCandidate(a,c.pending)}
+ const seconds=Math.floor(time);if(!c.pending){if(!['play','pause'].includes(mode)||p.hp<=0||seconds<=Math.max(0,c.seconds))return false;if(!force&&seconds-Math.max(0,c.seconds)<RECOVERY_CHECKPOINT_SECONDS&&runBosses===c.bosses&&p.level===c.level&&(a.recoveryRevision||0)===(c.revision??0))return false;const candidatePayload=combatCheckpointPayload(a),candidate=captureCheckpointCandidate(a,candidatePayload);if(!candidate)return false;c.pending=candidatePayload;c.candidate=candidate}
  const payload=c.pending;c.busy=true;try{const q=await cloud.rpc('aiu_combat_checkpoint_save',payload);if(runAudit!==a||cloudUser?.id!==a.uid)return false;
  if(q.error){const msg=String(q.error.message||'');if(/Combat session superseded|Combat session is not open|Checkpoint sequence conflict|Checkpoint sequence gap|Checkpoint regression/i.test(msg)){c.blocked=true;touch=null;if(mode!=='end'){mode='combatRecovery';await loadCloud(cloudUser)}return false}throw q.error}
  const r=q.data,cp=r?.checkpoint;if(r?.success!==true||r.run_id!==a.id||cp?.seq!==payload.p_seq||cp.epoch!==payload.p_epoch||cp.seconds!==payload.p_seconds||cp.kills!==payload.p_kills||cp.bosses!==payload.p_bosses||cp.level!==payload.p_level||cp.run_credits!==payload.p_run_credits||cp.extra_cores!==payload.p_extra_cores)throw Error('Checkpoint response mismatch');
