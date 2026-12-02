@@ -1603,7 +1603,7 @@ function bgmTick(){
 
 function loadSample(name){
   if(samples.has(name)||sampleRequests.has(name))return;
-  const request=fetch(audioBase+name+'.wav?v='+AUDIO_ASSET_VERSION)
+  const request=fetch(audioBase+name+'.wav?v='+AUDIO_ASSET_VERSION+'-sfx2')
     .then(response=>{if(!response.ok)throw Error('Audio asset unavailable');return response.arrayBuffer()})
     .then(data=>audio.decodeAudioData(data))
     .then(buffer=>{samples.set(name,buffer);sampleRequests.delete(name)})

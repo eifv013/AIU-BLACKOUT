@@ -44,30 +44,30 @@ Music is streamed as mono MP3 at 32 kHz. Stage cues use distinct excerpts of sha
 | `click.wav` | `click_002.ogg` | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) | CC0 1.0 |
 | `xp.wav` | `handleSmallLeather2.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
 | `confirm.wav` | `metalLatch.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
-| `upgrade.wav` | `doorClose_3.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
+| `upgrade.wav` | `822397__sinny__small-metal-clasp-open-close-switching.mp3` | [_sinny_](https://freesound.org/people/_sinny_/sounds/822397/) | CC0 1.0 |
 | `error.wav` | `bookClose.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
-| `hurt.wav` | `impactSoft_heavy_001.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
-| `hurt2.wav` | `impactPunch_heavy_002.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
-| `blade.wav` | `knifeSlice.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
-| `blade2.wav` | `knifeSlice2.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
-| `equip.wav` | `beltHandle2.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
-| `shot.wav` | `metalClick.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
-| `shot2.wav` | `impactMetal_medium_003.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
+| `hurt.wav` | `517744__danlucaz__punch.wav` | [danlucaz](https://freesound.org/people/danlucaz/sounds/517744/) | CC0 1.0 |
+| `hurt2.wav` | `517744__danlucaz__punch.wav` | [danlucaz](https://freesound.org/people/danlucaz/sounds/517744/) | CC0 1.0 |
+| `blade.wav` | `547040__cogfirestudios__hit-swing-sword-small-2.wav` | [CogFireStudios](https://freesound.org/people/CogFireStudios/sounds/547040/) | CC0 1.0 |
+| `blade2.wav` | `547040__cogfirestudios__hit-swing-sword-small-2.wav` | [CogFireStudios](https://freesound.org/people/CogFireStudios/sounds/547040/) | CC0 1.0 |
+| `equip.wav` | `822397__sinny__small-metal-clasp-open-close-switching.mp3` | [_sinny_](https://freesound.org/people/_sinny_/sounds/822397/) | CC0 1.0 |
+| `shot.wav` | `731942__dledesound__9mm-pistol-gunshots.wav` | [DledeSOUND](https://freesound.org/people/DledeSOUND/sounds/731942/) | CC0 1.0 |
+| `shot2.wav` | `731942__dledesound__9mm-pistol-gunshots.wav` | [DledeSOUND](https://freesound.org/people/DledeSOUND/sounds/731942/) | CC0 1.0 |
 | `bolt.wav` | `impactTin_medium_003.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
 | `ice.wav` | `impactPlate_light_002.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
 | `shield.wav` | `impactMetal_light_002.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
 | `scan.wav` | `clothBelt2.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
-| `blast.wav` | `impactPlate_heavy_002.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
-| `blast2.wav` | `impactPlate_heavy_003.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
+| `blast.wav` | `674906__craigsmith__s18-04-single-explosion-medium-with-reverb.wav` | [craigsmith](https://freesound.org/people/craigsmith/sounds/674906/) | CC0 1.0 |
+| `blast2.wav` | `674906__craigsmith__s18-04-single-explosion-medium-with-reverb.wav` | [craigsmith](https://freesound.org/people/craigsmith/sounds/674906/) | CC0 1.0 |
 | `gravity.wav` | `impactSoft_heavy_004.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
-| `level.wav` | `bookPlace2.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
-| `reward.wav` | `handleCoins2.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
-| `purchase.wav` | `handleCoins.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
-| `artifact.wav` | `metalPot3.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
+| `level.wav` | `372756__sgossner__cello-section-tight-pizzicato-e2-pizzt_e1_v2_rr2 (1).wav` | [sgossner](https://freesound.org/people/sgossner/sounds/372756/) | CC0 1.0 |
+| `reward.wav` | `372756__sgossner__cello-section-tight-pizzicato-e2-pizzt_e1_v2_rr2 (1).wav` | [sgossner](https://freesound.org/people/sgossner/sounds/372756/) | CC0 1.0 |
+| `purchase.wav` | `372756__sgossner__cello-section-tight-pizzicato-e2-pizzt_e1_v2_rr2 (1).wav` | [sgossner](https://freesound.org/people/sgossner/sounds/372756/) | CC0 1.0 |
+| `artifact.wav` | `372756__sgossner__cello-section-tight-pizzicato-e2-pizzt_e1_v2_rr2 (1).wav` | [sgossner](https://freesound.org/people/sgossner/sounds/372756/) | CC0 1.0 |
 | `evolution.wav` | `doorOpen_2.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
 | `fusion.wav` | `doorClose_2.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
 | `awakening.wav` | `doorOpen_1.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
 | `rail.wav` | `impactMetal_heavy_001.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
-| `flame.wav` | `thrusterFire_004.ogg` | [Kenney](https://kenney.nl/assets/sci-fi-sounds) | CC0 1.0 |
+| `flame.wav` | `244926__hnhnh__fire-whoosh.wav` | [hnhnh](https://freesound.org/people/hnhnh/sounds/244926/) | CC0 1.0 |
 | `echo.wav` | `creak2.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
 | `crush.wav` | `impactWood_heavy_003.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
