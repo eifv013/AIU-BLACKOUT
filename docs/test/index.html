@@ -1739,8 +1739,48 @@ function primeCombatAudio(){
   if(audio)for(const kind of COMBAT_SOUNDS)AUDIO_FILES[kind].forEach(loadSample);
 }
 
+// Original, short synthesized interface cues; no external asset loading required.
+const UI_CUES={
+  click:[[0,520,310,.045,.18]], xp:[[0,880,1120,.045,.08]],
+  level:[[0,440,440,.10,.20],[.075,660,660,.12,.20],[.15,880,1100,.18,.18]],
+  equip:[[0,260,180,.07,.24],[.055,740,480,.09,.16]],
+  upgrade:[[0,330,440,.10,.19],[.08,550,740,.14,.18]],
+  confirm:[[0,520,660,.08,.18],[.07,780,780,.10,.16]],
+  purchase:[[0,390,520,.10,.19],[.08,650,880,.16,.18]],
+  error:[[0,230,155,.14,.20]],
+  reward:[[0,440,550,.12,.18],[.09,660,880,.16,.18],[.18,990,1100,.20,.13]],
+  artifact:[[0,165,220,.25,.20],[.10,440,660,.28,.16]],
+  evolution:[[0,330,440,.18,.18],[.12,660,880,.25,.20]],
+  fusion:[[0,196,294,.20,.19],[.08,392,588,.24,.17],[.20,784,880,.20,.14]],
+  awakening:[[0,147,220,.30,.20],[.12,440,660,.30,.18],[.24,880,1175,.28,.15]]
+};
+function playUICue(kind,strength){
+  const cue=UI_CUES[kind], t=audio.currentTime;
+  if(!cue||voices.size>=8)return;
+  const interval=kind==='xp'?.28:kind==='click'?.065:.15;
+  if(t-(lastSound.get(kind)??-Infinity)<interval)return;
+  lastSound.set(kind,t);
+  // One buffer per cue keeps voice accounting and background cancellation consistent.
+  const rate=audio.sampleRate, duration=Math.max(...cue.map(n=>n[0]+n[3]))+.015;
+  const buffer=audio.createBuffer(1,Math.ceil(rate*duration),rate), data=buffer.getChannelData(0);
+  for(const [offset,f0,f1,len,amp] of cue){
+    let phase=0;
+    for(let i=0;i<Math.floor(len*rate);i++){
+      const p=i/(len*rate), f=f0+(f1-f0)*p;
+      phase+=2*Math.PI*f/rate;
+      const env=Math.min(1,i/(rate*.008))*Math.pow(1-p,2);
+      data[Math.floor(offset*rate)+i]+=(Math.sin(phase)+.12*Math.sin(phase*2))*env*amp;
+    }
+  }
+  const source=audio.createBufferSource(), gain=audio.createGain();
+  source.buffer=buffer;gain.gain.value=Math.min(1,Math.max(0,strength));
+  source.connect(gain).connect(sfxBus);voices.add(source);
+  source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect()};
+  source.start();
+}
 function sound(kind,strength=1){
   if(visual.sound===false||!volumeValue(visual.sfxVolume)||audio?.state!=='running'||document.hidden)return;
+  if(UI_CUES[kind]){playUICue(kind,strength);return;}
   const files=AUDIO_FILES[kind];
   if(!files)return;
   const t=audio.currentTime, combat=COMBAT_SOUNDS.has(kind);
