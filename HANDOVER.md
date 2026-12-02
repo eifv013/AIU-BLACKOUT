@@ -153,7 +153,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ### 음원 및 라이선스
 - docs/test/audio/: MP3 28개 (menu, combat, boss, raid, chapter-1~4, stage-01~20), WAV 30개. 전체 파일별 출처는 루트 AUDIO_LICENSES.md에 기록. 문서 기준 2026-12-02 CC0 1.0 확인.
 - BGM: SRG774 Dark Sci-Fi Audio Pack, Ragnar Random Orchestral and World Music Pack, Juhani Junkala Epic Boss Battle. 스테이지별 파일은 공유 테마의 서로 다른 편집 구간이며 20곡 모두 독립 원곡은 아님.
-- 선택 메인 BGM: EvolvingVibes - Midnight Shadows (Dark Noir Hip Hop), Pixabay Content License. SELECTED_MENU_TRACK=https://raw.githubusercontent.com/eifv013/AIU/b8e376f6ed02f4967b6af69e60a663a457151ec8/assets/bgm/title.mp3 . 내장 menu.mp3는 CC0 오프라인 대체. APK 빌드 시 고정 버전 다운로드 및 SHA-256 전후 검증 (라이선스 문서 기록).
+- 선택 메인 BGM: EvolvingVibes - Midnight Shadows (Dark Noir Hip Hop), Pixabay Content License. SELECTED_MENU_TRACK=https://raw.githubusercontent.com/eifv013/AIU/b8e376f6ed02f4967b6af69e60a663a457151ec8/assets/bgm/title.mp3 . 기존 CC0 menu.mp3는 과거 대체 음원이며 현재 미사용. APK 빌드 시 고정 버전 다운로드 및 SHA-256 전후 검증 (라이선스 문서 기록).
 - Freesound 7종: _sinny_ 822397 장착/개발, danlucaz 517744 피격, CogFireStudios 547040 검격, DledeSOUND 731942 사격, craigsmith 674906 폭발, sgossner 372756 성장/보상/구매/유물, hnhnh 244926 화염. 나머지 Kenney Interface/RPG/Impact Sounds. 메뉴 click.wav는 click_002.ogg.
 - MP3 모노 32kHz, WAV 모노 PCM 22.05kHz, FFmpeg 편집/페이드/고역 완화 (라이선스 문서 기준).
 
@@ -174,3 +174,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 최신 메인 BGM 결정
 - Midnight Shadows 단일 메인 BGM. 다른 메뉴 음악으로 자동 대체 금지. 웹은 고정 원곡 URL 재시도, Android는 동일 내장 음원 유지. 웹 완전 오프라인 재생은 보장되지 않음. 기존 CC0 menu.mp3는 미사용 파일로 남아 있음. 챕터/전투 BGM 유지. JS 구문 3/3 확인, 실기기 미검증.
+
+## 최신 감사 및 실행 로드맵
+- APK가 우선 검증 대상. Midnight Shadows를 res/raw/aiu_title.mp3에 내장하고 인터넷 없이 동일 곡 재생. 다른 메인 음악 대체 금지. 웹 연결 제약은 별도. APK 실기기 검증 미완료.
+- 25f517d: 전술 모듈 체험 UI 재화 보유량/비용 아이콘, 슬롯 선택 후 기존 모듈 자동 교체, 개발 후 스크롤 유지, 성장 강조/효과음/진동. 실제 재화 차감 및 서버 전투 효과 없음. JS 3/3, 모의 7/7. 누적 추가 모의 84/84 (과거 77 포함). 실제 게임 0/132 유지.
+- 감사: 직전 문서의 WORK 음원 대체 설명을 최신 결정으로 정정. 이전 전술 모듈 작업 시도는 실제 소스에 없었으며 이번 커밋으로 반영. 전체 과거 대화 및 113개 테스트 문구는 미확보 상태 유지.
+- 실행 순서: 1 전술 모듈 체험 UX 코드 반영, 실제 검증 대기. 2 특별보급관 상단 접근 및 구매 연출, 일일보급 비활성 확인. 3 HUD 전체 개편 및 성장 조건 시각화. 4 고유무기/본부시설 그래픽, 프로필 테두리. 5 APK 오디오/진동 및 통합 TEST. 6 기존 PHASE 01 정식 서버 모듈부터 PHASE 06까지 진행. 기존 정식 로드맵 수치 임의 변경 금지.
