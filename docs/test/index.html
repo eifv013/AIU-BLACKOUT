@@ -1719,7 +1719,12 @@ function unlockAudio(){
       const limiter=audio.createDynamicsCompressor();
       limiter.threshold.value=-3;limiter.knee.value=0;limiter.ratio.value=20;
       limiter.attack.value=.002;limiter.release.value=.12;
-      sfxBus.connect(limiter);bgmBus.connect(bgmDuck).connect(limiter);limiter.connect(audio.destination);
+      // Leave peak headroom after the master compressor for overlapping effects.
+      const peakGuard=audio.createWaveShaper();
+      const curve=new Float32Array(4097);
+      for(let i=0;i<curve.length;i++){const x=2*i/(curve.length-1)-1;curve[i]=Math.max(-.98,Math.min(.98,x));}
+      peakGuard.curve=curve;peakGuard.oversample='2x';
+      sfxBus.connect(limiter);bgmBus.connect(bgmDuck).connect(limiter);limiter.connect(peakGuard).connect(audio.destination);
       syncVolume();
       for(const [name,files] of Object.entries(AUDIO_FILES))if(!COMBAT_SOUNDS.has(name))files.forEach(loadSample);
       setInterval(bgmTick,150);
