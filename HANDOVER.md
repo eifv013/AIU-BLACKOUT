@@ -485,3 +485,13 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 최신 보급권 패치 ba7a31b는 코드 반영 및 기존 서버 상한 대조 완료, 실제 구매/배포/기기 검증 대기. 자동성장 ea66b4b 및 APK 진동 7f038f8도 실제 검증 대기. 정식 모듈 31A~31D TEST 서버 검증 13/13 및 8/8은 유지, 확장 보류.
 - 기존 6 PHASE 로드맵과 과거 검증 수치 유지. 최신 실제 게임 0/132, 개별 체크리스트 원문 19/132 확보, 나머지 113개 미확보. 서로 다른 검증 회차 합산 금지.
 - 이번 변경은 인수인계 문서만 갱신한다. 전체 과거 대화 원문 미확보 상태를 숨기지 않으며 게임/DB/LIVE 및 검증 수치는 변경하지 않는다.
+
+
+## 2026-12-02 GitHub 직접 패치: 전술 모듈 슬롯 매핑
+- 코드 커밋: 78dbffbda3a90ddf7768c96ada7ff864f8239256.
+- 변경 파일: supabase/31A_TACTICAL_MODULE_OWNERSHIP.sql.
+- aiu_tactical_module_status() 응답에 `equipped_slots` JSON 객체를 추가하여 기존 `equipped` 배열이 누락시키는 슬롯 번호를 보존한다. 예: 첫째 슬롯을 비워 둔 뒤 두 번째에 fire, 세 번째에 magnet을 장착하면 `{"2":"fire","3":"magnet"}` 형태로 응답한다. 기존 `equipped`, `owned`, `levels`, `slots`, `revision`은 유지한다.
+- 상태: GitHub 코드 반영 완료. 설치된 DB에 다시 적용해야 새 필드가 활성화된다. 이번 회차에는 DB 실행, TEST 배포, APK 빌드, LIVE 수정, Work 모드 전환을 하지 않았다.
+- 검증: 응답 문자열 삽입 및 GitHub 커밋 확인. 실제 DB SQL 실행과 동시성, JS 및 실제 게임 테스트는 미실행. 과거 31B 13/13, 31D 8/8, 실제 게임 0/132 기록은 변동 없음.
+- 기존 6 PHASE 로드맵과 추정 진행률은 변경하지 않는다. 다음 작업은 신규 상태의 빈 슬롯 매핑에 대한 검증 SQL 추가, 기존 클라이언트 계정 연동 가능 여부 검토다. 기존 장착 로직 및 자동성장, 오디오, HUD 중복 개발 금지.
+- 결과 이미지: 없음. 서버 응답 스키마 변경이라 실제 게임 화면 캡처 대상이 아니며 실기기 화면 검증도 하지 않았다. 코드 참조: https://github.com/eifv013/AIU-BLACKOUT/blob/main/supabase/31A_TACTICAL_MODULE_OWNERSHIP.sql
