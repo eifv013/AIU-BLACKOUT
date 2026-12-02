@@ -41,7 +41,7 @@ Music is streamed as mono MP3 at 32 kHz. Stage cues use distinct excerpts of sha
 
 | Shipped file | Original | Kenney source | License |
 | --- | --- | --- | --- |
-| `click.wav` | `bookFlip3.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
+| `click.wav` | `click_002.ogg` | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) | CC0 1.0 |
 | `xp.wav` | `handleSmallLeather2.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
 | `confirm.wav` | `metalLatch.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
 | `upgrade.wav` | `doorClose_3.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
