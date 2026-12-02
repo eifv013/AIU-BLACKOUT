@@ -523,3 +523,13 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - GitHub 원본 blob SHA 4d0525b7c3ab5853fe6267f6242ea68fbd94082f 및 ae6b2e57e69b716a3dd31c522b7af04eb3f95ba9와 로컬 실행 파일 git hash-object 일치 확인. 직접 다운로드 DNS 실패는 GitHub 커넥터 원문 복사 및 해시 검증으로 우회.
 - node --test tests/tactical_module_state.test.js 실제 실행: 11/11 통과, 실패/누락 0. 기존 모의 100/100, 정적 142/142, 서버 5130/5130, 실제 게임 0/132와 별도 기록. 기존 6 PHASE 진행률 유지.
 - DB/TEST 배포/APK/LIVE 변경 없음. 다음은 31A/31E TEST DB 검증 이후 읽기 전용 UI 연동 검토. 서버 확장 보류 유지. 화면 변경 없음.
+
+
+## 2026-12-02 실제 TEST DB 대조 및 전술모듈 회귀 검증
+- Supabase 프로젝트 AIU BLACKOUT TEST (biqeyjrcrushhbsndlnr, ACTIVE_HEALTHY, PostgreSQL 17.12)에서 읽기 전용으로 스키마/RPC/함수 정의/마이그레이션 이력 확인. 31A/31C/31E 적용 흔적 확인. 실제 aiu_tactical_module_status()는 `slot_map` 키를 반환하고 있었음. GitHub 31A/31E/클라이언트 어댑터는 `equipped_slots`를 사용하던 계약 불일치 발견.
+- 6abf7bd488c60f0b9d9387013bbaa0bb8dbe995f: tools/tactical_module_state.js가 실제 DB의 `slot_map`을 우선 수용하도록 수정하고 기존 `equipped_slots` 호환 경로 유지. 두 키가 동시에 존재하면서 값이 다르면 거부.
+- 64b7ffe98695c337720c1dcaf60a2eda1d02b62b: tests/tactical_module_state.test.js 13개 케이스로 확장. Node v22.16.0 실제 실행 13/13 통과.
+- 170c26bab4c5f3039ccae2c4bcd4aab8ccc505b8: supabase/31E_TACTICAL_MODULE_SLOT_MAPPING_VALIDATION.sql의 반환 키를 실제 TEST DB 계약 `slot_map`으로 정합.
+- TEST DB에서 기존 31E SQL 실행: 8/8 통과, 스크립트 ROLLBACK. 기존 31B 소유권 검증 실행: 13/13 통과, 스크립트 ROLLBACK. 이는 TEST DB 검증 SQL 실행이며 TEST 게임 배포가 아님. DB 스키마/데이터 변경 및 APK/LIVE 변경 없음. 실제 병렬 세션 동시성 검증은 미실행.
+- 다음: TEST DB에서 동시 장착 요청의 revision/row lock 경합을 별도 병렬 세션으로 검증하고, 클라이언트 UI 연결 전 현재 실제 RPC 키 계약을 고정한다. UI/전투 연동은 동시성 검증 이후.
+- 실제 게임 0/132 및 기존 6 PHASE 진행률은 변경하지 않는다. 이번 결과는 기존 서버/정적/모의 수치와 별도 기록한다. 화면 변경 없음, 캡처 없음.
