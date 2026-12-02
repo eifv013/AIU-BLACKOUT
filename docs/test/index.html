@@ -1555,7 +1555,7 @@ const AUDIO_FILES={
   click:['click'], xp:['xp'], level:['level'], equip:['equip'], upgrade:['upgrade'],
   confirm:['confirm'], purchase:['purchase'], error:['error'], reward:['reward'], artifact:['artifact'],
   evolution:['evolution'], fusion:['fusion'], awakening:['awakening'],
-  shot:['shot','shot2'], hurt:['hurt','hurt2'], blast:['blast','blast2'], blade:['blade','blade2'],
+  shot:['shot','shot2'], hurt:['hurt','hurt2'], blast:['huge-explosion'], blade:['blade','blade2'],
   bolt:['bolt'], ice:['ice'], shield:['shield'], scan:['scan'], gravity:['gravity'],
   rail:['rail'], flame:['flame'], echo:['echo'], crush:['crush']
 };
@@ -1697,7 +1697,7 @@ function bgmTick(){
 
 function loadSample(name){
   if(samples.has(name)||sampleRequests.has(name))return;
-  const request=fetch(audioBase+name+'.wav?v='+AUDIO_ASSET_VERSION+'-sfx2')
+  const request=fetch(audioBase+name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx2'))
     .then(response=>{if(!response.ok)throw Error('Audio asset unavailable');return response.arrayBuffer()})
     .then(data=>audio.decodeAudioData(data))
     .then(buffer=>{samples.set(name,buffer);sampleRequests.delete(name)})
@@ -1738,7 +1738,7 @@ function sound(kind,strength=1){
   if(!files)return;
   const t=audio.currentTime, combat=COMBAT_SOUNDS.has(kind);
   const impact=kind==='hurt'||kind==='blast'||kind==='crush';
-  const delay={shot:.09,hurt:.26,blast:.21,xp:.28,click:.055}[kind]??.15;
+  const delay={shot:.09,hurt:.26,blast:1.85,xp:.28,click:.055}[kind]??.15;
   if(t-(lastSound.get(kind)??-Infinity)<delay)return;
   files.forEach(loadSample);
   const available=files.filter(name=>samples.has(name));

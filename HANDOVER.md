@@ -541,3 +541,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-03 BGM 장면 전환 수정
 - 3df552c4fd32b6fe7fc0e07edb625e90e3a91895: docs/test/index.html audioScene 변경. 작전 준비 및 챕터 선택은 메인 BGM 유지, 실제 전투는 stageIndex 기준 5개 섹터 단위 챕터 BGM 사용. 보스/습격 전용 BGM 우선순위 유지. GitHub 원문 재조회 일치. 실제 재생 검증 미실행.
 - 사용자 제공 huge-explosion FLAC(44.1kHz stereo, 약 7.60초) 신규 폭발음 적용 요청은 별도 자산 업로드 필요. 이번 커밋에는 음원 미포함. TEST 배포/APK/DB/LIVE 변경 없음. 기존 로드맵 및 검증 누계 유지.
+
+## 2026-12-03 사용자 제공 폭발음 실제 반영
+- 원본: 591998__samsterbirdies__huge-explosion.flac (7.603초, 44.1kHz stereo). 사용자 제공 원본에서 전투용으로 처음 1.8초 추출, 16kHz mono MP3 16kbps 변환, 마지막 0.45초 페이드아웃. 변환본 3,744 bytes, Git blob a0fc7c4ca1cd483ac831373f3f0bd2123418c088. 원본에서 변환한 파일과 GitHub 바이너리 해시 일치 확인.
+- `docs/test/audio/huge-explosion.mp3` 신규 등록, `docs/test/index.html`의 blast 매핑을 해당 파일로 교체하고 MP3 로더 경로 추가. blast 재생 간격 1.85초로 제한하여 동일 폭발음 과중첩 방지. 나머지 효과음 및 챕터/메인/보스/습격 BGM 유지.
+- 원본 전체 길이와 고음질을 보존한 버전이 아니라 짧고 저용량인 전투용 변환본. 원본 저작권/라이선스는 정식 출시 전 확인 필요. 실제 브라우저/실기기 청감 및 전체 JS 검증 미실행. TEST 배포/APK 빌드/DB/LIVE 변경 없음. 기존 6 PHASE 및 검증 누계 유지. 다음: 실제 음원 재생 및 믹싱 검증.
