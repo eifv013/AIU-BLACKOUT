@@ -495,3 +495,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 검증: 응답 문자열 삽입 및 GitHub 커밋 확인. 실제 DB SQL 실행과 동시성, JS 및 실제 게임 테스트는 미실행. 과거 31B 13/13, 31D 8/8, 실제 게임 0/132 기록은 변동 없음.
 - 기존 6 PHASE 로드맵과 추정 진행률은 변경하지 않는다. 다음 작업은 신규 상태의 빈 슬롯 매핑에 대한 검증 SQL 추가, 기존 클라이언트 계정 연동 가능 여부 검토다. 기존 장착 로직 및 자동성장, 오디오, HUD 중복 개발 금지.
 - 결과 이미지: 없음. 서버 응답 스키마 변경이라 실제 게임 화면 캡처 대상이 아니며 실기기 화면 검증도 하지 않았다. 코드 참조: https://github.com/eifv013/AIU-BLACKOUT/blob/main/supabase/31A_TACTICAL_MODULE_OWNERSHIP.sql
+
+## PHASE 01 / 31E_TACTICAL_MODULE_SLOT_MAPPING_VALIDATION
+- 51ada8e1421325ecc8ef3602fe6a94cd6f726521: supabase/31E_TACTICAL_MODULE_SLOT_MAPPING_VALIDATION.sql 추가. 초기 슬롯, 교체, 기존 배열 호환, 재조회, 해제, 전체 빈 슬롯, no-op, 빈 슬롯 재장착 8개 검증 조건. ROLLBACK으로 종료.
+- GitHub 재조회 원문 일치, 검증 조건 8개 및 ROLLBACK 확인. 실제 SQL 실행 미실시. 기존 검증 누계 및 6 PHASE 진행률 유지. TEST 배포/APK/LIVE/DB 변경 없음.
+- 다음: TEST DB에 갱신된 31A 적용 후 31E 검증 및 클라이언트 연동 검토. 서버 확장 보류 정책 유지. 화면 변경 없음, 실제 캡처 없음.
