@@ -1,0 +1,30 @@
+begin;
+do $t$
+declare u uuid:=gen_random_uuid(); s jsonb; blocked boolean;
+begin
+ insert into auth.users(id,aud,role,email) values(u,'authenticated','authenticated','equip-test-'||u||'@invalid.test');
+ insert into public.player_saves(user_id,save_data,game_version) values(u,'{"profile":{"credits":1000},"progression":{"owned":["nightfall"]}}','3.4.3.1');
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ execute 'set local role authenticated';
+ s:=public.aiu_tactical_module_status();
+ s:=public.aiu_tactical_module_equip('fire',1,0);
+ if s->>'revision' is distinct from '0' then raise exception 'no-op'; end if;
+ s:=public.aiu_tactical_module_equip('fire',2,0);
+ if s->>'revision' is distinct from '1' or s->'equipped' is distinct from '["fire","magnet"]'::jsonb then raise exception 'replacement'; end if;
+ blocked:=false;
+ begin perform public.aiu_tactical_module_equip('health',1,0); exception when raise_exception then if sqlerrm='Module revision conflict' then blocked:=true; else raise; end if; end;
+ if not blocked then raise exception 'stale revision'; end if;
+ blocked:=false;
+ begin perform public.aiu_tactical_module_equip('crit',1,1); exception when raise_exception then if sqlerrm='Module not owned' then blocked:=true; else raise; end if; end;
+ if not blocked then raise exception 'unowned'; end if;
+ blocked:=false;
+ begin perform public.aiu_tactical_module_equip('health',4,1); exception when raise_exception then if sqlerrm='Invalid module slot' then blocked:=true; else raise; end if; end;
+ if not blocked then raise exception 'slot limit'; end if;
+ s:=public.aiu_tactical_module_equip(null,2,1);
+ if s->>'revision' is distinct from '2' or s->'equipped' is distinct from '["magnet"]'::jsonb then raise exception 'unequip'; end if;
+ execute 'reset role';
+ if has_function_privilege('anon','public.aiu_tactical_module_equip(text,integer,bigint)','execute') then raise exception 'anon'; end if;
+ if (select equipped_slot from public.aiu_tactical_module_inventory where user_id=u and module_id='magnet') is distinct from 3 then raise exception 'slot preservation'; end if;
+end $t$;
+select 8 as total,8 as passed;
+rollback;
