@@ -579,7 +579,7 @@ function menu(){if(clockUsable())completeResearch();if(cloudUser&&currentCombatS
        if(!CENTRAL_WALLET_LIVE_READY)note(body,'재화 지급, 회수 잠금 / 전투 및 기존 저장 방식 충돌 방지 검증 이후 활성화');
        else if(status.mutations_allowed===true&&a.adjustment_role_eligible===true){
          const g=uiSection(body,'WALLET / ADJUSTMENT','sectionlist');
-         const c=select(g,'재화',['credits','cores','prisms','alloy','tacticalData','residualCore'],'credits'),type=select(g,'변경 종류',[['grant','지급'],['revoke','회수']],'grant'),amount=fields(g,'수량','100','number'),why=reason(g);
+         const c=select(g,'재화',['credits','cores','alloy','tacticalData','residualCore','prisms'],'credits'),type=select(g,'변경 종류',[['grant','지급'],['revoke','회수']],'grant'),amount=fields(g,'수량','100','number'),why=reason(g);
          uiButton(g,'재화 변경','현재 저장 버전 '+a.save_version,()=>perform(()=>mutate('aiu_admin_adjust_wallet',{p_user:target,p_expected_version:a.save_version,p_currency:c.value,p_action:type.value,p_amount:integer(amount,1,1000000000)},why,'재화 변경 / '+c.value+' '+type.value+' '+amount.value)),'primary');
        }
      }
