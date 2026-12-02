@@ -130,3 +130,44 @@
 기본 실행 및 계정 6개: 게임 정상 접속 및 로딩; 로그인 상태 유지; 기존 계정 데이터 정상 유지; 크레딧 및 프리즘과 에테르 보유량 유지; 모바일 전체화면 정상 작동; 뒤로가기 및 게임 종료 정상 작동.
 자동 성장 프리셋 13개: 균형 프리셋 자동 선택; 공격 프리셋 자동 선택; 생존 프리셋 자동 선택; 융합 프리셋 자동 선택; 프리셋 선택 시 자동 성장 활성화; 레벨업 시 수동 조작 없이 진행; 프리셋별 스킬 선택 차이 확인; 프리셋별 특성 선택 차이 확인; 전투 중 자동 성장 ON/OFF; 전투 중 프리셋 변경; 일시정지 화면 자동 성장 기록 표시; 전투 화면 AUTO 상태 표시; 자동 성장 중 게임 멈춤 현상 없음.
 나머지 113개 개별 원문은 검색 결과에 없으므로 확보 후 추가. 정상/오류/제외/미검증 구분 유지.
+
+## WORK 오디오 및 시작 화면 개발 이력 (GitHub 직접 확인)
+WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LICENSES.md, docs/test/index.html, tests/audio_haptic.test.js 기준.
+| 커밋 | 작업 |
+|---|---|
+| 1603769 | HQ 압축 및 오디오/진동 설정 |
+| 005ba88 | 네이티브 진동, 파괴 오브젝트 공격, 오디오 게인 2배 |
+| e81d9c3 | XP 20% 감소, 치명타 빨간 숫자, 무기 시전음 및 모바일 BGM/오디오 잠금 개선 |
+| 9587ad2 | AUDIO & HAPTIC 2.0 TEST 적용 |
+| ccffe2d | 챕터/스테이지 음악 및 전투 SFX 갱신 |
+| 3f65064 | 챕터 탭 변경 시 브리핑 음악 전환 |
+| 48fd81a | 아케이드 음원 대신 시네마틱 음악 및 부드러운 폴리 |
+| 6cd2d11 | 공식 시작 화면 및 로딩 진행률 |
+| a5327c5 | 기존 메뉴 클릭음 복구 |
+| 0eb12cb | 선정 Freesound 음원 7종 적용 |
+| 28a2b22 | 웹/Android 기기 로컬 타이틀 음악 선택 |
+| fabf878 | 로컬 음악 복원 후 설정 갱신 |
+| 91998b6 | 웹/Android 선정 타이틀 자동 재생 |
+| fadacb5 | Android TEST APK 타이틀 내장 및 자동 시작 |
+
+### 음원 및 라이선스
+- docs/test/audio/: MP3 28개 (menu, combat, boss, raid, chapter-1~4, stage-01~20), WAV 30개. 전체 파일별 출처는 루트 AUDIO_LICENSES.md에 기록. 문서 기준 2026-12-02 CC0 1.0 확인.
+- BGM: SRG774 Dark Sci-Fi Audio Pack, Ragnar Random Orchestral and World Music Pack, Juhani Junkala Epic Boss Battle. 스테이지별 파일은 공유 테마의 서로 다른 편집 구간이며 20곡 모두 독립 원곡은 아님.
+- 선택 메인 BGM: EvolvingVibes - Midnight Shadows (Dark Noir Hip Hop), Pixabay Content License. SELECTED_MENU_TRACK=https://raw.githubusercontent.com/eifv013/AIU/b8e376f6ed02f4967b6af69e60a663a457151ec8/assets/bgm/title.mp3 . 내장 menu.mp3는 CC0 오프라인 대체. APK 빌드 시 고정 버전 다운로드 및 SHA-256 전후 검증 (라이선스 문서 기록).
+- Freesound 7종: _sinny_ 822397 장착/개발, danlucaz 517744 피격, CogFireStudios 547040 검격, DledeSOUND 731942 사격, craigsmith 674906 폭발, sgossner 372756 성장/보상/구매/유물, hnhnh 244926 화염. 나머지 Kenney Interface/RPG/Impact Sounds. 메뉴 click.wav는 click_002.ogg.
+- MP3 모노 32kHz, WAV 모노 PCM 22.05kHz, FFmpeg 편집/페이드/고역 완화 (라이선스 문서 기준).
+
+### 오디오 엔진 및 진동
+- AUDIO_ASSET_VERSION cinematic-1. AUDIO_FILES 26개 이벤트, 30개 WAV, SKILL_AUDIO 스킬별 매핑. 별도 SFX/BGM 버스 및 음악 덕킹. 볼륨 0~100, 10단위, 기본 50. 현재 syncVolume SFX /12.5, BGM /18.75. 실제 체감 음량 2배 여부는 기기 확인 필요.
+- audioScene: 메뉴, 준비 화면 챕터, 전투 스테이지, 습격, 보스. 보스 우선. 일시정지/레벨업/특성/해금/상자/유물/현장보급 오버레이 중 전투 음악 유지.
+- 샘플 캐시, 사격/피격/폭발/검격 변형, 재생 간격 제한, 일반 전투 2/충격 3/전체 4 보이스 제한으로 성장/UI 음성 여유. 전투 음악 덕킹 충격 .55, 일반 .76, 복귀 1. XP 효과음 낮은 강도.
+- Android AIUHaptics 브리지 우선, 실패 시 navigator.vibrate. 메뉴 간격 65ms, 전투 300ms, 메뉴는 전투 진동 이후 260ms 제한. 설정 OFF 및 백그라운드 억제.
+- tests/audio_haptic.test.js: 5개 테스트 정의 (음원/라이선스 일치, 장면 우선순위, 챕터/스테이지 큐, 볼륨/변형/덕킹/보이스, 진동 폴백). 이번 감사에서 테스트 파일 확인만 했고 실행하지 않음.
+- WORK 오디오 패치 코드 반영 확인. 실제 음질/타격감/반복 피로/음량/웹 자동재생/Android 진동 및 시작 음악 연결은 재검증 필요. 전체 오디오 재작업으로 되돌리지 말고 기존 작업 위에서 개선.
+- 공식 로딩 화면 및 타이틀 적용 커밋 보존. 실제 모바일 시작/로딩/업데이트 검증 필요.
+
+## 인수인계 누락 감사
+- 저장소 루트 AUDIO_LICENSES.md, tests/audio_haptic.test.js, tests/rollout_activate.test.js, tests/v2_transaction.test.js, tests/update_gate_e2e.py, tools/build_test_site.py, supabase/20F-5E-4, supabase/20F-5F, supabase/20G 존재 확인. 서버 변경 시 해당 원본과 기존 SQL 검증 확인.
+- 추가 확인한 e81d9c3의 XP 20% 감소, 치명타 빨간 표시, 무기 시전음 및 005ba88의 파괴 오브젝트 공격은 기존 문서에서 빠져 있어 위에 보완.
+- 미확보: WORK 전체 대화 원문, 132개 중 113개 테스트 문구, 전체 과거 대화 원문, 최신 실제 배포/기기 결과. 추정으로 채우지 않는다.
+- 다음 작업은 기존 전술모듈 UX 개선. 이번 감사는 게임 코드 변경 없음.
