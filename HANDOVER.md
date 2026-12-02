@@ -558,3 +558,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-03 APK 시작 즉시 메인 BGM
 - 078a6c505b2e6b29237653ea4025ed13c6150ed0: .github/android-test/TestTitleAudio.java 생성자에서 저장된 볼륨을 읽은 직후 foreground=true 및 syncPlayback() 호출. 기존 onResume 재생 경로보다 앞선 Activity 초기화 시점에 내장 R.raw.aiu_title 재생을 요청한다. 터치/로그인/웹 로딩 의존 없음. onResume 중복 시작 방지, onPause 정지, onDestroy 해제, 저장된 음소거 유지. 기존 챕터/전투 전환 및 음원 유지.
 - GitHub 커밋 원문 일치 확인. Java 컴파일/APK 빌드/실기기 시작음 검증 미실행. Android 시스템 스플래시가 표시되는 프로세스 초기 구간까지 재생을 보장하지 않음. TEST 배포 명령/DB/LIVE 변경 없음. 기존 로드맵 및 검증 누계 유지.
+
+## 2026-12-03 사용자 지시 변경: 매 패치 TEST 배포 필수
+- 이전 TEST 배포 금지 지시는 폐기한다. 모든 게임 패치 후 TEST 웹 배포 및 실제 배포 revision 확인, 테스트 링크 보고를 기본 절차로 한다. 배포 실패/대기는 명시한다. APK 빌드 및 LIVE 배포는 별도 승인 필요. Work 전환 금지 유지.
