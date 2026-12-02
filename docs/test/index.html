@@ -1456,6 +1456,7 @@ const COMBAT_SOUNDS=new Set(['hurt','xp',...Object.values(SKILL_AUDIO)]);
 const MUSIC_CUES=['menu','boss','raid','combat',
   ...Array.from({length:Math.ceil(STAGES.length/5)},(_,i)=>'chapter-'+(i+1)),
   ...STAGES.map((_,i)=>'stage-'+String(i+1).padStart(2,'0'))];
+const AUDIO_ASSET_VERSION='cinematic-1';
 const audioBase=location.hostname==='localhost'&&location.pathname!=='/game.html'
   ?'https://eifv013.github.io/AIU-BLACKOUT/test/audio/':'audio/';
 const samples=new Map(), sampleRequests=new Map(), lastSound=new Map(), lastVariant=new Map(), voices=new Set();
@@ -1533,7 +1534,7 @@ function bgmTick(){
   const player=new Audio();
   player.crossOrigin='anonymous';
   player.loop=true;
-  player.src=audioBase+scene+'.mp3';
+  player.src=audioBase+scene+'.mp3?v='+AUDIO_ASSET_VERSION;
   const node=audio.createMediaElementSource(player), gain=audio.createGain();
   gain.gain.value=0;
   node.connect(gain).connect(bgmBus);
@@ -1565,7 +1566,7 @@ function bgmTick(){
 
 function loadSample(name){
   if(samples.has(name)||sampleRequests.has(name))return;
-  const request=fetch(audioBase+name+'.wav')
+  const request=fetch(audioBase+name+'.wav?v='+AUDIO_ASSET_VERSION)
     .then(response=>{if(!response.ok)throw Error('Audio asset unavailable');return response.arrayBuffer()})
     .then(data=>audio.decodeAudioData(data))
     .then(buffer=>{samples.set(name,buffer);sampleRequests.delete(name)})
