@@ -78,7 +78,7 @@ final class GamePatch {
                 if(!sha.equals(failed)){
                     if(!new File(new File(root,sha),"index.html").isFile()){
                         install(metadata,(bytes,total)->activity.runOnUiThread(()->updateStartup(
-                            bytes==total?"다운로드 완료 · 파일 확인 중":"업데이트 다운로드 중",
+                            bytes==total?"다운로드 완료 / 파일 확인 중":"업데이트 다운로드 중",
                             (int)(100L*bytes/total),(bytes/1024)+" / "+(total/1024)+" KB")));
                     }
                     chosen=sha;
