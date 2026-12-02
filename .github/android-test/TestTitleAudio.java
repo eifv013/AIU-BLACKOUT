@@ -20,6 +20,9 @@ public final class TestTitleAudio implements DefaultLifecycleObserver {
         this.activity = activity;
         preferences = activity.getSharedPreferences("aiu_test_title_audio", Context.MODE_PRIVATE);
         volume = preferences.getFloat("volume", 0.0933f);
+        // Start the bundled title track during Activity initialization, before WebView input.
+        foreground = true;
+        syncPlayback();
     }
 
     @JavascriptInterface
