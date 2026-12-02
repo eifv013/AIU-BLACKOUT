@@ -19,7 +19,7 @@ public final class TestTitleAudio implements DefaultLifecycleObserver {
     TestTitleAudio(Activity activity) {
         this.activity = activity;
         preferences = activity.getSharedPreferences("aiu_test_title_audio", Context.MODE_PRIVATE);
-        volume = preferences.getFloat("volume", 0.0933f);
+        volume = preferences.getFloat("volume_v2", preferences.getFloat("volume", 0.0933f) * 2f);
         // Start the bundled title track during Activity initialization, before WebView input.
         foreground = true;
         syncPlayback();
@@ -28,13 +28,13 @@ public final class TestTitleAudio implements DefaultLifecycleObserver {
     @JavascriptInterface
     public void update(boolean playing, double gain) {
         if (!Double.isFinite(gain)) return;
-        final float next = (float) Math.max(0, Math.min(0.187, gain));
+        final float next = (float) Math.max(0, Math.min(0.374, gain));
         activity.runOnUiThread(() -> {
             if (activity.isDestroyed()) return;
             requested = playing;
             if (volume != next) {
                 volume = next;
-                preferences.edit().putFloat("volume", next).apply();
+                preferences.edit().putFloat("volume_v2", next).apply();
             }
             syncPlayback();
         });
