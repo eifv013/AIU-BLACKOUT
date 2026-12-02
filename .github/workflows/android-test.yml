@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'docs/test/**'
+      - '.github/android-test/**'
       - '.github/workflows/android-test.yml'
 permissions:
   contents: read
@@ -44,6 +45,8 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           mkdir -p www
+          cp ../.github/android-test/GamePatch.java native/GamePatch.java
+          cp ../.github/android-test/launcher.html native/launcher.html
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -52,9 +55,10 @@ jobs:
           for p in Path('native').glob('*.java'):
               s=p.read_text().replace('package com.aiustudio.blackout;', 'package com.aiustudio.blackout.test;')
               if p.name=='GamePatch.java':
-                  s=s.replace('/contents/docs/index.html?ref=main','/contents/docs/test/index.html?ref=main')
+                  s=s.replace('/contents/docs?ref=main','/contents/docs/test?ref=main')
+                  assert '/contents/docs/test?ref=main' in s
                   s=s.replace('if(!source.contains("AIU: BLACKOUT SURVIVORS")','if(!source.contains("biqeyjrcrushhbsndlnr.supabase.co")||source.contains("wgupfihtptdnlnpzzbpz")||!source.contains("aiu-test:")||!source.contains("AIU: BLACKOUT SURVIVORS")')
-                  assert s.count('source.contains("aiu-test:")')==2
+                  assert s.count('source.contains("aiu-test:")')==1
               p.write_text(s)
           game=Path('../docs/test/index.html').read_text()
           assert 'biqeyjrcrushhbsndlnr.supabase.co' in game and 'wgupfihtptdnlnpzzbpz' not in game and 'aiu-test:' in game
