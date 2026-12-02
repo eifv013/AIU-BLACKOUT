@@ -1664,7 +1664,7 @@ function bgmTick(){
   node.connect(gain).connect(bgmBus);
   const track={scene,player,node,gain,level:custom ? .035 : 1};
   incomingMusic=track;
-  if(custom)track.deadline=setTimeout(()=>{
+  track.deadline=setTimeout(()=>{
     if(incomingMusic!==track)return;
     incomingMusic=null;
     musicRetryAt=performance.now()+3000;
