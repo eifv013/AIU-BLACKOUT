@@ -1604,15 +1604,11 @@ function syncVolume(){
 }
 
 function audioScene(){
-  if(mode==='setup'){
-    const chapter='chapter-'+(chapterIndex+1);
-    return MUSIC_CUES.includes(chapter)?chapter:'menu';
-  }
   if(!p||!COMBAT_AUDIO_MODES.has(mode))return 'menu';
   if(boss?.hp>0)return 'boss';
   if(p.wave?.active)return 'raid';
-  const stage='stage-'+String(stageIndex+1).padStart(2,'0');
-  return MUSIC_CUES.includes(stage)?stage:'combat';
+  const chapter='chapter-'+(Math.floor(stageIndex/5)+1);
+  return MUSIC_CUES.includes(chapter)?chapter:'combat';
 }
 
 function releaseMusic(track){
