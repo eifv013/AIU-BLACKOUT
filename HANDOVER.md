@@ -587,3 +587,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 HUD/UI/UX 효과음 교체
 - c543ed3: 13종 UI 효과음(click, xp, level, equip, upgrade, confirm, purchase, error, reward, artifact, evolution, fusion, awakening)을 외부 샘플 대신 자체 합성 전술 신호음으로 교체. 기존 SFX 게인/음소거/보이스 정리 및 전투 무기음/BGM 유지. 음원 스타일은 짧은 저자극 신호음으로 선택. 실제 청감, 프레임 성능, 구문 실행 및 TEST 웹 배포 미검증. LIVE 미변경.
+
+## 2026-12-03 HUD/UI 시각 개편 1차
+- f7d2940: TEST CSS 전술 계기판 스타일, 상단 HUD 간격/시간/HP/XP/스킬 카드/일시정지, 메뉴 배경/카드/버튼/선택/진행바 변경. 기존 DOM ID, 하단 HUD 제거, 기능/재화/음원 유지. 청회색/보라/황동 스타일 자체 선택. 신규 이미지 파일 생성 없음, UX 구조 전면 개편 및 실제 화면 캡처/기기 검증 미완료. LIVE 미변경.
