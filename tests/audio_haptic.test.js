@@ -11,7 +11,8 @@ const mixer = html.slice(html.indexOf('const AUDIO_FILES='), html.indexOf('funct
 function setup() {
   const calls = [];
   const listeners = {};
-  const amp = () => ({ value: 0, setTargetAtTime(value) { this.value = value; } });
+  const duckTargets = [];
+  const amp = () => ({ value: 0, cancelScheduledValues() {}, setTargetAtTime(value) { this.value = value; } });
   const node = () => ({ connect(dest) { return dest; }, disconnect() {} });
   const context = vm.createContext({
     location: { hostname: 'example.com', pathname: '/test/' },
@@ -19,22 +20,23 @@ function setup() {
     window: {}, navigator: { vibrate(pattern) { calls.push(pattern); return true; } },
     performance: { now: () => context.now }, now: 1000, calls,
     visual: { sound: true, vibration: true, sfxVolume: 100, bgmVolume: 50 },
-    mode: 'menu', p: null, boss: null, amp, node
+    mode: 'menu', p: null, boss: null, stageIndex: 0, STAGES: Array(20).fill({}), amp, node, duckTargets
   });
   vm.runInContext(mixer, context);
   const run = code => vm.runInContext(code, context);
   run(`audio={state:'running', currentTime:1,
     createGain:()=>({...node(),gain:amp()}),
     createBufferSource:()=>({...node(),start(){calls.push(this.buffer)},stop(){this.onended()}})};
-    sfxBus=audio.createGain();bgmBus=audio.createGain();`);
-  return { run, context, calls };
+    sfxBus=audio.createGain();bgmBus=audio.createGain();
+    bgmDuck={gain:{cancelScheduledValues(){},setTargetAtTime(value){duckTargets.push(value)}}};`);
+  return { run, context, calls, duckTargets };
 }
 
 test('all samples and scene tracks ship with an individual CC0 record', () => {
   assert.doesNotMatch(html, /createOscillator/);
   const { run } = setup();
   const files = [...run('Object.values(AUDIO_FILES).flat().map(x=>x+".wav")'),
-    'menu.mp3', 'combat.mp3', 'boss.mp3', 'raid.mp3'].sort();
+    ...run('MUSIC_CUES.map(x=>x+".mp3")')].sort();
   const assets = path.join(root, 'docs/test/audio');
   assert.deepEqual(fs.readdirSync(assets).sort(), files);
   const licenses = fs.readFileSync(path.join(root, 'AUDIO_LICENSES.md'), 'utf8');
@@ -47,24 +49,35 @@ test('all samples and scene tracks ship with an individual CC0 record', () => {
 test('combat scene survives overlays and boss outranks raid', () => {
   const { run } = setup();
   assert.equal(run('audioScene()'), 'menu');
-  assert.equal(run("mode='play';p={wave:{}};audioScene()"), 'combat');
+  assert.equal(run("mode='play';p={wave:{}};audioScene()"), 'stage-01');
   assert.equal(run("p.wave.active={};mode='level';audioScene()"), 'raid');
   assert.equal(run("boss={hp:1};mode='pause';audioScene()"), 'boss');
   assert.equal(run("boss.hp=0;audioScene()"), 'raid');
   assert.equal(run("mode='end';audioScene()"), 'menu');
 });
 
+test('the four chapter briefings and all twenty stages select unique music', () => {
+  const { run } = setup();
+  const stages = run("p={};mode='play';STAGES.map((_,i)=>(stageIndex=i,audioScene()))");
+  const chapters = run("mode='setup';[0,5,10,15].map(i=>(stageIndex=i,audioScene()))");
+  assert.equal(new Set([...stages,...chapters]).size, 24);
+  assert.equal(chapters[0], 'chapter-1');
+  assert.equal(chapters[3], 'chapter-4');
+  assert.equal(stages[19], 'stage-20');
+});
+
 test('independent volume, variants, debounce, and reserved progression voice', () => {
-  const { run, calls } = setup();
+  const { run, calls, duckTargets } = setup();
   assert.equal(run('syncVolume(); sfxBus.gain.value'), 8);
-  assert.equal(run('bgmBus.gain.value'), 4);
+  assert.equal(run('bgmBus.gain.value'), 50/18.75);
   run(`for(const file of Object.values(AUDIO_FILES).flat())samples.set(file,file);
     sound('shot');sound('shot');audio.currentTime+=.2;sound('shot');
-    sound('blade');sound('bolt');sound('level');sound('upgrade');`);
-  assert.deepEqual(calls, ['shot', 'shot2', 'blade', 'level']);
+    sound('blade');sound('bolt');sound('hurt');sound('level');sound('upgrade');`);
+  assert.deepEqual(calls, ['shot', 'shot2', 'hurt', 'level']);
+  assert.deepEqual(duckTargets, [.76, 1, .76, 1, .55, 1]);
   run("for(const voice of voices)voice.stop();visual.sound=false;syncVolume();sound('purchase')");
   assert.equal(run('sfxBus.gain.value'), 0);
-  assert.equal(run('bgmBus.gain.value'), 4);
+  assert.equal(run('bgmBus.gain.value'), 50/18.75);
   assert.equal(run('voices.size'), 0);
 });
 

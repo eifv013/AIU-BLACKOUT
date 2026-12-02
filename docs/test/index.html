@@ -1445,17 +1445,21 @@ const AUDIO_FILES={
   confirm:['confirm'], purchase:['purchase'], error:['error'], reward:['reward'], artifact:['artifact'],
   evolution:['evolution'], fusion:['fusion'], awakening:['awakening'],
   shot:['shot','shot2'], hurt:['hurt','hurt2'], blast:['blast','blast2'], blade:['blade','blade2'],
-  bolt:['bolt'], ice:['ice'], shield:['shield'], scan:['scan'], gravity:['gravity']
+  bolt:['bolt'], ice:['ice'], shield:['shield'], scan:['scan'], gravity:['gravity'],
+  rail:['rail'], flame:['flame'], echo:['echo'], crush:['crush']
 };
-const SKILL_AUDIO={rifle:'shot',rail:'bolt',blade:'blade',shatter:'blade',shield:'shield',bulwark:'shield',
-  halo:'shield',sanctum:'shield',scan:'scan',echo:'scan',break:'blast',flame:'blast',fire:'blast',
-  furnace:'blast',quake:'blast',bolt:'bolt',storm:'bolt',ice:'ice',zero:'ice',gravity:'gravity',anchor:'gravity',rift:'gravity'};
+const SKILL_AUDIO={rifle:'shot',rail:'rail',blade:'blade',shatter:'crush',shield:'shield',bulwark:'shield',
+  halo:'shield',sanctum:'shield',scan:'scan',echo:'echo',break:'crush',flame:'flame',fire:'blast',
+  furnace:'flame',quake:'crush',bolt:'bolt',storm:'bolt',ice:'ice',zero:'ice',gravity:'gravity',anchor:'gravity',rift:'gravity'};
 const COMBAT_AUDIO_MODES=new Set(['play','pause','level','trait','unlock','chest','artifact','fieldShop']);
-const COMBAT_SOUNDS=new Set(['shot','hurt','blast','blade','bolt','ice','shield','scan','gravity','xp']);
+const COMBAT_SOUNDS=new Set(['hurt','xp',...Object.values(SKILL_AUDIO)]);
+const MUSIC_CUES=['menu','boss','raid','combat',
+  ...Array.from({length:Math.ceil(STAGES.length/5)},(_,i)=>'chapter-'+(i+1)),
+  ...STAGES.map((_,i)=>'stage-'+String(i+1).padStart(2,'0'))];
 const audioBase=location.hostname==='localhost'&&location.pathname!=='/game.html'
   ?'https://eifv013.github.io/AIU-BLACKOUT/test/audio/':'audio/';
 const samples=new Map(), sampleRequests=new Map(), lastSound=new Map(), lastVariant=new Map(), voices=new Set();
-let audio=null, sfxBus=null, bgmBus=null, music=null, incomingMusic=null, outgoingMusic=null;
+let audio=null, sfxBus=null, bgmBus=null, bgmDuck=null, music=null, incomingMusic=null, outgoingMusic=null;
 let musicRetryAt=0, lastDeviceVibration=-Infinity, lastMenuVibration=-Infinity;
 
 function volumeValue(v){return Number.isFinite(Number(v))?Math.max(0,Math.min(100,Math.round(Number(v)/10)*10)):50}
@@ -1481,16 +1485,21 @@ function cancelVibration(){
 function syncVolume(){
   if(!audio)return;
   const t=audio.currentTime;
-  // The previous TEST buses reached 4×. Source peaks and voice limits leave room for 8×.
+  // Keep weapons forward even between the short impact-triggered music fades.
   sfxBus.gain.setTargetAtTime(visual.sound===false?0:volumeValue(visual.sfxVolume)/12.5,t,.025);
-  bgmBus.gain.setTargetAtTime(volumeValue(visual.bgmVolume)/12.5,t,.045);
+  bgmBus.gain.setTargetAtTime(volumeValue(visual.bgmVolume)/18.75,t,.045);
 }
 
 function audioScene(){
+  if(mode==='setup'){
+    const chapter='chapter-'+(Math.floor(stageIndex/5)+1);
+    return MUSIC_CUES.includes(chapter)?chapter:'menu';
+  }
   if(!p||!COMBAT_AUDIO_MODES.has(mode))return 'menu';
   if(boss?.hp>0)return 'boss';
   if(p.wave?.active)return 'raid';
-  return 'combat';
+  const stage='stage-'+String(stageIndex+1).padStart(2,'0');
+  return MUSIC_CUES.includes(stage)?stage:'combat';
 }
 
 function releaseMusic(track){
@@ -1570,12 +1579,12 @@ function unlockAudio(){
       const Context=window.AudioContext||window.webkitAudioContext;
       if(!Context)return;
       audio=new Context();
-      sfxBus=audio.createGain();bgmBus=audio.createGain();
+      sfxBus=audio.createGain();bgmBus=audio.createGain();bgmDuck=audio.createGain();
       sfxBus.gain.value=bgmBus.gain.value=0;
       const limiter=audio.createDynamicsCompressor();
       limiter.threshold.value=-3;limiter.knee.value=0;limiter.ratio.value=20;
       limiter.attack.value=.002;limiter.release.value=.12;
-      sfxBus.connect(limiter);bgmBus.connect(limiter);limiter.connect(audio.destination);
+      sfxBus.connect(limiter);bgmBus.connect(bgmDuck).connect(limiter);limiter.connect(audio.destination);
       syncVolume();
       for(const [name,files] of Object.entries(AUDIO_FILES))if(!COMBAT_SOUNDS.has(name))files.forEach(loadSample);
       setInterval(bgmTick,150);
@@ -1595,25 +1604,31 @@ function sound(kind,strength=1){
   const files=AUDIO_FILES[kind];
   if(!files)return;
   const t=audio.currentTime, combat=COMBAT_SOUNDS.has(kind);
-  const delay={shot:.105,hurt:.32,blast:.21,xp:.24,click:.055}[kind]??.15;
+  const impact=kind==='hurt'||kind==='blast'||kind==='crush';
+  const delay={shot:.09,hurt:.26,blast:.21,xp:.28,click:.055}[kind]??.15;
   if(t-(lastSound.get(kind)??-Infinity)<delay)return;
   files.forEach(loadSample);
   const available=files.filter(name=>samples.has(name));
   const name=available.find(file=>file!==lastVariant.get(kind))??available[0];
   if(!name)return;
-  // Reserve one of four voices for progression, menus, and purchases.
-  if(voices.size>=(combat?3:4))return;
+  // Ordinary skills yield one slot to impacts and another to UI/progression.
+  if(voices.size>=(combat?(impact?3:2):4))return;
   const source=audio.createBufferSource(), gain=audio.createGain();
   source.buffer=samples.get(name);
-  gain.gain.value=Math.min(1,strength)*(kind==='xp'?.38:kind==='click'?.54:1);
+  gain.gain.value=Math.min(1,strength)*(kind==='xp'?.28:kind==='click'?.54:1);
   source.connect(gain).connect(sfxBus);
   source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect()};
   lastSound.set(kind,t);lastVariant.set(kind,name);voices.add(source);
   source.start();
+  if(combat&&kind!=='xp'){
+    bgmDuck.gain.cancelScheduledValues(t);
+    bgmDuck.gain.setTargetAtTime(impact?.55:.76,t,.012);
+    bgmDuck.gain.setTargetAtTime(1,t+(impact?.16:.085),.13);
+  }
 }
 
 function skillSound(id,evolved=false,fused=false,awakened=false){
-  sound(SKILL_AUDIO[id]||'shot',awakened?1:fused?.9:evolved?.8:.68);
+  sound(SKILL_AUDIO[id]||'shot',awakened?1:fused?.98:evolved?.94:.88);
 }
 
 function unlockSound(kind){
