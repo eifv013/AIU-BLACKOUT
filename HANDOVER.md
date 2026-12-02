@@ -518,3 +518,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 7cea28e7b608fb2b6890455a59e0c07f58cc6476: tests/tactical_module_state.test.js 추가. 빈 슬롯, 최대 슬롯, 누락 매핑, 중복, 미보유, 잘못된 키, 기존 배열 불일치, 소유권/레벨, revision/슬롯 수, 입력 불변성 포함 11개 테스트 정의.
 - GitHub 원문 일치 확인. Node 실행 미실시, 실제 통과 수 미확정. 실행 명령: node --test tests/tactical_module_state.test.js. 기존 검증 누계 및 6 PHASE 진행률 유지. UI/DB/TEST 배포/APK/LIVE 변경 없음. 화면 캡처 없음.
 - 다음: Node 테스트 실행 및 31A/31E DB 검증 후 읽기 전용 계정 UI 연결 검토. 기존 서버 확장 보류 정책 유지.
+
+## PHASE 01 슬롯 어댑터 실제 실행 검증
+- GitHub 원본 blob SHA 4d0525b7c3ab5853fe6267f6242ea68fbd94082f 및 ae6b2e57e69b716a3dd31c522b7af04eb3f95ba9와 로컬 실행 파일 git hash-object 일치 확인. 직접 다운로드 DNS 실패는 GitHub 커넥터 원문 복사 및 해시 검증으로 우회.
+- node --test tests/tactical_module_state.test.js 실제 실행: 11/11 통과, 실패/누락 0. 기존 모의 100/100, 정적 142/142, 서버 5130/5130, 실제 게임 0/132와 별도 기록. 기존 6 PHASE 진행률 유지.
+- DB/TEST 배포/APK/LIVE 변경 없음. 다음은 31A/31E TEST DB 검증 이후 읽기 전용 UI 연동 검토. 서버 확장 보류 유지. 화면 변경 없음.
