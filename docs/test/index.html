@@ -1752,7 +1752,8 @@ function sound(kind,strength=1){
   const name=available.find(file=>file!==lastVariant.get(kind))??available[0];
   if(!name)return;
   // Ordinary skills yield one slot to impacts and another to UI/progression.
-  if(voices.size>=(combat?(impact?3:2):4))return;
+  // Reserve capacity for progression and impacts while allowing layered skill audio.
+  if(voices.size>=(combat?(impact?7:5):8))return;
   const source=audio.createBufferSource(), gain=audio.createGain();
   source.buffer=samples.get(name);
   gain.gain.value=Math.min(1,strength)*(kind==='xp'?.28:kind==='click'?.54:1);
