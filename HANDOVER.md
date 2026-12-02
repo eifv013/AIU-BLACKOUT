@@ -513,3 +513,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 911a26f73658c3167573b951b342c6420329d916: tools/tactical_module_state.js 신규 추가. 31A 응답의 슬롯 번호를 null 포함 고정 길이 배열로 변환하고 소유권, 레벨, revision, 중복 및 기존 equipped 배열 일치 여부를 검사한다. 누락된 슬롯 매핑은 추정하지 않고 거부한다.
 - GitHub 원문 재조회 일치 확인. JS 실행 테스트 및 DB 적용 미실행. 실제 게임에 연결하지 않은 독립 모듈이며 기존 로컬/서버 전투, 계정 저장, UI, TEST/LIVE 배포 및 APK 변경 없음. 기존 6 PHASE 진행률 및 검증 누계 유지. 화면 변경 및 캡처 없음.
 - 다음: 어댑터 단위 테스트 추가, 31A/31E DB 검증 이후 계정 읽기 전용 UI 연결 검토. 서버 확장 보류 정책 유지.
+
+## PHASE 01 슬롯 응답 어댑터 단위 테스트
+- 7cea28e7b608fb2b6890455a59e0c07f58cc6476: tests/tactical_module_state.test.js 추가. 빈 슬롯, 최대 슬롯, 누락 매핑, 중복, 미보유, 잘못된 키, 기존 배열 불일치, 소유권/레벨, revision/슬롯 수, 입력 불변성 포함 11개 테스트 정의.
+- GitHub 원문 일치 확인. Node 실행 미실시, 실제 통과 수 미확정. 실행 명령: node --test tests/tactical_module_state.test.js. 기존 검증 누계 및 6 PHASE 진행률 유지. UI/DB/TEST 배포/APK/LIVE 변경 없음. 화면 캡처 없음.
+- 다음: Node 테스트 실행 및 31A/31E DB 검증 후 읽기 전용 계정 UI 연결 검토. 기존 서버 확장 보류 정책 유지.
