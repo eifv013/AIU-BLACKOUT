@@ -75,3 +75,5 @@ Music is streamed as mono MP3 at 32 kHz. Stage cues use distinct excerpts of sha
 ## TEST menu music
 
 The TEST menu plays [Midnight Shadows (Dark Noir Hip Hop) by EvolvingVibes](https://pixabay.com/music/alternative-hip-hop-midnight-shadows-dark-noir-hip-hop-615386/) under the [Pixabay Content License](https://pixabay.com/service/license-summary/). Playback references the version already hosted by the AIU project. The bundled `menu.mp3` remains the CC0 fallback for offline playback.
+
+The Android TEST APK integrates the selected track as its launch and menu soundtrack. The APK build downloads the pinned version and verifies its SHA-256 before and after packaging.

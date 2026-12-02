@@ -46,6 +46,7 @@ jobs:
           npm install --no-audit --no-fund
           mkdir -p www
           cp ../.github/android-test/GamePatch.java native/GamePatch.java
+          cp ../.github/android-test/TestTitleAudio.java native/TestTitleAudio.java
           cp ../.github/android-test/launcher.html native/launcher.html
           python3 - <<'PY'
           import json
@@ -72,6 +73,10 @@ jobs:
       - name: Install native Android activity
         working-directory: mobile
         run: |
+          RAW=android/app/src/main/res/raw
+          mkdir -p "$RAW"
+          curl --fail --silent --show-error --location --retry 3 'https://raw.githubusercontent.com/eifv013/AIU/b8e376f6ed02f4967b6af69e60a663a457151ec8/assets/bgm/title.mp3' --output "$RAW/aiu_title.mp3"
+          echo "4a9f06effcd7f4a2484b3f216bfacc1363d9b24b181c0660e5340e5a078f34d7  $RAW/aiu_title.mp3" | sha256sum -c -
           cp native/*.java android/app/src/main/java/com/aiustudio/blackout/test/
           python3 - <<'PY'
           from pathlib import Path
@@ -79,7 +84,11 @@ jobs:
           s=p.read_text()
           anchor='        new GamePatch(this, getBridge()).start();'
           assert s.count(anchor)==1
-          s=s.replace(anchor, '''        getBridge().getWebView().addJavascriptInterface(new Object() {
+          s=s.replace(anchor, '''        TestTitleAudio titleAudio = new TestTitleAudio(this);
+                  getLifecycle().addObserver(titleAudio);
+                  getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+                  getBridge().getWebView().addJavascriptInterface(titleAudio, "AIUTitleAudio");
+                  getBridge().getWebView().addJavascriptInterface(new Object() {
                       @android.webkit.JavascriptInterface
                       public boolean vibrate(String json) {
                           try {
@@ -193,6 +202,7 @@ jobs:
         run: |
           mkdir -p dist
           cp mobile/android/app/build/outputs/apk/debug/app-debug.apk dist/AIU-BLACKOUT-TEST.apk
+          unzip -p dist/AIU-BLACKOUT-TEST.apk res/raw/aiu_title.mp3 | sha256sum | cut -d' ' -f1 | grep -Fx '4a9f06effcd7f4a2484b3f216bfacc1363d9b24b181c0660e5340e5a078f34d7'
       - uses: actions/upload-artifact@v4
         with:
           name: AIU-BLACKOUT-TEST
