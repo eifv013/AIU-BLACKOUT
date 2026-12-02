@@ -1,0 +1,54 @@
+-- Run only after 31A is installed in an isolated test database.
+BEGIN;
+DO $test$
+DECLARE
+ a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); c uuid:=gen_random_uuid();
+ s jsonb; t jsonb; original jsonb; blocked boolean; v bigint;
+ seed jsonb:='{"profile":{"credits":1000,"damage":0,"health":0,"speed":0,"clears":0},"progression":{"owned":["nightfall"],"researchJobs":[],"records":[]}}';
+BEGIN
+ IF to_regprocedure('public.aiu_tactical_module_status()') IS NULL THEN RAISE EXCEPTION '31A not installed'; END IF;
+ INSERT INTO auth.users(id,aud,role,email) SELECT x,'authenticated','authenticated','module-test-'||x||'@invalid.test' FROM unnest(ARRAY[a,b,c]) x;
+ INSERT INTO public.player_saves(user_id,save_data,game_version) VALUES(a,seed,'3.4.3.1'),(b,seed,'3.4.3.1');
+ SELECT save_data,save_version INTO original,v FROM public.player_saves WHERE user_id=a;
+ PERFORM set_config('request.jwt.claim.sub',a::text,true);
+ EXECUTE 'SET LOCAL ROLE authenticated';
+ s:=public.aiu_tactical_module_status();
+ t:=public.aiu_tactical_module_status();
+ IF (s->>'slots')::int IS DISTINCT FROM 3 OR (s->>'revision')::int IS DISTINCT FROM 0 THEN RAISE EXCEPTION '01 starter slots/revision'; END IF;
+ IF s->'owned' IS DISTINCT FROM '["fire","health","magnet"]'::jsonb OR s->'equipped' IS DISTINCT FROM '["fire","health","magnet"]'::jsonb THEN RAISE EXCEPTION '02 starter ownership/equipment'; END IF;
+ IF s->'levels' IS DISTINCT FROM '{"fire":1,"health":1,"magnet":1}'::jsonb THEN RAISE EXCEPTION '03 starter levels'; END IF;
+ IF s IS DISTINCT FROM t THEN RAISE EXCEPTION '04 repeat initialization'; END IF;
+ blocked:=false;
+ BEGIN UPDATE public.aiu_tactical_module_inventory SET level=10 WHERE user_id=a; EXCEPTION WHEN insufficient_privilege THEN blocked:=true; END;
+ IF NOT blocked THEN RAISE EXCEPTION '05 direct update not blocked'; END IF;
+ blocked:=false;
+ BEGIN INSERT INTO public.aiu_tactical_module_inventory(user_id,module_id) VALUES(a,'crit'); EXCEPTION WHEN insufficient_privilege THEN blocked:=true; END;
+ IF NOT blocked THEN RAISE EXCEPTION '06 direct insert not blocked'; END IF;
+ blocked:=false;
+ BEGIN PERFORM count(*) FROM public.aiu_tactical_module_inventory WHERE user_id=b; EXCEPTION WHEN insufficient_privilege THEN blocked:=true; END;
+ IF NOT blocked THEN RAISE EXCEPTION '07 direct read not blocked'; END IF;
+ EXECUTE 'RESET ROLE';
+ UPDATE public.aiu_tactical_module_inventory SET level=2 WHERE user_id=a AND module_id='fire';
+ PERFORM set_config('request.jwt.claim.sub',b::text,true);
+ EXECUTE 'SET LOCAL ROLE authenticated';
+ t:=public.aiu_tactical_module_status();
+ IF t IS DISTINCT FROM s THEN RAISE EXCEPTION '08 account isolation'; END IF;
+ EXECUTE 'RESET ROLE';
+ PERFORM set_config('request.jwt.claim.sub',a::text,true);
+ EXECUTE 'SET LOCAL ROLE authenticated';
+ t:=public.aiu_tactical_module_status();
+ IF t#>>'{levels,fire}' IS DISTINCT FROM '2' THEN RAISE EXCEPTION '09 persisted state'; END IF;
+ EXECUTE 'RESET ROLE';
+ PERFORM set_config('request.jwt.claim.sub',c::text,true);
+ EXECUTE 'SET LOCAL ROLE authenticated';
+ blocked:=false;
+ BEGIN PERFORM public.aiu_tactical_module_status(); EXCEPTION WHEN raise_exception THEN IF SQLERRM='Player save required' THEN blocked:=true; ELSE RAISE; END IF; END;
+ IF NOT blocked THEN RAISE EXCEPTION '10 missing save not blocked'; END IF;
+ EXECUTE 'RESET ROLE';
+ IF has_function_privilege('anon','public.aiu_tactical_module_status()','EXECUTE') THEN RAISE EXCEPTION '11 anonymous grant'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.player_saves WHERE user_id=a AND save_data=original AND save_version=v) THEN RAISE EXCEPTION '12 save mutated'; END IF;
+ DELETE FROM auth.users WHERE id=b;
+ IF EXISTS(SELECT 1 FROM public.aiu_tactical_module_accounts WHERE user_id=b) OR EXISTS(SELECT 1 FROM public.aiu_tactical_module_inventory WHERE user_id=b) THEN RAISE EXCEPTION '13 account deletion cascade'; END IF;
+END $test$;
+SELECT 13 AS total,13 AS passed,'single-session only; concurrency pending' AS scope;
+ROLLBACK;
