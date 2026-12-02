@@ -61,6 +61,7 @@ jobs:
           assert all(x in game for x in ['AIU: BLACKOUT SURVIVORS','window.aiuNativeBack','bootCloud();requestAnimationFrame(frame);'])
           Path('www/game.html').write_text(game)
           PY
+          cp -R ../docs/test/audio www/audio
           cp native/launcher.html www/index.html
           npx cap add android
           npx cap sync android
@@ -76,21 +77,30 @@ jobs:
           assert s.count(anchor)==1
           s=s.replace(anchor, '''        getBridge().getWebView().addJavascriptInterface(new Object() {
                       @android.webkit.JavascriptInterface
-                      public void vibrate(String json) {
+                      public boolean vibrate(String json) {
                           try {
                               org.json.JSONArray a = new org.json.JSONArray(json);
-                              if (a.length() < 1 || a.length() > 9) return;
+                              if (a.length() < 1 || a.length() > 9) return false;
                               long[] timings = new long[a.length()+1];
                               for (int i=0;i<a.length();i++) timings[i+1]=Math.max(0,Math.min(250,a.getInt(i)));
-                              android.os.Vibrator v;
-                              if (android.os.Build.VERSION.SDK_INT >= 31) {
-                                  android.os.VibratorManager manager = (android.os.VibratorManager)getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE);
-                                  v = manager == null ? null : manager.getDefaultVibrator();
-                              } else v = (android.os.Vibrator)getSystemService(android.content.Context.VIBRATOR_SERVICE);
-                              if (v == null || !v.hasVibrator()) return;
+                              android.os.Vibrator v = vibrator();
+                              if (v == null || !v.hasVibrator()) return false;
                               if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createWaveform(timings,-1));
                               else v.vibrate(timings,-1);
-                          } catch (Exception ignored) {}
+                              return true;
+                          } catch (Exception ignored) { return false; }
+                      }
+                      @android.webkit.JavascriptInterface
+                      public void cancel() {
+                          android.os.Vibrator v = vibrator();
+                          if (v != null) v.cancel();
+                      }
+                      private android.os.Vibrator vibrator() {
+                          if (android.os.Build.VERSION.SDK_INT >= 31) {
+                              android.os.VibratorManager manager = (android.os.VibratorManager)getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE);
+                              return manager == null ? null : manager.getDefaultVibrator();
+                          }
+                          return (android.os.Vibrator)getSystemService(android.content.Context.VIBRATOR_SERVICE);
                       }
                   }, "AIUHaptics");
           '''+anchor)
