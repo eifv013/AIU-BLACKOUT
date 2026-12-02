@@ -1599,8 +1599,8 @@ function syncVolume(){
   if(!audio)return;
   const t=audio.currentTime;
   // Keep weapons forward even between the short impact-triggered music fades.
-  sfxBus.gain.setTargetAtTime(visual.sound===false?0:volumeValue(visual.sfxVolume)/6.25,t,.025);
-  bgmBus.gain.setTargetAtTime(volumeValue(visual.bgmVolume)/9.375,t,.045);
+  sfxBus.gain.setTargetAtTime(visual.sound===false?0:volumeValue(visual.sfxVolume)/3.125,t,.025);
+  bgmBus.gain.setTargetAtTime(volumeValue(visual.bgmVolume)/4.6875,t,.045);
 }
 
 let settingsAudioMode=null;
@@ -1627,7 +1627,7 @@ let nativeTitleScene='', nativeTitleGain=-1;
 function bgmTick(){
   const scene=audioScene();
   if(window.AIUTitleAudio?.update){
-    const gain=volumeValue(visual.bgmVolume)*.035/9.375;
+    const gain=volumeValue(visual.bgmVolume)*.035/4.6875;
     if(nativeTitleScene!==scene||nativeTitleGain!==gain){
       window.AIUTitleAudio.update(scene==='menu',gain);
       nativeTitleScene=scene;nativeTitleGain=gain;
