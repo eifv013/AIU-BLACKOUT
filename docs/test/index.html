@@ -1412,7 +1412,7 @@ function drawRaid(){const a=p?.wave?.active;if(!a||!Number.isFinite(a.x))return;
 // ===== 30S-H FIELD SUPPLY OFFICER =====
 // 보급관은 플레이어 아래쪽 반원에 등장한다 (위쪽은 HUD에 가려짐).
 // 보급권: 이번 작전에서만 쓰는 재화. 계정 재화(크레딧 등)와 정산 크레딧(runCredits)을 건드리지 않는다.
-// 처치 점수 90점마다 1장(기준 유형 기준), 보스 60점(최종 100점), 대규모 웨이브 전멸 5~8장.
+// 처치 점수 90점마다 1장. 초반 25% 일반 처치 점수 3배(최대 8점), 보스 및 웨이브 보상 유지.
 // 15분 작전 약 3,200처치 기준 약 130장 → 전체 상품(172장)의 70% 정도만 살 수 있게 맞춤.
 const FIELD_CURRENCY={per:90,points:{normal:1,runner:1,shade:1,tank:3,ward:3,elite:8},boss:60,finalBoss:100};
 const FIELD_OFFICER={stay:60,reach:38,fracs:[.22,.74]};
@@ -1434,7 +1434,7 @@ function fieldClear(){const k=fieldKey();if(k)try{localStorage.removeItem(k)}cat
 function fieldBalance(){return p?.field?Math.max(0,p.field.earned-p.field.spent):0}
 function fieldDelta(n){if(!p?.field)return;const now=performance.now();p.field.delta=now<p.field.deltaUntil&&Math.sign(p.field.delta)===Math.sign(n)?p.field.delta+n:n;p.field.deltaUntil=now+2200}// 획득과 사용은 합치지 않고 마지막 변화만 표시
 function fieldGain(n){if(!p?.field||!Number.isSafeInteger(n)||n<=0)return;p.field.earned+=n;fieldDelta(n)}
-function fieldKillPoints(e){if(!p?.field||e.wave)return;const pts=e.type==='boss'?(e.final?FIELD_CURRENCY.finalBoss:FIELD_CURRENCY.boss):FIELD_CURRENCY.points[e.xpClass||e.type]||1;p.field.points+=pts;const n=Math.floor(p.field.points/FIELD_CURRENCY.per);if(n>0){p.field.points-=n*FIELD_CURRENCY.per;fieldGain(n)}}
+function fieldKillPoints(e){if(!p?.field||e.wave)return;const pts=e.type==='boss'?(e.final?FIELD_CURRENCY.finalBoss:FIELD_CURRENCY.boss):Math.min(8,(FIELD_CURRENCY.points[e.xpClass||e.type]||1)*(time<missionDuration()*.25?3:1));p.field.points+=pts;const n=Math.floor(p.field.points/FIELD_CURRENCY.per);if(n>0){p.field.points-=n*FIELD_CURRENCY.per;fieldGain(n)}}
 // 보스 ±20초와 웨이브 구간을 피해 가장 가까운 시점으로 옮긴다 (지우지 않음)
 function fieldOfficerTimes(){const d=missionDuration(),marks=bossSchedule(),waves=massiveWaveTimes(),ok=t=>marks.every(m=>Math.abs(m-t)>=20)&&waves.every(w=>t<w-5||t>w+MASSIVE_WAVE.timeout);if(operationMode==='endless'){const c=[];for(let k=0;k<=Math.floor(time/300);k++)c.push(75+300*k);return c.filter(ok)}const c=operationMode==='rush'?[120]:FIELD_OFFICER.fracs.map(f=>Math.floor(d*f)),out=[];for(const x of c){const t=nearestSlot(x,25,d-30,ok);if(t!==null&&!out.includes(t))out.push(t)}return out}
 function fieldCanBuy(balance,bought,offers=FIELD_OFFERS){return offers.some(o=>!bought[o.id]&&balance>=o.price)}
