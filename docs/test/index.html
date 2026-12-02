@@ -1106,20 +1106,36 @@ function growthCanBanish(u){return (u[2]==='skill'&&!p.weapons[u[3]]&&!p.fusions
 function fusionPresetMaterial(id){return Object.entries(FUSIONS).some(([key,f])=>!p.fusions[key]&&!p.locked[f.a]&&!p.locked[f.b]&&((f.a===id&&p.weapons[f.b])||(f.b===id&&p.weapons[f.a])))}
 function growthWeight(u){let w=1;if(u[2]==='trait'||u[2]==='skill'&&(p.weapons[u[3]]||p.fusions[u[3]]))w=4;else if(u[2]==='passive'&&p.passives[u[3]])w=3;else if(u[2]==='skill'||u[2]==='passive')w=1.5;if(visual.autoLevel!==true)return w;const profile=p.buildProfile||buildProfile(),id=u[3];if(u[2]==='passive'&&((profile==='attack'&&['power','crit','critd','range','pierce','cool'].includes(id))||(profile==='survival'&&['hp','armor','regen','speed'].includes(id))))w*=2;if(profile==='fusion'&&u[2]==='skill'&&fusionPresetMaterial(id))w*=2;return w}
 function growthWeightedPick(pool,random=Math.random){if(!pool.length)return null;const total=pool.reduce((n,u)=>n+growthWeight(u),0);let x=random()*total;for(const u of pool){x-=growthWeight(u);if(x<0)return u}return pool[pool.length-1]}
-function growthDraft(exclude=[]){
+const GROWTH_DRAFT_RATES=Object.freeze({active:.55,newActive:.30,protocol:.20});
+function growthGroupedPick(pool,random=Math.random){
+ const groups=new Map();for(const u of pool){const key=growthKey(u);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(u)}
+ const group=growthWeightedPick(Array.from(groups.values(),g=>g[0]),random);if(!group)return null;
+ const variants=groups.get(growthKey(group));return variants[Math.min(variants.length-1,Math.floor(random()*variants.length))];
+}
+function growthDraft(exclude=[],random=Math.random){
  const state=growthState(),allowed=u=>!state.banished.includes(growthKey(u));
- const groups=[...skillChoices(),...fusionChoices()].map(g=>g.filter(allowed)).filter(g=>g.length),passives=passiveChoices().filter(allowed),special=specialChoices();
- if(!groups.length&&!passives.length&&!special.length)return maxBuildRewards();
- const all=[...groups.flat(),...passives,...special],selected=[],used=new Set();
+ const active=[...skillChoices(),...fusionChoices()].flat().filter(allowed),passives=passiveChoices().filter(allowed),special=specialChoices();
+ const protocols=protocolChoices().filter(allowed),tactical=tacticalChoices().filter(allowed),perk=runPerkChoice();
+ const selected=[],used=new Set(),excluded=new Set(exclude);
+ const owned=active.filter(u=>p.weapons[u[3]]||p.fusions[u[3]]),fresh=active.filter(u=>!p.weapons[u[3]]&&!p.fusions[u[3]]);
+ const eligible=list=>list.filter(u=>!used.has(growthKey(u)));
+ const available=list=>{const a=eligible(list),b=a.filter(u=>!excluded.has(growthKey(u)));return b.length?b:a};
  function take(u){if(!u||used.has(growthKey(u))||selected.length>=3)return;used.add(growthKey(u));selected.push(u)}
- function available(list){const a=list.filter(u=>!used.has(growthKey(u))),fresh=a.filter(u=>!exclude.includes(growthKey(u)));return fresh.length?fresh:a}
- const preferred=special.slice();if(preferred.length)take(growthWeightedPick(available(preferred)));
- const owned=groups.flat().filter(u=>p.weapons[u[3]]||p.fusions[u[3]]);if(owned.length)take(growthWeightedPick(available(owned)));
- const protocols=protocolChoices(),tactical=tacticalChoices();const perk=runPerkChoice();if(perk&&p.level%5===0&&selected.length<3&&visual.autoLevel!==true)take(perk);if(selected.length<3&&protocols.length&&([10,20,30].includes(p.level)||Math.random()<.25))take(growthWeightedPick(available(protocols)));
- if(selected.length<3&&passives.length)take(growthWeightedPick(available(passives)));
- while(selected.length<3){const pool=available(all);if(!pool.length)break;take(growthWeightedPick(pool))}
- if(selected.length<3&&tactical.length)take(growthWeightedPick(available(tactical)));
- return selected.length?selected:maxBuildRewards()
+ function pick(list){return growthGroupedPick(available(list),random)}
+ if(special.length)take(pick(special));
+ if(perk&&p.level%5===0&&visual.autoLevel!==true)take(perk);
+ if(selected.length<3&&protocols.length&&([10,20,30].includes(p.level)||random()<GROWTH_DRAFT_RATES.protocol))take(pick(protocols));
+ while(selected.length<3){
+  let a=available(active),b=available(passives),all=[...a,...b];
+  const unseen=all.filter(u=>!excluded.has(growthKey(u)));if(unseen.length){a=a.filter(u=>!excluded.has(growthKey(u)));b=b.filter(u=>!excluded.has(growthKey(u)))}
+  if(!a.length&&!b.length)break;
+  if(a.length&&(!b.length||random()<GROWTH_DRAFT_RATES.active)){
+   const o=a.filter(u=>owned.includes(u)),n=a.filter(u=>fresh.includes(u));
+   take(growthGroupedPick(n.length&&(!o.length||random()<GROWTH_DRAFT_RATES.newActive)?n:o,random));
+  }else take(growthGroupedPick(b,random));
+ }
+ for(const pool of [special,protocols,tactical])while(selected.length<3&&available(pool).length)take(pick(pool));
+ return selected.length?selected:maxBuildRewards();
 }
 function growthSpend(kind,u){const g=growthState();if(mode!=='level'||!Object.prototype.hasOwnProperty.call(GROWTH_BASE_LIMITS,kind)||!Number.isInteger(g[kind])||g[kind]<=0)return false;if(kind==='banish'){if(!u||!growthCanBanish(u)||g.banished.includes(growthKey(u)))return false;g.banished.push(growthKey(u))}g[kind]--;return true}
 function renderGrowthQuota(root){const box=document.createElement('div');box.className='uicard';box.style.cssText='padding:6px;display:grid;gap:4px';for(const [name,levels,used] of [['융합',[20,40,60],Object.keys(p.fusions).length],['각성',[30,50,70],Object.values(p.awakened).filter(Boolean).length]]){const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:48px repeat(3,minmax(0,1fr));gap:4px;align-items:center';const label=document.createElement('b');label.textContent=name;row.append(label);levels.forEach((lv,i)=>{const cell=document.createElement('small');const status=i<used?'사용':p.level>=lv?'가능':'잠김';cell.textContent='Lv.'+lv+' '+status;cell.style.cssText='text-align:center;padding:4px 0;border:1px solid #394150;border-radius:4px;color:'+(status==='가능'?'#8bd6a9':status==='사용'?'#d5b47e':'#8993a5');row.append(cell)});box.append(row)}if(visual.autoLevel!==true){const nav=document.createElement('div');nav.className='choicegrid three';const lockedRoutes=Object.entries(FUSIONS).filter(([id,f])=>!TRIPLE_FUSIONS[id]&&!p.fusions[id]&&(p.weapons[f.a]||p.weapons[f.b])).map(([id,f])=>({id,f,a:buildMaterial(f.a),b:buildMaterial(f.b)})).filter(q=>!q.a.locked&&!q.b.locked&&(!q.a.obtainable||!q.b.obtainable));const recruitHint=x=>x.obtainable?'':x.name+' / '+AGENTS.filter(a=>a.weapon===x.id&&!owned(a)).map(a=>a.name).join(' / ')+' 영입 필요';const routes=buildRoutes(),material=x=>x.name+' '+(p.evolved[x.id]?'진화 완료':x.lv?'Lv.'+x.lv+'/8':'미보유');const trees=[['◇ 진화','basic',Object.entries(p.weapons).filter(([id])=>!p.evolved[id]).map(([id,lv])=>[weaponName(id)+' → '+evolutionBranchName(id,p.traitsChosen[id]),'Lv.'+lv+'/8 / '+(lv>=8?'조건 충족':'강화 필요')])],['◆ 융합','fusion',[...routes.map(q=>[q.f.name,material(q.a)+' + '+material(q.b)+' / '+(q.ready?(canFuse()?'조건 충족':'권한 필요'):'재료 필요')]),...lockedRoutes.map(q=>['🔒 '+q.f.name,[recruitHint(q.a),recruitHint(q.b)].filter(Boolean).join(' + ')]),...Object.entries(TRIPLE_FUSIONS).filter(([id,t])=>!p.fusions[id]&&p.fusions[t.parent]&&!p.locked[t.third]).map(([id,t])=>[(buildMaterial(t.third).obtainable?'':'🔒 ')+t.name,FUSIONS[t.parent].name+' Lv.'+p.fusions[t.parent]+'/8 + '+material(buildMaterial(t.third))+' / '+(!buildMaterial(t.third).obtainable?recruitHint(buildMaterial(t.third)):tripleReady(t)?'조건 충족':'조건 확인 / 작전 Lv.30')])]],['Ω 각성','fusion',Object.entries(p.fusions).filter(([id])=>!p.awakened[id]&&!fusionParentRoutes(id).length).map(([id,lv])=>[FUSIONS[id].name+' → '+(AWAKENINGS[id]||FUSIONS[id].awake||'Ω 각성'),'Lv.'+lv+'/8 / '+(lv>=8?(canAwaken()?'조건 충족':'권한 필요'):'강화 필요')])]];for(const [label,tab,rows] of trees){const section=document.createElement('details');section.className='uicard codexEntry';const heading=document.createElement('summary');heading.textContent=label+' '+rows.length+'종';section.append(heading);for(const [name,desc] of rows){const line=document.createElement('div');line.style.cssText='padding:5px 0;border-bottom:1px solid #394150';const title=document.createElement('b'),detail=document.createElement('small');title.textContent=name;detail.textContent=desc;line.append(title,detail);section.append(line)}if(!rows.length){const empty=document.createElement('small');empty.textContent='현재 진행 가능한 경로 없음';section.append(empty)}uiButton(section,'전체 도감','',()=>showCodex('level',tab));nav.append(section)}nav.style.gridTemplateColumns='1fr';box.append(nav)}root.append(box)}
