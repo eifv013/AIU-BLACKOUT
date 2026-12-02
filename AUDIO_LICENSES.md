@@ -71,3 +71,7 @@ Music is streamed as mono MP3 at 32 kHz. Stage cues use distinct excerpts of sha
 | `flame.wav` | `244926__hnhnh__fire-whoosh.wav` | [hnhnh](https://freesound.org/people/hnhnh/sounds/244926/) | CC0 1.0 |
 | `echo.wav` | `creak2.ogg` | [Kenney](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
 | `crush.wav` | `impactWood_heavy_003.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
+
+## TEST menu music
+
+The TEST menu plays [Midnight Shadows (Dark Noir Hip Hop) by EvolvingVibes](https://pixabay.com/music/alternative-hip-hop-midnight-shadows-dark-noir-hip-hop-615386/) under the [Pixabay Content License](https://pixabay.com/service/license-summary/). Playback references the version already hosted by the AIU project. The bundled `menu.mp3` remains the CC0 fallback for offline playback.
