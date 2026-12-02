@@ -1492,7 +1492,7 @@ function syncVolume(){
 
 function audioScene(){
   if(mode==='setup'){
-    const chapter='chapter-'+(Math.floor(stageIndex/5)+1);
+    const chapter='chapter-'+(chapterIndex+1);
     return MUSIC_CUES.includes(chapter)?chapter:'menu';
   }
   if(!p||!COMBAT_AUDIO_MODES.has(mode))return 'menu';

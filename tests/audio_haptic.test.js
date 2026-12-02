@@ -20,7 +20,7 @@ function setup() {
     window: {}, navigator: { vibrate(pattern) { calls.push(pattern); return true; } },
     performance: { now: () => context.now }, now: 1000, calls,
     visual: { sound: true, vibration: true, sfxVolume: 100, bgmVolume: 50 },
-    mode: 'menu', p: null, boss: null, stageIndex: 0, STAGES: Array(20).fill({}), amp, node, duckTargets
+    mode: 'menu', p: null, boss: null, stageIndex: 0, chapterIndex: 0, STAGES: Array(20).fill({}), amp, node, duckTargets
   });
   vm.runInContext(mixer, context);
   const run = code => vm.runInContext(code, context);
@@ -59,7 +59,7 @@ test('combat scene survives overlays and boss outranks raid', () => {
 test('the four chapter briefings and all twenty stages select unique music', () => {
   const { run } = setup();
   const stages = run("p={};mode='play';STAGES.map((_,i)=>(stageIndex=i,audioScene()))");
-  const chapters = run("mode='setup';[0,5,10,15].map(i=>(stageIndex=i,audioScene()))");
+  const chapters = run("mode='setup';stageIndex=0;[0,1,2,3].map(i=>(chapterIndex=i,audioScene()))");
   assert.equal(new Set([...stages,...chapters]).size, 24);
   assert.equal(chapters[0], 'chapter-1');
   assert.equal(chapters[3], 'chapter-4');
