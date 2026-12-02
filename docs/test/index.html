@@ -1643,7 +1643,7 @@ function bgmTick(){
   if(!volumeValue(visual.bgmVolume)){
     if(incomingMusic){releaseMusic(incomingMusic);incomingMusic=null}
     music?.player.pause();
-    outgoingMusic?.player.pause();
+    if(outgoingMusic){releaseMusic(outgoingMusic);outgoingMusic=null}
     return;
   }
   if(music?.scene===scene){
@@ -1783,7 +1783,8 @@ document.addEventListener('visibilitychange',()=>{
     cancelVibration();
     for(const voice of voices)voice.stop();
     releaseMusic(incomingMusic);incomingMusic=null;
-    music?.player.pause();outgoingMusic?.player.pause();
+    music?.player.pause();
+    if(outgoingMusic){releaseMusic(outgoingMusic);outgoingMusic=null}
     audio?.suspend().catch(()=>{});
   }else if(audio){
     musicRetryAt=0;
