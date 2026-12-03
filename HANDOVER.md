@@ -703,3 +703,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 슬롯 거래 영수증 저장
 - 90c94682036e55870391768e0259b6d9273a4664: PERSONNEL_SLOT_RECEIPTS.sql. TEST migration 성공. RLS, 직접 INSERT/UPDATE/DELETE 및 anon SELECT 차단, PK, CHECK 정의 7/7 true. 계정+요청 ID 유일성 및 저장 버전 +1 제약. 실제 거래 RPC에서 영수증 사용 및 재화 차감/중복 결제 검증 미구현. 신규 계산/구조 검증 72/72. LIVE/계정 데이터 미변경, 웹 배포 미실행.
+
+## 2026-12-03 슬롯 거래 구현 (비공개 staging)
+- 46f1c2a: TEST 비용/숙련도/연구 시작/즉시 구매 로직 적용. 623f9b3e4466c21ab557de6d0230b19f82aa9d4e: 전체 함수 정의 보존. 신규 설치는 전체 PERSONNEL_SLOT_ACTION.sql 사용, staging 차분은 기존 미완성 함수 전용. 숙련 XP 2500/10000/26000. 진행 중 연구 구매 차단. 외부 EXECUTE 미부여, 실제 거래/저장 트리거/보안 검증 및 UI 미완료. 기존 누계 72/72 유지. LIVE 및 계정 데이터 미변경, 웹 배포 미실행.
