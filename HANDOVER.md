@@ -1174,3 +1174,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 roster framing / recruitment / representative profile
 - 35c1242: TEST roster grid explicit crop positions for all 27 IDs, based on user screenshots (visual estimates, not individual asset measurement); blaze/breaker/anchor/phantom 8%, rampart 10%, remaining 18–28%, horizontal 57%. Existing art and layout retained. Ready/locked labels strengthened and data-state/requirement tooltip added; existing canRecruit predicate and server recruitment unchanged. Existing representative selection menu retained, profile automatically attempts identity refresh when missing, shows actual representative portrait and prominent change button with owned count. Added UID check after flush before personnel mutation. Four inline scripts parsed. Actual 27-card rendering, server eligibility parity and authenticated representative save/restart not verified. No explicit build/deploy, DB or LIVE change; automatic workflow unchecked.
+
+
+## 2026-12-04 TEST ART-02 R04
+- User screenshots confirm R03 OTA on device. 1287098: explicit ownership badges, gray/desaturated locked cards, green ready border, owned level labels; existing eligibility unchanged. Agent art/detail/mastery/codex/actions emphasized with icons, contrast and size. HQ and roster footer AIU : BLACKOUT 1.0.0. R04 badge, inline JS parse passed. No LIVE/DB changes. Actual R04 device rendering pending; OTA uses main TEST HTML blob. Automatic workflow status to be checked.
