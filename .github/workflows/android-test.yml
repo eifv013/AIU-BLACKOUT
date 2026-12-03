@@ -21,6 +21,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Validate admin center JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html=Path('docs/test/admin/index.html').read_text()
+          ids=re.findall(r'\bid="([^"]+)"',html)
+          refs=set(re.findall(r"\$\('([^']+)'\)",html))
+          assert len(ids)==len(set(ids)), 'Duplicate HTML IDs'
+          assert refs.issubset(ids), 'Missing HTML IDs: '+str(refs-set(ids))
+          scripts=re.findall(r'<script\b[^>]*>(.*?)</script>',html,re.S)
+          inline=[s for s in scripts if s.strip()]
+          assert inline, 'Missing inline JavaScript'
+          for i,s in enumerate(inline):
+              Path('/tmp/aiu-admin-'+str(i)+'.js').write_text(s)
+          PY
+          for script in /tmp/aiu-admin-*.js; do node --check "$script"; done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
