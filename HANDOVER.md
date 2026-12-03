@@ -1017,3 +1017,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 운영 DB 설치 및 정식 배포는 보류
 
 - TEST wallet audit chronology: all 9 unmatched entries occurred after earliest server registration/activation. Four negative entries (1481,1500,1501,1502) match agent recruitment receipts by user and both save versions, exact six-currency delta 4/4. Existing amount RPC omits recruitment evidence; proposed coverage 43/48, remaining 5 positive entries require mastery/reward receipt correlation. No RPC change yet, no DB writes or deployment; historical guard enforcement not proven by timestamps alone.
+
+## 2026-12-03 효과음 전수 점검 + 알림 고리 폭발음 제거
+- 원인: effect()가 무기 밖에서 쓰이는 모든 고리/파동 효과(보스 단계 전환, 유물 수호체 접근, 습격 해제, 보호막 파괴 등)에 'blast' 폭발음을 냈음. 앞서 sound('blast') 호출 4곳만 지워서 이 경로가 남아 있었음
+- 수정: effect()는 무기 밖에서 kind==='impact'(실제 폭발)일 때만 폭발음. 고리/파동 알림은 화면 효과와 진동만. 보스 처치 폭발음은 유지
+- 확장 융합 55개 전수 확인: 각 fu-<id>.wav가 tests/fusion_audio.json에 적힌 원본과 일치(상관 0.9 이상 55/55), skillAudioKind 연결 55/55, 서버 파일 해시 일치(표식 검무 = RPG Sword Attack Combo 6)
+- 메뉴 클릭(click), 경험치 습득(xp), 장비(equip), 개발(upgrade)은 UI_CUES 합성음이 파일보다 먼저 재생되는 구조라 click.wav/xp.wav를 바꿔도 들리지 않음. 새 파일 후보를 고르면 UI_CUES에서 해당 항목을 빼고 미리 로드 목록에 넣을 것
+- 앞 항목 정정: OTA 패치를 받은 앱은 주소가 /game.html이 아니어서 원래도 TEST 서버 음원을 받고 있었음. 패치를 못 받은(설치 직후) 상태에서만 앱 내장 음원을 씀
