@@ -971,3 +971,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - tests/patch_fusion_unique.py: 긴 음원을 앞 1.1초로 자르던 방식을 고쳐, 가장 큰 소리 덩어리 바로 앞부터 1.1초를 자르게 함(새로 만드는 파일부터 적용, 기존 47개는 그대로)
 - 캐시 버전 -sfx14. 남은 6개(퀘이사, 중력 방벽, 서리 폭탄, 전자 중력장, 성광 인력, 추적 사슬)는 8차 후보 대기
 - 운영 DB 설치 및 정식 배포는 보류
+
+- Urgent TEST sortie hotfix: seven immutable supply receipt errors at 11:04–11:05 UTC. Personnel snapshot UPDATE after INSERT conflicted with immutable trigger. TEST function now inserts personnel_levels atomically and returns receipt; guard retained. Actual affected player save v11, nightfall campaign sector0 difficulty0 no supplies, simulated authenticated claims: success and rollback verified. LIVE unchanged; device retry pending. COMBAT_SUPPLY_IMMUTABLE_HOTFIX.sql.
