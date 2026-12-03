@@ -1732,10 +1732,31 @@ function bgmTick(){
   });
 }
 
+// 앱(APK)은 HTML만 패치로 바뀌고 함께 들어 있는 audio 폴더는 설치 당시 그대로라
+// 새로 바꾼 효과음이 안 들렸음. 앱에서는 TEST 서버의 최신 효과음을 먼저 받고, 받은 파일은
+// 기기 캐시에 버전별로 저장해 다음부터 오프라인에서도 씀. 서버를 못 쓰면 앱에 든 파일로 넘어감.
+const REMOTE_SFX_BASE='https://eifv013.github.io/AIU-BLACKOUT/test/audio/';
+const IN_APP_AUDIO=location.hostname==='localhost'&&location.pathname==='/game.html';
+const SFX_CACHE='aiu-sfx-v1';
+function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx18')}
+async function fetchSampleData(name){
+  const file=sampleFile(name), urls=IN_APP_AUDIO?[REMOTE_SFX_BASE+file,'audio/'+file]:[audioBase+file];
+  let store=null;
+  try{if(IN_APP_AUDIO&&window.caches)store=await caches.open(SFX_CACHE)}catch(_){}
+  if(store){try{const hit=await store.match(urls[0]);if(hit&&hit.ok)return await hit.arrayBuffer()}catch(_){}}
+  for(const url of urls){
+    try{
+      const response=await fetch(url,{cache:'no-cache'});
+      if(!response.ok)continue;
+      if(store&&url===urls[0])try{await store.put(url,response.clone())}catch(_){}
+      return await response.arrayBuffer();
+    }catch(_){}
+  }
+  throw Error('Audio asset unavailable');
+}
 function loadSample(name){
   if(samples.has(name)||sampleRequests.has(name))return;
-  const request=fetch(audioBase+name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx18'))
-    .then(response=>{if(!response.ok)throw Error('Audio asset unavailable');return response.arrayBuffer()})
+  const request=fetchSampleData(name)
     .then(data=>audio.decodeAudioData(data))
     .then(buffer=>{samples.set(name,buffer);sampleRequests.delete(name)})
     .catch(()=>{setTimeout(()=>sampleRequests.delete(name),5000)});

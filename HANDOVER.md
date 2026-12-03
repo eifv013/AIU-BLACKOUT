@@ -1008,3 +1008,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 운영 DB 설치 및 정식 배포는 보류
 
 - TEST save protection coverage audit: 10/11 existing saves currently protected by server-managed/activation/open-run predicate; 1 legacy save not protected. All 9 unmatched wallet records belong to 3 currently protected accounts (positive: 30 prisms and 500 credits; negative: 4800 credits and 8 cores). Current protection does not prove historical protection at write time. Do not force migration or sanction based on this alone. Next inspect activation chronology and server RPC receipt coverage. Read-only DB checks, no game code changes or deployment.
+## 2026-12-03 앱에서 새 효과음이 안 들리던 문제 수정
+- 원인: 앱은 HTML만 OTA 패치(GamePatch)로 바뀌고, audio 폴더는 APK를 설치할 때 들어 있던 파일 그대로 씀(audioBase='audio/'). 그래서 설치 이후 바꾼 효과음과 메뉴음, 새로 만든 fu-*.wav가 앱에서는 옛 소리이거나 아예 나지 않았음
+- 수정: 앱(localhost/game.html)에서는 TEST 서버(eifv013.github.io/AIU-BLACKOUT/test/audio/)의 최신 파일을 먼저 받음. 받은 파일은 Cache Storage(aiu-sfx-v1)에 버전 주소별로 저장해서 다음부터는 오프라인에서도 씀. 서버를 못 쓰면 앱에 든 audio/ 파일로 넘어감. 웹은 기존과 같음
+- 검증: localhost/game.html 모의 실행에서 서버 파일 수신, 캐시 저장, 두 번째 요청은 캐시 사용, 서버 차단 시 앱 파일로 넘어감 확인
+- 배경음악(장면 mp3)은 바뀐 게 없어 그대로 앱 파일 사용
+- 메뉴 진동 약하게(tap)는 앱 쪽 코드라 새 TEST APK를 설치해야 적용됨(OTA로는 안 바뀜)
+- 운영 DB 설치 및 정식 배포는 보류
