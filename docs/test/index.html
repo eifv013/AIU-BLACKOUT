@@ -1817,7 +1817,7 @@ if(id==='rift'){let rad=235*m.range;if(attackNearby(rad)){area(p.x,p.y,rad,165*p
 if(id==='shatter'){let rad=210*m.range;area(p.x,p.y,rad,125*power*(1+.25*m.extra),f.color,e=>{if(e.slow>0)damage(e,65*power*m.chill,f.color);applySlow(e,4+(m.awake?2:0)+p.fusionInherited[id].duration)});effect('slash',p.x,p.y,rad,f.color);effect('ring',p.x,p.y,rad,'#dffaff');for(let i=0;i<m.extra;i++)effect('slash',p.x,p.y,rad*(.7+.07*i),'#ffffff')}
 skillSound(id,true,true,!!p.awakened[id]);p.cooldowns[id]=skillCooldown(id,true)}}finally{vfxWeaponContext=null}}
 const AUDIO_FILES={
-  click:['click'], xp:['xp'], level:['ui-level'], equip:['equip'], upgrade:['upgrade'],
+  click:['click'], xp:['xp'], level:['ui-level'], equip:['click'], upgrade:['click'],
   confirm:['ui-confirm'], purchase:['ui-purchase'], error:['ui-error'], reward:['ui-reward'], artifact:['ui-artifact'],
   evolution:['ui-unlock'], fusion:['ui-unlock'], awakening:['ui-unlock'],
   shot:['shot','shot2'], hurt:['hurt'], blast:['sfx-fxburst'], blade:['sig-nightfall'], blade_classic:['sfx-blade'], sig_ghost:['sig-ghost'], sig_reaper:['sig-reaper'],
@@ -1983,7 +1983,7 @@ function bgmTick(){
 const REMOTE_SFX_BASE='https://eifv013.github.io/AIU-BLACKOUT/test/audio/';
 const IN_APP_AUDIO=location.hostname==='localhost'&&location.pathname==='/game.html';
 const SFX_CACHE='aiu-sfx-v1';
-function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx26')}
+function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx27')}
 async function fetchSampleData(name){
   const file=sampleFile(name), urls=IN_APP_AUDIO?[REMOTE_SFX_BASE+file,'audio/'+file]:[audioBase+file];
   let store=null;
@@ -2043,8 +2043,6 @@ function primeCombatAudio(){
 // Original, short synthesized interface cues; no external asset loading required.
 const UI_CUES={
   growth_reroll:[[0,240,820,.16,.16],[.12,520,1050,.19,.13]],growth_skip:[[0,720,300,.13,.17],[.08,490,210,.15,.12]],growth_banish:[[0,150,85,.23,.25],[.12,420,180,.16,.16],[.28,110,65,.23,.18]],
-  equip:[[0,385,315,.05,.18,0,.011,2.3],[0,770,630,.03,.02,0,.011,2.4]],
-  upgrade:[[0,385,315,.05,.18,0,.011,2.3],[0,770,630,.03,.02,0,.011,2.4]],
 };
 function playUICue(kind,strength){
   const cue=UI_CUES[kind], t=audio.currentTime;
@@ -2071,7 +2069,7 @@ function playUICue(kind,strength){
   source.start();
 }
 // 외부 파일로 바꾼 UI 효과음: 첫 효과음 호출 때 미리 불러와 첫 재생이 비지 않게 함
-const UI_SAMPLE_KINDS=['click','xp','level','confirm','purchase','error','artifact','evolution','fusion','awakening','reward'];let uiSamplesPrimed=false;
+const UI_SAMPLE_KINDS=['click','equip','upgrade','xp','level','confirm','purchase','error','artifact','evolution','fusion','awakening','reward'];let uiSamplesPrimed=false;
 function sound(kind,strength=1){
   if(visual.sound===false||!volumeValue(visual.sfxVolume)||audio?.state!=='running'||document.hidden)return;
   if(!uiSamplesPrimed){uiSamplesPrimed=true;UI_SAMPLE_KINDS.forEach(k=>AUDIO_FILES[k].forEach(loadSample))}

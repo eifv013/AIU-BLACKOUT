@@ -1103,3 +1103,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 환영 탄검 fu-phantombullet = Mixkit 2789 "Samurai Sword Impact"
 - 심연의 사슬 fu-abysschain = Mixkit 1507 "Whip explosion"
 - TEST+LIVE, 캐시 -sfx26. 남은 1자리: 트레이서(volttrack)
+
+## 2026-12-04 트레이서 선택 + 장비/개발 소리를 메뉴 클릭과 다시 통일
+- 트레이서 fu-volttrack = rescopicsound "Cinematic Energy Impact Aggressive Spark" 228337 (Pixabay). 검/중력/번개 계열 정리 끝
+- 전수 점검 중 발견: 장비(equip), 개발(upgrade)은 "메뉴 클릭음과 같게" 지시로 UI_CUES 합성음을 쓰고 있었는데, 메뉴 클릭은 12-03에 click.wav 파일로 바뀌어 둘이 서로 다른 소리가 되어 있었음
+- 수정: UI_CUES에서 equip/upgrade 제거, AUDIO_FILES.equip/upgrade = ['click'], UI_SAMPLE_KINDS에 추가. 헤드리스로 click/equip/upgrade 모두 click 파일 재생 확인
+- 남은 합성음: growth_reroll/skip/banish(성장 카드 다시 뽑기, 건너뛰기, 봉인) 3개만. 캐시 -sfx27, TEST+LIVE
