@@ -48,9 +48,9 @@ s = HEAD + STORAGE_SHIM + s[len(HEAD):]   # 문서 맨 앞(다른 모든 스크�
 replace_once('<title>AIU: BLACKOUT SURVIVORS</title>',
              '<title>[TEST] AIU: BLACKOUT SURVIVORS</title>', '제목')
 BADGE = (
-    '<div id="aiuTestBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));'
-    'z-index:2147483647;pointer-events:none;font:700 10px/1 system-ui;letter-spacing:.12em;color:#ffd84d;'
-    'background:#000a;border:1px solid #ffd84d88;border-radius:4px;padding:3px 5px">TEST ' + commit[:7] + '</div>'
+    '<div id="aiuTestBadge" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));'
+    'z-index:2147483647;pointer-events:none;font:400 10px/1.3 system-ui;letter-spacing:.03em;color:rgba(225,229,240,.45);text-shadow:0 1px 2px rgba(0,0,0,.45);'
+    'background:none;border:0;padding:0">TEST ' + commit[:7] + '</div>'
 )
 replace_once('</body>', BADGE + '</body>', '테스트 표시') if '</body>' in s else None
 if 'aiuTestBadge' not in s:
