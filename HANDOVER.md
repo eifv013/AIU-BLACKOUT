@@ -829,3 +829,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## TEST 고정 서명 빌드 수정
 - 8613a42: 이전 workflow 문자열 치환 오류로 손상된 YAML 후반부 복구. 사용자 Secret 등록 완료 보고. 새 push 빌드 요청, 성공 및 설치 검증 대기. 기존 실패 run 재실행 API 403.
+
+## 2026-12-03 LIVE APK signing
+- 7decc60: android.yml assembleRelease, versionCode=100000+GITHUB_RUN_NUMBER, separate AIU_LIVE_KEYSTORE_B64 / AIU_LIVE_KEYSTORE_PASSWORD secrets, zipalign/apksigner sign+verify, temporary key cleanup. User reported secret setup complete. LIVE DB/game content unchanged. Build and device upgrade verification pending.
