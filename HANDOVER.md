@@ -850,3 +850,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 제작자 선택(10차 5번): sfx-fxmark.wav = "Metal robot transformation" (Mixkit, 0.9초로 자르고 융합 폭발과 같은 -47dB). 라이선스: Mixkit Sound Effects Free License(상업용 게임 사용 가능, 출처 표기 불필요, 소리 파일 단독 재배포 금지).
 - 표식(mark) 효과 확장 융합 2개: 탐지 파동 임시 연결 → fxmark. 캐시 버전 -sfx5. 패치 tests/patch_sfx_fxmark.py. 132개 스킬 소리 연결/누락 0.
 - 남은 후보: 레벨업(어두운 게임 분위기에 맞게), 광휘 파동.
+
+- 35ceac1: ADMIN CENTER combat search/detail, four review statuses, permanent ranking exclusion for eligible players, audit detail by ID. Existing server RPCs, reason/confirmation/request UUID, no automatic sanctions or reward recovery. No DB mutations performed; browser/MFA and end-to-end verification pending.
