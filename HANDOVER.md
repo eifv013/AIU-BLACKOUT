@@ -690,3 +690,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 슬롯 연구 상태 저장
 - 7611f67ee23a720b9474938383a31c66c62a95e0: PERSONNEL_SLOT_RESEARCH_STATE.sql. TEST migration 성공. RLS, INSERT/UPDATE/DELETE 차단, anon SELECT 차단, PK 및 CHECK 존재 7/7 true. 계정당 단일 진행 연구, 서버 시간 저장 구조만 추가. 실제 시작/완료/프리즘 구매/차감/가속 RPC 미연동. 신규 계산/구조 검증 62/62. 기존 계정 및 LIVE 미변경. 게임 소스 변경 없어 웹 배포 미실행.
+
+## 2026-12-03 진화, 융합, 각성 해금 소리 통일 (Claude)
+- 제작자 지시: 진화, 융합, 각성을 하나의 소리로 통일. Game Reward(IENBA, Freesound https://freesound.org/people/IENBA/sounds/656643/, CC0, 2.5초) → docs/test/audio/ui-unlock.wav. 크기는 기존 각성 합성음 RMS에 맞춤.
+- AUDIO_FILES evolution/fusion/awakening 모두 ['ui-unlock']. UI_CUES fusion/awakening 제거. 이전 진화용 ui-evolution.wav(HolyAa) 삭제. UI_SAMPLE_KINDS에 fusion, awakening 추가(미리 로드).
+- 쓰이는 곳: 레벨업 해금 연출(unlockSound), 융합/각성 권한 해금 알림, 고급 보상 상자(등급 2~3 융합, 4 각성), 개조실 lv5 각성/진화. 진동 패턴은 단계별 기존 값 유지.
+- UI 효과음 11종 교체 완료: click/equip/upgrade(합성, 반반 섞기), xp(합성, 에테르 흡수), level/confirm/purchase/error/artifact/reward/evolution/fusion/awakening(CC0 파일). growth_* 합성음은 GPT 작업분 그대로.
+- 패치 tests/patch_ui_unlock_unified.py. 헤드리스: 부팅 오류 0, UI 파일 9종 디코드/재생. LIVE 변경 없음.

@@ -1575,7 +1575,7 @@ skillSound(id,true,true,!!p.awakened[id]);p.cooldowns[id]=skillCooldown(id,true)
 const AUDIO_FILES={
   click:['click'], xp:['xp'], level:['ui-level'], equip:['equip'], upgrade:['upgrade'],
   confirm:['ui-confirm'], purchase:['ui-purchase'], error:['ui-error'], reward:['ui-reward'], artifact:['ui-artifact'],
-  evolution:['ui-evolution'], fusion:['fusion'], awakening:['awakening'],
+  evolution:['ui-unlock'], fusion:['ui-unlock'], awakening:['ui-unlock'],
   shot:['shot','shot2'], hurt:['hurt','hurt2'], blast:['huge-explosion'], blade:['blade','blade2'],
   bolt:['bolt'], ice:['ice'], shield:['shield'], scan:['scan'], gravity:['gravity'],
   rail:['rail'], flame:['flame'], echo:['echo'], crush:['crush']
@@ -1772,8 +1772,6 @@ const UI_CUES={
   click:[[0,385,315,.05,.18,0,.011,2.3],[0,770,630,.03,.02,0,.011,2.4]], xp:[[0,330,660,.09,.075,0,.03,1.6]],
   equip:[[0,385,315,.05,.18,0,.011,2.3],[0,770,630,.03,.02,0,.011,2.4]],
   upgrade:[[0,385,315,.05,.18,0,.011,2.3],[0,770,630,.03,.02,0,.011,2.4]],
-  fusion:[[0,196,294,.20,.19],[.08,392,588,.24,.17],[.20,784,880,.20,.14]],
-  awakening:[[0,147,220,.30,.20],[.12,440,660,.30,.18],[.24,880,1175,.28,.15]]
 };
 function playUICue(kind,strength){
   const cue=UI_CUES[kind], t=audio.currentTime;
@@ -1800,7 +1798,7 @@ function playUICue(kind,strength){
   source.start();
 }
 // 외부 파일로 바꾼 UI 효과음: 첫 효과음 호출 때 미리 불러와 첫 재생이 비지 않게 함
-const UI_SAMPLE_KINDS=['level','confirm','purchase','error','artifact','evolution','reward'];let uiSamplesPrimed=false;
+const UI_SAMPLE_KINDS=['level','confirm','purchase','error','artifact','evolution','fusion','awakening','reward'];let uiSamplesPrimed=false;
 function sound(kind,strength=1){
   if(visual.sound===false||!volumeValue(visual.sfxVolume)||audio?.state!=='running'||document.hidden)return;
   if(!uiSamplesPrimed){uiSamplesPrimed=true;UI_SAMPLE_KINDS.forEach(k=>AUDIO_FILES[k].forEach(loadSample))}
