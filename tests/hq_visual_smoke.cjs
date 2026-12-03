@@ -18,7 +18,7 @@ const server=http.createServer((req,res)=>{if(req.url==='/'){res.writeHead(200,{
   for(const [label,width,height] of [['phone',390,844],['compact',360,640],['desktop',1100,875]]){
    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.route('**/*',route=>route.request().url().startsWith(url)||route.request().url().startsWith('data:')?route.continue():route.abort());
+   await page.route('**/*',route=>{const u=route.request().url();const m=u.match(/^https:\/\/eifv013\.github\.io\/AIU-BLACKOUT\/test\/agent-art\/([a-z]+)\.json$/);if(m)return route.fulfill({contentType:'application/json',path:'docs/test/agent-art/'+m[1]+'.json',headers:{'access-control-allow-origin':'*'}});return u.startsWith(url)||u.startsWith('data:')?route.continue():route.abort()});
    await page.goto(url,{waitUntil:'domcontentloaded'});
    await page.locator('.hqRedesign').waitFor({state:'visible',timeout:20000});
    await page.evaluate(()=>document.fonts.ready);
@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{if(req.url==='/'){res.writeHead(200,{
    });
    fs.writeFileSync('hq-visual-results/'+label+'.json',JSON.stringify({actual,errors},null,2));
    await page.screenshot({path:'hq-visual-results/'+label+'.png',fullPage:false});
-   assert(actual.revision.includes('ART-01'),label+' revision');
+   assert(actual.revision.includes('ART-02'),label+' revision');
    assert.equal(actual.profile,'grid');assert(actual.headerArt&&actual.opArt&&actual.opFrame,'art/frame CSS');
    assert(actual.opTitle>=26);assert(actual.emblem&&!actual.heroPortrait);
    assert.deepEqual(actual.tabs,['전술','요원','본부','연구개발','보급']);
@@ -42,6 +42,10 @@ const server=http.createServer((req,res)=>{if(req.url==='/'){res.writeHead(200,{
    assert(await page.locator('.rosterActions .rosterFeature').count()===2,'trait and armory');
    await page.waitForFunction(()=>document.querySelectorAll('.rosterTile .hqPortrait.hasPortrait').length===27);
    assert.equal(await page.locator('.rosterTile').count(),27,'all agents');
+   await page.waitForFunction(()=>typeof agentArtPack!=='undefined'&&agentArtPack&&Object.keys(agentArtPack.profiles).length===27);
+   const art=await page.evaluate(async()=>{const entries=Object.entries(agentArtPack.profiles);const results=await Promise.all([...entries,...Object.entries(agentArtPack.fullbody)].map(async([id,src])=>{const img=new Image();img.src=src;await img.decode();return [id,img.naturalWidth,img.naturalHeight]}));return {profiles:entries.length,fullbody:Object.keys(agentArtPack.fullbody).length,decoded:results.filter(x=>x[1]>0&&x[2]>0).length,originalTiles:[...document.querySelectorAll('.rosterTile img')].filter(img=>Object.values(agentArtPack.profiles).includes(img.src)).length}});
+   assert.equal(art.profiles,27);assert.equal(art.fullbody,27);assert.equal(art.decoded,54);
+   await page.waitForFunction(()=>[...document.querySelectorAll('.rosterTile img')].filter(img=>Object.values(agentArtPack.profiles).includes(img.src)).length===27);
    assert.equal(await page.locator('.rosterArtEntry').count(),1,'full-body archive entry');
    const roster=await page.evaluate(()=>{const body=document.querySelector('.rosterBody'),dock=document.querySelector('.rosterDock'),footer=document.querySelector('.rosterV5 footer');const r=body.getBoundingClientRect();body.scrollTop=body.scrollHeight;const t=document.querySelector('.rosterTile:last-child').getBoundingClientRect();return {bodyBottom:r.bottom,dockTop:dock.getBoundingClientRect().top,footerBottom:footer.getBoundingClientRect().bottom,lastBottom:t.bottom,scroll:body.scrollHeight>body.clientHeight}});assert(roster.bodyBottom<=roster.dockTop+1,'dock does not obscure roster');assert(roster.footerBottom<=height+1,'roster footer visible');assert(roster.lastBottom<=roster.bodyBottom+1,'last agent accessible');
    await page.locator('.rosterRoleFilters button[data-role="defense"]').click();assert(await page.locator('.rosterTile').count()>0);assert(await page.locator('.rosterTile').count()<27);await page.locator('.rosterRoleFilters button[data-role="all"]').click();
