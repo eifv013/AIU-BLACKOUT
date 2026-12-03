@@ -935,3 +935,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - RC3 aff6aa8: compact header, metric grid, server/release cards, combat rows, audit list/detail buttons, account review badges and dashboard review queue links. TEST guarded read-only aiu_admin_review_queue installed, migration ADMIN_REVIEW_QUEUE.sql 22cff09. Latest review investigation/recovery or unreviewed flagged run qualifies; no automatic sanctions. LIVE migration pending, queue shows unavailable there. CI/browser validation pending. RC2 identity RPC checks 14/14 passed.
 
 - RC4 3811432: dashboard metric cards now use single-column label/value layout, responsive 300px preferred minimum, safe wrapping, additional Korean labels and underscore normalization. Fixes user-reported vertical English text. Browser visual confirmation pending; no DB changes.
+
+- RC5 a00ee08: dashboard replaced raw recursive default display with Korean KPI summary, six-currency table, selected account/combat/server metrics, collapsed developer raw statistics and Seoul timestamp. Missing fields show dash. No DB changes; browser and CI pending.
