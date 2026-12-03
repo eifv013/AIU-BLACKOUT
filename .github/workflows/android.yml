@@ -110,15 +110,36 @@ jobs:
               (res/'mipmap-anydpi-v26'/(name+'.xml')).write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@drawable/aiu_launcher"/></adaptive-icon>')
           PY
           fi
-      - name: Build debug APK
+      - name: Build signed release APK
         working-directory: mobile/android
+        env:
+          LIVE_KEYSTORE_B64: ${{ secrets.AIU_LIVE_KEYSTORE_B64 }}
+          LIVE_KEYSTORE_PASSWORD: ${{ secrets.AIU_LIVE_KEYSTORE_PASSWORD }}
         run: |
+          set -euo pipefail
+          test -n "$LIVE_KEYSTORE_B64" && test -n "$LIVE_KEYSTORE_PASSWORD"
+          umask 077
+          KEY="$RUNNER_TEMP/aiu-live.keystore"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s' "$LIVE_KEYSTORE_B64" | base64 --decode > "$KEY"
+          keytool -list -keystore "$KEY" -storepass:env LIVE_KEYSTORE_PASSWORD -alias aiu-live >/dev/null
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          p=Path('app/build.gradle')
+          s=p.read_text()
+          code=100000+int(os.environ['GITHUB_RUN_NUMBER'])
+          s,n=re.subn(r'(?m)^([ \t]*versionCode[ \t]+)\d+[ \t]*$',lambda m:m[1]+str(code),s)
+          assert n==1, 'Expected one versionCode'
+          p.write_text(s)
+          PY
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-      - name: Collect APK
-        run: |
-          mkdir -p dist
-          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk dist/AIU-BLACKOUT-SURVIVORS.apk
+          ./gradlew assembleRelease --no-daemon
+          mkdir -p ../../dist
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$TOOLS/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aiu-live-aligned.apk"
+          "$TOOLS/apksigner" sign --ks "$KEY" --ks-key-alias aiu-live --ks-pass env:LIVE_KEYSTORE_PASSWORD --key-pass env:LIVE_KEYSTORE_PASSWORD --out ../../dist/AIU-BLACKOUT-SURVIVORS.apk "$RUNNER_TEMP/aiu-live-aligned.apk"
+          "$TOOLS/apksigner" verify --print-certs ../../dist/AIU-BLACKOUT-SURVIVORS.apk
       - uses: actions/upload-artifact@v4
         with:
           name: AIU-BLACKOUT-SURVIVORS
