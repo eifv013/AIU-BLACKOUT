@@ -861,3 +861,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 남은 후보: 레벨업(제작자가 11차 2, 3번 같은 에너지 장 계열을 원함).
 
 - b4a3e92: ADMIN CENTER integration hardening: TEST default, local-scope signout, epoch-scoped request serialization, mutation preguards, captured login mode, reset password and pagination on environment switch, dashboard refresh on navigation. Static DOM check: 81 unique referenced IDs, zero missing or duplicate IDs. Not a JS runtime or authenticated transaction test. No DB changes. RPC payload/response and browser verification remain pending.
+
+- c821c4c: RPC inventory verification TEST 24/24, LIVE 24/24, identical argument signatures across environments. Reviewed wallet/test status/load/release/server response contracts and notice/basic test action constraints. Added set_profile test action (damage/health/speed 0–10), notice length validation, test request preguards. No DB writes. Inventory/signature checks are not authenticated runtime tests; remaining payload/response and browser checks pending.
