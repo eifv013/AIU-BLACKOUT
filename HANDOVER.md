@@ -1015,3 +1015,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 배경음악(장면 mp3)은 바뀐 게 없어 그대로 앱 파일 사용
 - 메뉴 진동 약하게(tap)는 앱 쪽 코드라 새 TEST APK를 설치해야 적용됨(OTA로는 안 바뀜)
 - 운영 DB 설치 및 정식 배포는 보류
+
+- TEST wallet audit chronology: all 9 unmatched entries occurred after earliest server registration/activation. Four negative entries (1481,1500,1501,1502) match agent recruitment receipts by user and both save versions, exact six-currency delta 4/4. Existing amount RPC omits recruitment evidence; proposed coverage 43/48, remaining 5 positive entries require mastery/reward receipt correlation. No RPC change yet, no DB writes or deployment; historical guard enforcement not proven by timestamps alone.
