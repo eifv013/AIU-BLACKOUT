@@ -1159,3 +1159,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 P0 personnel profile startup sync
 - 9ad6108: TEST server loadCloud branch previously omitted personnelAction status while legacy branch scheduled it. Both now await status before menu; startup-only status bypasses authBusy while mutations retain guard. UID-bound identity retained only for same account, retry on subsequent menu entry throttled 10s, missing signed-in identity shows syncing instead of registration prompt. No DB or LIVE change. Four inline scripts parsed; five isolated mocked personnelAction checks passed (startup status, normal busy guard, mutation guard, UID switch rejection, normal status). Actual app restart and authenticated network validation pending. No explicit APK build/deploy; automatic workflow status unchecked. Tactical work interrupted for P0.
+## 2026-12-04 만든 사람들: 버튼 + 영화 크레딧 화면으로 변경 (TEST+LIVE)
+- 제작자 지시: 설정 안에 목록을 펼치지 말고 "만든 사람들" 탭(버튼)을 누르면 영화 크레딧처럼. "무료 효과음" 문구 삭제
+- 환경 설정 맨 아래 섹션 '정보' > 버튼 '만든 사람들'(제작과 음원 출처) → creditsRoll()
+- creditsRoll(): 검은 전체 화면, AIU / BLACKOUT SURVIVORS 제목부터 위로 흘러가는 크레딧(속도 약 55px/초, 390x844에서 38초), 위아래 흐림 처리, 누르고 있으면 멈춤, 오른쪽 위 닫기, 끝나면 자동으로 닫힘. 모션 감소 설정 기기에서는 멈춘 목록을 손으로 스크롤
+- 순서: 기획, 제작 Guar / 제작사 Loop & Lamp Studio / 배경음악 3명 / 효과음 CC-BY 3명(곡명, 라이선스) / 효과음 제공 Pixabay, Mixkit, Freesound, OpenGameArt / 플레이해 주셔서 감사합니다 / © 2026 Loop & Lamp Studio
+- 내용은 상수 CREDITS(creditsRoll 바로 위). '~'로 시작하는 줄은 작은 글씨(곡명), ''은 간격
+- 헤드리스 390px: TEST/LIVE 오류 0, 닫기 동작, 자동 종료, 누르면 멈춤, 모션 감소 모드 확인
