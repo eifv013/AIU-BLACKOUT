@@ -920,3 +920,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 68fdf88: user confirms audit UI, prior acceptance 7/7. Combat list/detail now show email + first 8 UUID characters, full UUID retained in tooltip/detail and mutation calls. Exact email or full UUID combat search; existing admin account RPC used, batched five concurrent lookups, no DB schema changes. Ranking exclusion confirmation and wallet target display include email/short UUID. Short UUID is display-only, not game profile UID. New UI acceptance and CI pending; RC1 retained.
 
 - TEST #136 (47083460332) completed successfully, including admin JavaScript/DOM validation, APK build, signing and artifact upload. Existing user acceptance 7/7 applies to prior UI; new combat email/short UUID display and exact email search still require browser confirmation. RC1 remains until this targeted check. No DB changes.
+## 2026-12-03 융합 스킬 고유 소리 3차 (Claude)
+- 제작자 선택 14개 추가(모두 Pixabay Content License, 원본 파일명은 tests/fusion_audio.json): 스코치(2차 2번 sword thud), 아크, 히트웨이브, 이온화, 버라지, 빙벽, 소각, 스테이시스, 동결, 열파 공명, 폭쇄 충격, 용암 사슬, 사슬 공명, 성역 파쇄.
+- 누적 전용 소리 27 / 64(기본 융합 9개는 1차 전투음 교체 때 스킬별 소리 보유). 캐시 -sfx10. 132개 스킬 소리 연결/누락 0.
+- 다시 찾는 중: 퀘이사, 뮤트, 빙해의 닻. 다음: 남은 25개(트레이서, 환영 탄검, 뇌전 방패 등).
