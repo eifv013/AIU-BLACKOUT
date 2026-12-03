@@ -700,3 +700,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 슬롯 상태 조회 RPC
 - a7bad05f5c2e2349732b741850ae0b7b95e0b616: PERSONNEL_SLOT_STATUS.sql. TEST migration 성공. 본인 capacity, 연구 상태, 다음 조건, 서버 시각 반환. authenticated 실행/anon 차단/auth guard 정의 확인 3/3. 실제 인증 호출 및 advisors 미실행. 신규 계산/구조 검증 65/65. 연구 시작/완료/구매 거래는 아직 미구현. LIVE/계정 데이터 미변경, 웹 배포 미실행.
+
+## 2026-12-03 특성 슬롯 거래 영수증 저장
+- 90c94682036e55870391768e0259b6d9273a4664: PERSONNEL_SLOT_RECEIPTS.sql. TEST migration 성공. RLS, 직접 INSERT/UPDATE/DELETE 및 anon SELECT 차단, PK, CHECK 정의 7/7 true. 계정+요청 ID 유일성 및 저장 버전 +1 제약. 실제 거래 RPC에서 영수증 사용 및 재화 차감/중복 결제 검증 미구현. 신규 계산/구조 검증 72/72. LIVE/계정 데이터 미변경, 웹 배포 미실행.
