@@ -750,3 +750,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 연구 공통 슬롯 제한
 - 627001f: PERSONNEL_TRAIT_SHARED_RESEARCH_LIMIT.sql TEST 적용. 기존 특성 해금과 신규 강화 양방향 합산 한도 1~3, 동일 player_saves row lock. 정의 검증 3/3 true, 누적 101/101. 실제 거래 검증/영수증/UI 미완료, 강화 RPC 외부 차단 유지. 웹 배포 미확인, LIVE 미변경.
+
+## 2026-12-03 특성 강화 거래 영수증
+- be4543e: PERSONNEL_TRAIT_RECEIPTS.sql TEST 적용. 요청 UUID와 원본 인자 비교, 동일 요청 재실행 방지, 저장 행 잠금, 거래와 영수증 원자적 처리 코드. 구조 8/8 true, 누적 109/109. 실제 재전송 거래 검증 및 v2 통합 미완료. 두 함수 외부 실행 차단 유지. 웹 변경 없음, TEST 웹 배포 미확인, LIVE 미변경.
