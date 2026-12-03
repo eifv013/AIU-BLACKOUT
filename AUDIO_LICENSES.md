@@ -1,5 +1,18 @@
 # AUDIO & HAPTIC 2.0
 
+> **2026-12-04 현재 상태 (이 위 내용보다 우선)**
+> 효과음은 2026-12-02 이후 제작자 선택으로 대부분 교체되어 "전부 CC0"가 아님. 출처별 라이선스:
+> - Pixabay 효과음: Pixabay Content License (상업 사용 가능, 표기 불필요, 단독 재배포 금지). 파일별 원본은 tests/fusion_audio.json, tests/category_audio_20261203.json
+> - Mixkit 효과음(fu-infernalblade, fu-gravityshot, fu-ionflame, fu-phantombullet, fu-abysschain): Mixkit Sound Effects Free License (상업 사용 가능, 표기 불필요)
+> - Freesound/OpenGameArt CC0: 표기 불필요
+> - **CC-BY, 게임 안 표기 필요 (4개):**
+>   - sfx-ice.wav: "Ice attack 2" by ViRiX, CC-BY 3.0 (OpenGameArt)
+>   - sfx-halo.wav: "Healing Full" by ViRiX, CC-BY 3.0 (OpenGameArt)
+>   - sfx-fireball.wav: "04_Fire_explosion_04_medium" by leohpaz, CC-BY 4.0 (OpenGameArt)
+>   - fu-scananchor.wav: "IMPACT Chain" by temawas, CC-BY 4.0 (Freesound 256816)
+> - sfx-bolt.wav(Little Robot Sound Factory, CC-BY 3.0)는 현재 게임에서 쓰지 않음(번개는 wpn-bolt로 교체)
+> - 배경음악(아래 Music 표)은 그대로 CC0
+
 All audio files shipped in `docs/test/audio/` are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Verified on 2026-12-02. Each music submission lists CC0. For each Kenney effect below, the original filename was matched to the official download and its included CC0 `License.txt`. Credits are included here for traceability.
 
 Music is streamed as mono MP3 at 32 kHz. Stage cues use distinct excerpts of shared score themes. Music and short mono PCM effects at 22.05 kHz were edited, faded, and softened in the upper frequencies with FFmpeg.
