@@ -1166,3 +1166,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 순서: 기획, 제작 Guar / 제작사 Loop & Lamp Studio / 배경음악 3명 / 효과음 CC-BY 3명(곡명, 라이선스) / 효과음 제공 Pixabay, Mixkit, Freesound, OpenGameArt / 플레이해 주셔서 감사합니다 / © 2026 Loop & Lamp Studio
 - 내용은 상수 CREDITS(creditsRoll 바로 위). '~'로 시작하는 줄은 작은 글씨(곡명), ''은 간격
 - 헤드리스 390px: TEST/LIVE 오류 0, 닫기 동작, 자동 종료, 누르면 멈춤, 모션 감소 모드 확인
+
+
+## 2026-12-04 TEST roster/profile feedback
+- cb649ea: five roster thumbnails only (blaze, breaker, anchor, phantom, rampart) vertical object-position 34% to 14%, original assets and other 22 unchanged. Recruitable tiles now separate from locked tiles, green emphasis and mutually exclusive locked/ready filters based on existing canRecruit predicate. HQ identity opens profile directly; prominent representative change button opens owned-agent portrait selector and uses existing personnelAction representative RPC, distinct from deployment selection. No DB/LIVE changes. Four inline scripts parsed and seven static source checks passed. Exact crop appearance, server eligibility parity and actual authenticated representative change/restart not yet verified. No explicit deploy/build; automatic workflow unchecked.
