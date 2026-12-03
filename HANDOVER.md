@@ -843,3 +843,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 6de2094: ADMIN CENTER self-service tester login mode; aiu_test_status/load/initialize/action, five presets, 11 whitelisted actions, version and request UUID, confirmation, isolated test response checks. Existing RPCs only affect own test save, not other testers or production saves. No DB changes; browser and game integration unverified.
 
 - 3076296: ADMIN CENTER server status, maintenance/emergency flags, content toggles, test/ranking flags disable-only per existing activation guards, release/patch/notice read-only status. Reason, confirmation, expected state, request UUID, audit refresh. No server settings changed. Notice/release editing and browser verification pending.
+
+- fa80e9a: ADMIN CENTER notice create/edit and pagination, ISO timestamp schedule, priority/category, platform latest/minimum version and update flags, content patch metadata editor. Existing RPC revision checks, reason, confirmation, audit refresh. No actual release or notice changes; content delivery separate; browser and client enforcement unverified.
