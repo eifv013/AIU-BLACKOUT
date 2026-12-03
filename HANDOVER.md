@@ -684,3 +684,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 계정별 특성 장착 한도 저장
 - 9a4bafd5bdb42e7512afc1b45f45cc72ca8a51b0: PERSONNEL_SLOT_CAPACITY.sql. TEST migration 성공. RLS, 직접 INSERT/UPDATE 차단, anon SELECT 차단, 범위, 기존 장착 보존 6/6 true. 기존 최대 장착 수가 2 초과인 계정은 해당 수만큼 공통 한도를 무상 보존하는 정책 선택. 별도 보호 테이블에만 기록, player_saves/지갑 변경 없음. 실제 장착 RPC 한도 및 구매/연구/UI 연결 미완료. 신규 계산/구조 검증 52/52. LIVE 미변경, 게임 소스 변경 없어 웹 배포 미실행.
+
+## 2026-12-03 특성 장착 RPC 한도 연결
+- 96e982e8b7b2a694dda370624e7933f77c743dd2: PERSONNEL_EQUIPMENT_CAPACITY_GUARD.sql. TEST migration 성공. 기존 aiu_equip_personnel_trait의 신규 장착 한도만 보호 테이블 capacity 또는 기본 2로 교체. 앵커 1개 확인 후 적용. 함수 정의 검증 3/3(한도 연결, row lock, 영수증 유지). 실제 인증 계정 RPC 거래 테스트 미실행. 신규 검증 누적 55/55(계산/구조 포함). 기존 장착/지갑 데이터 변경 없음. UI는 여전히 5칸 표시, 구매/연구 미연동으로 TEST UI와 서버 한도 불일치 주의. LIVE 미변경, 웹 소스 변경 없어 배포 미실행.
