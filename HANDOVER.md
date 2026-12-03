@@ -916,3 +916,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - TEST CI #135 (47082227708): Validate admin center JavaScript step completed successfully (Node syntax and HTML ID/reference assertions). Android signing preparation passed; APK build in progress at observation. RC1 retained pending browser end-to-end verification. No DB or game source changes.
 
 - User browser acceptance: 6/7 passed (TEST login/OTP, dashboard, account search/detail, wallet grant/revoke, tester tools, environment switch/session reset); audit UI not checked. TEST DB independently confirms persisted audit IDs 12 and 13, credits 0→100→0, save versions 1→2→3. Audit UI remains pending; RC1 retained. No DB writes by assistant.
+
+- 68fdf88: user confirms audit UI, prior acceptance 7/7. Combat list/detail now show email + first 8 UUID characters, full UUID retained in tooltip/detail and mutation calls. Exact email or full UUID combat search; existing admin account RPC used, batched five concurrent lookups, no DB schema changes. Ranking exclusion confirmation and wallet target display include email/short UUID. Short UUID is display-only, not game profile UID. New UI acceptance and CI pending; RC1 retained.
