@@ -799,3 +799,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 배속 구매 거래 staging
 - 38b321e: PERSONNEL_TRAIT_BOOST_TRANSACTION.sql TEST 적용. 기존 development.boostHours 공유, 서울 일자 초기화, 20/50/100 차감, 저장 잠금/버전 검증, 활성 배속 중복 금지. 정의 6/6 true, 누적 157/157. 외부 실행 차단 유지. 완료/상태 조회 배속 계산, 영수증, v2/ledger 및 실제 거래 검증 필요. 연구소 labDaily와는 별도 기존 카운터. 웹 배포 미실행, LIVE 미변경.
+
+## 2026-12-03 특성 배속 완료/조회 연결
+- 673632b: PERSONNEL_TRAIT_BOOST_COMPLETION.sql TEST 적용. claim과 status에 동일 경과 배속 계산, 조회에 boost_rate/boost_until 반환. 5/5 정의/권한 검증, 누적 162/162. 실제 거래 및 인증 조회 미검증, 구매/완료 RPC 외부 차단 유지. 웹 배포 미실행, LIVE 미변경.
