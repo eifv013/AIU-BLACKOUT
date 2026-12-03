@@ -1583,13 +1583,13 @@ const AUDIO_FILES={
   bolt:['sfx-bolt'], ice:['sfx-ice'], shield:['sfx-shield'], scan:['scan'], gravity:['sfx-gravity'],
   rail:['sfx-rail'], flame:['sfx-flame'], echo:['sfx-echo'], crush:['crush'],
   halo:['shield'], heal:['sfx-heal'], anchor:['sfx-anchor'], fireball:['sfx-fireball'],
-  fxslash:['sfx-fxslash'], fxbeam:['sfx-fxbeam'], fxguard:['sfx-fxguard'], fxhold:['sfx-fxhold'], ehit:['sfx-ehit'], fxburst:['sfx-fxburst'], ekill:['sfx-ekill']
+  fxslash:['sfx-fxslash'], fxbeam:['sfx-fxbeam'], fxguard:['sfx-fxguard'], fxhold:['sfx-fxhold'], ehit:['sfx-ehit'], fxburst:['sfx-fxburst'], ekill:['sfx-ekill'], fxmark:['sfx-fxmark']
 };
 const SKILL_AUDIO={rifle:'shot',rail:'rail',blade:'blade',shatter:'crush',shield:'shield',bulwark:'shield',
   halo:'halo',sanctum:'heal',scan:'scan',echo:'echo',break:'crush',flame:'flame',fire:'fireball',
   furnace:'flame',quake:'crush',bolt:'bolt',storm:'bolt',ice:'ice',zero:'ice',gravity:'gravity',anchor:'anchor',rift:'gravity'};
 const COMBAT_AUDIO_MODES=new Set(['play','pause','level','trait','unlock','chest','artifact','fieldShop']);
-const COMBAT_SOUNDS=new Set(['hurt','xp','ehit','ekill','fxslash','fxbeam','fxguard','fxhold','fxburst',...Object.values(SKILL_AUDIO)]);
+const COMBAT_SOUNDS=new Set(['hurt','xp','ehit','ekill','fxslash','fxbeam','fxguard','fxhold','fxburst','fxmark',...Object.values(SKILL_AUDIO)]);
 const MUSIC_CUES=['menu','boss','raid','combat',
   ...Array.from({length:Math.ceil(STAGES.length/5)},(_,i)=>'chapter-'+(i+1)),
   ...STAGES.map((_,i)=>'stage-'+String(i+1).padStart(2,'0'))];
@@ -1731,7 +1731,7 @@ function bgmTick(){
 
 function loadSample(name){
   if(samples.has(name)||sampleRequests.has(name))return;
-  const request=fetch(audioBase+name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx4'))
+  const request=fetch(audioBase+name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx5'))
     .then(response=>{if(!response.ok)throw Error('Audio asset unavailable');return response.arrayBuffer()})
     .then(data=>audio.decodeAudioData(data))
     .then(buffer=>{samples.set(name,buffer);sampleRequests.delete(name)})
@@ -1839,7 +1839,7 @@ function sound(kind,strength=1){
   }
 }
 
-// 확장 융합, 3중 융합: 모양과 효과로 소리 결정 (융합 폭발, 표식 계열은 후보 선정 전까지 임시 연결)
+// 확장 융합, 3중 융합: 모양과 효과로 소리 결정
 function skillAudioKind(id){
   if(SKILL_AUDIO[id])return SKILL_AUDIO[id];
   const f=(typeof EXTENDED_FUSIONS!=='undefined'&&EXTENDED_FUSIONS[id])||(typeof TRIPLE_FUSIONS!=='undefined'&&TRIPLE_FUSIONS[id]);
@@ -1850,7 +1850,7 @@ function skillAudioKind(id){
   if(f.shape==='self')return 'fxguard';
   if(f.mechanic==='slow'||f.mechanic==='pullslow')return 'fxhold';
   if(f.shape==='cone')return 'bolt';
-  if(f.mechanic==='mark')return 'scan';
+  if(f.mechanic==='mark')return 'fxmark';
   return 'fxburst';
 }
 // 스킬 소리가 난 시각: 같은 순간의 적 타격음은 생략해 소리가 두 번 나지 않게 함
