@@ -1091,8 +1091,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 남은 6자리: 헬파이어, 환영 탄검, 굴절, 심연의 사슬, 이온화, 트레이서 (4차 후보 대기)
 
 ## 2026-12-04 6차 선택(Mixkit): 헬파이어, 굴절, 이온화
-- 헬파이어 fu-infernalblade = Mixkit 1344 "Aggressive fire flame"
-- 굴절 fu-gravityshot = Mixkit 774 "Cinematic impact waves"
-- 이온화 fu-ionflame = Mixkit 2602 "Electricity static power up"
+- 헬파이어 fu-infernalblade = Mixkit 1344 "Catapult fire whoosh"
+- 굴절 fu-gravityshot = Mixkit 774 "Space impact"
+- 이온화 fu-ionflame = Mixkit 2602 "Electronics power up"
 - Mixkit Sound Effects Free License(게임 사용 무료, 출처 표기 불필요). TEST+LIVE, 캐시 -sfx25
 - 남은 3자리: 환영 탄검, 심연의 사슬, 트레이서
+
+- 정정: 6차 후보 페이지의 Mixkit 소리 이름은 목록을 읽을 때 한 칸씩 밀려 잘못 붙었음(소리 파일과 번호는 맞음). 위 이름은 Mixkit 원래 이름으로 고친 것. 7차부터는 고친 방식으로 읽음
