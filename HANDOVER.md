@@ -951,3 +951,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 다시 찾는 중 12개: 퀘이사, 뇌전 방패, 중력 방벽, 서리 폭탄, 빙하 파쇄, 빙결 공명, 전자 중력장, 성광 인력, 표식 검무, 추적 사슬, 유도 폭격, 테르미트.
 
 - RC10 3916d95: audit category filter, Korean activity rows, detail cards for actor/target identity, reason, Seoul time, wallet amount/before/after/delta where returned, collapsed raw audit. Clears audit list/filter on session reset. Inline JS parse passed; no DB changes; actual audit payload mapping and browser verification pending. Existing audit read permissions unchanged.
+
+- RC11 a64343d: TEST review queue includes nonempty server validation flags on unreviewed runs, per-account validation/recovery counts. SQL ADMIN_REVIEW_QUEUE_VALIDATION_FLAGS.sql 3ee4afe. Actual TEST 37 runs (2 open,28 reported,7 abandoned), zero nonempty flags; guarded queue returned success total 0. JS parse passed. Positive flagged fixture, browser and LIVE migration pending. No automatic sanctions or heuristic thresholds.
