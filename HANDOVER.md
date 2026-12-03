@@ -893,3 +893,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 남은 일: 퀘이사 재선정, 나머지 56개, 각성 64개.
 
 - TEST administrator designated, verified MFA factor confirmed, and admin mutations enabled with explicit user approval. LIVE unchanged. Actual authenticated wallet transaction requires browser session and designated disposable player target; no wallet mutation performed yet.
+
+- TEST designated player wallet RPC rollback regression 7/7: grant 100, duplicate receipt, mismatched payload rejection, stale version rejection, revoke 100, exact save JSON preservation, rollback restoration. SQL simulated admin AAL2 claims in privileged test context, not browser JWT authentication. No persistent wallet changes; LIVE untouched.
