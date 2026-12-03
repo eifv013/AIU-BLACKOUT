@@ -973,3 +973,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 운영 DB 설치 및 정식 배포는 보류
 
 - Urgent TEST sortie hotfix: seven immutable supply receipt errors at 11:04–11:05 UTC. Personnel snapshot UPDATE after INSERT conflicted with immutable trigger. TEST function now inserts personnel_levels atomically and returns receipt; guard retained. Actual affected player save v11, nightfall campaign sector0 difficulty0 no supplies, simulated authenticated claims: success and rollback verified. LIVE unchanged; device retry pending. COMBAT_SUPPLY_IMMUTABLE_HOTFIX.sql.
+
+- TEST UID watermark: 755e310 game HTML, b4645c0 generator style. Removed yellow border/background, 10px regular gray-white 45% opacity, safe-area bottom-left, no pointer interception. Existing short UUID identity retained, hidden when signed out; TEST revision remains. LIVE unchanged. Device visual verification pending.
