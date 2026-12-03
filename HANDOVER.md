@@ -957,3 +957,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-03 융합 스킬 고유 소리 6차 (Claude)
 - 제작자 선택 4개 추가: 뇌전 방패, 빙결 공명, 표식 검무, 테르미트 (Pixabay Content License, 원본 tests/fusion_audio.json). 누적 47 / 55.
 - 다시 찾는 중 8개: 퀘이사, 중력 방벽, 서리 폭탄, 빙하 파쇄, 전자 중력장, 성광 인력, 추적 사슬, 유도 폭격.
+
+- RC12 6da07ce30f0072f0d13119dcc5c1ad94063bcda9: TEST read-only ADMIN_WALLET_INTEGRITY.sql fba3945, latest ledger snapshot compared with current wallet. Actual 11 saves, 7 covered, 4 uncovered, 0 mismatches. All 47 ledger entries source save_update, 41 increases; provenance cannot be inferred. Dashboard separate integrity panel, JS parse passed. Positive mismatch and permission regression, browser, LIVE pending. No wallet changes.
