@@ -1,0 +1,29 @@
+name: TEST HQ visual regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/test/index.html'
+      - 'tests/hq_visual_smoke.cjs'
+      - '.github/workflows/hq-visual.yml'
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/hq_visual_smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: HQ-visual-screenshots
+          path: hq-visual-results/
+          if-no-files-found: warn
