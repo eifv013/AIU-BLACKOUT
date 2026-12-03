@@ -1731,7 +1731,7 @@ function bgmTick(){
 
 function loadSample(name){
   if(samples.has(name)||sampleRequests.has(name))return;
-  const request=fetch(audioBase+name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx6'))
+  const request=fetch(audioBase+name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx7'))
     .then(response=>{if(!response.ok)throw Error('Audio asset unavailable');return response.arrayBuffer()})
     .then(data=>audio.decodeAudioData(data))
     .then(buffer=>{samples.set(name,buffer);sampleRequests.delete(name)})

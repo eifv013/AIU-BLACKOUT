@@ -867,3 +867,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - d0f3430: user reports login and OTP completed (environment not specified). Security metadata checks TEST/LIVE each 22/22 protected RPCs (anon denied, authenticated grant, SECURITY DEFINER, guard reference) and 13/13 sensitive tables (RLS enabled, no anon/authenticated direct INSERT/UPDATE/DELETE grants). TEST guard source confirms admin role/ranking exclusion/AAL2/global mutation switch and tester role/control gates. Local signout on disabled admin access; stale denial message guarded. No DB writes. Actual unauthorized-session negative tests and authenticated mutation tests still pending.
 
 - 868d395: TEST actual pure wallet calculator execution 36/36 (six currencies × grant/revoke × three amounts, exact JSON preservation). Reviewed wallet transaction locks, version guard and duplicate receipt source. Client validates returned receipt identity, target, amount, delta, version and environment before success; shows audit ID. No account writes. Actual authenticated mutation/replay/rollback tests pending.
+
+## 2026-12-03 레벨업 소리 확정 (Claude)
+- 제작자가 직접 찾아온 소리로 교체: ui-level.wav = "Level Up 03" / Universfield / Pixabay (https://pixabay.com/ko/sound-effects/영화-및-특수-효과-level-up-03-199576/). Pixabay Content License(상업용 사용 가능, 출처 표기 불필요, 소리 파일 단독 재배포 금지).
+- 앞뒤 무음 정리 후 0.84초, 기존 레벨업보다 3dB 작게(-26.2dB). 어두운 저음 위주(소리 중심 약 470Hz).
+- 레벨업이 연달아 터져도 1.25초 간격 제한으로 1번만 재생 확인(levelBurst 1). 캐시 버전 -sfx7.
+- 참고: 시스템 이번 세션 후보 선정 과정에서 Pixabay CDN은 브라우저 헤더(User-Agent, Referer)를 붙이면 셸에서 내려받기 가능.
+- 효과음 교체 작업 완료 자리: UI 11종 + 전투 26자리. 다음: 융합/각성 스킬별 고유 소리(제안 단계).
