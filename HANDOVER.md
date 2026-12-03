@@ -874,3 +874,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 레벨업이 연달아 터져도 1.25초 간격 제한으로 1번만 재생 확인(levelBurst 1). 캐시 버전 -sfx7.
 - 참고: 시스템 이번 세션 후보 선정 과정에서 Pixabay CDN은 브라우저 헤더(User-Agent, Referer)를 붙이면 셸에서 내려받기 가능.
 - 효과음 교체 작업 완료 자리: UI 11종 + 전투 26자리. 다음: 융합/각성 스킬별 고유 소리(제안 단계).
+
+- 54350fe: TEST wallet calculator negative execution 10/10 expected exceptions. Client clears stale wallet preview on rejected/uncertain mutation; fresh balance/audit review required. No account writes. Cumulative admin checks 269/269 (223 structural + 46 pure calculator). Authenticated transaction replay/version/rollback pending.
