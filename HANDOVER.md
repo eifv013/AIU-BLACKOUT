@@ -817,3 +817,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 V2 TEST routing
 - 7dd9b85: PERSONNEL_V2_TEST_ROUTING.sql TEST 적용. 기존 growth executor development trait_upgrade 분기, 빈 서버 전용 allowlist로 차단, 기존 wallet snapshot/receipt 경로 유지. 첫 regex 개행 오류 수정 후 적용 성공, 구조 5/5 true, 누적 203/203. 실제 rollback 거래 검증 미실행, 슬롯 거래 별도 연결 필요. 웹 배포 미실행, LIVE 미변경.
+
+## 2026-12-03 거래 테스트 선행 확인
+- 활성화/특성 해금/전투 종료 조건 충족 기존 계정 0개. 실제 거래 검증은 별도 fixture 필요. 배속 만료 후 2/3/5배 계산 재검증 3건. 실제 거래 미실행, 기존 계정 변경 없음, 웹 배포 미실행.
