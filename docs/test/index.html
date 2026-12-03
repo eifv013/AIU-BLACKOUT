@@ -2143,4 +2143,4 @@ bootCloud();requestAnimationFrame(frame);
 if(window.AIUTitleAudio?.update)bgmTick();
 unlockAudio();
 
-</script></html><div id="aiuTestBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:2147483647;pointer-events:none;font:700 10px/1 system-ui;letter-spacing:.12em;color:#ffd84d;background:#000a;border:1px solid #ffd84d88;border-radius:4px;padding:3px 5px">TEST e898d9c</div>
+</script></html><div id="aiuTestBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:2147483647;pointer-events:none;font:700 10px/1 system-ui;letter-spacing:.12em;color:#ffd84d;background:#000a;border:1px solid #ffd84d88;border-radius:4px;padding:3px 5px">TEST e898d9c</div><script>(()=>{const b=document.getElementById('aiuTestBadge');const base=b.textContent;let last=null;function refresh(){const id=typeof cloudUser!=='undefined'?cloudUser?.id:null;const uid=typeof id==='string'&&/^[0-9a-f]{8}-/i.test(id)?id.slice(0,8):'';if(uid===last)return;last=uid;b.textContent=base+' | UID '+(uid||'--------');}refresh();setInterval(refresh,500);})();</script>
