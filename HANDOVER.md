@@ -949,3 +949,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-03 융합 스킬 고유 소리 5차 (Claude)
 - 제작자 선택 4개 추가: 환영 탄검, 서리 성역, 정화 화염, 크라이오스 (Pixabay Content License, 원본 tests/fusion_audio.json). 누적 43 / 55.
 - 다시 찾는 중 12개: 퀘이사, 뇌전 방패, 중력 방벽, 서리 폭탄, 빙하 파쇄, 빙결 공명, 전자 중력장, 성광 인력, 표식 검무, 추적 사슬, 유도 폭격, 테르미트.
+
+- RC10 3916d95: audit category filter, Korean activity rows, detail cards for actor/target identity, reason, Seoul time, wallet amount/before/after/delta where returned, collapsed raw audit. Clears audit list/filter on session reset. Inline JS parse passed; no DB changes; actual audit payload mapping and browser verification pending. Existing audit read permissions unchanged.
