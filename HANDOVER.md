@@ -1178,3 +1178,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R04
 - User screenshots confirm R03 OTA on device. 1287098: explicit ownership badges, gray/desaturated locked cards, green ready border, owned level labels; existing eligibility unchanged. Agent art/detail/mastery/codex/actions emphasized with icons, contrast and size. HQ and roster footer AIU : BLACKOUT 1.0.0. R04 badge, inline JS parse passed. No LIVE/DB changes. Actual R04 device rendering pending; OTA uses main TEST HTML blob. Automatic workflow status to be checked.
+
+
+## 2026-12-04 TEST ART-02 R05
+- d36898e: user video confirms oversized opaque combat HUD. Reduced top padding, meter heights, skill tiles to 26px, panel opacity and spacing; ResizeObserver tracks actual HUD exclusion height. Camera and damage formulas unchanged. Restored footer AIU : BLACKOUT v1.0.0. Vesper dedicated sig_vesper uses shot only, duration capped at 105ms with 18ms fade; suppresses xp/ehit/ekill for 420ms after signature cast. This is mitigation, not proof of exact audible double-click source; device audio and HUD layout pending. Four inline JS scripts parsed. TEST OTA source committed, no LIVE or DB changes. Automatic workflows not yet verified.
