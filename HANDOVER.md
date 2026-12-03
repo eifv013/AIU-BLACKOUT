@@ -775,3 +775,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 전투 효과 연결 staging
 - ece0795: applyPersonnel에서 runAudit.personnelLevels의 선택 요원 특성 단계로 personnelUpgradeValue 적용. 기존 상한 및 장착 필터 유지. 아직 서버 출격 응답에 personnelLevels 공급하지 않아 실제 효과는 기존 0강과 동일. 복귀는 기존 player snapshot 유지. 실제 전투/웹 배포 미검증, DB/LIVE 변경 없음.
+
+## 2026-12-03 출격 특성 강화 스냅샷
+- bfa27b5: PERSONNEL_COMBAT_LEVEL_SNAPSHOT.sql TEST 적용. 보급 출격 영수증에 선택 요원 완료 강화 단계 저장, 재요청 시 동일 단계 반환. 기존 영수증 기본 {}. 정의 3/3 true, 누적 117/117. 5c17146: TEST 클라이언트 승인 응답 단계 검증 및 freeze, applyPersonnel 연동. 실제 출격/영수증 UPDATE 트리거 호환/강화 거래 미검증. 웹 배포 미확인, LIVE 미변경.
