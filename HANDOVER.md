@@ -841,3 +841,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 73e3c26: ADMIN CENTER wallet read/preview/grant/revoke via existing aiu_admin_wallet_status and aiu_admin_adjust_wallet. Six whitelisted currencies, expected save version, reason, request UUID, confirmation, server eligibility gate. Existing RPC only allows rank-eligible player production saves, not tester/admin; separate test wallet tools pending. No balances changed; browser/transaction verification pending.
 
 - 6de2094: ADMIN CENTER self-service tester login mode; aiu_test_status/load/initialize/action, five presets, 11 whitelisted actions, version and request UUID, confirmation, isolated test response checks. Existing RPCs only affect own test save, not other testers or production saves. No DB changes; browser and game integration unverified.
+
+- 3076296: ADMIN CENTER server status, maintenance/emergency flags, content toggles, test/ranking flags disable-only per existing activation guards, release/patch/notice read-only status. Reason, confirmation, expected state, request UUID, audit refresh. No server settings changed. Notice/release editing and browser verification pending.
