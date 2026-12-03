@@ -672,3 +672,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - UI_CUES.reward 제거 → AUDIO_FILES reward:['ui-reward'], UI_SAMPLE_KINDS에 추가. 무료 보상, 보상 상자, 무료 상점 품목에서 재생.
 - 융합, 각성은 "중요한 시스템인데 너무 가벼움" 피드백으로 묵직하고 웅장한 방향의 5차 후보 선정 중.
 - 패치 tests/patch_ui_reward_grab.py. 헤드리스: 부팅 오류 0, UI 파일 7개 디코드/재생 확인. LIVE 변경 없음.
+
+## 2026-12-03 특성 강화 서버 시간표
+- 0866af21c105e37b70d4adf32e21f7b4e5148dde: PERSONNEL_UPGRADE_DURATION.sql. TEST DB migration personnel_upgrade_duration 적용 성공, 20/20 시간표 검증 통과. 내부 계산 함수만 추가, 계정/재화/장착 변경 없음. 외부 실행 권한 제거. 슬롯 해금, 비용, 강화 거래 및 UI 연결 미완료. LIVE 미변경. 게임 소스 변경 없어 웹 배포 미실행. 기존 검증 누계 유지.
