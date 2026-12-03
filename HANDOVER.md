@@ -796,3 +796,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 강화 배속 상태
 - 27e77be: PERSONNEL_TRAIT_BOOST_STATE.sql TEST 적용. boost_rate/updated/until 및 일관성 제약, 내부 가격 함수 20/50/100. 6/6 true, 누적 151/151. 실제 차감/공통 카운터/완료 계산 연결 미완료. 웹 배포 미실행, LIVE 미변경.
+
+## 2026-12-03 특성 배속 구매 거래 staging
+- 38b321e: PERSONNEL_TRAIT_BOOST_TRANSACTION.sql TEST 적용. 기존 development.boostHours 공유, 서울 일자 초기화, 20/50/100 차감, 저장 잠금/버전 검증, 활성 배속 중복 금지. 정의 6/6 true, 누적 157/157. 외부 실행 차단 유지. 완료/상태 조회 배속 계산, 영수증, v2/ledger 및 실제 거래 검증 필요. 연구소 labDaily와는 별도 기존 카운터. 웹 배포 미실행, LIVE 미변경.
