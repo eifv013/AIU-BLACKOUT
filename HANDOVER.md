@@ -1040,3 +1040,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 제작자가 후보를 고르기 전이라 Claude가 후보 중 가장 낮고 부드러운 것으로 먼저 넣음. 다른 번호를 고르면 교체
 - 나이트폴 전용 무기 "차원 검격"(진화 "심연의 검무"): SIGNATURE_AUDIO로 전용 소리 sig_nightfall 추가. 파일 sig-nightfall.wav = 표식 검무와 같은 "검 연격"(RPG Sword Attack Combo 6), 기존 검격음 크기에 맞춤. 다른 검 무기는 기존 sfx-blade 유지
 - TEST와 LIVE(docs/index.html, docs/audio) 함께 반영
+
+## 2026-12-03 메뉴 클릭음, 경험치 습득음 = 제작자 선택 "현재 유지"
+- 제작자 선택: 후보 페이지의 "현재" 소리 유지 = 기존 파일 click.wav(Kenney click_002), xp.wav. 앞 커밋에서 Claude가 임의로 넣은 후보 파일은 되돌림
+- 게임에서는 그동안 이 파일 대신 UI_CUES 합성음이 났으므로, UI_CUES에서 click/xp를 뺀 상태는 유지해 파일이 실제로 재생되게 함. TEST, LIVE 함께 반영
