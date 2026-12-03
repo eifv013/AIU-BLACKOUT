@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{if(req.url==='/'){res.writeHead(200,{
    });
    fs.writeFileSync('hq-visual-results/'+label+'.json',JSON.stringify({actual,errors},null,2));
    await page.screenshot({path:'hq-visual-results/'+label+'.png',fullPage:false});
-   assert(actual.revision.includes('HQ-06'),label+' revision');
+   assert(actual.revision.includes('ART-01'),label+' revision');
    assert.equal(actual.profile,'grid');assert(actual.headerArt&&actual.opArt&&actual.opFrame,'art/frame CSS');
    assert(actual.opTitle>=26);assert(actual.emblem&&!actual.heroPortrait);
    assert.deepEqual(actual.tabs,['전술','요원','본부','연구개발','보급']);
@@ -42,6 +42,7 @@ const server=http.createServer((req,res)=>{if(req.url==='/'){res.writeHead(200,{
    assert(await page.locator('.rosterActions .rosterFeature').count()===2,'trait and armory');
    await page.waitForFunction(()=>document.querySelectorAll('.rosterTile .hqPortrait.hasPortrait').length===27);
    assert.equal(await page.locator('.rosterTile').count(),27,'all agents');
+   assert.equal(await page.locator('.rosterArtEntry').count(),1,'full-body archive entry');
    const roster=await page.evaluate(()=>{const body=document.querySelector('.rosterBody'),dock=document.querySelector('.rosterDock'),footer=document.querySelector('.rosterV5 footer');const r=body.getBoundingClientRect();body.scrollTop=body.scrollHeight;const t=document.querySelector('.rosterTile:last-child').getBoundingClientRect();return {bodyBottom:r.bottom,dockTop:dock.getBoundingClientRect().top,footerBottom:footer.getBoundingClientRect().bottom,lastBottom:t.bottom,scroll:body.scrollHeight>body.clientHeight}});assert(roster.bodyBottom<=roster.dockTop+1,'dock does not obscure roster');assert(roster.footerBottom<=height+1,'roster footer visible');assert(roster.lastBottom<=roster.bodyBottom+1,'last agent accessible');
    await page.locator('.rosterRoleFilters button[data-role="defense"]').click();assert(await page.locator('.rosterTile').count()>0);assert(await page.locator('.rosterTile').count()<27);await page.locator('.rosterRoleFilters button[data-role="all"]').click();
    await page.screenshot({path:'hq-visual-results/'+label+'-roster.png',fullPage:false});
