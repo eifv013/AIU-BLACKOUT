@@ -876,3 +876,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 효과음 교체 작업 완료 자리: UI 11종 + 전투 26자리. 다음: 융합/각성 스킬별 고유 소리(제안 단계).
 
 - 54350fe: TEST wallet calculator negative execution 10/10 expected exceptions. Client clears stale wallet preview on rejected/uncertain mutation; fresh balance/audit review required. No account writes. Cumulative admin checks 269/269 (223 structural + 46 pure calculator). Authenticated transaction replay/version/rollback pending.
+
+- 500f265: TEST transaction preflight found zero admins, nine eligible player saves, admin enabled but mutations disabled. Verified unique actor/request index, audit immutability trigger and save version increment trigger. Added explicit read-only admin banner. No roles, flags or saves changed. Actual transaction testing blocked pending authorized TEST admin and mutation enablement; user OTP confirmation does not specify environment.
