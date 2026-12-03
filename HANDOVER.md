@@ -1089,3 +1089,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 월식 구체(이클립스 전용, gravity_classic) sfx-gravity = brvhrtz Distortion Bass 01 (225059)
 - TEST+LIVE 같이, 캐시 -sfx24. 출처는 tests/category_audio_20261203.json, tests/fusion_audio.json
 - 남은 6자리: 헬파이어, 환영 탄검, 굴절, 심연의 사슬, 이온화, 트레이서 (4차 후보 대기)
+
+## 2026-12-04 6차 선택(Mixkit): 헬파이어, 굴절, 이온화
+- 헬파이어 fu-infernalblade = Mixkit 1344 "Aggressive fire flame"
+- 굴절 fu-gravityshot = Mixkit 774 "Cinematic impact waves"
+- 이온화 fu-ionflame = Mixkit 2602 "Electricity static power up"
+- Mixkit Sound Effects Free License(게임 사용 무료, 출처 표기 불필요). TEST+LIVE, 캐시 -sfx25
+- 남은 3자리: 환영 탄검, 심연의 사슬, 트레이서
