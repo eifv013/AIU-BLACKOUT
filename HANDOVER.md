@@ -939,3 +939,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - RC5 a00ee08: dashboard replaced raw recursive default display with Korean KPI summary, six-currency table, selected account/combat/server metrics, collapsed developer raw statistics and Seoul timestamp. Missing fields show dash. No DB changes; browser and CI pending.
 
 - RC6 b70b2ee: compact non-sticky header, zero-review green status, duplicate KPI removed, numeric-string formatting, Korean activity/audit labels and Seoul timestamps, control-state indicator (not uptime probe), independent combat count bars. Daily signup/login trend not implemented because historical daily series not available in current dashboard response. No DB changes; browser verification pending.
+
+- RC7 db6ec25: account list Korean roles and short UUID, profile cards with identity lookup and collapsed raw details, six wallet balance cards, responsive role/wallet forms and Korean wallet confirmation including full target UUID. Existing RPCs, receipt validation and mutation guards unchanged. No DB changes. Browser acceptance and CI pending.
