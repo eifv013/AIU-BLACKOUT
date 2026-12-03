@@ -52,6 +52,7 @@ BADGE = (
     'z-index:2147483647;pointer-events:none;font:400 10px/1.3 system-ui;letter-spacing:.03em;color:rgba(225,229,240,.55);text-shadow:none;'
     'background:none;border:0;padding:0">TEST ' + commit[:7] + '</div>'
 )
+BADGE += "<script>(()=>{const b=document.getElementById('aiuTestBadge');const base=b.textContent;let last=null;function refresh(){const id=typeof currentIdentity==='function'?currentIdentity()?.id:null;const uid=typeof id==='string'&&/^[0-9]{10}$/.test(id)?id:'';if(uid===last)return;last=uid;b.textContent=uid?'UID '+uid+'  /  '+base:base;}refresh();setInterval(refresh,500);})();</script>"
 replace_once('</body>', BADGE + '</body>', '테스트 표시') if '</body>' in s else None
 if 'aiuTestBadge' not in s:
     # </body>가 없는 문서(생략형)면 끝에 붙인다
