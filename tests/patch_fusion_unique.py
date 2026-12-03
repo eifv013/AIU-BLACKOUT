@@ -8,12 +8,18 @@ P='docs/test/index.html';AU='docs/test/audio/';SRC=os.environ.get('FU_SRC','/hom
 M=json.load(open('tests/fusion_audio.json'))
 R=44100
 def ld(p):y,_=librosa.load(p,sr=R,mono=True);return librosa.effects.trim(y,top_db=42)[0]
+def win(y):
+    # 긴 음원은 앞 1.1초가 아니라 가장 큰 소리 덩어리 바로 앞부터 자름(8차부터)
+    h=512;e=np.sqrt(np.convolve(y**2,np.ones(h)/h,'same'))[::h];p=int(e.argmax());i=p
+    while i>0 and e[i]>e[p]*.15 and (p-i)*h<.5*R:i-=1
+    st=max(0,i*h-int(.03*R));return y[st:]
 def rms(y):e=np.abs(y);z=y[e>e.max()*.05];return float(np.sqrt((z**2).mean()))
 tg=20*np.log10(rms(ld(AU+'sfx-fxburst.wav')))
 for k,n in M.items():
     out=AU+'fu-%s.wav'%k
     if os.path.exists(out) and os.environ.get('FU_FORCE')!='1':continue
     y=ld(SRC+n+'.mp3')
+    y=win(y)
     if len(y)>1.1*R:y=y[:int(1.1*R)].copy();fd=int(.35*R);y[-fd:]*=np.linspace(1,0,fd)**1.5
     fd=int(.01*R);y[-fd:]*=np.linspace(1,0,fd);y[:32]*=np.linspace(0,1,32)
     y=y*10**(tg/20)/rms(y);lim=10**((tg+16)/20);pk=np.abs(y).max()
