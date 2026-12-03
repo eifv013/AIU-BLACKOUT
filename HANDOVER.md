@@ -908,3 +908,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 제작자 선택 6개 추가(모두 Pixabay Content License): 마킹(weaktrack) DRAGON-STUDIO "Epic Spell Impact" 478364, 리코셰(echoshot) freesound_community "laser bounce" 83892, 굴절(gravityshot) Yodguard "Warp magic (6)" 382387, 실드링(lightwall) vadim_makes_sound "Sci-Fi Energy Shield Activation" 566095, 백드래프트(burnwall) zenowaves "Fire Flame Rush" 628045, 하모닉스(holyword) Coghezzi "Holy Healing Spell" 533279.
 - 갱신 방식 변경: tests/fusion_audio.json(융합 id -> 원본 파일명, 출처 기록) + tests/patch_fusion_unique.py(반복 실행 가능, 파일 생성과 FUSION_AUDIO/AUDIO_FILES/COMBAT_SOUNDS 갱신, 캐시 버전 자동 증가). 현재 전용 소리 13 / 64. 캐시 -sfx9.
 - 다시 찾는 중: 퀘이사, 아크, 스코치, 히트웨이브, 이온화, 버라지, 빙벽.
+
+- ed82e39: TEST role access regression 5/5 (player admin/test denied, tester admin denied, admin AAL1 denied, admin AAL2 dashboard allowed), privileged simulated claims. Current HTML IDs/references 82/82, no duplicate or missing. Guarded eight navigation/search/pagination handlers before state changes during active requests. Cumulative prior checks +5 =316/316; refreshed DOM check not double counted. No DB writes. Browser JS runtime and actual JWT tests pending.
