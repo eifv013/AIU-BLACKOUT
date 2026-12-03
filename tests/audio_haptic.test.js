@@ -92,3 +92,19 @@ test('native rejection falls back to the browser and menu haptics do not suppres
   assert.deepEqual(calls.map(value => Array.from(value)), [[10], [35, 20, 45], [80]]);
   assert.equal(run('visual.vibration=false;deviceVibrate(20,true)'), false);
 });
+
+test('menu taps use the lighter native tap when the app provides it', () => {
+  const { run, context, calls } = setup();
+  run('globalThis.taps=[];globalThis.full=[];window.AIUHaptics={tap:ms=>{taps.push(ms);return true},vibrate:j=>{full.push(j);return true}}');
+  assert.equal(run('deviceVibrate(8,false,true)'), true);
+  assert.deepEqual(Array.from(run('taps')), [8]);
+  assert.equal(run('full.length'), 0);
+  context.now += 400;
+  assert.equal(run('deviceVibrate([35,20,45])'), true);
+  assert.equal(run('full.length'), 1);
+  assert.equal(run('taps.length'), 1);
+  run('window.AIUHaptics={tap:()=>false,vibrate:()=>false}');
+  context.now += 400;
+  assert.equal(run('deviceVibrate(8,false,true)'), true);
+  assert.deepEqual(Array.from(calls[calls.length-1]), [8]);
+});

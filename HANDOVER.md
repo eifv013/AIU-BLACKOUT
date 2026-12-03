@@ -999,3 +999,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - TEST wallet amount classification: read-only SQL CTE fixtures 7/7 (match, overpayment, underpayment, wrong currency, missing receipt, duplicate receipt, negative delta). Existing amount-check RPC aggregate count reconciliation passed under simulated admin AAL2, ledger 48 rows. Total this step 8/8. CTE tests reproduce classification, not injected production-function fixtures; actual positive mismatch RPC fixture remains pending. No DB writes, LIVE changes or game deployment.
 
 - TEST actual wallet amount RPC audit (simulated admin AAL2): 48 ledger rows, 39 matched, 0 mismatch, 0 ambiguous, 9 unmatched. All 9 unmatched source save_update; 5 contain positive delta. These are review candidates, not proof of cheating. Investigate legacy/initialization vs unreceipted save path before enforcement. Read-only SQL; no fixture injection, no account sanctions, no DB mutation or LIVE deployment. Positive mismatch integration fixture still pending.
+## 2026-12-03 융합 스킬 고유 소리 완료 (55/55) + 메뉴 터치 진동 약하게
+- 추적 사슬(scananchor): Freesound temawas "IMPACT Chain.wav" 256816, CC-BY 4.0 → 크레딧 표기 필요(기존 sfx-bolt, sfx-ice, sfx-fireball, ViRiX halo와 함께)
+- 확장 융합 55개 전부 전용 소리. 캐시 -sfx18
+- 메뉴 터치 진동: JS 10ms → 8ms, 앱에 AIUHaptics.tap(ms) 추가(세기 조절 되는 폰 115/255, 아니면 짧게만). tap이 없거나 실패하면 기존 vibrate, 브라우저 순으로 넘어감. 전투/보상 진동은 그대로
+- tests/audio_haptic.test.js에 tap 테스트 추가(통과). 같은 파일의 기존 4개 테스트(CC0 목록, 장면 음악, 볼륨)는 이번 변경 전부터 실패 중 — 음원 교체 이후 갱신 안 됨, 다음에 정리
+- 메뉴 클릭음, 경험치 습득음 교체 후보 대기
+- 운영 DB 설치 및 정식 배포는 보류

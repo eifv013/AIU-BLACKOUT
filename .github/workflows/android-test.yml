@@ -126,6 +126,20 @@ jobs:
                           } catch (Exception ignored) { return false; }
                       }
                       @android.webkit.JavascriptInterface
+                      public boolean tap(int ms) {
+                          // 메뉴 터치 전용 약한 진동: 세기 조절이 되는 폰은 115/255, 아니면 짧게만
+                          try {
+                              android.os.Vibrator v = vibrator();
+                              if (v == null || !v.hasVibrator()) return false;
+                              long d = Math.max(6, Math.min(20, ms));
+                              if (android.os.Build.VERSION.SDK_INT >= 26) {
+                                  int amp = v.hasAmplitudeControl() ? 115 : android.os.VibrationEffect.DEFAULT_AMPLITUDE;
+                                  v.vibrate(android.os.VibrationEffect.createOneShot(d, amp));
+                              } else v.vibrate(d);
+                              return true;
+                          } catch (Exception ignored) { return false; }
+                      }
+                      @android.webkit.JavascriptInterface
                       public void cancel() {
                           android.os.Vibrator v = vibrator();
                           if (v != null) v.cancel();
