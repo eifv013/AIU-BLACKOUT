@@ -666,3 +666,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - UI_CUES.evolution 제거 → AUDIO_FILES evolution:['ui-evolution'], UI_SAMPLE_KINDS에 추가(미리 로드). 개발 최종 단계(lv9)와 진화 해금 모두 이 소리.
 - 보상, 융합, 각성은 4차 후보 선정 중(Freesound CC0 포함).
 - 패치 tests/patch_ui_evolution_holy.py. 헤드리스: 부팅 오류 0, 6개 UI 파일 디코드/재생 확인. LIVE 변경 없음.
+
+## 2026-12-03 보상 소리 교체 (Claude)
+- 제작자 선택(4차 후보 3번): grab-item(1bob, Freesound https://freesound.org/people/1bob/sounds/651515/, CC0, 0.63초). docs/test/audio/ui-reward.wav, 크기는 기존 합성음 RMS에 맞춤.
+- UI_CUES.reward 제거 → AUDIO_FILES reward:['ui-reward'], UI_SAMPLE_KINDS에 추가. 무료 보상, 보상 상자, 무료 상점 품목에서 재생.
+- 융합, 각성은 "중요한 시스템인데 너무 가벼움" 피드백으로 묵직하고 웅장한 방향의 5차 후보 선정 중.
+- 패치 tests/patch_ui_reward_grab.py. 헤드리스: 부팅 오류 0, UI 파일 7개 디코드/재생 확인. LIVE 변경 없음.
