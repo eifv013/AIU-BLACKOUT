@@ -653,3 +653,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 제작자 지시: UI_CUES.equip, UI_CUES.upgrade = 메뉴 선택음(click, 반반 섞기)과 동일 값 [[0,385,315,.05,.18,0,.011,2.3],[0,770,630,.03,.02,0,.011,2.4]]. 호출 위치, 재생 간격(.15), 진동 유지. 개발 최종 단계(lv9)는 기존대로 evolution 소리.
 - 나머지 레벨업, 확인, 구매, 오류, 보상, 유물, 진화, 융합, 각성은 외부 CC0/CC-BY 효과음 후보 재선정 중(1차 55개 후보 불채택).
 - 패치 tests/patch_equip_upgrade_as_click.py. 헤드리스: 부팅 오류 0, click/equip/upgrade 생성 버퍼 샘플 단위 동일. LIVE 변경 없음.
+
+## 2026-12-03 UI 효과음 5종 외부 CC0 파일로 교체 (Claude)
+- 제작자 선택(2차 후보): 레벨업 3번 Ability Learn(Joth, CC0, 원본 2.95초→1.3초, 0.85초부터 페이드), 확인 3번 Menu Confirm(Joth, CC0), 구매 5번 chips-stack-3(Kenney Casino Audio, CC0), 오류 2번 error_006(Kenney Interface Sounds, CC0), 유물 1번 misc_menu_4(LokiF GUI Sound Effects, CC0). 출처 OpenGameArt. 전부 CC0라 크레딧 의무 없음.
+- 파일 docs/test/audio/ui-level.wav, ui-confirm.wav, ui-purchase.wav, ui-error.wav, ui-artifact.wav(44.1kHz 모노 16bit). 크기는 기존 합성음과 같은 RMS로 맞춤.
+- UI_CUES에서 level/confirm/purchase/error/artifact 제거 → AUDIO_FILES 경로 재생. 첫 sound() 호출 때 5개 미리 로드(UI_SAMPLE_KINDS). 레벨업 재생 간격 1.25초(연속 레벨업 시 겹침 방지). growth_* 합성음, click/equip/upgrade/xp, reward/evolution/fusion/awakening 합성음 유지.
+- 보상, 진화, 융합, 각성은 3차 후보 선정 중.
+- 패치 tests/patch_ui_samples_round2.py. 헤드리스: 부팅 오류 0, 5개 파일 디코드 성공, 0.6초 내 레벨업 3회 호출 시 1회만 재생, 1.5초 후 재호출 재생. 실기기 청감 미검증. LIVE 변경 없음.
