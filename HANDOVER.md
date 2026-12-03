@@ -678,3 +678,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 강화 비용 서버 계산
 - ecae48ad0f1f91584f76ed33e7195d48f4107646: PERSONNEL_UPGRADE_COST.sql. TEST migration personnel_upgrade_cost 적용 성공, 비용 20/20 검증 통과. 최초 비용 대비 크레딧 1/1.5/2.5/4배, 전술 데이터 1/2/3/5배. 내부 계산 전용, 실제 차감/슬롯/강화 거래/UI 미연동. LIVE 및 계정 데이터 미변경. 게임 소스 변경 없어 웹 배포 미실행. 기존 검증 누계 유지.
+
+## 2026-12-03 특성 장착 슬롯 해금 조건
+- a5e92be540338fb1de00a1e0f36cf9c369a5e800: PERSONNEL_SLOT_TERMS.sql, TEST migration personnel_slot_terms 성공. 정상 슬롯 3~5 및 경계/NULL 검증 6/6, 신규 계산 검증 누적 46/46. 내부 조건 함수만 추가. 기본 장착 한도 변경, 실제 연구/구매/차감/저장/UI 연결 미완료. 기존 계정 및 LIVE 미변경. 게임 소스 변경 없어 웹 배포 미실행. 기존 검증 누계 유지.
