@@ -706,3 +706,29 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 슬롯 거래 구현 (비공개 staging)
 - 46f1c2a: TEST 비용/숙련도/연구 시작/즉시 구매 로직 적용. 623f9b3e4466c21ab557de6d0230b19f82aa9d4e: 전체 함수 정의 보존. 신규 설치는 전체 PERSONNEL_SLOT_ACTION.sql 사용, staging 차분은 기존 미완성 함수 전용. 숙련 XP 2500/10000/26000. 진행 중 연구 구매 차단. 외부 EXECUTE 미부여, 실제 거래/저장 트리거/보안 검증 및 UI 미완료. 기존 누계 72/72 유지. LIVE 및 계정 데이터 미변경, 웹 배포 미실행.
+
+## 2026-12-03 전투 효과음 1차 교체 (Claude)
+- 제작자 선택(전투 후보 25자리 중 17자리, 정밀 사격은 현재 유지). 새 파일 docs/test/audio/sfx-*.wav 16개, 크기는 각 자리의 기존 파일 RMS에 맞춤(화염탄은 일반 스킬 수준 -47dB, 적 타격 -52dB).
+- 파일 출처(제목 / 제작자 / 라이선스):
+  - sfx-blade (차원 검격): Sword Schwing / Daleonfire / CC0 (Freesound)
+  - sfx-bolt (연쇄 번개, 오버로드): UI_Electric_00.wav / Little Robot Sound Factory / CC-BY 3.0 (OpenGameArt)
+  - sfx-ice (빙결 파동, 제로): Ice attack 2.wav / ViRiX / CC-BY 3.0 (OpenGameArt)
+  - sfx-shield (방패 충격, 바스티온): impactMetal_000.ogg / Kenney / CC0 (OpenGameArt)
+  - sfx-heal (생추어리 + 회복 계열 융합): Heal - Rpg / colorsCrimsonTears / CC0 (Freesound)
+  - sfx-gravity (중력구체, 리프트): teleport_02.ogg / rubberduck / CC0 (OpenGameArt)
+  - sfx-anchor (닻 강타): impactMetal_003.ogg / Kenney / CC0 (OpenGameArt)
+  - sfx-echo (반향 파동): forceField_002.ogg / Kenney / CC0 (OpenGameArt)
+  - sfx-flame (화염방사, 파이로클라스트): spell_fire_01.ogg / rubberduck / CC0 (OpenGameArt)
+  - sfx-fireball (화염탄): 04_Fire_explosion_04_medium.wav / leohpaz / CC-BY 4.0 (OpenGameArt)
+  - sfx-rail (레일건): particle projectile cannon_internal4.ogg / zombiefish17 / CC0 (Freesound)
+  - sfx-fxslash (융합 참격 계열): Swoosh test C / cabled_mess / CC0 (Freesound)
+  - sfx-fxbeam (융합 광선 계열): Laser3.wav / wcoltd / CC0 (Freesound)
+  - sfx-fxguard (융합 자기중심(방어벽) 계열): Landing Forcefield / unfa / CC0 (Freesound)
+  - sfx-fxhold (융합 감속, 흡인감속 계열): instant chill 2.wav / PanxoZerok / CC0 (Freesound)
+  - sfx-ehit (적 타격(신규)): Punch 2 / qubodup / CC0 (Freesound)
+- 크레딧 표기 필요(CC-BY): sfx-bolt(Little Robot Sound Factory, CC-BY 3.0), sfx-ice(ViRiX, CC-BY 3.0), sfx-fireball(leohpaz, CC-BY 4.0). 나머지 CC0.
+- 코드: AUDIO_FILES에 halo(기존 shield.wav 유지), heal, anchor, fireball, fxslash, fxbeam, fxguard, fxhold, ehit 추가. SKILL_AUDIO halo→halo, sanctum→heal, anchor→anchor, fire→fireball(보스용 huge-explosion은 blast로 보스 단계, 습격, 수호체에만 남음).
+- skillAudioKind(id): 확장/3중 융합(실행 시 FUSIONS 64개 중 데이터 기반)은 mechanic heal→heal, shape slash→fxslash, beam→fxbeam, self→fxguard, slow/pullslow→fxhold, cone→bolt, mark→scan(임시), 나머지 target burst/pull/armor/chain→fireball(임시). 융합 폭발, 표식 계열은 2차 후보 선택 후 교체 예정. 정밀 사격 외 총소리 대체 0개.
+- 적 타격음: damage()에서 n>0일 때 sound('ehit',.6), 간격 0.07초, 동시 재생 3개 이상이면 생략, BGM 덕킹 제외.
+- 미교체(2차 후보 중): 광휘 파동, 탐지 파동, 파쇄 강타, 융합 폭발, 융합 표식, 플레이어 피격, 적 처치(신규), 보스 대폭발.
+- 패치 tests/patch_combat_sfx_round1.py. 헤드리스: 부팅 오류 0, 스킬 77개 소리 연결과 파일 로딩 누락 0, 적 타격 0.2초 내 10회 호출 시 3회 재생. 실기기 청감 미검증. LIVE 변경 없음.
