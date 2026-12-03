@@ -975,3 +975,11 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - Urgent TEST sortie hotfix: seven immutable supply receipt errors at 11:04–11:05 UTC. Personnel snapshot UPDATE after INSERT conflicted with immutable trigger. TEST function now inserts personnel_levels atomically and returns receipt; guard retained. Actual affected player save v11, nightfall campaign sector0 difficulty0 no supplies, simulated authenticated claims: success and rollback verified. LIVE unchanged; device retry pending. COMBAT_SUPPLY_IMMUTABLE_HOTFIX.sql.
 
 - TEST UID watermark: 755e310 game HTML, b4645c0 generator style. Removed yellow border/background, 10px regular gray-white 45% opacity, safe-area bottom-left, no pointer interception. Existing short UUID identity retained, hidden when signed out; TEST revision remains. LIVE unchanged. Device visual verification pending.
+## 2026-12-03 융합 스킬 고유 소리 8차 (누적 53개)
+- 표식 검무(scannerblade) 교체: sword-schwing → Pixabay freesound_gamestudio "RPG Sword Attack Combo 6" 388919 (사용자 재선택)
+- 중력 방벽(gravitguard): Yodguard "Dark magic (6)" 378652
+- 서리 폭탄(frostbomb): DRAGON-STUDIO "Glaciers Breaking" 454248
+- 전자 중력장(voltgravity): zehendrew "Electro impact" 528398
+- 성광 인력(holygravity): bryansantosbreton "Biodynamic Impact Braam Tonal Dark" 184276
+- 캐시 -sfx15. 남은 2개: 퀘이사, 추적 사슬
+- 운영 DB 설치 및 정식 배포는 보류
