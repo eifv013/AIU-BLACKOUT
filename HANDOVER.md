@@ -945,3 +945,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - RC8 7efbe84: server/content Korean labels, separate platform and notice groups, collapsible release/notice editors and raw release details, responsive form layout. Existing RPC arguments, mutation guards and ISO timestamp input preserved. No DB changes; CI and browser acceptance pending.
 
 - RC9 59b28bb: Korean combat filters/status, identity-first records with Seoul timestamps, structured operation/settlement/ranking/reward/review detail, collapsed raw data. Missing values shown as dash; damage metrics remain in raw data when present, no invented mapping. Existing review and ranking mutation guards preserved. Inline JS parse passed via Function constructor; no browser runtime verification or DB changes.
+
+## 2026-12-03 융합 스킬 고유 소리 5차 (Claude)
+- 제작자 선택 4개 추가: 환영 탄검, 서리 성역, 정화 화염, 크라이오스 (Pixabay Content License, 원본 tests/fusion_audio.json). 누적 43 / 55.
+- 다시 찾는 중 12개: 퀘이사, 뇌전 방패, 중력 방벽, 서리 폭탄, 빙하 파쇄, 빙결 공명, 전자 중력장, 성광 인력, 표식 검무, 추적 사슬, 유도 폭격, 테르미트.
