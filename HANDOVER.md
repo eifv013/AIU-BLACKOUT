@@ -769,3 +769,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 강화 상태 조회
 - 4e518cc: PERSONNEL_TRAIT_STATUS.sql TEST 적용. 인증 계정 자신의 완료 단계 및 연구 시간 조회 RPC, 구조 5/5 true, 누적 114/114. 전투 효과 적용 전 서버 상태 조회 선행. 실제 인증 호출/전투 스냅샷/UI 미검증. 웹 배포 미확인, LIVE 미변경.
+
+## 2026-12-03 특성 강화 효과 계산 staging
+- 59b8172: docs/test/index.html에 personnelUpgradeValue 추가. 임시 밸런스 +10/20/30% 기본 효과 상대 증가, 잘못된 단계는 0강. JS 함수 단독 35/35 검증. 실제 applyPersonnel 연결은 서버 확정 단계/전투 스냅샷 연동 전 보류. DB/LIVE 변경 없음. TEST 웹 배포 미확인.
