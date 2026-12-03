@@ -808,3 +808,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 즉시 가속
 - e4a29f2: PERSONNEL_TRAIT_ACCELERATE.sql TEST 적용. 기존 development 일일 3회 200/400/800 크레딧 10분 및 1/3/8/24시간 가속권 공유, 활성 배속 경과 정산 및 잔여 배속 유지, 저장 잠금/버전 검사. 구조 8/8 true, 누적 178/178. 외부 RPC 차단, 영수증/v2/ledger/실거래 검증 및 UI 미연동. 웹 배포 미실행, LIVE 미변경.
+
+## 2026-12-03 특성 즉시 가속 영수증
+- 4157ac4: PERSONNEL_TRAIT_ACCELERATION_RECEIPTS.sql TEST 적용. 사용자+요청 UUID PK, 동일 요청 재응답, 변경 요청 거부, 저장 잠금, RLS/권한 차단. 구조 8/8 true, 누적 186/186. 실제 거래 및 V2/원장 통합 미검증. 외부 RPC 차단 유지, 웹 배포 미실행, LIVE 미변경.
