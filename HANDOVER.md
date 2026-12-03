@@ -991,3 +991,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 운영 DB 설치 및 정식 배포는 보류
 
 - 2026-12-03 TEST UID opacity: b8b27fe / aad7fc3. Set existing watermark text alpha from 30% to 55% in TEST HTML and build_test_site.py. Server-issued 10-digit personnel ID, bottom-left positioning, no background/border/shadow and noninteractive behavior retained. Five source checks passed (HTML/generator alpha, ten-digit validation, currentIdentity, inline script syntax). Generator still only creates the TEST badge, as before; no new UID logic added there. LIVE/DB unchanged; Pages deployment and device visual verification pending.
+
+- TEST generator UID persistence add438b: copied existing owner-scoped 10-digit UID badge script into generator, retaining 55% alpha and TEST revision. Six JS/source checks passed: exact script parity, alpha, initial signed-out, valid UID, invalid UID, sign-out reset. Python generator end-to-end and Pages/device verification not executed. LIVE and DB unchanged.
