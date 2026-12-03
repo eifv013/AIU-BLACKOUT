@@ -878,3 +878,16 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 54350fe: TEST wallet calculator negative execution 10/10 expected exceptions. Client clears stale wallet preview on rejected/uncertain mutation; fresh balance/audit review required. No account writes. Cumulative admin checks 269/269 (223 structural + 46 pure calculator). Authenticated transaction replay/version/rollback pending.
 
 - 500f265: TEST transaction preflight found zero admins, nine eligible player saves, admin enabled but mutations disabled. Verified unique actor/request index, audit immutability trigger and save version increment trigger. Added explicit read-only admin banner. No roles, flags or saves changed. Actual transaction testing blocked pending authorized TEST admin and mutation enablement; user OTP confirmation does not specify environment.
+
+## 2026-12-03 융합 스킬 고유 소리 1차 (Claude)
+- 제작자 선택 대표 7개를 전용 소리로 적용(Pixabay, Pixabay Content License: 상업용 가능, 표기 불필요, 단독 재배포 금지). 파일 docs/test/audio/fu-<id>.wav, 1.1초 이내, 융합 폭발 공용 소리와 같은 크기.
+  - 헬파이어(infernalblade): biww "Fire Whoosh Flame Ignite Sound" 561959
+  - 빙점(frostshot): Yodguard "Iced magic (6)" 378606
+  - 뇌격 파쇄(thundercrush): DRAGON-STUDIO "Lightning Strike" 386161
+  - 심연의 사슬(abysschain): Yodguard "Dark magic (4)" 378653
+  - 성광 참격(holyblade): Coghezzi "Sacred Rune Lock - Holy Magic Seal Activation" 533277
+  - 램(ironrush): Yodguard "A massive axe impact hitting metal (1)" 450251
+  - 임플로전(collapsebomb): Chromascension "black hole (impact)" 542402
+- 코드: FUSION_AUDIO(Set) + AUDIO_FILES fu_<id>. skillAudioKind()가 전용 소리를 모양별 공용 소리보다 먼저 사용. 없는 융합은 기존 공용 소리 유지. 캐시 -sfx8. 패치 tests/patch_fusion_unique_1.py.
+- Pixabay 검색은 내장 브라우저에서 pixabay.com 페이지를 fetch해 cdn 주소를 얻고, 셸에서 User-Agent/Referer 헤더로 내려받음.
+- 남은 일: 퀘이사 재선정, 나머지 56개, 각성 64개.
