@@ -823,3 +823,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 게스트 로그아웃
 - dfb64dd: TEST HTML 계정 메뉴 및 서버 제한 화면에서 게스트 로그아웃 차단을 1회 브라우저 confirm 경고로 변경. 취소 시 반환, 일반 계정 및 기존 flushCloud 조건 유지. 실제 브라우저 검증 미실행.
+
+## 2026-12-03 TEST APK 고정 서명
+- 0d562a7: android-test.yml에서 AIU_TEST_KEYSTORE_B64 repository secret을 필수로 복원, androiddebugkey/android 검증, versionCode=100000+GITHUB_RUN_NUMBER, apksigner 검증 추가. 비밀키 미등록 시 빌드 중단하도록 fail closed. 기존 서명 복구 불가 시 최초 1회 재설치 필요. 사용자 GitHub secret 등록 필요, 실제 APK 빌드 및 덮어쓰기 미검증. LIVE 변경 없음.
