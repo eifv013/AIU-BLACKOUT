@@ -811,3 +811,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 즉시 가속 영수증
 - 4157ac4: PERSONNEL_TRAIT_ACCELERATION_RECEIPTS.sql TEST 적용. 사용자+요청 UUID PK, 동일 요청 재응답, 변경 요청 거부, 저장 잠금, RLS/권한 차단. 구조 8/8 true, 누적 186/186. 실제 거래 및 V2/원장 통합 미검증. 외부 RPC 차단 유지, 웹 배포 미실행, LIVE 미변경.
+
+## 2026-12-03 V2 특성 개발 연결 준비
+- 623492d: PERSONNEL_V2_DISPATCH_STAGING.sql TEST 적용. trait_upgrade start/claim/accelerate dispatcher 및 3개 내부 거래 V2 context guard. 4개 함수 12/12 구조/권한 true, 누적 198/198. 기존 aiu_execute_growth_request는 wallet_before/after 및 canonical receipt를 저장함을 확인. 아직 dispatcher를 기존 실행기에 연결하지 않았으며 외부 실행 차단 유지. 다음: 제한된 TEST routing, 실제 rollback 거래 검증, UI. 웹 배포 미실행, LIVE 미변경.
