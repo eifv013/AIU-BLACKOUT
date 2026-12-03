@@ -1747,7 +1747,7 @@ function primeCombatAudio(){
 
 // Original, short synthesized interface cues; no external asset loading required.
 const UI_CUES={
-  click:[[0,520,310,.045,.18]], xp:[[0,880,1120,.045,.08]],
+  click:[[0,520,310,.045,.18]], xp:[[0,330,660,.09,.075,0,.03,1.6]],
   level:[[0,440,440,.10,.20],[.075,660,660,.12,.20],[.15,880,1100,.18,.18]],
   equip:[[0,260,180,.07,.24],[.055,740,480,.09,.16]],
   upgrade:[[0,330,440,.10,.19],[.08,550,740,.14,.18]],
@@ -1769,13 +1769,13 @@ function playUICue(kind,strength){
   // One buffer per cue keeps voice accounting and background cancellation consistent.
   const rate=audio.sampleRate, duration=Math.max(...cue.map(n=>n[0]+n[3]))+.015;
   const buffer=audio.createBuffer(1,Math.ceil(rate*duration),rate), data=buffer.getChannelData(0);
-  for(const [offset,f0,f1,len,amp] of cue){
+  for(const [offset,f0,f1,len,amp,h2=.12,att=.008,curve=2] of cue){
     let phase=0;
     for(let i=0;i<Math.floor(len*rate);i++){
       const p=i/(len*rate), f=f0+(f1-f0)*p;
       phase+=2*Math.PI*f/rate;
-      const env=Math.min(1,i/(rate*.008))*Math.pow(1-p,2);
-      data[Math.floor(offset*rate)+i]+=(Math.sin(phase)+.12*Math.sin(phase*2))*env*amp;
+      const env=Math.min(1,i/(rate*att))*Math.pow(1-p,curve);
+      data[Math.floor(offset*rate)+i]+=(Math.sin(phase)+h2*Math.sin(phase*2))*env*amp;
     }
   }
   const source=audio.createBufferSource(), gain=audio.createGain();
