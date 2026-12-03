@@ -34,7 +34,8 @@ def sub1(pat,rep):
     if n!=1:sys.exit('앵커 없음: '+pat[:60])
     s=s2
 sub1(r"const FUSION_AUDIO=new Set\(\[[^\]]*\]\);","const FUSION_AUDIO=new Set(["+",".join(f"'{i}'" for i in ids)+"]);")
-sub1(r"fxmark:\['sfx-fxmark'\],\n  (fu_[a-z0-9]+:\['fu-[a-z0-9]+'\](, )?)+","fxmark:['sfx-fxmark'],\n  "+", ".join(f"fu_{i}:['fu-{i}']" for i in ids))
+# fxmark 줄 뒤에 요원 전용 소리(sig_...)가 붙어 있어도 그대로 두고 다음 줄의 fu_ 목록만 교체
+sub1(r"(fxmark:\['sfx-fxmark'\],[^\n]*\n  )(fu_[a-z0-9]+:\['fu-[a-z0-9]+'\](, )?)+",lambda m:m.group(1)+", ".join(f"fu_{i}:['fu-{i}']" for i in ids))
 sub1(r"'fxmark',('fu_[a-z0-9]+',)+","'fxmark',"+"".join(f"'fu_{i}'," for i in ids))
 v=re.search(r"AUDIO_ASSET_VERSION\+'-sfx(\d+)'",s);s=s.replace(v.group(0),"AUDIO_ASSET_VERSION+'-sfx%d'"%(int(v.group(1))+1))
 open(P,'w',encoding='utf-8',newline='').write(s);print('융합 전용 소리',len(ids),'개, 캐시 -sfx%d'%(int(v.group(1))+1))

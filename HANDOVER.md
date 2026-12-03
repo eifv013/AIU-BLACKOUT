@@ -1078,3 +1078,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 폭주 전격(볼트) sig-bolt = DRAGON-STUDIO "Electric Discharge" 386160
 - 오버로드 storm → fu-storm = freesound_community "Electro_Hit_01" 95940
 - 원본 목록 tests/category_audio_20261203.json, 모두 Pixabay Content License. 캐시 -sfx22
+
+## 2026-12-03 중력 방벽 교체 + 패치 스크립트 앵커 수정
+- 중력 방벽(gravitguard) fu-gravitguard = SoundShelfStudio "Dark Matter Space Whoosh" 543214 (Yodguard Dark magic 6에서 교체). TEST+LIVE, 캐시 -sfx23
+- tests/patch_fusion_unique.py: AUDIO_FILES의 fxmark 줄 뒤에 요원 전용 소리(sig_...)가 붙어 앵커를 못 찾던 문제 수정(fu_ 목록만 교체)
+- 검/중력/번개 3차 대기: 헬파이어, 아크, 환영 탄검, 월식 구체, 굴절, 심연의 사슬, 이온화, 트레이서(아크는 검/번개 양쪽 후보). 나머지는 현재 소리 유지로 확정
