@@ -1,0 +1,3 @@
+alter table public.aiu_personnel_trait_research add column boost_rate integer, add column boost_updated timestamptz, add column boost_until timestamptz, add constraint personnel_trait_boost_valid check ((boost_rate is null and boost_updated is null and boost_until is null) or (boost_rate is not null and boost_rate in (2,3,5) and boost_updated is not null and boost_until is not null and boost_until>=boost_updated));
+create or replace function public.aiu_personnel_boost_price(p_rate integer) returns integer language sql immutable strict set search_path='' as $$select case p_rate when 2 then 20 when 3 then 50 when 5 then 100 else null end$$;
+revoke all on function public.aiu_personnel_boost_price(integer) from public,anon,authenticated;
