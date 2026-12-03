@@ -1820,18 +1820,18 @@ const AUDIO_FILES={
   click:['click'], xp:['xp'], level:['ui-level'], equip:['equip'], upgrade:['upgrade'],
   confirm:['ui-confirm'], purchase:['ui-purchase'], error:['ui-error'], reward:['ui-reward'], artifact:['ui-artifact'],
   evolution:['ui-unlock'], fusion:['ui-unlock'], awakening:['ui-unlock'],
-  shot:['shot','shot2'], hurt:['hurt'], blast:['sfx-fxburst'], blade:['sig-nightfall'], blade_classic:['sfx-blade'],
-  bolt:['sfx-bolt'], ice:['sfx-ice'], shield:['sfx-shield'], scan:['scan'], gravity:['sfx-gravity'],
+  shot:['shot','shot2'], hurt:['hurt'], blast:['sfx-fxburst'], blade:['sig-nightfall'], blade_classic:['sfx-blade'], sig_ghost:['sig-ghost'], sig_reaper:['sig-reaper'],
+  bolt:['wpn-bolt'], storm:['fu-storm'], sig_bolt:['sig-bolt'], ice:['sfx-ice'], shield:['sfx-shield'], scan:['scan'], gravity:['wpn-gravity'], gravity_classic:['sfx-gravity'], rift:['fu-rift'],
   rail:['sfx-rail'], flame:['sfx-flame'], echo:['sfx-echo'], crush:['crush'],
   halo:['sfx-halo'], heal:['sfx-heal'], anchor:['sfx-anchor'], fireball:['sfx-fireball'],
   fxslash:['sfx-fxslash'], fxbeam:['sfx-fxbeam'], fxguard:['sfx-fxguard'], fxhold:['sfx-fxhold'], ehit:['sfx-ehit'], fxburst:['sfx-fxburst'], ekill:['sfx-ekill'], fxmark:['sfx-fxmark'], sig_nightfall:['sig-nightfall'],
   fu_infernalblade:['fu-infernalblade'], fu_frostshot:['fu-frostshot'], fu_thundercrush:['fu-thundercrush'], fu_abysschain:['fu-abysschain'], fu_holyblade:['fu-holyblade'], fu_ironrush:['fu-ironrush'], fu_collapsebomb:['fu-collapsebomb'], fu_weaktrack:['fu-weaktrack'], fu_echoshot:['fu-echoshot'], fu_gravityshot:['fu-gravityshot'], fu_lightwall:['fu-lightwall'], fu_burnwall:['fu-burnwall'], fu_holyword:['fu-holyword'], fu_burnblade:['fu-burnblade'], fu_thunderblade:['fu-thunderblade'], fu_heatstorm:['fu-heatstorm'], fu_ionflame:['fu-ionflame'], fu_blastshot:['fu-blastshot'], fu_icewall:['fu-icewall'], fu_purge:['fu-purge'], fu_spacelock:['fu-spacelock'], fu_freezeprotocol:['fu-freezeprotocol'], fu_heatwave:['fu-heatwave'], fu_blastcrush:['fu-blastcrush'], fu_lavachain:['fu-lavachain'], fu_echochain:['fu-echochain'], fu_holycrush:['fu-holycrush'], fu_jammer:['fu-jammer'], fu_iceanchor:['fu-iceanchor'], fu_volttrack:['fu-volttrack'], fu_ironanchor:['fu-ironanchor'], fu_frostflame:['fu-frostflame'], fu_frostvolt:['fu-frostvolt'], fu_gravitcrush:['fu-gravitcrush'], fu_gravitecho:['fu-gravitecho'], fu_holyvolt:['fu-holyvolt'], fu_scanflame:['fu-scanflame'], fu_echoblade:['fu-echoblade'], fu_sanctum3:['fu-sanctum3'], fu_phantombullet:['fu-phantombullet'], fu_holyfrost:['fu-holyfrost'], fu_holyfurnace:['fu-holyfurnace'], fu_cryos:['fu-cryos'], fu_stormguard:['fu-stormguard'], fu_frostecho:['fu-frostecho'], fu_scannerblade:['fu-scannerblade'], fu_thermite:['fu-thermite'], fu_frostcrush:['fu-frostcrush'], fu_scanfire:['fu-scanfire'], fu_gravitguard:['fu-gravitguard'], fu_frostbomb:['fu-frostbomb'], fu_voltgravity:['fu-voltgravity'], fu_holygravity:['fu-holygravity'], fu_quasar:['fu-quasar'], fu_scananchor:['fu-scananchor']
 };
 // 요원 전용 무기(시그니처) 중 따로 고른 소리. 나이트폴 차원 검격(진화: 심연의 검무) = 검 연격
-const SIGNATURE_AUDIO={nightfall:'sig_nightfall',ghost:'blade_classic',reaper:'blade_classic'};
-const SKILL_AUDIO={sig_nightfall:'sig_nightfall',blade_classic:'blade_classic',rifle:'shot',rail:'rail',blade:'blade',shatter:'crush',shield:'shield',bulwark:'shield',
+const SIGNATURE_AUDIO={nightfall:'sig_nightfall',ghost:'sig_ghost',reaper:'sig_reaper',eclipse:'gravity_classic',bolt:'sig_bolt'};
+const SKILL_AUDIO={sig_nightfall:'sig_nightfall',blade_classic:'blade_classic',sig_ghost:'sig_ghost',sig_reaper:'sig_reaper',gravity_classic:'gravity_classic',sig_bolt:'sig_bolt',rifle:'shot',rail:'rail',blade:'blade',shatter:'crush',shield:'shield',bulwark:'shield',
   halo:'halo',sanctum:'heal',scan:'scan',echo:'echo',break:'crush',flame:'flame',fire:'fireball',
-  furnace:'flame',quake:'crush',bolt:'bolt',storm:'bolt',ice:'ice',zero:'ice',gravity:'gravity',anchor:'anchor',rift:'gravity'};
+  furnace:'flame',quake:'crush',bolt:'bolt',storm:'storm',ice:'ice',zero:'ice',gravity:'gravity',anchor:'anchor',rift:'rift'};
 const COMBAT_AUDIO_MODES=new Set(['play','pause','level','trait','unlock','chest','artifact','fieldShop']);
 const COMBAT_SOUNDS=new Set(['hurt','xp','ehit','ekill','fxslash','fxbeam','fxguard','fxhold','fxburst','fxmark','fu_infernalblade','fu_frostshot','fu_thundercrush','fu_abysschain','fu_holyblade','fu_ironrush','fu_collapsebomb','fu_weaktrack','fu_echoshot','fu_gravityshot','fu_lightwall','fu_burnwall','fu_holyword','fu_burnblade','fu_thunderblade','fu_heatstorm','fu_ionflame','fu_blastshot','fu_icewall','fu_purge','fu_spacelock','fu_freezeprotocol','fu_heatwave','fu_blastcrush','fu_lavachain','fu_echochain','fu_holycrush','fu_jammer','fu_iceanchor','fu_volttrack','fu_ironanchor','fu_frostflame','fu_frostvolt','fu_gravitcrush','fu_gravitecho','fu_holyvolt','fu_scanflame','fu_echoblade','fu_sanctum3','fu_phantombullet','fu_holyfrost','fu_holyfurnace','fu_cryos','fu_stormguard','fu_frostecho','fu_scannerblade','fu_thermite','fu_frostcrush','fu_scanfire','fu_gravitguard','fu_frostbomb','fu_voltgravity','fu_holygravity','fu_quasar','fu_scananchor',...Object.values(SKILL_AUDIO)]);
 const MUSIC_CUES=['menu','boss','raid','combat',
@@ -1983,7 +1983,7 @@ function bgmTick(){
 const REMOTE_SFX_BASE='https://eifv013.github.io/AIU-BLACKOUT/test/audio/';
 const IN_APP_AUDIO=location.hostname==='localhost'&&location.pathname==='/game.html';
 const SFX_CACHE='aiu-sfx-v1';
-function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx21')}
+function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx22')}
 async function fetchSampleData(name){
   const file=sampleFile(name), urls=IN_APP_AUDIO?[REMOTE_SFX_BASE+file,'audio/'+file]:[audioBase+file];
   let store=null;

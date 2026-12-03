@@ -1067,3 +1067,14 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 황혼의 영역(베스퍼, rifle → shot/shot2) 뒤 '탁': (1) shot/shot2 권총 원본에 두 번째 타격(약 0.1초 뒤 메아리)이 들어 있었음 → 첫 타격만 남기고 자름(원본 Freesound 731942 CC0) (2) 스킬 소리 0.15초 안의 적 처치음(ekill), 경험치음(xp)은 생략(ehit과 같은 규칙)
 - LIVE는 TEST의 HQ 화면 개편(GPT 작업)이 섞이지 않도록 다시 생성하지 않고 docs/index.html에 같은 소리 수정만 직접 적용. docs/audio 동기화
 - 검/중력/번개 계열 현재 소리 33자리 + 후보 40개 페이지 대기
+
+## 2026-12-03 검/중력/번개 1차 선택 8자리 (TEST+LIVE)
+- 잔영 일섬(고스트) sig-ghost = DavidDumaisAudio "Sword Slash and Swing" 185432
+- 수확 검격(리퍼) sig-reaper = DavidDumaisAudio "Sword Slash With Metallic Impact" 185435
+- 표식 검무 fu-scannerblade = Driken5482 "Space slash" 236689 (검 연격에서 교체)
+- 중력구체(기본, 볼텍스) wpn-gravity = AudioPapkin "Sound Design Elements SFX PS 022" 302865. 월식 구체(이클립스)는 SIGNATURE_AUDIO로 기존 sfx-gravity(gravity_classic) 유지
+- 리프트 rift → fu-rift = AudioPapkin "Riser Hit sfx 001" 289802
+- 연쇄 번개(기본, 썬더) wpn-bolt = DRAGON-STUDIO "Lightning Spell" 386163
+- 폭주 전격(볼트) sig-bolt = DRAGON-STUDIO "Electric Discharge" 386160
+- 오버로드 storm → fu-storm = freesound_community "Electro_Hit_01" 95940
+- 원본 목록 tests/category_audio_20261203.json, 모두 Pixabay Content License. 캐시 -sfx22
