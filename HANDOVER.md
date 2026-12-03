@@ -1031,3 +1031,12 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 되돌리기: LIVE_SYNC_20261203_ROLLBACK.sql(바뀐 함수 원본은 LIVE_SYNC_20261203_BEFORE_FUNCTIONS.json). 새 테이블 데이터는 지워지므로 긴급 시에만
 - 화면: tools/build_live_site.py로 docs/test/index.html → docs/index.html(운영 DB 주소/키, 정식 복귀 주소, TEST 표시와 aiu-test: 저장 공간 분리 제거, 음원 주소 docs/audio). docs/audio에 TEST 음원 복사(28MB). 로컬 부팅 확인: 오류 0, 운영 DB 연결, 효과음 수신 정상
 - 정식 앱: 기존 APK는 GitHub의 docs/index.html을 OTA로 받음. android.yml이 새 정식 APK도 빌드
+
+## 2026-12-03 메뉴 클릭음, 경험치 습득음 파일로 교체 + 나이트폴 차원 검격 소리
+- 원인: click/xp는 UI_CUES 합성음이 파일보다 먼저 재생돼 click.wav/xp.wav가 들리지 않았음
+- UI_CUES에서 click, xp 제거, UI_SAMPLE_KINDS에 추가(미리 로드). equip/upgrade 합성음은 그대로
+- click.wav: Pixabay Universfield "UI Button Click" 147358, 0.3초, -34 dB(확인음 -25보다 가볍게)
+- xp.wav: Pixabay freesound_gamestudio "Score Absorb" 384952, 0.5초, -52 dB(적 처치음 수준)
+- 제작자가 후보를 고르기 전이라 Claude가 후보 중 가장 낮고 부드러운 것으로 먼저 넣음. 다른 번호를 고르면 교체
+- 나이트폴 전용 무기 "차원 검격"(진화 "심연의 검무"): SIGNATURE_AUDIO로 전용 소리 sig_nightfall 추가. 파일 sig-nightfall.wav = 표식 검무와 같은 "검 연격"(RPG Sword Attack Combo 6), 기존 검격음 크기에 맞춤. 다른 검 무기는 기존 sfx-blade 유지
+- TEST와 LIVE(docs/index.html, docs/audio) 함께 반영

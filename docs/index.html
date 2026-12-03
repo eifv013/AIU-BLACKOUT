@@ -1583,10 +1583,12 @@ const AUDIO_FILES={
   bolt:['sfx-bolt'], ice:['sfx-ice'], shield:['sfx-shield'], scan:['scan'], gravity:['sfx-gravity'],
   rail:['sfx-rail'], flame:['sfx-flame'], echo:['sfx-echo'], crush:['crush'],
   halo:['sfx-halo'], heal:['sfx-heal'], anchor:['sfx-anchor'], fireball:['sfx-fireball'],
-  fxslash:['sfx-fxslash'], fxbeam:['sfx-fxbeam'], fxguard:['sfx-fxguard'], fxhold:['sfx-fxhold'], ehit:['sfx-ehit'], fxburst:['sfx-fxburst'], ekill:['sfx-ekill'], fxmark:['sfx-fxmark'],
+  fxslash:['sfx-fxslash'], fxbeam:['sfx-fxbeam'], fxguard:['sfx-fxguard'], fxhold:['sfx-fxhold'], ehit:['sfx-ehit'], fxburst:['sfx-fxburst'], ekill:['sfx-ekill'], fxmark:['sfx-fxmark'], sig_nightfall:['sig-nightfall'],
   fu_infernalblade:['fu-infernalblade'], fu_frostshot:['fu-frostshot'], fu_thundercrush:['fu-thundercrush'], fu_abysschain:['fu-abysschain'], fu_holyblade:['fu-holyblade'], fu_ironrush:['fu-ironrush'], fu_collapsebomb:['fu-collapsebomb'], fu_weaktrack:['fu-weaktrack'], fu_echoshot:['fu-echoshot'], fu_gravityshot:['fu-gravityshot'], fu_lightwall:['fu-lightwall'], fu_burnwall:['fu-burnwall'], fu_holyword:['fu-holyword'], fu_burnblade:['fu-burnblade'], fu_thunderblade:['fu-thunderblade'], fu_heatstorm:['fu-heatstorm'], fu_ionflame:['fu-ionflame'], fu_blastshot:['fu-blastshot'], fu_icewall:['fu-icewall'], fu_purge:['fu-purge'], fu_spacelock:['fu-spacelock'], fu_freezeprotocol:['fu-freezeprotocol'], fu_heatwave:['fu-heatwave'], fu_blastcrush:['fu-blastcrush'], fu_lavachain:['fu-lavachain'], fu_echochain:['fu-echochain'], fu_holycrush:['fu-holycrush'], fu_jammer:['fu-jammer'], fu_iceanchor:['fu-iceanchor'], fu_volttrack:['fu-volttrack'], fu_ironanchor:['fu-ironanchor'], fu_frostflame:['fu-frostflame'], fu_frostvolt:['fu-frostvolt'], fu_gravitcrush:['fu-gravitcrush'], fu_gravitecho:['fu-gravitecho'], fu_holyvolt:['fu-holyvolt'], fu_scanflame:['fu-scanflame'], fu_echoblade:['fu-echoblade'], fu_sanctum3:['fu-sanctum3'], fu_phantombullet:['fu-phantombullet'], fu_holyfrost:['fu-holyfrost'], fu_holyfurnace:['fu-holyfurnace'], fu_cryos:['fu-cryos'], fu_stormguard:['fu-stormguard'], fu_frostecho:['fu-frostecho'], fu_scannerblade:['fu-scannerblade'], fu_thermite:['fu-thermite'], fu_frostcrush:['fu-frostcrush'], fu_scanfire:['fu-scanfire'], fu_gravitguard:['fu-gravitguard'], fu_frostbomb:['fu-frostbomb'], fu_voltgravity:['fu-voltgravity'], fu_holygravity:['fu-holygravity'], fu_quasar:['fu-quasar'], fu_scananchor:['fu-scananchor']
 };
-const SKILL_AUDIO={rifle:'shot',rail:'rail',blade:'blade',shatter:'crush',shield:'shield',bulwark:'shield',
+// 요원 전용 무기(시그니처) 중 따로 고른 소리. 나이트폴 차원 검격(진화: 심연의 검무) = 검 연격
+const SIGNATURE_AUDIO={nightfall:'sig_nightfall'};
+const SKILL_AUDIO={sig_nightfall:'sig_nightfall',rifle:'shot',rail:'rail',blade:'blade',shatter:'crush',shield:'shield',bulwark:'shield',
   halo:'halo',sanctum:'heal',scan:'scan',echo:'echo',break:'crush',flame:'flame',fire:'fireball',
   furnace:'flame',quake:'crush',bolt:'bolt',storm:'bolt',ice:'ice',zero:'ice',gravity:'gravity',anchor:'anchor',rift:'gravity'};
 const COMBAT_AUDIO_MODES=new Set(['play','pause','level','trait','unlock','chest','artifact','fieldShop']);
@@ -1740,7 +1742,7 @@ function bgmTick(){
 const REMOTE_SFX_BASE='https://eifv013.github.io/AIU-BLACKOUT/audio/';
 const IN_APP_AUDIO=location.hostname==='localhost'&&location.pathname==='/game.html';
 const SFX_CACHE='aiu-sfx-v1';
-function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx18')}
+function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx19')}
 async function fetchSampleData(name){
   const file=sampleFile(name), urls=IN_APP_AUDIO?[REMOTE_SFX_BASE+file,'audio/'+file]:[audioBase+file];
   let store=null;
@@ -1800,7 +1802,6 @@ function primeCombatAudio(){
 // Original, short synthesized interface cues; no external asset loading required.
 const UI_CUES={
   growth_reroll:[[0,240,820,.16,.16],[.12,520,1050,.19,.13]],growth_skip:[[0,720,300,.13,.17],[.08,490,210,.15,.12]],growth_banish:[[0,150,85,.23,.25],[.12,420,180,.16,.16],[.28,110,65,.23,.18]],
-  click:[[0,385,315,.05,.18,0,.011,2.3],[0,770,630,.03,.02,0,.011,2.4]], xp:[[0,330,660,.09,.075,0,.03,1.6]],
   equip:[[0,385,315,.05,.18,0,.011,2.3],[0,770,630,.03,.02,0,.011,2.4]],
   upgrade:[[0,385,315,.05,.18,0,.011,2.3],[0,770,630,.03,.02,0,.011,2.4]],
 };
@@ -1829,7 +1830,7 @@ function playUICue(kind,strength){
   source.start();
 }
 // 외부 파일로 바꾼 UI 효과음: 첫 효과음 호출 때 미리 불러와 첫 재생이 비지 않게 함
-const UI_SAMPLE_KINDS=['level','confirm','purchase','error','artifact','evolution','fusion','awakening','reward'];let uiSamplesPrimed=false;
+const UI_SAMPLE_KINDS=['click','xp','level','confirm','purchase','error','artifact','evolution','fusion','awakening','reward'];let uiSamplesPrimed=false;
 function sound(kind,strength=1){
   if(visual.sound===false||!volumeValue(visual.sfxVolume)||audio?.state!=='running'||document.hidden)return;
   if(!uiSamplesPrimed){uiSamplesPrimed=true;UI_SAMPLE_KINDS.forEach(k=>AUDIO_FILES[k].forEach(loadSample))}
@@ -1983,7 +1984,7 @@ case 'titan':{let rad=135*r;if(!nearby(rad))return false;area(p.x,p.y,rad,55*pow
 case 'exorcist':{let rad=145*r;if(!nearby(rad))return false;area(p.x,p.y,rad,37*power*(1+.4*m.extra),c,null,{shieldMult:1.6});skillHeal(1+.5*m.heal);effect('pulse',p.x,p.y,rad,c);return true}
 }return null}
 const SKILL_BALANCE={rifle:1.12,shield:1.04,halo:1,scan:1.06,break:1.10,echo:.96,flame:.94,anchor:1.06,fire:.90,bolt:.95,ice:1,blade:.94,gravity:.96};
-function tickWeapons(dt,near){try{for(const [id,lv] of Object.entries(p.weapons)){vfxWeaponContext=id;let w=WEAPONS[id];p.cooldowns[id]=Math.max(0,p.cooldowns[id]-dt);if(p.cooldowns[id]>0)continue;let evo=p.evolved[id],m=modStats(id),power=(1+(lv-1)*.10)*m.damage*effectiveDamageScale(p.damage/CONFIG.damage)*(evo?1.5:1)*(SKILL_BALANCE[id]||1),r=Math.min(WEAPON_RANGE_CAP,m.range*(evo?1.35:1)*(1+Math.min(10,Math.max(0,progression.rangeBoost))*.03+.08*traitValue(0)+.08*(p.tactical[0]||0)+p.itemRange+(AGENTS[agentIndex].id==='vesper'?.10:0)));let target=screenTarget(near);if(!target)continue;let sig=signatureAttack(AGENTS[agentIndex],id,target,power*(AGENTS[agentIndex].id==='vesper'?.90:1),r,m,evo);if(sig!==null){if(sig){skillSound(id,evo);p.cooldowns[id]=skillCooldown(id);}continue}if((id==='blade'||id==='ice')&&!attackNearby((id==='blade'?120:145)*r))continue;
+function tickWeapons(dt,near){try{for(const [id,lv] of Object.entries(p.weapons)){vfxWeaponContext=id;let w=WEAPONS[id];p.cooldowns[id]=Math.max(0,p.cooldowns[id]-dt);if(p.cooldowns[id]>0)continue;let evo=p.evolved[id],m=modStats(id),power=(1+(lv-1)*.10)*m.damage*effectiveDamageScale(p.damage/CONFIG.damage)*(evo?1.5:1)*(SKILL_BALANCE[id]||1),r=Math.min(WEAPON_RANGE_CAP,m.range*(evo?1.35:1)*(1+Math.min(10,Math.max(0,progression.rangeBoost))*.03+.08*traitValue(0)+.08*(p.tactical[0]||0)+p.itemRange+(AGENTS[agentIndex].id==='vesper'?.10:0)));let target=screenTarget(near);if(!target)continue;let sig=signatureAttack(AGENTS[agentIndex],id,target,power*(AGENTS[agentIndex].id==='vesper'?.90:1),r,m,evo);if(sig!==null){if(sig){skillSound(SIGNATURE_AUDIO[AGENTS[agentIndex].id]||id,evo);p.cooldowns[id]=skillCooldown(id);}continue}if((id==='blade'||id==='ice')&&!attackNearby((id==='blade'?120:145)*r))continue;
 if(id==='rifle'){let dx=target.x-p.x,dy=target.y-p.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,reach=p.range*r,hit=enemies.filter(e=>onScreen(e)).map(e=>({e,t:(e.x-p.x)*ux+(e.y-p.y)*uy,d:Math.abs((e.x-p.x)*uy-(e.y-p.y)*ux)})).filter(q=>q.t>=0&&q.t<=reach&&q.d<q.e.r+14).sort((a,b)=>a.t-b.t).slice(0,2+m.pierce+(evo?2:0));hitBreakableLine(p.x,p.y,p.x+ux*Math.min(reach,len+70),p.y+uy*Math.min(reach,len+70),14,52*power);for(const q of hit)damage(q.e,52*power*(1+.4*m.extra)*(AGENTS[agentIndex].id==='longshot'?1.2:1),w.color);effect('beam',p.x,p.y,0,w.color,{x2:p.x+ux*Math.min(reach,len+70),y2:p.y+uy*Math.min(reach,len+70)})}
 if(['shield','halo','scan','break','echo'].includes(id)){let rad=({shield:125,halo:150,scan:180,break:125,echo:155}[id])*r;if(!attackNearby(rad))continue;let base={shield:45,halo:36,scan:32,break:60,echo:42}[id];area(p.x,p.y,rad,base*power*(1+.4*m.extra),w.color,e=>{if(id==='scan'||id==='echo')applySlow(e,moduleDuration(1.4+m.duration,p.modules));if(id==='scan'&&evo)e.markUntil=Math.max(e.markUntil||0,time+2);if(id==='shield'||id==='break'){let dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1,k=35*m.push*(e.type==='boss'?.15:1);e.x+=dx/d*k;e.y+=dy/d*k}});if(id==='halo')skillHeal(1+.5*m.heal);if(id==='shield'&&evo)grantBarrier(6,1.5);effect('ring',p.x,p.y,rad,w.color);for(let k=0;k<m.extra+(id==='echo'?1:0);k++)effect('ring',p.x,p.y,rad*(.65+.1*k),'#ffffff')}
 if(id==='flame'){let rad=190*r;if(Math.hypot(target.x-p.x,target.y-p.y)>rad+target.r||p.flameStream)continue;p.flameStream={angle:Math.atan2(target.y-p.y,target.x-p.x),arc:Math.min(Math.PI,Math.PI/2+m.angle+(evo?Math.PI/6:0)),range:rad,left:moduleDuration(1+m.duration+(evo?.5:0)+(AGENTS[agentIndex].id==='inferno'?.4:0),p.modules),tick:0,damage:9*power}}
