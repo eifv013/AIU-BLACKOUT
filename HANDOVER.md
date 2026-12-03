@@ -1186,3 +1186,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R06
 - 94f196b: removed extra unlockSound on openSpecialChest reward selection (both source/boss and special supply chest); existing trusted document click handler supplies normal menu click on select/deselect/confirm. Opening cue, reward logic and counts unchanged. Four scripts parsed, five static checks passed. Actual device audio pending. TEST OTA source updated, LIVE/DB unchanged.
+
+
+## 2026-12-04 TEST ART-02 R07
+- fd2e8ba: continuous timed raid reinforcement replaces fixed total cap; per-batch scaling by elapsed fraction and difficulty, existing enemy cap retained. Success at deadline regardless of surviving raid enemies (remaining enemies remain in field); radius x1.5, area x2.25; existing 30/45/60s and reward magnet/5,6,8 supply passes retained. Added nonblocking canvas warning/start/success cue and timer progress bar, removed fixed count label. All inline scripts parse. Actual play, performance, recovery and server reward acceptance not verified; no DB/LIVE changes. OTA TEST source updated. Old budget fields/helpers retained for compatibility but no longer limit spawn.
