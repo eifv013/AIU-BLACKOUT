@@ -924,3 +924,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 제작자 선택 14개 추가(모두 Pixabay Content License, 원본 파일명은 tests/fusion_audio.json): 스코치(2차 2번 sword thud), 아크, 히트웨이브, 이온화, 버라지, 빙벽, 소각, 스테이시스, 동결, 열파 공명, 폭쇄 충격, 용암 사슬, 사슬 공명, 성역 파쇄.
 - 누적 전용 소리 27 / 64(기본 융합 9개는 1차 전투음 교체 때 스킬별 소리 보유). 캐시 -sfx10. 132개 스킬 소리 연결/누락 0.
 - 다시 찾는 중: 퀘이사, 뮤트, 빙해의 닻. 다음: 남은 25개(트레이서, 환영 탄검, 뇌전 방패 등).
+
+- RC2 952c6e9: TEST combat owners 7/7 have no email, all 7 have aiu_personnel_identity. TEST aiu_admin_accounts extended with personnel_id/nickname and exact search, existing guard preserved. Migration ADMIN_ACCOUNT_PERSONNEL_IDENTITY.sql 0be36d6. UI prioritizes nickname/personnel ID/email, fallback short UUID. LIVE migration not applied; existing LIVE email/UUID fallback remains. Browser and CI pending.
