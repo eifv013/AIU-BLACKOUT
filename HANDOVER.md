@@ -1098,3 +1098,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 남은 3자리: 환영 탄검, 심연의 사슬, 트레이서
 
 - 정정: 6차 후보 페이지의 Mixkit 소리 이름은 목록을 읽을 때 한 칸씩 밀려 잘못 붙었음(소리 파일과 번호는 맞음). 위 이름은 Mixkit 원래 이름으로 고친 것. 7차부터는 고친 방식으로 읽음
+
+## 2026-12-04 7차 선택(Mixkit): 환영 탄검, 심연의 사슬
+- 환영 탄검 fu-phantombullet = Mixkit 2789 "Samurai Sword Impact"
+- 심연의 사슬 fu-abysschain = Mixkit 1507 "Whip explosion"
+- TEST+LIVE, 캐시 -sfx26. 남은 1자리: 트레이서(volttrack)
