@@ -933,3 +933,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 다시 찾는 중 16개: 퀘이사, 환영 탄검, 뇌전 방패, 중력 방벽, 서리 폭탄, 빙하 파쇄, 빙결 공명, 전자 중력장, 성광 인력, 서리 성역, 정화 화염, 표식 검무, 추적 사슬, 유도 폭격, 크라이오스, 테르미트.
 
 - RC3 aff6aa8: compact header, metric grid, server/release cards, combat rows, audit list/detail buttons, account review badges and dashboard review queue links. TEST guarded read-only aiu_admin_review_queue installed, migration ADMIN_REVIEW_QUEUE.sql 22cff09. Latest review investigation/recovery or unreviewed flagged run qualifies; no automatic sanctions. LIVE migration pending, queue shows unavailable there. CI/browser validation pending. RC2 identity RPC checks 14/14 passed.
+
+- RC4 3811432: dashboard metric cards now use single-column label/value layout, responsive 300px preferred minimum, safe wrapping, additional Korean labels and underscore normalization. Fixes user-reported vertical English text. Browser visual confirmation pending; no DB changes.
