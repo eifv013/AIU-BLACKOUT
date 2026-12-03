@@ -1142,3 +1142,12 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 1차 외부 덧소리 겹치기(묻혀서 다 같게 들림), 2차 덧소리 크게 겹치기, 3차 자기 소리 변형(낮추기, 울림, 두 번 치기, 저음 보강) 모두 불채택
 - 현재: 각성 스킬은 각성 전과 같은 소리(skillSound에서 크기만 1.0). 각성 순간 해금 소리(ui-unlock)는 있음
 - AUDIO_LICENSES.md 맨 위에 현재 라이선스 상태 추가: CC-BY 표기 필요 4개(sfx-ice, sfx-halo, sfx-fireball, fu-scananchor). 게임 안 표기 화면은 아직 없음
+
+## 2026-12-04 환경 설정 맨 아래 "만든 사람들" 추가 (TEST+LIVE)
+- visualMenu() 전투 편의 설정 다음, 뒤로 버튼 앞에 uiSection('만든 사람들'). 내용은 상수 CREDITS(visualMenu 바로 위)
+  - 기획, 제작: Guar / Loop & Lamp Studio
+  - 배경음악: SRG774, Ragnar Random, Juhani Junkala / OpenGameArt (CC0)
+  - 효과음 CC-BY 표기 4개분: ViRiX(CC-BY 3.0, Ice attack 2, Healing Full), leohpaz(CC-BY 4.0, Fire explosion 04), temawas(CC-BY 4.0, IMPACT Chain) + Pixabay, Mixkit, Freesound, OpenGameArt 무료 효과음
+  - © 2026 Loop & Lamp Studio
+- CSS .creditCard/.creditRow 추가. 390px 모바일 TEST/LIVE 확인: 오류 0, 가로 넘침 0, 줄 꺾임 0
+- CC-BY 효과음을 바꾸거나 새로 넣으면 CREDITS도 같이 고칠 것
