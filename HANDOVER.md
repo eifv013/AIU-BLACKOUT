@@ -832,3 +832,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 LIVE APK signing
 - 7decc60: android.yml assembleRelease, versionCode=100000+GITHUB_RUN_NUMBER, separate AIU_LIVE_KEYSTORE_B64 / AIU_LIVE_KEYSTORE_PASSWORD secrets, zipalign/apksigner sign+verify, temporary key cleanup. User reported secret setup complete. LIVE DB/game content unchanged. Build and device upgrade verification pending.
+
+## ADMIN CENTER initial read-only UI
+- ffcac7b: docs/test/admin/index.html, separate TEST/LIVE auth clients, memory-only sessions, server aiu_admin_status gate, TOTP enroll/verify, paginated aiu_admin_accounts search. No mutation UI. TEST tester assigned; LIVE tester/admin already correct. Browser/MFA verification pending; TEST admin not assigned.
