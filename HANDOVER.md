@@ -852,3 +852,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 남은 후보: 레벨업(어두운 게임 분위기에 맞게), 광휘 파동.
 
 - 35ceac1: ADMIN CENTER combat search/detail, four review statuses, permanent ranking exclusion for eligible players, audit detail by ID. Existing server RPCs, reason/confirmation/request UUID, no automatic sanctions or reward recovery. No DB mutations performed; browser/MFA and end-to-end verification pending.
+
+- f81666e: ADMIN CENTER responsive sidebar, five admin pages, TEST/LIVE header colors, authenticated aiu_admin_dashboard aggregate metrics and recent activity. Existing authorization preserved; no DB changes. Browser rendering and actual login pending. Next: integrated verification, fix RPC/UI mismatches, deployment verification.
