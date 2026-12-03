@@ -697,3 +697,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 쓰이는 곳: 레벨업 해금 연출(unlockSound), 융합/각성 권한 해금 알림, 고급 보상 상자(등급 2~3 융합, 4 각성), 개조실 lv5 각성/진화. 진동 패턴은 단계별 기존 값 유지.
 - UI 효과음 11종 교체 완료: click/equip/upgrade(합성, 반반 섞기), xp(합성, 에테르 흡수), level/confirm/purchase/error/artifact/reward/evolution/fusion/awakening(CC0 파일). growth_* 합성음은 GPT 작업분 그대로.
 - 패치 tests/patch_ui_unlock_unified.py. 헤드리스: 부팅 오류 0, UI 파일 9종 디코드/재생. LIVE 변경 없음.
+
+## 2026-12-03 특성 슬롯 상태 조회 RPC
+- a7bad05f5c2e2349732b741850ae0b7b95e0b616: PERSONNEL_SLOT_STATUS.sql. TEST migration 성공. 본인 capacity, 연구 상태, 다음 조건, 서버 시각 반환. authenticated 실행/anon 차단/auth guard 정의 확인 3/3. 실제 인증 호출 및 advisors 미실행. 신규 계산/구조 검증 65/65. 연구 시작/완료/구매 거래는 아직 미구현. LIVE/계정 데이터 미변경, 웹 배포 미실행.
