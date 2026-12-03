@@ -891,3 +891,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 코드: FUSION_AUDIO(Set) + AUDIO_FILES fu_<id>. skillAudioKind()가 전용 소리를 모양별 공용 소리보다 먼저 사용. 없는 융합은 기존 공용 소리 유지. 캐시 -sfx8. 패치 tests/patch_fusion_unique_1.py.
 - Pixabay 검색은 내장 브라우저에서 pixabay.com 페이지를 fetch해 cdn 주소를 얻고, 셸에서 User-Agent/Referer 헤더로 내려받음.
 - 남은 일: 퀘이사 재선정, 나머지 56개, 각성 64개.
+
+- TEST administrator designated, verified MFA factor confirmed, and admin mutations enabled with explicit user approval. LIVE unchanged. Actual authenticated wallet transaction requires browser session and designated disposable player target; no wallet mutation performed yet.
