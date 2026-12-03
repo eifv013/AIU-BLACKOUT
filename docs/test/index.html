@@ -1880,7 +1880,7 @@ const AUDIO_FILES={
   bolt:['wpn-bolt'], storm:['fu-storm'], sig_bolt:['sig-bolt'], ice:['sfx-ice'], shield:['sfx-shield'], scan:['scan'], gravity:['wpn-gravity'], gravity_classic:['sfx-gravity'], rift:['fu-rift'],
   rail:['sfx-rail'], flame:['sfx-flame'], echo:['sfx-echo'], crush:['crush'],
   halo:['sfx-halo'], heal:['sfx-heal'], anchor:['sfx-anchor'], fireball:['sfx-fireball'],
-  fxslash:['sfx-fxslash'], fxbeam:['sfx-fxbeam'], fxguard:['sfx-fxguard'], fxhold:['sfx-fxhold'], ehit:['sfx-ehit'], fxburst:['sfx-fxburst'], ekill:['sfx-ekill'], fxmark:['sfx-fxmark'], sig_nightfall:['sig-nightfall'],
+  fxslash:['sfx-fxslash'], fxbeam:['sfx-fxbeam'], fxguard:['sfx-fxguard'], fxhold:['sfx-fxhold'], ehit:['sfx-ehit'], fxburst:['sfx-fxburst'], ekill:['sfx-ekill'], fxmark:['sfx-fxmark'],growth_reroll:['ui-growth-reroll'],growth_skip:['ui-growth-skip'],growth_banish:['ui-growth-banish'], sig_nightfall:['sig-nightfall'],
   fu_infernalblade:['fu-infernalblade'], fu_frostshot:['fu-frostshot'], fu_thundercrush:['fu-thundercrush'], fu_abysschain:['fu-abysschain'], fu_holyblade:['fu-holyblade'], fu_ironrush:['fu-ironrush'], fu_collapsebomb:['fu-collapsebomb'], fu_weaktrack:['fu-weaktrack'], fu_echoshot:['fu-echoshot'], fu_gravityshot:['fu-gravityshot'], fu_lightwall:['fu-lightwall'], fu_burnwall:['fu-burnwall'], fu_holyword:['fu-holyword'], fu_burnblade:['fu-burnblade'], fu_thunderblade:['fu-thunderblade'], fu_heatstorm:['fu-heatstorm'], fu_ionflame:['fu-ionflame'], fu_blastshot:['fu-blastshot'], fu_icewall:['fu-icewall'], fu_purge:['fu-purge'], fu_spacelock:['fu-spacelock'], fu_freezeprotocol:['fu-freezeprotocol'], fu_heatwave:['fu-heatwave'], fu_blastcrush:['fu-blastcrush'], fu_lavachain:['fu-lavachain'], fu_echochain:['fu-echochain'], fu_holycrush:['fu-holycrush'], fu_jammer:['fu-jammer'], fu_iceanchor:['fu-iceanchor'], fu_volttrack:['fu-volttrack'], fu_ironanchor:['fu-ironanchor'], fu_frostflame:['fu-frostflame'], fu_frostvolt:['fu-frostvolt'], fu_gravitcrush:['fu-gravitcrush'], fu_gravitecho:['fu-gravitecho'], fu_holyvolt:['fu-holyvolt'], fu_scanflame:['fu-scanflame'], fu_echoblade:['fu-echoblade'], fu_sanctum3:['fu-sanctum3'], fu_phantombullet:['fu-phantombullet'], fu_holyfrost:['fu-holyfrost'], fu_holyfurnace:['fu-holyfurnace'], fu_cryos:['fu-cryos'], fu_stormguard:['fu-stormguard'], fu_frostecho:['fu-frostecho'], fu_scannerblade:['fu-scannerblade'], fu_thermite:['fu-thermite'], fu_frostcrush:['fu-frostcrush'], fu_scanfire:['fu-scanfire'], fu_gravitguard:['fu-gravitguard'], fu_frostbomb:['fu-frostbomb'], fu_voltgravity:['fu-voltgravity'], fu_holygravity:['fu-holygravity'], fu_quasar:['fu-quasar'], fu_scananchor:['fu-scananchor']
 };
 // 요원 전용 무기(시그니처) 중 따로 고른 소리. 나이트폴 차원 검격(진화: 심연의 검무) = 검 연격
@@ -2039,7 +2039,7 @@ function bgmTick(){
 const REMOTE_SFX_BASE='https://eifv013.github.io/AIU-BLACKOUT/test/audio/';
 const IN_APP_AUDIO=location.hostname==='localhost'&&location.pathname==='/game.html';
 const SFX_CACHE='aiu-sfx-v1';
-function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx27')}
+function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx28')}
 async function fetchSampleData(name){
   const file=sampleFile(name), urls=IN_APP_AUDIO?[REMOTE_SFX_BASE+file,'audio/'+file]:[audioBase+file];
   let store=null;
@@ -2098,7 +2098,6 @@ function primeCombatAudio(){
 
 // Original, short synthesized interface cues; no external asset loading required.
 const UI_CUES={
-  growth_reroll:[[0,240,820,.16,.16],[.12,520,1050,.19,.13]],growth_skip:[[0,720,300,.13,.17],[.08,490,210,.15,.12]],growth_banish:[[0,150,85,.23,.25],[.12,420,180,.16,.16],[.28,110,65,.23,.18]],
 };
 function playUICue(kind,strength){
   const cue=UI_CUES[kind], t=audio.currentTime;
@@ -2125,7 +2124,7 @@ function playUICue(kind,strength){
   source.start();
 }
 // 외부 파일로 바꾼 UI 효과음: 첫 효과음 호출 때 미리 불러와 첫 재생이 비지 않게 함
-const UI_SAMPLE_KINDS=['click','equip','upgrade','xp','level','confirm','purchase','error','artifact','evolution','fusion','awakening','reward'];let uiSamplesPrimed=false;
+const UI_SAMPLE_KINDS=['growth_reroll','growth_skip','growth_banish','click','equip','upgrade','xp','level','confirm','purchase','error','artifact','evolution','fusion','awakening','reward'];let uiSamplesPrimed=false;
 function sound(kind,strength=1){
   if(visual.sound===false||!volumeValue(visual.sfxVolume)||audio?.state!=='running'||document.hidden)return;
   if(!uiSamplesPrimed){uiSamplesPrimed=true;UI_SAMPLE_KINDS.forEach(k=>AUDIO_FILES[k].forEach(loadSample))}
