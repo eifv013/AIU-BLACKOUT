@@ -1006,3 +1006,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - tests/audio_haptic.test.js에 tap 테스트 추가(통과). 같은 파일의 기존 4개 테스트(CC0 목록, 장면 음악, 볼륨)는 이번 변경 전부터 실패 중 — 음원 교체 이후 갱신 안 됨, 다음에 정리
 - 메뉴 클릭음, 경험치 습득음 교체 후보 대기
 - 운영 DB 설치 및 정식 배포는 보류
+
+- TEST save protection coverage audit: 10/11 existing saves currently protected by server-managed/activation/open-run predicate; 1 legacy save not protected. All 9 unmatched wallet records belong to 3 currently protected accounts (positive: 30 prisms and 500 credits; negative: 4800 credits and 8 cores). Current protection does not prove historical protection at write time. Do not force migration or sanction based on this alone. Next inspect activation chronology and server RPC receipt coverage. Read-only DB checks, no game code changes or deployment.
