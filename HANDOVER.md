@@ -660,3 +660,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - UI_CUES에서 level/confirm/purchase/error/artifact 제거 → AUDIO_FILES 경로 재생. 첫 sound() 호출 때 5개 미리 로드(UI_SAMPLE_KINDS). 레벨업 재생 간격 1.25초(연속 레벨업 시 겹침 방지). growth_* 합성음, click/equip/upgrade/xp, reward/evolution/fusion/awakening 합성음 유지.
 - 보상, 진화, 융합, 각성은 3차 후보 선정 중.
 - 패치 tests/patch_ui_samples_round2.py. 헤드리스: 부팅 오류 0, 5개 파일 디코드 성공, 0.6초 내 레벨업 3회 호출 시 1회만 재생, 1.5초 후 재호출 재생. 실기기 청감 미검증. LIVE 변경 없음.
+
+## 2026-12-03 진화 소리 교체 (Claude)
+- 제작자 선택(3차 후보 4번): HolyAa(Timopy, Misc SFX Pack, OpenGameArt, CC0, 1.85초). docs/test/audio/ui-evolution.wav, 크기는 기존 합성음 RMS에 맞춤.
+- UI_CUES.evolution 제거 → AUDIO_FILES evolution:['ui-evolution'], UI_SAMPLE_KINDS에 추가(미리 로드). 개발 최종 단계(lv9)와 진화 해금 모두 이 소리.
+- 보상, 융합, 각성은 4차 후보 선정 중(Freesound CC0 포함).
+- 패치 tests/patch_ui_evolution_holy.py. 헤드리스: 부팅 오류 0, 6개 UI 파일 디코드/재생 확인. LIVE 변경 없음.
