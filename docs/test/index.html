@@ -449,15 +449,15 @@ async function agentArtMenu(a,returnTo){
  mode='agentArt';const root=shell('<div class="eyebrow">AIU / ILLUSTRATION ARCHIVE</div><h2>전신 일러스트</h2>'+resourceMetrics(['cores']));root.classList.add('agentArtView');back(root,returnTo);
  const name=document.createElement('h3');name.textContent=a.name;root.append(name);
  const stage=document.createElement('section');stage.className='agentArtStage';root.append(stage);stage.append(hqPortrait(a,'agentArtPreview'));const message=document.createElement('p');message.textContent='일러스트 확인 중';root.append(message);
- const still=()=>mode==='agentArt'&&root.isConnected;const pack=await loadAgentArtPack();if(!still())return;if(!pack){message.textContent='일러스트 리소스 준비 중입니다. 에테르는 차감되지 않습니다.';return}
+ const uid=cloudUser?.id??null;const still=()=>mode==='agentArt'&&root.isConnected&&(cloudUser?.id??null)===uid;const pack=await loadAgentArtPack();if(!still())return;if(!pack){message.textContent='일러스트 리소스 준비 중입니다. 에테르는 차감되지 않습니다.';return}
  if(!cloudUser||!cloudReady||currentCombatServerMode()!=='server'){message.textContent='서버 계정으로 접속하면 전신 일러스트를 해금할 수 있습니다.';return}
- const uid=cloudUser.id;
+ agentGrowthRecovery(root,()=>{if(still())void agentArtMenu(a,returnTo)});
  try{
   const q=await cloud.rpc('aiu_agent_art_status');if(!still()||cloudUser?.id!==uid)return;if(q.error)throw q.error;const status=q.data;
   if(typeof status?.enabled!=='boolean'||!Number.isSafeInteger(status.price)||status.price<1||status.price>1000||!Array.isArray(status.unlocked)||status.unlocked.some(id=>!AGENTS.some(v=>v.id===id)))throw Error('일러스트 보유 정보 확인 실패');
   if(status.unlocked.includes(a.id)){const img=document.createElement('img');img.className='agentArtFull';img.alt=a.name+' 전신 일러스트';img.src=pack.fullbody[a.id];stage.replaceChildren(img);message.textContent='영구 해금 완료 / 무료 열람';return}
   message.textContent=status.enabled?'해금 후 언제든 무료 열람 / 전투 능력치 변화 없음':'전신 일러스트 해금 준비 중입니다.';
-  if(!status.enabled)return;
+  if(!status.enabled||agentGrowthPending(uid))return;
   const preview=new Image();preview.src=pack.fullbody[a.id];await preview.decode();if(!still()||cloudUser?.id!==uid)return;
   uiButton(root,'에테르 '+status.price+'개로 해금','한 번만 구매 / 현재 '+resourceNumber(progression.cores)+'개 보유',async()=>{if(agentGrowthBusy||!still()||cloudUser?.id!==uid)return;if(!confirm(a.name+' 전신 일러스트를 에테르 '+status.price+'개로 해금하시겠습니까?'))return;await agentGrowthRequest('art',a.id,status.price);if(still())void agentArtMenu(a,returnTo)},'primary agentArtUnlock',progression.cores<status.price);
  }catch(e){if(still())message.textContent='일러스트 서버 확인이 필요합니다. 구매는 진행되지 않습니다.'}
@@ -1093,6 +1093,7 @@ async function agentGrowthRequest(kind,agent=null,level=null,recover=false){
  const uid=cloudUser.id,key='aiu-agent-growth:'+uid;let pending=agentGrowthPending(uid),controls=[...panel.querySelectorAll('button,input,select')],old=controls.map(b=>b.disabled);agentGrowthBusy=true;controls.forEach(b=>b.disabled=true);
  try{
   if(!await flushCloud()||cloudDirty)throw Error('저장 동기화가 필요합니다.');
+  if(cloudUser?.id!==uid||!cloudReady||currentCombatServerMode()!=='server')throw Error('계정 변경');
   if(!pending){if(recover)return true;pending={kind,agent,level,request:crypto.randomUUID(),version:cloudVersion};localPut(key,JSON.stringify(pending));if(agentGrowthPending(uid)?.request!==pending.request)throw Error('요청 복구 기록을 저장할 수 없습니다.');}
   if(!['recruit','single','all','select','armory','trait','honor','frame','art'].includes(pending.kind)||!Number.isSafeInteger(pending.version)||!pending.request)throw Error('복구 요청 형식 오류');
   const same=pending.kind===kind&&pending.agent===agent&&pending.level===level;
