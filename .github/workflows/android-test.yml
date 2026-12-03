@@ -204,7 +204,7 @@ jobs:
           TEST_KEYSTORE_B64: ${{ secrets.AIU_TEST_KEYSTORE_B64 }}
         run: |
           set -euo pipefail
-          test -n "$TEST_KEYSTORE_B64" || { echo "::error::Set AIU_TEST_KEYSTORE_B64 repository secret before building"; exit 1; }
+          test -n "$TEST_KEYSTORE_B64" || { echo "::error::Missing TEST signing secret"; exit 1; }
           mkdir -p "$HOME/.android"
           umask 077
           printf '%s' "$TEST_KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
@@ -215,25 +215,7 @@ jobs:
           p=Path('app/build.gradle')
           s=p.read_text()
           code=100000+int(os.environ['GITHUB_RUN_NUMBER'])
-          s,n=re.subn(r'(?m)^(\s*versionCode\s+)\d+\s*        working-directory: mobile/android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-      - name: Collect APK
-        run: |
-          mkdir -p dist
-          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk dist/AIU-BLACKOUT-TEST.apk
-          unzip -p dist/AIU-BLACKOUT-TEST.apk res/raw/aiu_title.mp3 | sha256sum | cut -d' ' -f1 | grep -Fx '4a9f06effcd7f4a2484b3f216bfacc1363d9b24b181c0660e5340e5a078f34d7'
-      - name: Verify APK signing
-        run: |
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs dist/AIU-BLACKOUT-TEST.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: AIU-BLACKOUT-TEST
-          path: dist/AIU-BLACKOUT-TEST.apk
-          if-no-files-found: error
-          retention-days: 14
-,lambda m:m[1]+str(code),s)
+          s,n=re.subn(r'(?m)^([ \t]*versionCode[ \t]+)\d+[ \t]*$',lambda m:m[1]+str(code),s)
           assert n==1, 'Expected one versionCode'
           p.write_text(s)
           PY
@@ -247,6 +229,9 @@ jobs:
           mkdir -p dist
           cp mobile/android/app/build/outputs/apk/debug/app-debug.apk dist/AIU-BLACKOUT-TEST.apk
           unzip -p dist/AIU-BLACKOUT-TEST.apk res/raw/aiu_title.mp3 | sha256sum | cut -d' ' -f1 | grep -Fx '4a9f06effcd7f4a2484b3f216bfacc1363d9b24b181c0660e5340e5a078f34d7'
+      - name: Verify APK signing
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs dist/AIU-BLACKOUT-TEST.apk
       - uses: actions/upload-artifact@v4
         with:
           name: AIU-BLACKOUT-TEST
