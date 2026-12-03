@@ -854,3 +854,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 35ceac1: ADMIN CENTER combat search/detail, four review statuses, permanent ranking exclusion for eligible players, audit detail by ID. Existing server RPCs, reason/confirmation/request UUID, no automatic sanctions or reward recovery. No DB mutations performed; browser/MFA and end-to-end verification pending.
 
 - f81666e: ADMIN CENTER responsive sidebar, five admin pages, TEST/LIVE header colors, authenticated aiu_admin_dashboard aggregate metrics and recent activity. Existing authorization preserved; no DB changes. Browser rendering and actual login pending. Next: integrated verification, fix RPC/UI mismatches, deployment verification.
+
+## 2026-12-03 광휘 파동 소리 확정 (Claude)
+- 제작자 선택(10차 2번): sfx-halo.wav = "Healing Full" / ViRiX / CC-BY 3.0 (OpenGameArt magic-sfx-sample, 빙결 파동 sfx-ice와 같은 제작자). 0.9초로 자르고 빙결 파동보다 2dB 작게(-50.5dB). 크레딧 표기 필요.
+- halo 자리가 방패 충격 옛 소리(shield.wav)를 같이 쓰던 것을 전용 파일로 분리. 캐시 버전 -sfx6. 패치 tests/patch_sfx_halo.py.
+- 남은 후보: 레벨업(제작자가 11차 2, 3번 같은 에너지 장 계열을 원함).

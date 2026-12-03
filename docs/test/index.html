@@ -1582,7 +1582,7 @@ const AUDIO_FILES={
   shot:['shot','shot2'], hurt:['hurt'], blast:['sfx-fxburst'], blade:['sfx-blade'],
   bolt:['sfx-bolt'], ice:['sfx-ice'], shield:['sfx-shield'], scan:['scan'], gravity:['sfx-gravity'],
   rail:['sfx-rail'], flame:['sfx-flame'], echo:['sfx-echo'], crush:['crush'],
-  halo:['shield'], heal:['sfx-heal'], anchor:['sfx-anchor'], fireball:['sfx-fireball'],
+  halo:['sfx-halo'], heal:['sfx-heal'], anchor:['sfx-anchor'], fireball:['sfx-fireball'],
   fxslash:['sfx-fxslash'], fxbeam:['sfx-fxbeam'], fxguard:['sfx-fxguard'], fxhold:['sfx-fxhold'], ehit:['sfx-ehit'], fxburst:['sfx-fxburst'], ekill:['sfx-ekill'], fxmark:['sfx-fxmark']
 };
 const SKILL_AUDIO={rifle:'shot',rail:'rail',blade:'blade',shatter:'crush',shield:'shield',bulwark:'shield',
@@ -1731,7 +1731,7 @@ function bgmTick(){
 
 function loadSample(name){
   if(samples.has(name)||sampleRequests.has(name))return;
-  const request=fetch(audioBase+name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx5'))
+  const request=fetch(audioBase+name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx6'))
     .then(response=>{if(!response.ok)throw Error('Audio asset unavailable');return response.arrayBuffer()})
     .then(data=>audio.decodeAudioData(data))
     .then(buffer=>{samples.set(name,buffer);sampleRequests.delete(name)})
