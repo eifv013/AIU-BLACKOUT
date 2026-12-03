@@ -903,3 +903,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - TEST emergency/content/release/patch rollback regression 10/10: emergency toggle, campaign disable, duplicate, stale state, patch version increment, downgrade rejection, web required update metadata, unready required rejection, four audit rows, full rollback. Privileged SQL simulated AAL2; no browser or actual delivery verification. Cumulative 302/302. LIVE untouched; no persistent settings changes.
 
 - TEST combat review/ranking rollback regression 9/9: existing run detail, investigation review, duplicate review, original run and owner save unchanged, designated player ranking exclusion, duplicate exclusion, admin self-mutation denied, two audit rows/one review row, rollback restoration. TEST has 37 run records; designated player has none, so existing run used only for rollback review. Simulated AAL2 in privileged SQL. Cumulative 311/311. No persistent ranking or review changes; LIVE untouched. Browser and actual recovery execution not verified.
+
+## 2026-12-03 융합 스킬 고유 소리 2차 (Claude)
+- 제작자 선택 6개 추가(모두 Pixabay Content License): 마킹(weaktrack) DRAGON-STUDIO "Epic Spell Impact" 478364, 리코셰(echoshot) freesound_community "laser bounce" 83892, 굴절(gravityshot) Yodguard "Warp magic (6)" 382387, 실드링(lightwall) vadim_makes_sound "Sci-Fi Energy Shield Activation" 566095, 백드래프트(burnwall) zenowaves "Fire Flame Rush" 628045, 하모닉스(holyword) Coghezzi "Holy Healing Spell" 533279.
+- 갱신 방식 변경: tests/fusion_audio.json(융합 id -> 원본 파일명, 출처 기록) + tests/patch_fusion_unique.py(반복 실행 가능, 파일 생성과 FUSION_AUDIO/AUDIO_FILES/COMBAT_SOUNDS 갱신, 캐시 버전 자동 증가). 현재 전용 소리 13 / 64. 캐시 -sfx9.
+- 다시 찾는 중: 퀘이사, 아크, 스코치, 히트웨이브, 이온화, 버라지, 빙벽.

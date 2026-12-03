@@ -1584,13 +1584,13 @@ const AUDIO_FILES={
   rail:['sfx-rail'], flame:['sfx-flame'], echo:['sfx-echo'], crush:['crush'],
   halo:['sfx-halo'], heal:['sfx-heal'], anchor:['sfx-anchor'], fireball:['sfx-fireball'],
   fxslash:['sfx-fxslash'], fxbeam:['sfx-fxbeam'], fxguard:['sfx-fxguard'], fxhold:['sfx-fxhold'], ehit:['sfx-ehit'], fxburst:['sfx-fxburst'], ekill:['sfx-ekill'], fxmark:['sfx-fxmark'],
-  fu_infernalblade:['fu-infernalblade'], fu_frostshot:['fu-frostshot'], fu_thundercrush:['fu-thundercrush'], fu_abysschain:['fu-abysschain'], fu_holyblade:['fu-holyblade'], fu_ironrush:['fu-ironrush'], fu_collapsebomb:['fu-collapsebomb']
+  fu_infernalblade:['fu-infernalblade'], fu_frostshot:['fu-frostshot'], fu_thundercrush:['fu-thundercrush'], fu_abysschain:['fu-abysschain'], fu_holyblade:['fu-holyblade'], fu_ironrush:['fu-ironrush'], fu_collapsebomb:['fu-collapsebomb'], fu_weaktrack:['fu-weaktrack'], fu_echoshot:['fu-echoshot'], fu_gravityshot:['fu-gravityshot'], fu_lightwall:['fu-lightwall'], fu_burnwall:['fu-burnwall'], fu_holyword:['fu-holyword']
 };
 const SKILL_AUDIO={rifle:'shot',rail:'rail',blade:'blade',shatter:'crush',shield:'shield',bulwark:'shield',
   halo:'halo',sanctum:'heal',scan:'scan',echo:'echo',break:'crush',flame:'flame',fire:'fireball',
   furnace:'flame',quake:'crush',bolt:'bolt',storm:'bolt',ice:'ice',zero:'ice',gravity:'gravity',anchor:'anchor',rift:'gravity'};
 const COMBAT_AUDIO_MODES=new Set(['play','pause','level','trait','unlock','chest','artifact','fieldShop']);
-const COMBAT_SOUNDS=new Set(['hurt','xp','ehit','ekill','fxslash','fxbeam','fxguard','fxhold','fxburst','fxmark','fu_infernalblade','fu_frostshot','fu_thundercrush','fu_abysschain','fu_holyblade','fu_ironrush','fu_collapsebomb',...Object.values(SKILL_AUDIO)]);
+const COMBAT_SOUNDS=new Set(['hurt','xp','ehit','ekill','fxslash','fxbeam','fxguard','fxhold','fxburst','fxmark','fu_infernalblade','fu_frostshot','fu_thundercrush','fu_abysschain','fu_holyblade','fu_ironrush','fu_collapsebomb','fu_weaktrack','fu_echoshot','fu_gravityshot','fu_lightwall','fu_burnwall','fu_holyword',...Object.values(SKILL_AUDIO)]);
 const MUSIC_CUES=['menu','boss','raid','combat',
   ...Array.from({length:Math.ceil(STAGES.length/5)},(_,i)=>'chapter-'+(i+1)),
   ...STAGES.map((_,i)=>'stage-'+String(i+1).padStart(2,'0'))];
@@ -1732,7 +1732,7 @@ function bgmTick(){
 
 function loadSample(name){
   if(samples.has(name)||sampleRequests.has(name))return;
-  const request=fetch(audioBase+name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx8'))
+  const request=fetch(audioBase+name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx9'))
     .then(response=>{if(!response.ok)throw Error('Audio asset unavailable');return response.arrayBuffer()})
     .then(data=>audio.decodeAudioData(data))
     .then(buffer=>{samples.set(name,buffer);sampleRequests.delete(name)})
@@ -1841,7 +1841,7 @@ function sound(kind,strength=1){
 }
 
 // 융합 스킬 전용 소리 (고른 스킬부터 순서대로 추가, 없으면 모양별 공용 소리)
-const FUSION_AUDIO=new Set(['infernalblade','frostshot','thundercrush','abysschain','holyblade','ironrush','collapsebomb']);
+const FUSION_AUDIO=new Set(['infernalblade','frostshot','thundercrush','abysschain','holyblade','ironrush','collapsebomb','weaktrack','echoshot','gravityshot','lightwall','burnwall','holyword']);
 // 확장 융합, 3중 융합: 모양과 효과로 소리 결정
 function skillAudioKind(id){
   if(SKILL_AUDIO[id])return SKILL_AUDIO[id];
