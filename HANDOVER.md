@@ -937,3 +937,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - RC4 3811432: dashboard metric cards now use single-column label/value layout, responsive 300px preferred minimum, safe wrapping, additional Korean labels and underscore normalization. Fixes user-reported vertical English text. Browser visual confirmation pending; no DB changes.
 
 - RC5 a00ee08: dashboard replaced raw recursive default display with Korean KPI summary, six-currency table, selected account/combat/server metrics, collapsed developer raw statistics and Seoul timestamp. Missing fields show dash. No DB changes; browser and CI pending.
+
+- RC6 b70b2ee: compact non-sticky header, zero-review green status, duplicate KPI removed, numeric-string formatting, Korean activity/audit labels and Seoul timestamps, control-state indicator (not uptime probe), independent combat count bars. Daily signup/login trend not implemented because historical daily series not available in current dashboard response. No DB changes; browser verification pending.
