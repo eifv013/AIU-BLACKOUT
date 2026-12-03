@@ -609,3 +609,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 4629bbf: TEST HUD 상단 재배치, 중앙 EXP/HP 10px 및 14px 바, COMBO 중앙, 크레딧/보급권, 작전 제한 시간 및 무한 ∞, 기존 스킬 glyph 발광/원형 쿨타임/숫자/하단 진행바. XP 비콘의 기존 시각 비행 배열이 비워질 때까지 성장 선택 및 상자 진입 지연. 기존 XP 정산은 즉시 처리하며 기존 최대 64개 시각 샘플 유지. 실제 전체 파편 개별 흡수 정산 및 신규 아이콘 아트는 미구현. 기존 메뉴/LIVE/DB 유지. 사용자 승인 전 UI 미리보기 필수. 실제 구문/부팅/배포/실기기 검증 미완료.
 
 - 2026-12-03 b3192ff: 승인된 액티브 32px/간격 3px 좌측 정렬, 우측 패시브 이름 및 ●○ 성장 단계 표시. 실제 PASSIVES 최대 레벨 사용(자가 재생 3, 기타 5), 기존 ACTIVE_CAP=6/PASSIVE_CAP=6 및 융합 유지, 작은 화면 줄바꿈. 패시브 아이콘은 공간 절약을 위해 숨김. TEST 배포/실기기 검증 미확인, LIVE 유지.
+## 2026-12-03 전투 진입 BGM 전환 개선 (Claude)
+- 문제: 출격 버튼 후 서버 확인(detectCombatServerMode, checkServerCombatIdle, research status, beginRunAudit) 동안 mode가 본부라 메인 BGM 유지. 앱은 mode='play' 순간 네이티브 메인 BGM이 페이드 없이 정지, 웹은 챕터 곡 로딩 완료까지 메인 BGM 잔존.
+- docs/test/index.html: combatEntryCue/combatChapterCue 추가. start()의 startAudited 호출 직전에 진입 장면 설정 + unlockAudio + bgmTick 즉시 호출, finally에서 해제. audioScene은 출격을 누른 화면(origin)이 유지될 때만 챕터 장면 반환. 출격 실패/취소 시 메인 BGM으로 기존 0.7초 교차 페이드 복귀. 보스/습격/환경설정 우선순위 유지.
+- .github/android-test/TestTitleAudio.java: 메인 BGM 켜기/끄기 0.6초 페이드(Handler 40ms 단계). 백그라운드 전환 시에는 즉시 정지 유지. 음원/음량 저장 방식 유지.
+- 패치 스크립트 tests/patch_bgm_combat_entry.py(앵커 개수 검증, CRLF 보존). 헤드리스 검증: 부팅 오류 0, 진입 중 chapter 장면 약 0.1초 내 재생, 해제 시 menu 복귀, 다른 화면 이동 시 menu. 실기기 청감 미검증. LIVE 변경 없음.
