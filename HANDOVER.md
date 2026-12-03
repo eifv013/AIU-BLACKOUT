@@ -943,3 +943,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - RC7 db6ec25: account list Korean roles and short UUID, profile cards with identity lookup and collapsed raw details, six wallet balance cards, responsive role/wallet forms and Korean wallet confirmation including full target UUID. Existing RPCs, receipt validation and mutation guards unchanged. No DB changes. Browser acceptance and CI pending.
 
 - RC8 7efbe84: server/content Korean labels, separate platform and notice groups, collapsible release/notice editors and raw release details, responsive form layout. Existing RPC arguments, mutation guards and ISO timestamp input preserved. No DB changes; CI and browser acceptance pending.
+
+- RC9 59b28bb: Korean combat filters/status, identity-first records with Seoul timestamps, structured operation/settlement/ranking/reward/review detail, collapsed raw data. Missing values shown as dash; damage metrics remain in raw data when present, no invented mapping. Existing review and ranking mutation guards preserved. Inline JS parse passed via Function constructor; no browser runtime verification or DB changes.
