@@ -687,3 +687,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 장착 RPC 한도 연결
 - 96e982e8b7b2a694dda370624e7933f77c743dd2: PERSONNEL_EQUIPMENT_CAPACITY_GUARD.sql. TEST migration 성공. 기존 aiu_equip_personnel_trait의 신규 장착 한도만 보호 테이블 capacity 또는 기본 2로 교체. 앵커 1개 확인 후 적용. 함수 정의 검증 3/3(한도 연결, row lock, 영수증 유지). 실제 인증 계정 RPC 거래 테스트 미실행. 신규 검증 누적 55/55(계산/구조 포함). 기존 장착/지갑 데이터 변경 없음. UI는 여전히 5칸 표시, 구매/연구 미연동으로 TEST UI와 서버 한도 불일치 주의. LIVE 미변경, 웹 소스 변경 없어 배포 미실행.
+
+## 2026-12-03 특성 슬롯 연구 상태 저장
+- 7611f67ee23a720b9474938383a31c66c62a95e0: PERSONNEL_SLOT_RESEARCH_STATE.sql. TEST migration 성공. RLS, INSERT/UPDATE/DELETE 차단, anon SELECT 차단, PK 및 CHECK 존재 7/7 true. 계정당 단일 진행 연구, 서버 시간 저장 구조만 추가. 실제 시작/완료/프리즘 구매/차감/가속 RPC 미연동. 신규 계산/구조 검증 62/62. 기존 계정 및 LIVE 미변경. 게임 소스 변경 없어 웹 배포 미실행.
