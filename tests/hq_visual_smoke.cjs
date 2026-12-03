@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{if(req.url==='/'){res.writeHead(200,{
    });
    fs.writeFileSync('hq-visual-results/'+label+'.json',JSON.stringify({actual,errors},null,2));
    await page.screenshot({path:'hq-visual-results/'+label+'.png',fullPage:false});
-   assert(actual.revision.includes('HQ-05'),label+' revision');
+   assert(actual.revision.includes('HQ-06'),label+' revision');
    assert.equal(actual.profile,'grid');assert(actual.headerArt&&actual.opArt&&actual.opFrame,'art/frame CSS');
    assert(actual.opTitle>=26);assert(actual.emblem&&!actual.heroPortrait);
    assert.deepEqual(actual.tabs,['전술','요원','본부','연구개발','보급']);
