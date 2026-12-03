@@ -826,3 +826,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 TEST APK 고정 서명
 - 0d562a7: android-test.yml에서 AIU_TEST_KEYSTORE_B64 repository secret을 필수로 복원, androiddebugkey/android 검증, versionCode=100000+GITHUB_RUN_NUMBER, apksigner 검증 추가. 비밀키 미등록 시 빌드 중단하도록 fail closed. 기존 서명 복구 불가 시 최초 1회 재설치 필요. 사용자 GitHub secret 등록 필요, 실제 APK 빌드 및 덮어쓰기 미검증. LIVE 변경 없음.
+
+## TEST 고정 서명 빌드 수정
+- 8613a42: 이전 workflow 문자열 치환 오류로 손상된 YAML 후반부 복구. 사용자 Secret 등록 완료 보고. 새 push 빌드 요청, 성공 및 설치 검증 대기. 기존 실패 run 재실행 API 403.
