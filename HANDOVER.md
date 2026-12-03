@@ -1123,3 +1123,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 봉인 growth_banish = ui-growth-banish.wav ← David Dumais "Steampunk gadget lock and unlock" 188053 (Pixabay)
 - 크기는 ui-confirm.wav와 맞춤. UI_CUES는 이제 비어 있음(합성음 0개). UI_SAMPLE_KINDS에 3개 추가. TEST+LIVE, 캐시 -sfx28
 - 각성 덧소리(64개 공통으로 겹치는 방식): 후보 2번 모두 제작자 불만족. 적용 안 함
+
+
+## 2026-12-04 TEST ART-03 concurrency preflight
+- Read-only queries against confirmed AIU : BLACKOUT TEST project: release enabled=true, price=5, agent_art receipts=0 at observation. Installed RPC row lock and valid unique index confirmed; lock before retry, retry before version check, version before debit, debit before receipt, anon denied, authenticated allowed: 8/8 structural checks. This is not parallel purchase execution; prior 15/15 transaction checks remain separate.
+- dblink available but not installed; no extension installed, no real/synthetic account writes, no deployment or LIVE change. Actual independent-session simultaneous purchase test remains pending; use isolated committed test fixture and two independent authenticated sessions, verify one charge/receipt and retry/conflict handling, then clean up fixture. Do not report concurrency passed until executed. Browser purchase/reconnect and device checks still pending. No roadmap percentage changes.
