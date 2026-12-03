@@ -837,3 +837,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - ffcac7b: docs/test/admin/index.html, separate TEST/LIVE auth clients, memory-only sessions, server aiu_admin_status gate, TOTP enroll/verify, paginated aiu_admin_accounts search. No mutation UI. TEST tester assigned; LIVE tester/admin already correct. Browser/MFA verification pending; TEST admin not assigned.
 
 - a7265b6: ADMIN CENTER account detail, player/tester role change with reason, expected role, request UUID and confirmation; server mutation flag gate; audit latest 25. Admin role changes prohibited by existing RPC; permanent rank exclusion preserved. Browser/MFA and mutation tests pending; no DB mutations performed.
+
+- 73e3c26: ADMIN CENTER wallet read/preview/grant/revoke via existing aiu_admin_wallet_status and aiu_admin_adjust_wallet. Six whitelisted currencies, expected save version, reason, request UUID, confirmation, server eligibility gate. Existing RPC only allows rank-eligible player production saves, not tester/admin; separate test wallet tools pending. No balances changed; browser/transaction verification pending.
