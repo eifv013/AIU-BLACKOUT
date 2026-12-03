@@ -1024,3 +1024,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 확장 융합 55개 전수 확인: 각 fu-<id>.wav가 tests/fusion_audio.json에 적힌 원본과 일치(상관 0.9 이상 55/55), skillAudioKind 연결 55/55, 서버 파일 해시 일치(표식 검무 = RPG Sword Attack Combo 6)
 - 메뉴 클릭(click), 경험치 습득(xp), 장비(equip), 개발(upgrade)은 UI_CUES 합성음이 파일보다 먼저 재생되는 구조라 click.wav/xp.wav를 바꿔도 들리지 않음. 새 파일 후보를 고르면 UI_CUES에서 해당 항목을 빼고 미리 로드 목록에 넣을 것
 - 앞 항목 정정: OTA 패치를 받은 앱은 주소가 /game.html이 아니어서 원래도 TEST 서버 음원을 받고 있었음. 패치를 못 받은(설치 직후) 상태에서만 앱 내장 음원을 씀
+
+## 2026-12-03 TEST → LIVE 전체 동기화 (제작자 승인: "TEST 전체를 라이브로")
+- 운영 DB(wgupfihtptdnlnpzzbpz): 마이그레이션 5개 적용(live_sync_20261203_part1~5). 새 테이블 16개(RLS 켜짐, anon/authenticated 권한 없음, service_role만), aiu_combat_supply_receipts.personnel_levels 열, 현장 보급 상품 8개, 새 함수 33개, 바뀐 함수 11개(강화 부스트 비용 20/50/100, 특성 장착 한도 슬롯 용량 기준 등), 인덱스 4개, 불변 트리거 4개
+- 검증: TEST와 운영의 함수 본문, 열, 트리거, 인덱스, RLS 해시 동일(1051개 항목). 함수 권한도 동일(기존 3개 함수의 기본 권한 표기 차이만 남음, 의미 같음). 디버그용 _cc_log 테이블은 옮기지 않음
+- 되돌리기: LIVE_SYNC_20261203_ROLLBACK.sql(바뀐 함수 원본은 LIVE_SYNC_20261203_BEFORE_FUNCTIONS.json). 새 테이블 데이터는 지워지므로 긴급 시에만
+- 화면: tools/build_live_site.py로 docs/test/index.html → docs/index.html(운영 DB 주소/키, 정식 복귀 주소, TEST 표시와 aiu-test: 저장 공간 분리 제거, 음원 주소 docs/audio). docs/audio에 TEST 음원 복사(28MB). 로컬 부팅 확인: 오류 0, 운영 DB 연결, 효과음 수신 정상
+- 정식 앱: 기존 APK는 GitHub의 docs/index.html을 OTA로 받음. android.yml이 새 정식 APK도 빌드
