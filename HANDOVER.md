@@ -931,3 +931,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 제작자 선택 12개 추가(Pixabay Content License, 원본 파일명은 tests/fusion_audio.json): 뮤트, 빙해의 닻, 트레이서, 강철 닻, 열충격, 극광 전격, 압축 파쇄, 중력 공명, 성광 전격, 열원 추적, 잔향 검무, 생텀.
 - 누적 전용 소리 39 / 55(확장 51 + 3중 4). 132개 스킬 소리 연결/누락 0.
 - 다시 찾는 중 16개: 퀘이사, 환영 탄검, 뇌전 방패, 중력 방벽, 서리 폭탄, 빙하 파쇄, 빙결 공명, 전자 중력장, 성광 인력, 서리 성역, 정화 화염, 표식 검무, 추적 사슬, 유도 폭격, 크라이오스, 테르미트.
+
+- RC3 aff6aa8: compact header, metric grid, server/release cards, combat rows, audit list/detail buttons, account review badges and dashboard review queue links. TEST guarded read-only aiu_admin_review_queue installed, migration ADMIN_REVIEW_QUEUE.sql 22cff09. Latest review investigation/recovery or unreviewed flagged run qualifies; no automatic sanctions. LIVE migration pending, queue shows unavailable there. CI/browser validation pending. RC2 identity RPC checks 14/14 passed.
