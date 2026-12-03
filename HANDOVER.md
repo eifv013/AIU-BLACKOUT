@@ -926,3 +926,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 다시 찾는 중: 퀘이사, 뮤트, 빙해의 닻. 다음: 남은 25개(트레이서, 환영 탄검, 뇌전 방패 등).
 
 - RC2 952c6e9: TEST combat owners 7/7 have no email, all 7 have aiu_personnel_identity. TEST aiu_admin_accounts extended with personnel_id/nickname and exact search, existing guard preserved. Migration ADMIN_ACCOUNT_PERSONNEL_IDENTITY.sql 0be36d6. UI prioritizes nickname/personnel ID/email, fallback short UUID. LIVE migration not applied; existing LIVE email/UUID fallback remains. Browser and CI pending.
+
+## 2026-12-03 융합 스킬 고유 소리 4차 (Claude)
+- 제작자 선택 12개 추가(Pixabay Content License, 원본 파일명은 tests/fusion_audio.json): 뮤트, 빙해의 닻, 트레이서, 강철 닻, 열충격, 극광 전격, 압축 파쇄, 중력 공명, 성광 전격, 열원 추적, 잔향 검무, 생텀.
+- 누적 전용 소리 39 / 55(확장 51 + 3중 4). 132개 스킬 소리 연결/누락 0.
+- 다시 찾는 중 16개: 퀘이사, 환영 탄검, 뇌전 방패, 중력 방벽, 서리 폭탄, 빙하 파쇄, 빙결 공명, 전자 중력장, 성광 인력, 서리 성역, 정화 화염, 표식 검무, 추적 사슬, 유도 폭격, 크라이오스, 테르미트.
