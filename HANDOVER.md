@@ -592,3 +592,14 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - f7d2940: TEST CSS 전술 계기판 스타일, 상단 HUD 간격/시간/HP/XP/스킬 카드/일시정지, 메뉴 배경/카드/버튼/선택/진행바 변경. 기존 DOM ID, 하단 HUD 제거, 기능/재화/음원 유지. 청회색/보라/황동 스타일 자체 선택. 신규 이미지 파일 생성 없음, UX 구조 전면 개편 및 실제 화면 캡처/기기 검증 미완료. LIVE 미변경.
 
 - 2026-12-03 사용자 디자인 피드백: f7d2940 HUD/메뉴 시각 개편 불채택. bf49235에서 해당 CSS만 제거하여 기존 디자인 복원. 오디오 및 기존 기능 유지. 신규 HUD 방향은 미확정, 기존 메뉴 디자인 유지. TEST 배포/빌드 검증 별도 필요.
+
+## 2026-12-03 챕터 1~4 BGM 교체 + TEST 부팅 오류 복구 (Claude)
+- 제작자 선택곡으로 docs/test/audio/chapter-1~4.mp3 교체. 전부 OpenGameArt CC0(표기 의무 없음).
+  - 챕터 1: On Patrol / section31 (https://opengameart.org/content/on-patrol)
+  - 챕터 2: Puppet Warehouse / section31 (https://opengameart.org/content/puppet-warehouse)
+  - 챕터 3: Savage Ambush / Ruskerdax (https://opengameart.org/content/savage-ambush)
+  - 챕터 4: Futility Belt / iamoneabe (https://opengameart.org/content/futility-belt)
+- 원곡 전체 길이 그대로, 앞뒤 무음 제거, 44.1kHz 스테레오 96kbps. 음량은 기존 chapter 파일과 같은 약 -42 LUFS로 맞춤(마스터 게인 변경 없음).
+- AUDIO_ASSET_VERSION cinematic-1 → cinematic-2 (캐시 갱신). 음악 선택 로직 변경 없음.
+- 부팅 오류: f7d2940에서 BLACK LAB frame.srcdoc 한 줄이 문자열 중간에서 줄바꿈되어 "Invalid or unexpected token"으로 게임 스크립트 전체가 실행되지 않았음. bf49235 복원 후에도 남아 있었음. 해당 줄만 c543ed3 원문으로 복구(그 외 c543ed3과 동일, 버전 문자열만 다름).
+- 검증: 헤드리스 Chrome에서 부팅(오류 0), stageIndex 0~19 → chapter-1~4 매핑, bgmTick 실제 전환으로 챕터별 곡 재생 확인, 404 없음. 실기기 청감 미검증. LIVE 변경 없음.
