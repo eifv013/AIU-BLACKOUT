@@ -681,3 +681,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 장착 슬롯 해금 조건
 - a5e92be540338fb1de00a1e0f36cf9c369a5e800: PERSONNEL_SLOT_TERMS.sql, TEST migration personnel_slot_terms 성공. 정상 슬롯 3~5 및 경계/NULL 검증 6/6, 신규 계산 검증 누적 46/46. 내부 조건 함수만 추가. 기본 장착 한도 변경, 실제 연구/구매/차감/저장/UI 연결 미완료. 기존 계정 및 LIVE 미변경. 게임 소스 변경 없어 웹 배포 미실행. 기존 검증 누계 유지.
+
+## 2026-12-03 계정별 특성 장착 한도 저장
+- 9a4bafd5bdb42e7512afc1b45f45cc72ca8a51b0: PERSONNEL_SLOT_CAPACITY.sql. TEST migration 성공. RLS, 직접 INSERT/UPDATE 차단, anon SELECT 차단, 범위, 기존 장착 보존 6/6 true. 기존 최대 장착 수가 2 초과인 계정은 해당 수만큼 공통 한도를 무상 보존하는 정책 선택. 별도 보호 테이블에만 기록, player_saves/지갑 변경 없음. 실제 장착 RPC 한도 및 구매/연구/UI 연결 미완료. 신규 계산/구조 검증 52/52. LIVE 미변경, 게임 소스 변경 없어 웹 배포 미실행.
