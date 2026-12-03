@@ -772,3 +772,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 강화 효과 계산 staging
 - 59b8172: docs/test/index.html에 personnelUpgradeValue 추가. 임시 밸런스 +10/20/30% 기본 효과 상대 증가, 잘못된 단계는 0강. JS 함수 단독 35/35 검증. 실제 applyPersonnel 연결은 서버 확정 단계/전투 스냅샷 연동 전 보류. DB/LIVE 변경 없음. TEST 웹 배포 미확인.
+
+## 2026-12-03 특성 전투 효과 연결 staging
+- ece0795: applyPersonnel에서 runAudit.personnelLevels의 선택 요원 특성 단계로 personnelUpgradeValue 적용. 기존 상한 및 장착 필터 유지. 아직 서버 출격 응답에 personnelLevels 공급하지 않아 실제 효과는 기존 0강과 동일. 복귀는 기존 player snapshot 유지. 실제 전투/웹 배포 미검증, DB/LIVE 변경 없음.
