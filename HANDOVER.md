@@ -912,3 +912,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - ed82e39: TEST role access regression 5/5 (player admin/test denied, tester admin denied, admin AAL1 denied, admin AAL2 dashboard allowed), privileged simulated claims. Current HTML IDs/references 82/82, no duplicate or missing. Guarded eight navigation/search/pagination handlers before state changes during active requests. Cumulative prior checks +5 =316/316; refreshed DOM check not double counted. No DB writes. Browser JS runtime and actual JWT tests pending.
 
 - 0b8f55b / 13358d8: Admin 1.0.0 RC1 visible version; environment switching blocked during active requests. TEST Android CI now extracts inline admin scripts and runs Node syntax checks plus HTML ID/reference assertions before Android build. CI result pending; no DB changes, no final release until runtime/browser verification. Cumulative prior 316/316 unchanged.
+
+- TEST CI #135 (47082227708): Validate admin center JavaScript step completed successfully (Node syntax and HTML ID/reference assertions). Android signing preparation passed; APK build in progress at observation. RC1 retained pending browser end-to-end verification. No DB or game source changes.
