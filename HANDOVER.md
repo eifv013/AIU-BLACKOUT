@@ -814,3 +814,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 V2 특성 개발 연결 준비
 - 623492d: PERSONNEL_V2_DISPATCH_STAGING.sql TEST 적용. trait_upgrade start/claim/accelerate dispatcher 및 3개 내부 거래 V2 context guard. 4개 함수 12/12 구조/권한 true, 누적 198/198. 기존 aiu_execute_growth_request는 wallet_before/after 및 canonical receipt를 저장함을 확인. 아직 dispatcher를 기존 실행기에 연결하지 않았으며 외부 실행 차단 유지. 다음: 제한된 TEST routing, 실제 rollback 거래 검증, UI. 웹 배포 미실행, LIVE 미변경.
+
+## 2026-12-03 V2 TEST routing
+- 7dd9b85: PERSONNEL_V2_TEST_ROUTING.sql TEST 적용. 기존 growth executor development trait_upgrade 분기, 빈 서버 전용 allowlist로 차단, 기존 wallet snapshot/receipt 경로 유지. 첫 regex 개행 오류 수정 후 적용 성공, 구조 5/5 true, 누적 203/203. 실제 rollback 거래 검증 미실행, 슬롯 거래 별도 연결 필요. 웹 배포 미실행, LIVE 미변경.
