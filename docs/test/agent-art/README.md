@@ -1,3 +1,3 @@
-# Agent artwork pack (TEST)
+# TEST agent illustration archive
 
-Place the prepared `aiu-art-pack.json` here. The loader requires schema 1 and both 27-ID maps `profiles` and `fullbody`, with WebP data URIs. Existing portraits remain as a fallback. Full-body unlock must stay disabled until the actual pack has been published and verified. Do not enable purchases until transaction tests pass. The static pack is publicly readable; the unlock is an in-game account entitlement, not DRM.
+ART-02: 27 original agent pairs, stored as `<agent-id>.json`. Each file has schema=1, id, profile, fullbody and manifest. Images are optimized WebP data URLs from the user's supplied 54-image pack. The client validates all 27 IDs and loads in batches of six. This replaces the earlier unregistered monolithic aiu-art-pack.json approach. These assets are publicly readable through TEST Pages; purchase controls in-game display, not DRM. The server-side gate must remain disabled until transactional and authenticated client tests are complete.
