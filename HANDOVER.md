@@ -839,3 +839,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - a7265b6: ADMIN CENTER account detail, player/tester role change with reason, expected role, request UUID and confirmation; server mutation flag gate; audit latest 25. Admin role changes prohibited by existing RPC; permanent rank exclusion preserved. Browser/MFA and mutation tests pending; no DB mutations performed.
 
 - 73e3c26: ADMIN CENTER wallet read/preview/grant/revoke via existing aiu_admin_wallet_status and aiu_admin_adjust_wallet. Six whitelisted currencies, expected save version, reason, request UUID, confirmation, server eligibility gate. Existing RPC only allows rank-eligible player production saves, not tester/admin; separate test wallet tools pending. No balances changed; browser/transaction verification pending.
+
+- 6de2094: ADMIN CENTER self-service tester login mode; aiu_test_status/load/initialize/action, five presets, 11 whitelisted actions, version and request UUID, confirmation, isolated test response checks. Existing RPCs only affect own test save, not other testers or production saves. No DB changes; browser and game integration unverified.
