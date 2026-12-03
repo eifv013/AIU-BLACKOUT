@@ -49,7 +49,7 @@ replace_once('<title>AIU: BLACKOUT SURVIVORS</title>',
              '<title>[TEST] AIU: BLACKOUT SURVIVORS</title>', '제목')
 BADGE = (
     '<div id="aiuTestBadge" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));'
-    'z-index:2147483647;pointer-events:none;font:400 10px/1.3 system-ui;letter-spacing:.03em;color:rgba(225,229,240,.45);text-shadow:0 1px 2px rgba(0,0,0,.45);'
+    'z-index:2147483647;pointer-events:none;font:400 10px/1.3 system-ui;letter-spacing:.03em;color:rgba(225,229,240,.30);text-shadow:none;'
     'background:none;border:0;padding:0">TEST ' + commit[:7] + '</div>'
 )
 replace_once('</body>', BADGE + '</body>', '테스트 표시') if '</body>' in s else None
