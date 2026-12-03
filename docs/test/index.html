@@ -1600,7 +1600,7 @@ const audioBase=location.hostname==='localhost'&&location.pathname!=='/game.html
 const samples=new Map(), sampleRequests=new Map(), lastSound=new Map(), lastVariant=new Map(), voices=new Set();
 let audio=null, sfxBus=null, bgmBus=null, bgmDuck=null, music=null, incomingMusic=null, outgoingMusic=null;
 const SELECTED_MENU_TRACK='https://raw.githubusercontent.com/eifv013/AIU/b8e376f6ed02f4967b6af69e60a663a457151ec8/assets/bgm/title.mp3';
-let musicRetryAt=0, lastDeviceVibration=-Infinity, lastMenuVibration=-Infinity;
+let musicRemoteFallback=false, musicRetryAt=0, lastDeviceVibration=-Infinity, lastMenuVibration=-Infinity;
 
 function volumeValue(v){return Number.isFinite(Number(v))?Math.max(0,Math.min(100,Math.round(Number(v)/10)*10)):50}
 
@@ -1695,7 +1695,8 @@ function bgmTick(){
   player.crossOrigin='anonymous';
   player.loop=true;
   const custom=scene==='menu';
-  player.src=custom?SELECTED_MENU_TRACK:audioBase+scene+'.mp3?v='+AUDIO_ASSET_VERSION;
+  // 앱에 든 음악 파일이 없으면(옛 APK) 다음 시도부터 서버 음악으로 받음
+  player.src=custom?SELECTED_MENU_TRACK:(IN_APP_AUDIO&&musicRemoteFallback?REMOTE_SFX_BASE:audioBase)+scene+'.mp3?v='+AUDIO_ASSET_VERSION;
   const node=audio.createMediaElementSource(player), gain=audio.createGain();
   gain.gain.value=0;
   node.connect(gain).connect(bgmBus);
@@ -1727,6 +1728,7 @@ function bgmTick(){
   }).catch(()=>{
     if(incomingMusic!==track)return;
     incomingMusic=null;
+    if(IN_APP_AUDIO&&!custom&&player.error)musicRemoteFallback=true;
     musicRetryAt=performance.now()+3000;
     releaseMusic(track);
   });
