@@ -1151,3 +1151,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
   - © 2026 Loop & Lamp Studio
 - CSS .creditCard/.creditRow 추가. 390px 모바일 TEST/LIVE 확인: 오류 0, 가로 넘침 0, 줄 꺾임 0
 - CC-BY 효과음을 바꾸거나 새로 넣으면 CREDITS도 같이 고칠 것
+
+
+## 2026-12-04 PHASE 01 server module inventory UI
+- 5245fe1: TEST HQ tactical entry routes server accounts to read-only module status RPC, validated slot_map adapter embedded, numbered slots preserve gaps, owned levels/effects shown, stale account response ignored, retry on error. Local and preview routes retained. No new equip/unlock/development mutation or server combat effect. Existing adapter fetched with literal escaped newline sequences normalized when embedding. Four inline scripts parsed; eight isolated committed adapter cases passed (gap, empty, duplicate, ownership, revision, conflicting map, level, order). Actual authenticated UI/RPC interaction not tested. No DB/LIVE writes or explicit build/deploy; automatic workflow not checked. Earlier concurrency gate remains pending, so mutation UI not enabled. Next: verify authenticated inventory view and prepare guarded equip UI, then unlock/development transactions. Existing six-PHASE estimates retained pending full validation.
