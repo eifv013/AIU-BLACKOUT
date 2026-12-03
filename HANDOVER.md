@@ -802,3 +802,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 배속 완료/조회 연결
 - 673632b: PERSONNEL_TRAIT_BOOST_COMPLETION.sql TEST 적용. claim과 status에 동일 경과 배속 계산, 조회에 boost_rate/boost_until 반환. 5/5 정의/권한 검증, 누적 162/162. 실제 거래 및 인증 조회 미검증, 구매/완료 RPC 외부 차단 유지. 웹 배포 미실행, LIVE 미변경.
+
+## 2026-12-03 특성 배속 영수증
+- ca07fd8: PERSONNEL_TRAIT_BOOST_RECEIPTS.sql TEST 적용. 사용자+요청 UUID PK, 가격/버전 제약, RLS, 동일 요청 재응답 및 변조 거부, 원자적 영수증 저장. 구조/권한 8/8 true, 누적 170/170. 실제 거래/재시도 및 v2/ledger 미검증, 외부 RPC 차단 유지. 웹 배포 미실행, LIVE 미변경.
