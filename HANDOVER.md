@@ -914,3 +914,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 0b8f55b / 13358d8: Admin 1.0.0 RC1 visible version; environment switching blocked during active requests. TEST Android CI now extracts inline admin scripts and runs Node syntax checks plus HTML ID/reference assertions before Android build. CI result pending; no DB changes, no final release until runtime/browser verification. Cumulative prior 316/316 unchanged.
 
 - TEST CI #135 (47082227708): Validate admin center JavaScript step completed successfully (Node syntax and HTML ID/reference assertions). Android signing preparation passed; APK build in progress at observation. RC1 retained pending browser end-to-end verification. No DB or game source changes.
+
+- User browser acceptance: 6/7 passed (TEST login/OTP, dashboard, account search/detail, wallet grant/revoke, tester tools, environment switch/session reset); audit UI not checked. TEST DB independently confirms persisted audit IDs 12 and 13, credits 0→100→0, save versions 1→2→3. Audit UI remains pending; RC1 retained. No DB writes by assistant.
