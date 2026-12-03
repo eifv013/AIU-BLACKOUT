@@ -983,3 +983,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 성광 인력(holygravity): bryansantosbreton "Biodynamic Impact Braam Tonal Dark" 184276
 - 캐시 -sfx15. 남은 2개: 퀘이사, 추적 사슬
 - 운영 DB 설치 및 정식 배포는 보류
+
+- UID correction: c4d13f5 / b26fa1c. Verified currentIdentity().id is server-issued 10-digit personnel_id, no UUID fallback, owner-scoped identity. Text alpha 30%, no shadow/background/border. TEST only; watermark script parse passed; device verification pending.
