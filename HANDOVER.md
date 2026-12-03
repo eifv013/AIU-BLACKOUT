@@ -747,3 +747,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 강화 거래 staging
 - dde4aa9: PERSONNEL_TRAIT_UPGRADE.sql TEST 적용, 시작 차감/완료 시각/단계 증가/저장 버전 코드 작성. 구조 5/5 true, 누적 98/98. 외부 실행 차단 유지. 공통 연구 슬롯 한도, v2 요청 영수증, 실제 거래 테스트, UI 및 효과 연동 미완료. 웹 변경 및 배포 확인 없음. LIVE 미변경.
+
+## 2026-12-03 특성 연구 공통 슬롯 제한
+- 627001f: PERSONNEL_TRAIT_SHARED_RESEARCH_LIMIT.sql TEST 적용. 기존 특성 해금과 신규 강화 양방향 합산 한도 1~3, 동일 player_saves row lock. 정의 검증 3/3 true, 누적 101/101. 실제 거래 검증/영수증/UI 미완료, 강화 RPC 외부 차단 유지. 웹 배포 미확인, LIVE 미변경.
