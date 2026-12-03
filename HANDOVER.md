@@ -614,3 +614,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - docs/test/index.html: combatEntryCue/combatChapterCue 추가. start()의 startAudited 호출 직전에 진입 장면 설정 + unlockAudio + bgmTick 즉시 호출, finally에서 해제. audioScene은 출격을 누른 화면(origin)이 유지될 때만 챕터 장면 반환. 출격 실패/취소 시 메인 BGM으로 기존 0.7초 교차 페이드 복귀. 보스/습격/환경설정 우선순위 유지.
 - .github/android-test/TestTitleAudio.java: 메인 BGM 켜기/끄기 0.6초 페이드(Handler 40ms 단계). 백그라운드 전환 시에는 즉시 정지 유지. 음원/음량 저장 방식 유지.
 - 패치 스크립트 tests/patch_bgm_combat_entry.py(앵커 개수 검증, CRLF 보존). 헤드리스 검증: 부팅 오류 0, 진입 중 chapter 장면 약 0.1초 내 재생, 해제 시 menu 복귀, 다른 화면 이동 시 menu. 실기기 청감 미검증. LIVE 변경 없음.
+
+## 2026-12-03 승인 스킬 HUD 최종 소형화
+- cc17a1e: 기존 스킬 glyph 32px/3px 간격 유지, 우상단 L레벨 8px, 쿨타임 숫자/원형 음영 제거, 하단 3px 진행바, 실제 쿨타임 증가 감지 시 0.16초 발광. PASSIVE 9px 및 보유 종류별 ●○ 10px, 기존 PASSIVE_CAP 유지. 좁은 화면에서는 줄바꿈 허용. 신규 이미지 자산 없음. 메뉴/전투 밸런스/DB/LIVE 유지. 실제 브라우저/기기 검증 및 웹 배포 확인 대기.
