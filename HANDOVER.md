@@ -753,3 +753,16 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-03 특성 강화 거래 영수증
 - be4543e: PERSONNEL_TRAIT_RECEIPTS.sql TEST 적용. 요청 UUID와 원본 인자 비교, 동일 요청 재실행 방지, 저장 행 잠금, 거래와 영수증 원자적 처리 코드. 구조 8/8 true, 누적 109/109. 실제 재전송 거래 검증 및 v2 통합 미완료. 두 함수 외부 실행 차단 유지. 웹 변경 없음, TEST 웹 배포 미확인, LIVE 미변경.
+
+## 2026-12-03 전투 효과음 3차 적용 + 스킬 소리 두 번 들림 수정 (Claude)
+- 제작자 선택: 파쇄 강타 2번, 융합 폭발 계열 3번, 플레이어 피격 4번, 적 처치 3번. 크기는 기존 자리 RMS에 맞춤(적 처치는 적 타격보다 2dB 작게 -54dB).
+  - crush.wav (파쇄 강타, 퀘이크 계열): impact-stone-heavy.wav / kasparsj / CC0 (Freesound 513694)
+  - sfx-fxburst.wav (확장/3중 융합 중 목표 지점 폭발형 18개): Small bomb with hit / rodrigocswm / CC0 (Freesound 449434)
+  - hurt.wav (플레이어 피격, 작전 실패/포기 시에도 재생): Bullet Blood 4 / JustInvoke / CC0 (Freesound 138481). hurt2.wav 삭제, hurt 변형 1개로 통일.
+  - sfx-ekill.wav (일반/정예 적 처치, 보스 제외): Wet Splat 1.mp3 / nebulasnails / CC0 (Freesound 495118)
+- 황혼의 영역(베스퍼) 소리가 두 번 들리던 원인: 스킬이 맞히는 순간 damage()의 적 타격음(ehit)이 스킬 소리와 같은 프레임에 겹쳐 재생됨(타격음 파일 앞 무음 42ms로 탁-탁 두 번처럼 들림). 모든 스킬 공통 문제였음.
+  - 수정: queueHitSound()로 타격음을 프레임 끝(microtask)에서 판단, 0.15초 안에 skillSound()가 났으면 생략. 화염 지속 피해처럼 스킬 소리 없이 맞을 때만 타격음. sfx-ehit.wav 앞 무음 42ms 제거.
+  - 검증: 베스퍼 실전투 기록 시전당 shot 1회(수정 전 ehit 2회 + shot 1회), 132개 스킬 소리 연결/파일 누락 0, 부팅 오류 0.
+- 오디오 캐시 버전 -sfx2 → -sfx3. 패치 스크립트 tests/patch_combat_sfx_round3.py.
+- 확인 사항: 작전 포기는 오류음이 아니라 end(false)의 피격음(hurt)을 재생. 전용 작전 실패음은 다음 후보에 포함.
+- 남은 후보: 레벨업, 광휘 파동, 탐지 파동, 융합 표식 계열, 보스 폭발, 방패 충격, 작전 실패/포기.
