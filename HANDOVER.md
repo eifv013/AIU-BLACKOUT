@@ -941,3 +941,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - RC6 b70b2ee: compact non-sticky header, zero-review green status, duplicate KPI removed, numeric-string formatting, Korean activity/audit labels and Seoul timestamps, control-state indicator (not uptime probe), independent combat count bars. Daily signup/login trend not implemented because historical daily series not available in current dashboard response. No DB changes; browser verification pending.
 
 - RC7 db6ec25: account list Korean roles and short UUID, profile cards with identity lookup and collapsed raw details, six wallet balance cards, responsive role/wallet forms and Korean wallet confirmation including full target UUID. Existing RPCs, receipt validation and mutation guards unchanged. No DB changes. Browser acceptance and CI pending.
+
+- RC8 7efbe84: server/content Korean labels, separate platform and notice groups, collapsible release/notice editors and raw release details, responsive form layout. Existing RPC arguments, mutation guards and ISO timestamp input preserved. No DB changes; CI and browser acceptance pending.
