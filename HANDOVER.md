@@ -1608,3 +1608,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R70
 - 125fd7116b83924b863abbdb28fbc2442ee3288a: retain acknowledged kills and extra cores on save/resume; pause indicator now invokes existing full snapshot validator against acknowledged counters, account and revision fence, with size/parse guards. Ten isolated wrapper cases with stubbed validator passed; 6 inline scripts parsed. Release checklist: source syntax and prior SQL/mock regressions recorded; real device layout, reconnect, process kill, concurrent HTTP and APK release QA remain unverified. No DB/LIVE changes, explicit deployment or APK build.
+
+
+## 2026-12-04 TEST ART-02 R71
+- e1f19a6df158e52cfdbf2e0417a4caba009d9e1f: common menu navigation blocks transitions during eleven active transaction states, avoids duplicated navigation bars, ignores detached/disabled button callbacks, and skips detached metric layout callbacks. Thirteen isolated navigation predicate cases and 6 script parses passed. Existing menu visual style retained; device interaction not tested. No DB/LIVE changes, explicit deployment or APK build. Next R72 common menu layout and resource alignment review.
