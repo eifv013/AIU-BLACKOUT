@@ -1756,3 +1756,11 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R87
 - fc1748fc4680703f6539abd7fb00c54637235a03: guard shared weapon/fusion damage scale against nonfinite and negative input. Valid scaling unchanged. Reviewed evolution, inherited fusion and awakening multipliers; no duplicate multiplier established by static review. Eight isolated checks and 6 script parses passed. Actual balance/playtest pending. No VFX, DB/LIVE changes, explicit deployment or APK build.
+## 2026-12-05 TEST: 진화 갈래 2차 묶음 3차 손질(밋밋함 해소) (Claude)
+- 고열 방사: 한 줄기 → 세 갈래(진화 다섯 갈래)로 갈라지는 푸른 줄기. 판정 각 0.7 이상(기본 각의 42%), 피해 160~200%.
+- 확산 화염: 좁은 불줄기가 조금 앞(사거리 26%)에 닿아 거기서 넓게 번지는 모양. 판정 각 기본의 1.25~1.45배(최대 2.5), 사거리 1.05배.
+- 지속 연소: 적 위 불길을 횃불만큼 키움. 끝날 때 가까운 적부터 0.09초 간격으로 불씨(fuse, 바닥 층)가 달려가며 불기둥으로 터짐.
+- 중량 충격: 닻 크게, 낙하 잔상, 적이 끌리는 선, 물왕관 두 겹(가는 물줄기), 충격 물결, 사슬을 당겨 닻 회수, 떨어지는 물방울. 흔들림과 멈춤 강화.
+- 회전 사슬: 닻과 물보라 꼬리 크게, 잔상 닻, 바람결, 바닥의 젖은 자국(바닥 층). 진화는 닻 둘. 마지막에 닻을 멀리 던져 꽂고 요원 둘레로 터짐(연출 dur = 판정 dur+0.4, 밀어내기 dur+0.1).
+- 빙점 파쇄: 적 단위 → 범위 전체. 얼음판(바닥) → 얼음 기둥 5개씩 → 금이 0.30/0.42/0.54초 세 번에 걸쳐 번짐(바닥 층) → 0.62초에 산산조각(뒤집히는 얼음 조각, 빛가루). 피해 시점 0.55 → 0.62초, dur 1.5.
+- 극저온 제어: 눈 결정 문양 폐기 → 성에가 잔가지를 치며 번짐(바닥 층), 허공에 멈춘 얼음 가루. dur 1.8.
