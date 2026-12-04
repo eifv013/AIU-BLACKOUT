@@ -1633,3 +1633,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-04 TEST: 낙뢰 폭풍을 사용자 참고 영상 기준으로, 파쇄 강타 갈래 2 후보 3종 (Claude)
 - 낙뢰 폭풍(확정 방향, 사용자가 준 영상 기준): 푸른 벼락(빛기둥 포함) → 착지 물보라(위로 튀는 불티, 낮은 안개) → 바닥으로 전류의 물결(지직거리는 고리 1~3겹)이 퍼지며 사라짐. 색은 이 갈래만 푸른빛(#8fd4ff). 막, 방사형 갈래, 어두운 바닥은 제거.
 - 파쇄 강타 갈래 2(연쇄 파열도 거절됨): 후보 3종을 AIU_SKILL_FX.v.break1 로 전환. A 돌기둥(기본, 가까운 적 3/4/6마리 발밑에서 솟구침, 85%, 감속) / B 부채꼴 충격파(조준 방향, 115%, 밀어냄, 감속) / C 연쇄 파열. 사용자 선택 후 나머지 삭제 예정. 특성 이름과 설명은 아직 '연쇄 파열' 그대로.
+
+
+## 2026-12-04 TEST ART-02 R74
+- 8c1acef685617b05b588e0a9c26cf9336119ce77: ordinary menu section cards, action buttons, choice buttons and headings share spacing and sizing rules; 48px primary action minimum, 44px choice minimum, narrow-screen padding and text wrapping. HQ redesign, roster and combat menu classes excluded from new rules. Eight static CSS checks and 6 script parses passed; no browser/device visual testing. No DB/LIVE changes, explicit deployment or APK build. Next R75 review bespoke menu spacing and selected/disabled states.
