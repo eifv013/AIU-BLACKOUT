@@ -1303,3 +1303,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 UI-04 / TEST ART-02 R27
 - 9647097, 7eb18ef: roster hero ownership styling and separate representative badges; clarify existing full-body art entry (no art layout or asset changes). Module preview, local and server read-only screens share slot summaries and status styling. Server catalog now shows locked entries without enabling writes. Preserve originating tactical/supply return navigation; safe callback guard for local menu. Four inline scripts parse and six static checks pass. Real device layout, OTA delivery and actual interactions remain unverified. No DB/LIVE writes, new module mutations, APK build or explicit deployment. Next UI-05 supply and missions.
+## 2026-12-04 LIVE APK 빌드 첫 성공
+- 원인: 비밀값 AIU_LIVE_KEYSTORE_PASSWORD 없음 → 제작자 추가. 이어서 AIU_LIVE_KEYSTORE_B64에 11글자(비밀번호로 보임)만 들어 있던 것 확인 → 제작자가 PowerShell로 키스토어 파일을 base64로 바꿔 다시 넣음(5736글자, MII로 시작)
+- android.yml: B64를 BEGIN/END 줄, 줄바꿈, url-safe, 패딩 누락까지 받아들이게 보강 + 값 없이 길이/형식만 찍는 진단 줄 추가
+- 실행 47259805347 성공: 서명 CN=AIU Studio, O=AIU Studio, C=KR, 산출물 AIU-BLACKOUT-SURVIVORS(APK)
