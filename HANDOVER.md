@@ -1283,3 +1283,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 R22 FIELD SUPPLY pre-purchase checkpoint gate
 - 01067a2: main advanced to R21 during inspection; R22 preserves that source and requires matching settled checkpoint second/revision, no pending/busy checkpoint before new purchase intent. If not ready, request save and show retry message without charging. Four inline scripts parse; mocked purchase gate cases [["ok",false],["busy",true],["stale",true],["revision",true],["storage",true]]. Actual authenticated/device integration and current balance telemetry not checked in this turn; DB/LIVE unchanged. No explicit deployment.
+
+
+## 2026-12-04 R23 FIELD SUPPLY purchase validation retest
+- 03ee73f: R22 positive-path mock omitted spent/bought/purchases and fieldRecoveryReceipt dependency, so its failure did not demonstrate a real purchase bug. R23 rejects non-string catalog IDs, awaits checkpoint save on retry path, and rechecks UID/run/view after await. Full receipt contract mock passes 6/6 (valid purchase, busy/stale/revision checkpoint, storage failure, invalid receipt); inline scripts parse. Existing receipt integrity checks retained. Actual authenticated end-to-end purchase, device recovery and balance telemetry remain unverified. No DB/LIVE writes or explicit deployment.
