@@ -1308,3 +1308,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - android.yml: B64를 BEGIN/END 줄, 줄바꿈, url-safe, 패딩 누락까지 받아들이게 보강 + 값 없이 길이/형식만 찍는 진단 줄 추가
 - 실행 47259805347 성공: 서명 CN=AIU Studio, O=AIU Studio, C=KR, 산출물 AIU-BLACKOUT-SURVIVORS(APK)
 - 12-04 12:50 제작자 결정: TEST → LIVE 승격은 "지금은 그대로". GPT 작업(필드 보급 2.0 검증 등)이 끝난 뒤 한 번에 올림. 그 시점 차이: GPT 커밋 약 30건 + TEST DB 마이그레이션 2개(field_supply_v2_stage_catalog, field_supply_v2_visit_purchase). LIVE DB는 live_sync_20261203 part1~5까지
+
+
+## 2026-12-04 UI-05 / TEST ART-02 R28
+- ce2508e: common supply/mission reward states, mission progress bars, purchase limit usage bars, stock occupancy bars, premium preview notice and cards. Prices, rewards, limits and server mutations unchanged. Four inline scripts parsed; five progress boundary mocks passed. Actual mobile layout, authenticated interactions and OTA delivery unverified. No DB/LIVE changes or explicit deployment/build. Next UI-06 combat-related menus.
