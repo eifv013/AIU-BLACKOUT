@@ -2,7 +2,7 @@
 (()=>{
 const SK=window.AIU_SKILL_FX;if(!SK)return;
 const ORDER=['rifle','bolt','fire','flame','ice','blade','gravity','shield','halo','scan','break','echo','anchor'];
-let cur='ice',evo=false;
+let cur='flame',evo=false,lvl=1;
 const ALTW={},PICK={};
 const vname=id=>SK.v[id]==='off'?'기존 연출':PICK[id]&&SK.v[id]===PICK[id][0]?PICK[id][1]:SK.v[id]==='B'?'1차 시안':ALTW[id]?.[SK.v[id]]||'신규 연출';
 const el=document.createElement('div');el.id='skLab';
@@ -19,9 +19,9 @@ el.innerHTML=`<style>
 #skLab .cap{color:#b9a6d6;font-size:11px;margin:0 2px 5px}
 </style><button class="hide">접기</button><div class="body"></div>`;
 document.body.append(el);const body=el.querySelector('.body');
-function equip(id){cur=id;if(typeof p==='undefined'||!p)return;p.weapons={[id]:Math.max(1,p.weapons?.[id]||1)};p.cooldowns={[id]:0};p.evolved=evo?{[id]:true}:{};p.flameStream=null;render()}
+function equip(id){cur=id;if(typeof p==='undefined'||!p)return;p.weapons={[id]:lvl};p.cooldowns={[id]:0};p.evolved=evo?{[id]:true}:{};p.flameStream=null;render()}
 function render(){body.innerHTML='';
-  const cap=document.createElement('div');cap.className='cap';cap.textContent=`${WEAPONS[cur].name}  /  ${vname(cur)}${evo?'  /  진화':''}`;body.append(cap);
+  const cap=document.createElement('div');cap.className='cap';cap.textContent=`${WEAPONS[cur].name}  /  ${vname(cur)}  /  ${evo?'진화':'Lv'+lvl}`;body.append(cap);
   const g=document.createElement('div');g.className='grid';
   for(const id of ORDER){const b=document.createElement('button');b.textContent=WEAPONS[id].name;if(id===cur)b.className='on';b.onclick=ev=>{ev.stopPropagation();equip(id)};g.append(b)}
   body.append(g);
@@ -30,9 +30,8 @@ function render(){body.innerHTML='';
   if(ALTW[cur]){mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('1차',()=>{SK.v[cur]='B'},SK.v[cur]==='B');mk('C안',()=>{SK.v[cur]='C'},SK.v[cur]==='C');mk('D안',()=>{SK.v[cur]='D'},SK.v[cur]==='D');body.append(r);r=document.createElement('div');r.className='row'}
   else if(PICK[cur]){mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('손질본',()=>{SK.v[cur]=PICK[cur][0]},SK.v[cur]===PICK[cur][0])}
   else{mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('손질본',()=>{SK.v[cur]='B'},SK.v[cur]!=='off')}
-  mk(evo?'진화 끄기':'진화 켜기',()=>{evo=!evo;equip(cur)});
   mk('적 몰려오기',()=>{if(mode!=='play')return;for(let i=0;i<26;i++){try{addEnemy()}catch(_){}}for(const e of enemies.slice(-26)){const a=Math.random()*6.28,d=110+Math.random()*130;e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d}});
-  body.append(r)}
+  body.append(r);r=document.createElement('div');r.className='row';for(const[t,l,e]of[['Lv1',1,false],['Lv4',4,false],['Lv8',8,false],['진화',8,true]])mk(t,()=>{lvl=l;evo=e;equip(cur)},lvl===l&&evo===e);body.append(r)}
 el.querySelector('.hide').onclick=ev=>{ev.stopPropagation();el.classList.toggle('min');ev.target.textContent=el.classList.contains('min')?'펼치기':'접기'};
 render();
 async function boot(){try{
@@ -43,8 +42,8 @@ async function boot(){try{
   if(p){p.hp=p.maxHp=999999;p.damage*=2.2;p.xp=0;p.next=1e9}
   equip(cur);
 }catch(err){console.warn('boot',err)}}
-SK.boot=boot;SK.labEquip=(id,e)=>{if(e!==undefined)evo=!!e;equip(id)};
+SK.boot=boot;SK.labEquip=(id,e,l)=>{if(e!==undefined)evo=!!e;if(l)lvl=l;equip(id)};
 // 레벨업 선택창이 무기를 바꾸지 않게 매 순간 고른 무기로 고정
-setInterval(()=>{try{if(SK.labFree)return;if(mode==='play'&&p&&(Object.keys(p.weapons).join()!==cur||Object.keys(p.fusions||{}).length)){p.fusions={};equip(cur)}if(p&&p.next<1e9){p.next=1e9}}catch(_){}},400);
+setInterval(()=>{try{if(SK.labFree)return;if(mode==='play'&&p&&(Object.keys(p.weapons).join()!==cur||p.weapons[cur]!==lvl||Object.keys(p.fusions||{}).length)){p.fusions={};equip(cur)}if(p&&p.next<1e9){p.next=1e9}}catch(_){}},400);
 let tries=0;const kick=setInterval(()=>{tries++;if(typeof mode!=='undefined'&&mode==='play'&&p){if(tries>6)clearInterval(kick);return}if(tries>20){clearInterval(kick);return}boot()},900);
 })();
