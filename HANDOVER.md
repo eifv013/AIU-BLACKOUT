@@ -1541,3 +1541,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 스킬 연출 v6(tools/skillfx, TEST 미적용): 도형 대신 잡음으로 미리 만든 질감 그림 사용. 화염방사(불길 8장면), 빙결(금 간 얼음 바닥 + 바깥으로 차례로 솟는 얼음 가시), 중력구체(기울어진 강착 원반, 검은 구, 광자 고리, 진화 시 분출), 광휘(빛살 + 적 위 빛기둥), 탐지(전파가 지나며 켜지는 격자 + 조준 표식), 반향(조각난 울림 무늬), 정밀 사격(관통 파편, 탄피, 연기 꼬리). 질감은 시작 1.8초 뒤부터 60ms 간격으로 하나씩 미리 생성. 효과음 후보 페이지: 반향 파동 10개, 파쇄 강타 12개 선택 대기.
 - 효과음 교체(TEST, LIVE): 반향 파동 sfx-echo.wav → Freesound CC0 #683828(전자기 펄스), 파쇄 강타 crush.wav → Freesound CC0 #271979(작은 폭발). 44.1kHz 모노 16비트, 기존 파일과 같은 최대 음량. crush.wav는 보스 등장 착지 연출에서도 쓰임.
 - 스킬 시안 추가(TEST 미적용): 정밀 사격 방식 시안 3종을 lab.js에만 구현(게임 본체 규칙은 그대로). 연발 저격(가까운 적부터 2/3/4/6발), 도탄(2/4/6/9회 튕김, 회당 10% 감쇠), 조준 저격(보스, 정예, 체력 높은 순으로 조준 0.4초 뒤 한 방, Lv4부터 주변 폭발). 빙결 파동은 금 간 바닥을 버리고 푸른 냉기 빛(가산 합성)과 적 위 얼음 결정으로 재작업. 블랙홀은 밝기, 회전 속도, 붕괴 섬광을 낮춤.
+
+
+## 2026-12-04 TEST ART-02 R63
+- c1ecf3e2: TEST migration combat_resume_checked_r63 creates authenticated checked resume RPC, acquiring existing user advisory lock and comparing expected epoch and checkpoint seq before increment. Client uses checked RPC. Five scripts parsed, six SQL structural/privilege checks true. Legacy one-argument RPC retained for compatibility; actual concurrent RPC execution and legacy bypass policy remain pending. No LIVE changes, explicit deployment or APK build. Next R64 rollback transaction tests and legacy RPC access review.
