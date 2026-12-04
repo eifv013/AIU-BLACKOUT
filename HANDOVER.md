@@ -1478,3 +1478,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - TEST/PROD 비교: 함수 192/192 일치(공백·주석 정규화 기준), 전투 모듈 테이블 컬럼·제약·인덱스 일치, 정책 3/3 일치. 남은 차이는 TEST 전용 디버그 테이블 _cc_log뿐. 실행 권한 authenticated 동일, service_role도 맞춤.
 - LIVE 페이지 재생성(build_live_site.py): TEST와 환경값 12줄만 다름. 인라인 스크립트 3/3 문법 통과, 390px 로딩 오류 0, AIU_COMBAT_FX 고정 시안 kill B / boss B / end C 확인, TEST 배지 없음.
 - 포함: 처치 글리치, 보스 착지와 랜덤 근원체 이름, 격리 성공/작전 실패 종료 연출과 화면 터치 진행, 결과 화면 개편, 전투 기록(DPS) 팝업, 유물 경계 구역(잠든 무리, 수호자, 봉인 고리, 봉인 해제), 전술 모듈 연구/개발/장착/가속, 연구실 공용 슬롯.
+
+
+## 2026-12-04 TEST ART-02 R51
+- 6b2822e: growth UI rejects failed or stale module research cache after 30 seconds, checks freshness before starting laboratory research, refreshes stale status, propagates module research polling failure to growth overview, guards second RPC against view/account changes, uses module development server clock with monotonic elapsed time, and avoids showing an unverified module development slot as empty. Five inline scripts parsed; six cache freshness helper tests passed. No DB/LIVE changes, explicit deployment or APK build. Authenticated end-to-end transactions and browser/device regression remain pending; next R52 disposable-account transaction checks and fix any discovered issues. Note: disabled start controls on failure are additionally guarded at action entry; data-lab-start attribute needs explicit wiring if immediate visual disabling is desired.
