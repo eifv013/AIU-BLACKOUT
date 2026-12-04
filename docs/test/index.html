@@ -2179,7 +2179,7 @@ function bgmTick(){
 const REMOTE_SFX_BASE='https://eifv013.github.io/AIU-BLACKOUT/test/audio/';
 const IN_APP_AUDIO=location.hostname==='localhost'&&location.pathname==='/game.html';
 const SFX_CACHE='aiu-sfx-v1';
-function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx29')}
+function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx30')}
 async function fetchSampleData(name){
   const file=sampleFile(name), urls=IN_APP_AUDIO?[REMOTE_SFX_BASE+file,'audio/'+file]:[audioBase+file];
   let store=null;
