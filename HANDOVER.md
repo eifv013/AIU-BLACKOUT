@@ -1279,3 +1279,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 R21 FIELD SUPPLY receipt integration checks
 - db61548: apply full receipt delta and purchased-ID set validation to normal purchase and already-purchased status path, not just recovery. Four inline scripts parsed; isolated purchase-flow tests 5/5 (normal, timeout retry, wrong total retry, explicit rejection, storage failure without RPC). No DB/LIVE writes. Actual authenticated RPC, force-close recovery, OTA and gameplay balance verification remain pending; no claim of end-to-end device test.
+
+
+## 2026-12-04 R22 FIELD SUPPLY pre-purchase checkpoint gate
+- 01067a2: main advanced to R21 during inspection; R22 preserves that source and requires matching settled checkpoint second/revision, no pending/busy checkpoint before new purchase intent. If not ready, request save and show retry message without charging. Four inline scripts parse; mocked purchase gate cases [["ok",false],["busy",true],["stale",true],["revision",true],["storage",true]]. Actual authenticated/device integration and current balance telemetry not checked in this turn; DB/LIVE unchanged. No explicit deployment.
