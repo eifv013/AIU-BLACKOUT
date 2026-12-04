@@ -2,7 +2,10 @@
 (()=>{
 const SK=window.AIU_SKILL_FX;if(!SK)return;
 const ORDER=['rifle','bolt','fire','flame','ice','blade','gravity','shield','halo','scan','break','echo','anchor'];
-let cur='rifle',evo=false;
+let cur='fire',evo=false;
+const ALTW={fire:['화구 확산','고폭 탄두'],ice:['결정 성장','냉기 폭풍'],gravity:['블랙홀','압축장'],anchor:['사슬 투척','수압 폭발'],break:['암석 융기','중량 낙하'],blade:['회전검','차원 균열']};
+for(const k in ALTW)SK.v[k]='C';
+const vname=id=>SK.v[id]==='off'?'기존 연출':SK.v[id]==='B'?'1차 시안':ALTW[id]?(SK.v[id]+'안 '+ALTW[id][SK.v[id]==='C'?0:1]):'신규 연출';
 const el=document.createElement('div');el.id='skLab';
 el.innerHTML=`<style>
 #skLab{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9500;background:rgba(10,8,16,.93);border:1px solid #4b3a63;border-radius:14px;padding:8px;color:#efe7f7;font:600 12px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;box-shadow:0 6px 24px #0008}
@@ -19,14 +22,14 @@ el.innerHTML=`<style>
 document.body.append(el);const body=el.querySelector('.body');
 function equip(id){cur=id;if(typeof p==='undefined'||!p)return;p.weapons={[id]:Math.max(1,p.weapons?.[id]||1)};p.cooldowns={[id]:0};p.evolved=evo?{[id]:true}:{};p.flameStream=null;render()}
 function render(){body.innerHTML='';
-  const cap=document.createElement('div');cap.className='cap';cap.textContent=`${WEAPONS[cur].name}  /  ${SK.v[cur]==='off'?'기존 연출':'신규 연출'}${evo?'  /  진화':''}`;body.append(cap);
+  const cap=document.createElement('div');cap.className='cap';cap.textContent=`${WEAPONS[cur].name}  /  ${vname(cur)}${evo?'  /  진화':''}`;body.append(cap);
   const g=document.createElement('div');g.className='grid';
   for(const id of ORDER){const b=document.createElement('button');b.textContent=WEAPONS[id].name;if(id===cur)b.className='on';b.onclick=ev=>{ev.stopPropagation();equip(id)};g.append(b)}
   body.append(g);
-  const r=document.createElement('div');r.className='row';
-  const mk=(t,fn,on)=>{const b=document.createElement('button');b.textContent=t;if(on)b.className='on';b.onclick=ev=>{ev.stopPropagation();fn();render()};r.append(b)};
-  mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');
-  mk('신규',()=>{SK.v[cur]='B'},SK.v[cur]!=='off');
+  let r=document.createElement('div');r.className='row';
+  const mk=(t,fn,on)=>{const b=document.createElement('button');b.textContent=t;if(on)b.className='on';b.onclick=ev=>{ev.stopPropagation();fn();render()};(r).append(b)};
+  if(ALTW[cur]){mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('1차',()=>{SK.v[cur]='B'},SK.v[cur]==='B');mk('C안',()=>{SK.v[cur]='C'},SK.v[cur]==='C');mk('D안',()=>{SK.v[cur]='D'},SK.v[cur]==='D');body.append(r);r=document.createElement('div');r.className='row'}
+  else{mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('신규',()=>{SK.v[cur]='B'},SK.v[cur]!=='off')}
   mk(evo?'진화 끄기':'진화 켜기',()=>{evo=!evo;equip(cur)});
   mk('적 몰려오기',()=>{if(mode!=='play')return;for(let i=0;i<26;i++){try{addEnemy()}catch(_){}}for(const e of enemies.slice(-26)){const a=Math.random()*6.28,d=110+Math.random()*130;e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d}});
   body.append(r)}
