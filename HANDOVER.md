@@ -1567,3 +1567,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R67
 - a54cff47d61654060d568977358addfb2d06bd9a: retain server-acknowledged checkpoint candidate in memory until local confirmed write succeeds; retry promotion after 3 seconds before issuing another checkpoint, without repeating acknowledged RPC; preserve newer pending storage during cleanup. Ten isolated promotion checks and 6 scripts parsed. Storage failure before initial pending write and process termination during unavailable storage remain limitations; device UI and actual concurrency not exercised. No DB/LIVE change, explicit deployment or APK build. Next R68 review client storage status feedback and recovery UI.
+
+
+## 2026-12-04 TEST ART-02 R68
+- 836d158a456e010dd40f26592727aa416c7d6654: pause screen shows checkpoint status, local persistence retry, pending server confirmation, blocked session and last acknowledged combat time; recovery screen shows server checkpoint time/kills/level and action-specific busy status with existing button locks. Six inline scripts parsed, eight isolated status-display checks passed. No gameplay, DB/LIVE changes, explicit deployment or APK build. Actual device layout and accessibility behavior not tested. Next R69 review recovery UI layout and save status correctness.
