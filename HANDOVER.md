@@ -1379,3 +1379,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 STABILITY-05 / TEST ART-02 R35
 - 9047b8b: remove temporary group.slice(-10) allocations in enemy separation, check squared distance before Math.hypot, preserve candidate order and contact response. Avoid redundant auto-growth HUD and pause-button hidden writes. Four inline scripts parsed; deterministic collision output matched previous implementation in six scenarios (0, 1, 50, 192, 500, 1000 enemies). No measured FPS, memory, audio or device regression tests this turn; no balance, DB/LIVE changes or explicit deployment/build. Next STABILITY-06 OTA and integration verification.
+
+
+## 2026-12-04 STABILITY-06 / TEST ART-02 R36
+- b1cbc64: retain known mandatory update gate on failed recheck/boot, prevent native back bypass of update screen, block OTA preparation while combat settlement or recovery remains unresolved. GAME_VERSION and DISPLAY_VERSION unchanged to preserve compatibility. Four inline scripts parsed; nine mocked OTA eligibility cases and seven static integration checks passed. Six stability source implementation phases complete, not full release QA. Initial server gate failure policy unchanged if no known mandatory status. Actual native OTA download/install/rollback, device performance, authenticated transaction and recovery end-to-end tests remain pending. No LIVE/DB changes or explicit deploy/build. Next prioritize actual device QA or server tactical module roadmap after regression clearance.
