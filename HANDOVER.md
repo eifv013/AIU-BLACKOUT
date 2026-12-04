@@ -1354,3 +1354,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 STABILITY-02 / TEST ART-02 R32
 - 45edb7a: validate resume snapshot before staging or preserving confirmed checkpoint; remove pending snapshot after successful confirmed write; extend existing same-second confirmed snapshot refresh to play/pause when counters match and revision changed, retaining existing field transaction guards. No new RPC or server interval changes. Four inline scripts parsed, eight mocked refresh scenarios passed. This does not guarantee recovery across unconfirmed growth, changed counters, or epoch transitions. Actual device force-close, authenticated resume and OTA delivery remain unverified. No DB/LIVE changes or explicit deploy/build. Next STABILITY-03 purchase and settlement regression review.
+
+
+## 2026-12-04 STABILITY-03 / TEST ART-02 R33
+- bcb894b: validate legacy shop/mission response save versions and account, reject duplicate/malformed field purchase receipts, disable purchase button during request and block detached shop/mission controls. Existing request IDs, server RPCs, prices and reward calculations unchanged. Four inline scripts parsed; seven mocked field receipt cases passed. Authenticated purchase, duplicate settlement, network interruption, device and OTA regression remain unverified. No DB/LIVE writes or explicit deployment/build. Next STABILITY-04 XP and growth regression.
