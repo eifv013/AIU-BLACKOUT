@@ -1630,3 +1630,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R73
 - a45f7240edc7444b8594c22029081bf10293a764: common inline currency rows move prism entries last and align them right, preserve all signed amounts and repeated entries, allow numeric wrapping, and right-align inventory counts. Six isolated ordering tests and 6 script parses passed. Scope is shared resourceLine/resourceCard helpers; bespoke screens and actual device layout not verified. No DB/LIVE changes, explicit deployment or APK build.
+## 2026-12-04 TEST: 낙뢰 폭풍을 사용자 참고 영상 기준으로, 파쇄 강타 갈래 2 후보 3종 (Claude)
+- 낙뢰 폭풍(확정 방향, 사용자가 준 영상 기준): 푸른 벼락(빛기둥 포함) → 착지 물보라(위로 튀는 불티, 낮은 안개) → 바닥으로 전류의 물결(지직거리는 고리 1~3겹)이 퍼지며 사라짐. 색은 이 갈래만 푸른빛(#8fd4ff). 막, 방사형 갈래, 어두운 바닥은 제거.
+- 파쇄 강타 갈래 2(연쇄 파열도 거절됨): 후보 3종을 AIU_SKILL_FX.v.break1 로 전환. A 돌기둥(기본, 가까운 적 3/4/6마리 발밑에서 솟구침, 85%, 감속) / B 부채꼴 충격파(조준 방향, 115%, 밀어냄, 감속) / C 연쇄 파열. 사용자 선택 후 나머지 삭제 예정. 특성 이름과 설명은 아직 '연쇄 파열' 그대로.

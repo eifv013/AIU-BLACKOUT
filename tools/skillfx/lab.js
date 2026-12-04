@@ -32,6 +32,7 @@ function render(){body.innerHTML='';
   else{mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('손질본',()=>{SK.v[cur]='B'},SK.v[cur]!=='off')}
   mk('적 몰려오기',()=>{if(mode!=='play')return;for(let i=0;i<26;i++){try{addEnemy()}catch(_){}}for(const e of enemies.slice(-26)){const a=Math.random()*6.28,d=110+Math.random()*130;e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d}});
   if(HAS.includes(cur)){body.append(r);r=document.createElement('div');r.className='row';mk('갈래 없음',()=>SK.trait(-1),trait<0);SKILL_TRAITS[cur].forEach((t,i)=>mk(t[0],()=>SK.trait(i),trait===i))}
+  if(cur==='break'&&trait===1){body.append(r);r=document.createElement('div');r.className='row';SK.v.break1=SK.v.break1||'A';[['돌기둥','A'],['부채꼴 충격파','B'],['연쇄 파열','C']].forEach(([n,v])=>mk(n,()=>{SK.v.break1=v;equip(cur)},SK.v.break1===v))}
   body.append(r);r=document.createElement('div');r.className='row';for(const[t,l,e]of[['Lv1',1,false],['Lv5',5,false],['Lv8',8,false],['진화',8,true]])mk(t,()=>{lvl=l;evo=e;equip(cur)},lvl===l&&evo===e);body.append(r)}
 /* 진화 갈래(전술 특성) 고르기: Lv5부터 적용되는 실제 게임 규칙 */
 let trait=-1;const HAS=['rifle','fire','bolt','break'];
