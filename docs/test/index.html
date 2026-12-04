@@ -2970,22 +2970,16 @@ function drawOverlay(){
     }else if(o.k==='signal'){
       // 신호 소실: 실제 게임 화면이 찢어지며 흔들림(색 번짐, 잡음, 주사선) → 옛 TV처럼 가로선, 점으로 꺼짐 → 검은 화면에 제목 정돈
       const cx=w/2,cy=h/2,step=Math.floor(e/60),R=(a,b)=>{const x=Math.sin(step*12.9898+a*78.233+b*3.1)*43758.5453;return x-Math.floor(x)};
-      const T1=1050,T2=1450,out=clamp((e-o.dur+320)/320,0,1);
+      const T1=950,T2=1350,out=clamp((e-o.dur+320)/320,0,1);
       if(!FX.noise){const n=document.createElement('canvas');n.width=n.height=96;const g=n.getContext('2d'),d=g.createImageData(96,96);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=Math.random()*70}g.putImageData(d,0,0);FX.noise=n}
       if(e<T1){
-        const inten=clamp(e/700,0,1);
-        // 붉게 가라앉음
-        oc.fillStyle='rgba(60,0,12,'+(.25+.25*inten)+')';oc.fillRect(0,0,w,h);
-        // 화면 찢김: 실제 게임 화면 띠를 옆으로 밀어 다시 그림
-        const bands=4+Math.floor(inten*8);
-        for(let k=0;k<bands;k++){const y=R(k,1)*h,bh=4+R(k,2)*h*.07,dx=(R(k,3)-.5)*90*inten;try{oc.drawImage(canvas,0,y*D,canvas.width,bh*D,dx,y,w,bh)}catch(_){}
-          oc.fillStyle=R(k,4)>.5?'rgba(255,45,85,.55)':'rgba(40,230,255,.45)';oc.fillRect(dx+(R(k,5)>.5?2:-2),y,w,1)}
-        // 색 번짐 가장자리
-        oc.globalCompositeOperation='lighter';oc.globalAlpha=.10*inten;try{oc.drawImage(canvas,0,0,canvas.width,canvas.height,-4*inten,0,w,h)}catch(_){}oc.globalAlpha=1;oc.globalCompositeOperation='source-over';
-        // 잡음과 주사선
-        oc.globalAlpha=.35+.4*inten;oc.fillStyle=oc.createPattern(FX.noise,'repeat');oc.save();oc.translate(-R(9,9)*96,-R(8,8)*96);oc.fillRect(0,0,w+96,h+96);oc.restore();oc.globalAlpha=1;
-        oc.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<h;y+=3)oc.fillRect(0,y,w,1);
-        const vg=oc.createRadialGradient(cx,cy,Math.min(w,h)*.3,cx,cy,Math.max(w,h)*.7);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.65)');oc.fillStyle=vg;oc.fillRect(0,0,w,h);
+        // 차분하게 가라앉음: 붉은 톤 + 가장자리 어둡게. 찢김은 짧게 두 번만(어지럽지 않게)
+        const inten=ease(clamp(e/800,0,1));
+        oc.fillStyle='rgba(40,0,12,'+(.42*inten)+')';oc.fillRect(0,0,w,h);
+        const hit=(e<110)||(e>420&&e<500);
+        if(hit){const st=Math.floor(e/45);for(let k=0;k<3;k++){const y=R(k+st,1)*h,bh=10+R(k+st,2)*h*.05,dx=(R(k+st,3)-.5)*36;try{oc.drawImage(canvas,0,y*D,canvas.width,bh*D,dx,y,w,bh)}catch(_){}oc.fillStyle='rgba(255,70,105,.35)';oc.fillRect(dx,y,w,1)}}
+        oc.fillStyle='rgba(0,0,0,.07)';for(let y=0;y<h;y+=3)oc.fillRect(0,y,w,1);
+        const vg=oc.createRadialGradient(cx,cy,Math.min(w,h)*.3,cx,cy,Math.max(w,h)*.7);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(.6*inten)+')');oc.fillStyle=vg;oc.fillRect(0,0,w,h);
       }else if(e<T2){
         // 옛 TV 꺼짐: 화면이 세로로 눌려 밝은 가로선 → 가로선이 점으로
         const k=(e-T1)/(T2-T1);oc.fillStyle='#000';oc.fillRect(0,0,w,h);
@@ -2995,13 +2989,13 @@ function drawOverlay(){
         oc.fillStyle='#000';oc.fillRect(0,0,w,h);
         const dk=clamp((e-T2)/260,0,1);if(dk<1){oc.globalAlpha=1-dk;oc.fillStyle='#fff3f5';oc.shadowColor='#ff5c7a';oc.shadowBlur=20;oc.beginPath();oc.arc(cx,cy,3*(1-dk)+1,0,7);oc.fill();oc.shadowBlur=0;oc.globalAlpha=1}
         // 약한 잔상 주사선
-        oc.globalAlpha=.25;oc.fillStyle='rgba(255,80,110,.08)';for(let y=0;y<h;y+=3)oc.fillRect(0,y,w,1);oc.globalAlpha=1;
+        
         const ty=h*.31,tq=ease(clamp((e-T2-150)/450,0,1)),fade=1-out;
         oc.globalAlpha=fade*Math.min(1,tq*3);const lw=Math.min(150,w*.36)*tq;oc.fillStyle='rgba(255,92,122,.85)';oc.fillRect(cx-28-lw,ty-1,lw,2);oc.fillRect(cx+28,ty-1,lw,2);
         oc.fillStyle='#ff5c7a';oc.beginPath();oc.moveTo(cx,ty-5);oc.lineTo(cx+5,ty);oc.lineTo(cx,ty+5);oc.lineTo(cx-5,ty);oc.fill();
         // SIGNAL LOST: 색 분리가 조금씩 떨림
-        const ca=clamp((e-T2-80)/300,0,1),j=Math.floor(e/90)%3-1;oc.globalAlpha=fade*ca*.8;
-        oc.globalCompositeOperation='lighter';txt('SIGNAL LOST',cx-1.5+j,ty-26,11,'#ff2d55','800','center',4);txt('SIGNAL LOST',cx+1.5-j,ty-26,11,'#22e4ff','800','center',4);oc.globalCompositeOperation='source-over';
+        const ca=clamp((e-T2-80)/300,0,1),j=0;oc.globalAlpha=fade*ca*.45;
+        oc.globalCompositeOperation='lighter';txt('SIGNAL LOST',cx-1,ty-26,11,'#ff2d55','800','center',4);txt('SIGNAL LOST',cx+1,ty-26,11,'#22e4ff','800','center',4);oc.globalCompositeOperation='source-over';
         oc.globalAlpha=fade*ca;txt('SIGNAL LOST',cx,ty-26,11,'#ffd9e0','800','center',4);
         oc.globalAlpha=fade*tq;oc.shadowColor='rgba(255,60,95,.55)';oc.shadowBlur=18;txt('작전 실패',cx,ty+34,36,'#ffffff','900','center',Math.round(14-10*tq));oc.shadowBlur=0;
         const sq=clamp((e-T2-500)/300,0,1);if(sq>0){oc.globalAlpha=fade*sq;const items=['생존 시간 '+fmt(o.stats.time),'처치 '+o.stats.kills.toLocaleString('en-US')];
