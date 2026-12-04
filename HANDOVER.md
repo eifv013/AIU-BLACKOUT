@@ -1388,3 +1388,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 MODULE-01 / TEST ART-02 R37
 - b8eff11: connect server module menu to existing TEST aiu_tactical_module_equip(p_module,p_slot,p_revision) RPC, verified function definition by read-only SQL. Owned module selection then slot selection, existing slot removal, replacement, revision validation, disabled buttons during request, status requery after success/failure. Four inline scripts parsed. No authenticated write test performed; no new DB/LIVE changes or deployment/build. Unlock, slot expansion, development, combat snapshot and server reward integration remain disabled/pending. Next test equip flow with isolated account, then design server unlock and development contracts.
+
+
+## 2026-12-04 MODULE-02 / TEST ART-02 R38
+- 50da647: TEST migration tactical_module_unlock_r38 adds server-authoritative permanent unlock for 21 paid modules using existing prices 100/200/350/500 prisms. Locks save and module account, checks combat idle, versions and wallet delta, uses existing ownership for idempotent duplicate response, authenticated only. Client confirmation, busy guard, response validation, account reload on uncertain result. Four inline scripts parsed. No authenticated transaction or concurrent request test yet; verify before LIVE promotion. No LIVE or APK changes or explicit deployment. Next MODULE-03 slot expansion after transaction regression.
