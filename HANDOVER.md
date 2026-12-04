@@ -1502,3 +1502,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 검증: 무기별 고정 장면 비교 촬영, 대표 스킬 14명과 퓨전 64종 오류 0, 무기 13개 동시 + 적 120에서 57fps.
 - 2차 시안(사용자 수정 요청: 화염탄, 빙결 파동, 중력구체, 닻 강타, 파쇄 강타, 차원 검격): 무기마다 C안/D안 추가. 화염탄 C 화구 확산 / D 고폭 탄두, 빙결 C 결정 성장 / D 냉기 폭풍, 중력 C 블랙홀 / D 압축장, 닻 C 사슬 투척 / D 수압 폭발, 파쇄 C 암석 융기 / D 중량 낙하, 검격 C 회전검 / D 차원 균열. SK.v[무기]='C'|'D'로 전환. 오류 0, 전 무기 동시 56fps.
 - 3차 손질(사용자 선택): 화염탄 C(포물선 불덩이, 불꼬리, 발사 섬광), 빙결 C(D안 냉기 바닥 + 두 면 음영 결정, 반짝임, 부서질 때 안개), 중력 1차+D 합본(gravityM), 닻 D, 파쇄 D 강화(압력선, 세 겹 충격파, 그림자 파문, 열기), 검격 D 다듬음(살짝 휜 얇은 균열이 차례로 열림, 빛 가루). 광휘 새 시안 C 새벽빛 파동 / D 광륜. 전 무기 공통 타격감: 맞은 적 흰 번쩍임과 불꽃, 무거운 타격(파쇄, 닻, 중력 붕괴, 화염 착탄)에만 0.45초 간격 짧은 멈춤. 오류 0, 54fps.
+
+
+## 2026-12-04 TEST ART-02 R55
+- fc2a09552be1326c9d2773abcb546434ad9ed4e9: rollback SQL regression 16/16 true with disposable auth identity, synthetic save, artificially elapsed run and level-10 core module fixture. Verified checkpoint save/retry/conflicting payload, resume snapshot and sequence, stale epoch/gap/regression denial, latest checkpoint, settlement, nonzero core payout range, exact wallet delta, fixed replay/no extra payout, deterministic guaranteed and fractional bonus branches. R52–R55 cumulative 62/62 executed checks. 5 inline scripts parsed. No server formula change required; revision only. Real device/local snapshot restore, authenticated HTTP and concurrent sessions remain untested. No LIVE changes, explicit deployment or APK build. Next R56 review client snapshot restore and remaining integration risks.
