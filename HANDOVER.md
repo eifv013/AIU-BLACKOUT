@@ -1713,3 +1713,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 닻 강타: 0 중량 충격(닻 낙하, 끌어모은 뒤 0.28초에 180~220%, anchordrop) / 1 심해 파동(물결 2~3겹이 닿는 순서대로 피해와 밀어내기, tide) / 2 회전 사슬(소용돌이가 1~1.2초 끌어들이며 0.2초마다 피해, 마지막에 튕겨 냄, whirl).
 - 빙결 파동: 0 빙점 파쇄(얼린 뒤 0.55초에 깨지며 150~210%, fracture) / 1 서리 확산(2~3초 눈보라 지대, blizzard) / 2 극저온 제어(서리 물결 두 겹, 긴 감속, cryo).
 - 특성 설명에 동작 문구 추가. 피해 수치는 1차 값.
+
+
+## 2026-12-04 TEST ART-02 R79
+- b17deda8923fa5eae12fc9c9e0f8e2ee8df32583: four role-based recommended modules for each of 27 agents; server module menu shows selected sortie agent and equipped/owned/locked status. Recommendations are advisory, no additional combat stats or automatic equip. Eight isolated checks and 6 script parses passed. Device verification pending. No DB/LIVE changes, explicit deployment or APK build. Next R80 module development completion presentation.
