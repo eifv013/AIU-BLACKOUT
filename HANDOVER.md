@@ -1369,3 +1369,4 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - TEST와 비교: 나머지 13개 함수는 줄바꿈 차이뿐(내용 동일). 적용 후 함수 본문/열/제약/인덱스/RLS/보급 목록/일러스트 설정 해시 비교 → 남은 차이는 권한 표기 순서뿐(같은 권한), TEST 전용 디버그 표 _cc_log는 제외
 - 롱샷 사격음 "탕 틱 탕 틱": 원인은 AUDIO_FILES.shot=['shot','shot2'] — 소리가 다른 두 파일을 번갈아 재생(변형 교대). 전체 점검 결과 여러 파일을 번갈아 쓰는 소리는 shot 하나뿐. 임시로 shot 한 파일만 쓰게 하고 shot2.wav 삭제. 정식 교체음 후보 23개 시안 제공(사용자 선택 대기)
 - 요원 소리 점검 도구에 '변형 교대' 항목 추가(같은 시각 중복만 보던 빈틈 보완)
+- 롱샷 사격음 교체(사용자 선택 4번): Pixabay "shot-rifle-39-mm"(freesound_community) → shot.wav(TEST/LIVE 동일, 0.65초, 효과음 기준 음량). 이제 정밀 사격은 매번 같은 소리 한 개. tools/sfx_versions.py로 shot만 새 버전(848eef4d), 출처는 tests/category_audio_20261203.json
