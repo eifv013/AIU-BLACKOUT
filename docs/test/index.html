@@ -2945,12 +2945,13 @@ function drawWorld(){
       for(let t=0;t<2;t++){c.beginPath();for(let k=0;k<3;k++){const a=-Math.PI/2+t*Math.PI/3*1+k*Math.PI*2/3,X=Math.cos(a)*R*.8,Y=Math.sin(a)*R*.8;k?c.lineTo(X,Y):c.moveTo(X,Y)}c.closePath();if(H(60+t)>crack)c.stroke()}
       for(let k=0;k<12;k++){if(H(80+k)<crack)continue;const a=k/12*Math.PI*2;c.beginPath();c.moveTo(Math.cos(a)*R*.84,Math.sin(a)*R*.84);c.lineTo(Math.cos(a)*R*.96,Math.sin(a)*R*.96);c.stroke()}
       c.restore()}
-    else if(o.k==='tiles'){ // 격리실 바닥 격자: 터진 자리에서 칸들이 물결처럼 켜졌다가 하나씩 꺼짐(일부는 청록으로 깜빡)
-      const S=22,H=(i,j)=>{const x=Math.sin(o.seed+i*12.99+j*78.23)*43758.5;return x-Math.floor(x)},x0=Math.floor((o.x-o.r)/S),x1=Math.ceil((o.x+o.r)/S),y0=Math.floor((o.y-o.r)/S),y1=Math.ceil((o.y+o.r)/S),fade=q>.65?1-(q-.65)/.35:1;
-      c.save();for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const cx=i*S+S/2,cy=j*S+S/2,d=Math.hypot(cx-o.x,cy-o.y);if(d>o.r)continue;const lit=d/320,tt=dt-lit;if(tt<0)continue;
-        const h=H(i,j),life=.35+h*.9;if(tt>life)continue;let k=Math.exp(-tt*2.6)*(1-d/o.r*.55)*fade;const cyan=h<.12&&Math.floor(dt*16+h*9)%2===0;
-        c.globalAlpha=k*(cyan?.55:.38);c.fillStyle=cyan?'#3fe3ff':'#8f5cf0';c.fillRect(i*S+1.5,j*S+1.5,S-3,S-3);
-        c.globalAlpha=k*.8;c.strokeStyle=cyan?'#9ff4ff':'#cfa8ff';c.lineWidth=1;c.strokeRect(i*S+1.5,j*S+1.5,S-3,S-3)}
+    else if(o.k==='tiles'){ // 격리실 바닥 격자: 물결 앞쪽은 조금 더 밝게, 칸마다 부드럽게 켜지고 천천히 사그라듦(일부 칸은 청록으로 은은히 깜빡)
+      const S=22,H=(i,j)=>{const x=Math.sin(o.seed+i*12.99+j*78.23)*43758.5;return x-Math.floor(x)},x0=Math.floor((o.x-o.r)/S),x1=Math.ceil((o.x+o.r)/S),y0=Math.floor((o.y-o.r)/S),y1=Math.ceil((o.y+o.r)/S),fade=q>.6?1-ease((q-.6)/.4):1,sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+      c.save();for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const cx=i*S+S/2,cy=j*S+S/2,d=Math.hypot(cx-o.x,cy-o.y);if(d>o.r)continue;const tt=dt-d/300;if(tt<=0)continue;
+        const h=H(i,j),life=.55+h*.9,kin=sm(tt/.12),kout=1-sm((tt-(life-.35))/.35),edge=1-Math.pow(d/o.r,2),front=Math.exp(-tt*9)*.7,k=(Math.exp(-tt*1.4)*.75+front)*kin*kout*edge*fade;if(k<=.01)continue;
+        const cy2=h<.1?.5+.5*Math.sin(dt*9+h*40):0,inset=2.5;
+        c.globalAlpha=k*.30;c.fillStyle=cy2>.6?'#3fd6ff':'#8a58ea';c.fillRect(i*S+inset,j*S+inset,S-inset*2,S-inset*2);
+        c.globalAlpha=k*.55;c.strokeStyle=cy2>.6?'#a6f1ff':'#c7a2ff';c.lineWidth=.9;c.strokeRect(i*S+inset,j*S+inset,S-inset*2,S-inset*2)}
       c.restore()}
     else if(o.k==='debris'){const k=1-Math.pow(1-q,2),x=o.x+o.vx*.35*k,y=o.y+o.vy*.35*k;c.globalAlpha=1-q*q;c.fillStyle=o.c;c.save();c.translate(x,y);c.rotate(o.rot+o.vr*dt);c.fillRect(-o.s/2,-o.s/2,o.s,o.s*.7);c.restore()}
     else if(o.k==='dust'){const k=ease(q),x=o.x+o.vx*.5*k,y=o.y+o.vy*.5*k,rr=o.s*(.8+q*1.4);const g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,'rgba(185,167,176,'+(.22*(1-q))+')');g.addColorStop(1,'rgba(185,167,176,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}
