@@ -215,7 +215,7 @@ function drawWorld(){
     else if(o.k==='crater'){const g=c.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);g.addColorStop(0,'rgba(0,0,0,'+(.62*(1-q*q))+')');g.addColorStop(.62,'rgba(18,4,10,'+(.38*(1-q))+')');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.fill();
       const heat=Math.min(1,q*1.6),col='rgb(255,'+Math.round(205-145*heat)+','+Math.round(150-70*heat)+')';c.globalAlpha=Math.pow(1-q,1.5);c.strokeStyle=col;c.shadowColor=col;c.shadowBlur=14;c.lineWidth=2.5;c.beginPath();c.arc(o.x,o.y,o.r*.42,0,7);c.stroke();c.lineWidth=1;c.globalAlpha*=.5;c.beginPath();c.arc(o.x,o.y,o.r*.58,0,7);c.stroke();c.shadowBlur=0}
     else if(o.k==='streak'){const k=ease(q),r1=o.r0+o.len*k,r0=o.r0+o.len*Math.max(0,k-.45),ca=Math.cos(o.a),sa=Math.sin(o.a),px=-sa,py=ca,wd=o.wd*(1-q*.6);c.globalAlpha=.75*(1-q);c.fillStyle='#fff0e4';c.beginPath();c.moveTo(o.x+ca*r0+px*wd/2,o.y+sa*r0+py*wd/2);c.lineTo(o.x+ca*r1,o.y+sa*r1);c.lineTo(o.x+ca*r0-px*wd/2,o.y+sa*r0-py*wd/2);c.closePath();c.fill()}
-    else if(o.k==='seal'){c.globalAlpha=1-q*.6;c.strokeStyle='#c48aff';c.lineWidth=3;c.setLineDash([10,8]);c.beginPath();c.arc(o.x,o.y,o.r*ease(Math.min(1,q*2)),0,7);c.stroke();c.setLineDash([])}
+    else if(o.k==='seal'){c.globalAlpha=1-q*.6;c.strokeStyle='#d6aaff';c.lineWidth=3;c.shadowColor='#c48aff';c.shadowBlur=14;c.beginPath();c.arc(o.x,o.y,o.r*ease(Math.min(1,q*2)),0,7);c.stroke();c.shadowBlur=0}
     else if(o.k==='pillar'){const hgt=320,a=q<.2?q/.2:1-(q-.2)/.8,wd=o.r*(1-q*.4);const g=c.createLinearGradient(0,o.y,0,o.y-hgt);g.addColorStop(0,'rgba('+o.c+','+(.75*a)+')');g.addColorStop(1,'rgba('+o.c+',0)');c.fillStyle=g;c.fillRect(o.x-wd,o.y-hgt,wd*2,hgt);c.globalAlpha=a;c.fillStyle='rgba(255,255,255,.7)';c.fillRect(o.x-wd*.18,o.y-hgt,wd*.36,hgt);const gg=c.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*1.6);gg.addColorStop(0,'rgba('+o.c+','+(.6*a)+')');gg.addColorStop(1,'rgba('+o.c+',0)');c.fillStyle=gg;c.beginPath();c.ellipse(o.x,o.y,o.r*1.6,o.r*.7,0,0,7);c.fill()}
     else if(o.k==='snap'){const k=Math.min(1,q*1.6);c.globalAlpha=1-q;c.strokeStyle='#f1e2ff';c.lineWidth=2.5*(1-q)+.5;c.beginPath();c.moveTo(o.x,o.y);c.lineTo(o.x+(o.x2-o.x)*(.5-k*.5),o.y+(o.y2-o.y)*(.5-k*.5));c.moveTo(o.x2,o.y2);c.lineTo(o.x2+(o.x-o.x2)*(.5-k*.5),o.y2+(o.y-o.y2)*(.5-k*.5));c.stroke()}
     else if(o.k==='alert'){c.globalAlpha=1-q*q;c.fillStyle='#ff6d8a';c.font='900 16px -apple-system,sans-serif';c.textAlign='center';c.fillText('!',o.x,o.y-q*14)}
@@ -381,7 +381,7 @@ const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(
    2) 경계 구역 진입: 보라색 봉인 고리 + 수호체가 빛기둥에서 솟아오름 + 하단 알림판.
    3) 수호체: 보라 기운, 회전 문양, 상자와 이어진 봉인 줄. 처치하면 줄이 끊기며 봉인 조각 하나가 꺼짐.
    4) 전멸: 봉인 고리가 깨져 흩어지고 빛기둥 + 알림판. 판정과 보상은 기존 코드 그대로. */
-const ART={seeded:new WeakSet(),state:new WeakMap()};
+const ART={seeded:new WeakSet(),state:new WeakMap()};window.AIU_FX_ARTIFACT_RING=true;
 function artChest(id){try{return chests.find(c=>c.artifact&&c.guardId===id)}catch(_){return null}}
 function seedArtifactPath(c){
   if(ART.seeded.has(c))return;ART.seeded.add(c);
@@ -416,20 +416,26 @@ function drawArtifactWorld(c2){
   if(!chests)return;const T=FX.clock;
   for(const c of chests){if(!c.artifact||c.guardState!==1)continue;
     const target=ARTIFACT_GUARD_COUNTS[diffIndex],guards=enemies.filter(e=>e.artifactGuard===c.guardId&&e.hp>0),left=Math.max(guards.length,target-c.guardSpawned+guards.length);
-    // 봉인 고리: 남은 수호체만큼 조각이 켜짐
-    const R=150,seg=target,gap=.08;c2.save();c2.lineCap='round';
-    for(let i=0;i<seg;i++){const a0=-Math.PI/2+i*Math.PI*2/seg+gap,a1=a0+Math.PI*2/seg-gap*2,on=i<left;c2.strokeStyle=on?'rgba(196,138,255,.85)':'rgba(196,138,255,.15)';c2.lineWidth=on?4:2;if(on){c2.shadowColor='#c48aff';c2.shadowBlur=10}c2.beginPath();c2.arc(c.x,c.y,R,a0,a1);c2.stroke();c2.shadowBlur=0}
-    // 바닥 문양
-    c2.globalAlpha=.25;c2.strokeStyle='#c48aff';c2.lineWidth=1;c2.translate(c.x,c.y);c2.rotate(T*.3);for(let i=0;i<6;i++){c2.rotate(Math.PI/3);c2.beginPath();c2.moveTo(R*.55,0);c2.lineTo(R*.88,0);c2.stroke()}c2.restore();
+    // 봉인 구역: 가운데 광원 + 부드럽게 도는 고리. 조각(남은 수호체 수)은 고리를 따라 천천히 돌고, 처치할 때마다 하나씩 꺼짐
+    const R=150,seg=target,gap=.07,rot=T*.35,pulse=.5+.5*Math.sin(T*2.2);c2.save();c2.lineCap='round';
+    const glow=c2.createRadialGradient(c.x,c.y,0,c.x,c.y,R*1.25);glow.addColorStop(0,'rgba(214,170,255,'+(.30+.10*pulse)+')');glow.addColorStop(.35,'rgba(170,110,255,.12)');glow.addColorStop(.85,'rgba(150,90,240,.05)');glow.addColorStop(1,'rgba(150,90,240,0)');c2.fillStyle=glow;c2.beginPath();c2.arc(c.x,c.y,R*1.25,0,7);c2.fill();
+    const core=c2.createRadialGradient(c.x,c.y-6,0,c.x,c.y-6,46);core.addColorStop(0,'rgba(255,245,255,'+(.55+.2*pulse)+')');core.addColorStop(1,'rgba(220,180,255,0)');c2.fillStyle=core;c2.beginPath();c2.arc(c.x,c.y-6,46,0,7);c2.fill();
+    c2.strokeStyle='rgba(196,138,255,.22)';c2.lineWidth=1.2;c2.beginPath();c2.arc(c.x,c.y,R,0,7);c2.stroke();
+    for(let i=0;i<seg;i++){const a0=rot-Math.PI/2+i*Math.PI*2/seg+gap,a1=a0+Math.PI*2/seg-gap*2,on=i<left;if(!on)continue;c2.strokeStyle='rgba(206,156,255,.9)';c2.lineWidth=4;c2.shadowColor='#c48aff';c2.shadowBlur=12;c2.beginPath();c2.arc(c.x,c.y,R,a0,a1);c2.stroke();c2.shadowBlur=0}
+    // 고리를 따라 흐르는 빛
+    const head=-T*1.4;for(let k=0;k<10;k++){c2.strokeStyle='rgba(255,240,255,'+(.55*(1-k/10))+')';c2.lineWidth=2.4-k*.15;c2.beginPath();c2.arc(c.x,c.y,R,head+k*.06,head+(k+1)*.06);c2.stroke()}
+    c2.strokeStyle='rgba(196,138,255,.16)';c2.lineWidth=1;c2.beginPath();c2.arc(c.x,c.y,R*.86,0,7);c2.stroke();
+    const h2=T*.9;c2.strokeStyle='rgba(228,196,255,.35)';c2.lineWidth=1.5;c2.beginPath();c2.arc(c.x,c.y,R*.86,h2,h2+.9);c2.stroke();
+    c2.restore();
     // 봉인 줄 + 수호체 기운
     for(const e of guards){const pul=.5+.5*Math.sin(T*6+e.x*.01);c2.save();
-      const g=c2.createLinearGradient(e.x,e.y,c.x,c.y);g.addColorStop(0,'rgba(196,138,255,'+(.55*pul+.15)+')');g.addColorStop(1,'rgba(196,138,255,.05)');c2.strokeStyle=g;c2.lineWidth=2;c2.setLineDash([6,6]);c2.lineDashOffset=-T*40;c2.beginPath();c2.moveTo(e.x,e.y);c2.lineTo(c.x,c.y);c2.stroke();c2.setLineDash([]);
+      const g=c2.createLinearGradient(e.x,e.y,c.x,c.y);g.addColorStop(0,'rgba(196,138,255,'+(.55*pul+.15)+')');g.addColorStop(1,'rgba(196,138,255,.05)');c2.strokeStyle=g;c2.lineWidth=1.6;c2.beginPath();c2.moveTo(e.x,e.y);c2.lineTo(c.x,c.y);c2.stroke();{const f=(T*.8+((e.x*7+e.y*3)%100)/100)%1,fx2=e.x+(c.x-e.x)*f,fy2=e.y+(c.y-e.y)*f,gl=c2.createRadialGradient(fx2,fy2,0,fx2,fy2,9);gl.addColorStop(0,'rgba(245,225,255,.9)');gl.addColorStop(1,'rgba(196,138,255,0)');c2.fillStyle=gl;c2.beginPath();c2.arc(fx2,fy2,9,0,7);c2.fill()}
       const a=c2.createRadialGradient(e.x,e.y,e.r*.6,e.x,e.y,e.r*2.2);a.addColorStop(0,'rgba(196,138,255,.35)');a.addColorStop(1,'rgba(196,138,255,0)');c2.fillStyle=a;c2.beginPath();c2.arc(e.x,e.y,e.r*2.2,0,7);c2.fill();
       c2.translate(e.x,e.y);c2.rotate(T*2);c2.strokeStyle='rgba(228,196,255,.8)';c2.lineWidth=1.5;for(let k=0;k<3;k++){c2.rotate(Math.PI*2/3);c2.beginPath();c2.arc(0,0,e.r+7,0,.8);c2.stroke()}
       c2.restore()}
   }
   // 잠든 적: 어둡게 덮고 천천히 숨쉬는 테두리
-  for(const e of enemies){if(!e.dormant)continue;c2.save();c2.globalAlpha=.5;c2.fillStyle='#0b0812';c2.beginPath();c2.arc(e.x,e.y,e.r+1,0,7);c2.fill();c2.globalAlpha=.35+.25*Math.sin(T*2+e.x);c2.strokeStyle='#ff6d8a';c2.lineWidth=1;c2.setLineDash([3,4]);c2.beginPath();c2.arc(e.x,e.y,e.r+5,0,7);c2.stroke();c2.setLineDash([]);c2.restore()}
+  for(const e of enemies){if(!e.dormant)continue;c2.save();c2.globalAlpha=.5;c2.fillStyle='#0b0812';c2.beginPath();c2.arc(e.x,e.y,e.r+1,0,7);c2.fill();c2.globalAlpha=.35+.25*Math.sin(T*2+e.x);c2.strokeStyle='#ff6d8a';c2.lineWidth=1;c2.beginPath();c2.arc(e.x,e.y,e.r+5,0,7);c2.stroke();c2.restore()}
 }
 
 /* ---------- 전투 기록: 스킬별 피해와 DPS ---------- */
