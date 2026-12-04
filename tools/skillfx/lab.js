@@ -51,3 +51,6 @@ SK.boot=boot;SK.labEquip=(id,e,l)=>{if(e!==undefined)evo=!!e;if(l)lvl=l;equip(id
 setInterval(()=>{try{if(SK.labFree)return;if(mode==='play'&&p&&(Object.keys(p.weapons).join()!==cur||p.weapons[cur]!==lvl||Object.keys(p.fusions||{}).length)){p.fusions={};equip(cur)}if(p&&p.next<1e9){p.next=1e9}}catch(_){}},400);
 let tries=0;const kick=setInterval(()=>{tries++;if(typeof mode!=='undefined'&&mode==='play'&&p){if(tries>6)clearInterval(kick);return}if(tries>20){clearInterval(kick);return}boot()},900);
 })();
+
+/* 그림 텍스처 시연(시안 페이지 전용): 사용자가 준 참고 그림을 지면 균열의 터짐 단계에 사용 */
+try{AIU_SKILL_FX.loadImg('crack','fx/crackburst.webp')}catch(_){}

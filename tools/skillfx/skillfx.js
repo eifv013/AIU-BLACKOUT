@@ -452,12 +452,15 @@ R.thunder=(c,o,q,age)=>{const r=o.r,K=N(o,[1,1.1,1.25,1.45])*(o.mini?.6:1);c.glo
 //  →  3 숨 고르기(~0.5초): 금 안쪽이 달아오르며 밝아짐  →  4 터짐(0.5초): 중심에서 바깥으로 금이 확 벌어지고 돌 송곳, 파편, 흙먼지, 흔들림(피해 시점)
 //  →  5 여운(~끝): 열이 식고 틈이 조금 닫히며 스러짐
 const CK={P1:.16,P2:.42,TB:.5};
-function crackGeo(o){if(o.geo)return o.geo;const rand=srand(o.seed),segs=[],spikes=[],L=Math.hypot(o.x2-o.x,o.y2-o.y),A=Math.atan2(o.y2-o.y,o.x2-o.x),W=N(o,[7,8.5,10,12]);
-  const grow=(x,y,ang,len,w,d0,depth)=>{const n=depth?3+Math.floor(rand()*2):6+Math.floor(rand()*2);let d=d0;for(let i=0;i<n;i++){const sl=len/n*(.7+rand()*.6),na=ang+(rand()-.5)*(depth?.9:.62),x2=x+Math.cos(na)*sl,y2=y+Math.sin(na)*sl,w2=w*(1-(i+1)/n)*(.75+rand()*.4)+(i<n-1?.6:0);segs.push({x1:x,y1:y,x2,y2,w1:w,w2,d1:d,d2:d+sl,depth});
-      if(w>2.2&&depth<2&&i>0&&rand()<(depth?.4:.7)){const sd=rand()<.5?1:-1;grow(x,y,na+sd*(.55+rand()*.5),len*(depth?.4:.3+rand()*.18),w*.55,d,depth+1)}
-      if(depth===0&&i>0&&w>3)for(const sd of[1,-1])if(rand()<.6)spikes.push({x:x+Math.cos(na+sd*1.57)*w*.9,y:y+Math.sin(na+sd*1.57)*w*.9,d,a:na+sd*(1.1+rand()*.5),h:(8+rand()*8)*(w/W*.6+.5)*N(o,[.8,.95,1.1,1.3]),b:5.5+rand()*4.5});
+function crackGeo(o){if(o.geo)return o.geo;const rand=srand(o.seed),segs=[],spikes=[],web=!!o.web,L=web?o.r:Math.hypot(o.x2-o.x,o.y2-o.y),A=web?rand()*TAU:Math.atan2(o.y2-o.y,o.x2-o.x),W=web?N(o,[4.5,5,5.8,6.6]):N(o,[7,8.5,10,12]),nodes=[];let cur=null;
+  const grow=(x,y,ang,len,w,d0,depth)=>{const n=depth?3+Math.floor(rand()*2):6+Math.floor(rand()*2);let d=d0;for(let i=0;i<n;i++){const sl=len/n*(.7+rand()*.6),na=ang+(rand()-.5)*(depth?.9:.62),x2=x+Math.cos(na)*sl,y2=y+Math.sin(na)*sl,w2=w*(1-(i+1)/n)*(.75+rand()*.4)+(i<n-1?.6:0);segs.push({x1:x,y1:y,x2,y2,w1:w,w2,d1:d,d2:d+sl,depth});if(!depth&&cur)cur.push([x2,y2,d+sl]);
+      if(w>(web?1.6:2.2)&&depth<2&&i>0&&rand()<(depth?.4:.7)){const sd=rand()<.5?1:-1;grow(x,y,na+sd*(.55+rand()*.5),len*(depth?.4:.3+rand()*.18),w*.55,d,depth+1)}
+      if(depth===0&&i>0&&w>3)for(const sd of[1,-1])if(rand()<(web?.22:.6))spikes.push({x:x+Math.cos(na+sd*1.57)*w*.9,y:y+Math.sin(na+sd*1.57)*w*.9,d,a:na+sd*(1.1+rand()*.5),h:(8+rand()*8)*(w/W*.6+.5)*N(o,[.8,.95,1.1,1.3]),b:5.5+rand()*4.5});
       x=x2;y=y2;w=w2;d+=sl}};
-  grow(o.x,o.y,A,L,W,0,0);const hair=[];for(let k=0;k<N(o,[4,5,7,9]);k++){const sg=segs[Math.floor(rand()*segs.length)],an=Math.atan2(sg.y2-sg.y1,sg.x2-sg.x1)+(rand()<.5?1:-1)*(.7+rand()*.7),len=10+rand()*20;hair.push({d:sg.d2,p:boltPath(sg.x2,sg.y2,sg.x2+Math.cos(an)*len,sg.y2+Math.sin(an)*len,o.seed+k*17,.2)})}
+  if(web){const n=N(o,[9,11,13,16]);for(let i=0;i<n;i++){cur=[];nodes.push(cur);grow(o.x,o.y,A+i/n*TAU+(rand()-.5)*.3,L*(.55+rand()*.5),W*(.6+rand()*.6),0,0)}
+    // 줄기 사이를 잇는 가로 금: 가운데일수록 촘촘한 거미줄 모양
+    for(let i=0;i<n;i++){const a=nodes[i],b=nodes[(i+1)%n];for(const k of[1,3]){if(!a[k]||!b[k]||rand()<.25)continue;const pts=boltPath(a[k][0],a[k][1],b[k][0],b[k][1],o.seed+i*7+k,.16),d=Math.max(a[k][2],b[k][2]);for(let j=0;j<32;j+=8)segs.push({x1:pts[j][0],y1:pts[j][1],x2:pts[j+8][0],y2:pts[j+8][1],w1:k===1?1.9:1.3,w2:k===1?1.9:1.3,d1:d,d2:d+.01,depth:1})}}cur=null}
+  else grow(o.x,o.y,A,L,W,0,0);const hair=[];for(let k=0;k<N(o,[4,5,7,9])*(web?3:1);k++){const sg=segs[Math.floor(rand()*segs.length)],an=Math.atan2(sg.y2-sg.y1,sg.x2-sg.x1)+(rand()<.5?1:-1)*(.3+rand()*.9),len=(10+rand()*20)*(web?1.7:1);hair.push({d:sg.d2,p:boltPath(sg.x2,sg.y2,sg.x2+Math.cos(an)*len,sg.y2+Math.sin(an)*len,o.seed+k*17,.2)})}
   return o.geo={segs,spikes,hair,L,W,steps:N(o,[4,5,5,6])}}
 // 금이 어디까지 뻗었는지(거리). 1단계는 천천히 조금, 2단계는 마디마다 튀어 나감
 function crackHead(g,age){if(age<CK.P1)return g.L*.3*ease(age/CK.P1);const u=clamp((age-CK.P1)/(CK.P2-CK.P1),0,1)*g.steps,k=Math.floor(u),f=u-k;return g.L*(.3+1.25*clamp((k+Math.min(1,f/.35))/g.steps,0,1))}
@@ -465,7 +468,12 @@ function crackHead(g,age){if(age<CK.P1)return g.L*.3*ease(age/CK.P1);const u=cla
 function crackOpen(g,s,age){if(age<CK.TB)return .16;const t=clamp((age-CK.TB-s.d1/g.L*.1)/.09,0,1);return .16+.84*(t<1?easeOutBack(t):1)}
 function crackQuads(c,g,head,age,k,ox=0,oy=0,close=1){c.beginPath();for(const s of g.segs){if(s.d1>=head)continue;const t=clamp((head-s.d1)/(s.d2-s.d1),0,1),op=crackOpen(g,s,age)*close*k,x2=s.x1+(s.x2-s.x1)*t,y2=s.y1+(s.y2-s.y1)*t,w1=Math.max(.5,s.w1*op),w2=Math.max(.35,(s.w1+(s.w2-s.w1)*t)*op*(t<1?.4:1)),dx=s.x2-s.x1,dy=s.y2-s.y1,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
     c.moveTo(s.x1+nx*w1+ox,s.y1+ny*w1+oy);c.lineTo(x2+nx*w2+ox,y2+ny*w2+oy);c.lineTo(x2-nx*w2+ox,y2-ny*w2+oy);c.lineTo(s.x1-nx*w1+ox,s.y1-ny*w1+oy);c.closePath()}c.fill()}
-R0.crack=(c,o,q,age)=>{const g=crackGeo(o),head=crackHead(g,age),burst=age>=CK.TB,f=q<.75?1:1-easeIn((q-.75)/.25),close=q<.6?1:1-.45*ease((q-.6)/.4);
+// 그림으로 그리는 터짐(균열망 전용): 0.5초에 가운데서 확 커지며 나타나고, 빛이 겹쳐 번쩍였다가 가라앉은 뒤 스러짐
+function crackArt(c,o,q,age,lit){const im=SK.img.crack;if(!im||!o.web||age<CK.TB)return false;const t=age-CK.TB,k=clamp(t/.13,0,1),sc=(k<1?.5+.5*easeOutBack(k):1)*(1+.03*Math.min(1,t)),S=o.r*2.3*sc,f=.92*(q<.5?1:1-ease((q-.5)/.5));
+  if(lit){const fw=1-clamp(t/.32,0,1);if(fw>.01){c.globalCompositeOperation='lighter';c.globalAlpha=.75*fw;c.drawImage(im,o.x-S*.52,o.y-S*.5,S*1.04,S*1.04);glow(c,'#ffffff',o.x,o.y-S*.03,o.r*.9,.7*fw)}}
+  else{c.globalAlpha=f*Math.min(1,k*2.5);c.drawImage(im,o.x-S/2,o.y-S*.47,S,S)}return true}
+R0.crack=(c,o,q,age)=>{if(crackArt(c,o,q,age,false)){if(!o.popped){o.popped=true;shake=Math.max(shake,N(o,[5,6,8,10]));hitStopFx(N(o,[0,18,28,38]));dust(o.x,o.y,o.r*.5,N(o,[5,6,8,10]));rocks(o.x,o.y,o.r*.5,'#6e7a94',N(o,[5,7,9,12]),1)}return}
+  const g=crackGeo(o),head=crackHead(g,age),burst=age>=CK.TB,f=q<.75?1:1-easeIn((q-.75)/.25),close=q<.6?1:1-.45*ease((q-.6)/.4);
   if(burst){c.globalAlpha=.22*f;c.fillStyle='#050308';crackQuads(c,g,head,age,2.6);c.globalAlpha=.75*f;c.fillStyle='#8a7f94';crackQuads(c,g,head,age,1.12,-1.3,-2,close);c.globalAlpha=f;c.fillStyle='#231b28';crackQuads(c,g,head,age,1.08,.8,1.2,close)}
   c.globalAlpha=f;c.fillStyle='#020103';crackQuads(c,g,head,age,burst?.82:1,0,0,close);
   c.strokeStyle='#07050a';c.lineCap='round';c.lineWidth=1;c.globalAlpha=.8*f;for(const h of g.hair)if(h.d<head)strokePath(c,h.p);
@@ -474,20 +482,22 @@ R0.crack=(c,o,q,age)=>{const g=crackGeo(o),head=crackHead(g,age),burst=age>=CK.T
   // 2단계: 마디가 튈 때마다 불티 조금, 잔돌 하나
   if(age>=CK.P1&&age<CK.TB){const st=Math.min(g.steps,Math.floor(clamp((age-CK.P1)/(CK.P2-CK.P1),0,1)*g.steps)+1);if((o.st||0)<st){o.st=st;const d=Math.min(g.L,g.L*(.3+.7*st/g.steps)),sg=g.segs.find(s=>!s.depth&&s.d2>=d)||g.segs[0];sparks(sg.x2,sg.y2,'#ffd9b0',2+Math.min(3,st),150+st*20,{life:.6,size:1.2});part({kind:'rock',x:sg.x2,y:sg.y2,vx:rnd(-30,30),vy:rnd(-30,30),life:.35,size:rnd(2.5,4),hmax:rnd(8,14),drag:2,rot:0,vr:rnd(-10,10),shape:rockShape(),color:'#857a8a',add:false});shake=Math.max(shake,1+st*.3)}}
   // 4단계: 터짐
-  if(burst&&!o.popped){o.popped=true;shake=Math.max(shake,N(o,[5,6,8,10]));hitStopFx(N(o,[0,18,28,38]));dust(o.x,o.y,28,N(o,[5,6,8,10]));for(const s of g.segs){if(s.depth)continue;rocks(s.x2,s.y2,14,'#6e6474',N(o,[1,2,2,3]),.8)}}
+  if(burst&&!o.popped){o.popped=true;shake=Math.max(shake,N(o,[5,6,8,10]));hitStopFx(N(o,[0,18,28,38]));dust(o.x,o.y,28,N(o,[5,6,8,10]));let rc=0;for(const s of g.segs){if(s.depth||(o.web&&(rc++%4)))continue;rocks(s.x2,s.y2,14,'#6e6474',N(o,[1,2,2,3]),.8)}}
   if(burst)for(const sp of g.spikes){const t0=CK.TB+sp.d/g.L*.1;if(age<t0)continue;const tp=clamp((age-t0)/.11,0,1),pop=(tp<1?easeOutBack(tp):1)*(q<.62?1:1-ease((q-.62)/.3));if(pop<=.02)continue;const h=sp.h*pop,tx=sp.x+Math.cos(sp.a)*h*.55,ty=sp.y+Math.sin(sp.a)*h*.55-h*.75,px=-Math.sin(sp.a)*sp.b,py=Math.cos(sp.a)*sp.b*.6;
     c.globalAlpha=.35*f;c.fillStyle='#000';c.beginPath();c.ellipse(sp.x+3,sp.y+3,sp.b*1.5,sp.b*.7,0,0,TAU);c.fill();c.globalAlpha=1;c.fillStyle='#4d4456';c.beginPath();c.moveTo(sp.x-px,sp.y-py);c.lineTo(tx,ty);c.lineTo(sp.x+px,sp.y+py);c.closePath();c.fill();c.fillStyle='#9a8fa6';c.beginPath();c.moveTo(sp.x-px,sp.y-py);c.lineTo(tx,ty);c.lineTo(sp.x-px*.1,sp.y-py*.1+1);c.closePath();c.fill();
     if(!sp.burst){sp.burst=true;part({kind:'smoke',x:sp.x,y:sp.y,vx:Math.cos(sp.a)*30,vy:Math.sin(sp.a)*30-12,life:.55,color:'#4a4048',size:5,grow:15,drag:2.2,add:false})}}};
-R.crack=(c,o,q,age)=>{const g=crackGeo(o),head=crackHead(g,age),hot=mix(o.color,'#ff8436',.75);c.globalCompositeOperation='lighter';
+R.crack=(c,o,q,age)=>{if(crackArt(c,o,q,age,true))return;const g=crackGeo(o),head=crackHead(g,age),hot=SK.img.crack&&o.web?'#7fe0ff':o.web?mix(o.color,'#ff4a3a',.78):mix(o.color,'#ff8436',.75);c.globalCompositeOperation='lighter';
   // 금 안쪽 빛: 2단계는 희미하게, 3단계에서 달아오르고, 터지는 순간 가장 밝았다가 식음
   const pre=age<CK.P2?.25:age<CK.TB?.25+.75*ease((age-CK.P2)/(CK.TB-CK.P2)):0,post=age>=CK.TB?1-easeIn(clamp((age-CK.TB-.08)/.7,0,1)):0,heat=Math.max(pre,post);if(heat<=.01)return;
   const fl=.85+.15*Math.sin(age*34+o.seed);c.globalAlpha=(age<CK.TB?.75:.55)*heat*fl;c.fillStyle=age<CK.TB?mix(hot,'#ffffff',.3):hot;crackQuads(c,g,head,age,age<CK.TB?1.6:.5);
-  if(age>=CK.TB){const fw=1-clamp((age-CK.TB)/.2,0,1);if(fw>.01){c.globalAlpha=.9*fw;c.fillStyle='#fff1dc';crackQuads(c,g,head,age,.24);glow(c,'#fff2e0',o.x,o.y,g.W*5,.6*fw)}
+  if(o.web&&age>=CK.TB){const R=g.L;glow(c,hot,o.x,o.y,R*.95,.3*post*fl);glow(c,hot,o.x,o.y,R*.5,.38*post*fl);c.globalAlpha=.3*post*fl;c.fillStyle=hot;crackQuads(c,g,head,age,1.9);
+    if(!o.streak)o.streak=0;while(o.streak<Math.min(N(o,[10,13,16,20]),(age-CK.TB)*60)){o.streak++;part({kind:'spark',x:o.x+rnd(-R,R)*.3,y:o.y+rnd(-R,R)*.2,vx:rnd(-8,8),vy:rnd(-420,-200),life:rnd(.3,.55),color:hot,size:1.5,drag:.6})}}
+  if(age>=CK.TB){const fw=1-clamp((age-CK.TB)/.2,0,1);if(fw>.01){c.globalAlpha=.9*fw;c.fillStyle='#fff1dc';crackQuads(c,g,head,age,.24);glow(c,'#fff2e0',o.x,o.y,g.W*(o.web?9:5),.6*fw)}
     for(const s of g.segs){if(s.depth)continue;glow(c,hot,s.x1,s.y1,s.w1*3+6,.3*post*(1-s.d1/g.L)*fl)}}
   else{if(age>=CK.P2)for(const s of g.segs){if(s.depth)continue;glow(c,hot,s.x1,s.y1,7+6*pre,.35*pre*fl)}
     if(head<g.L*1.5){const sg=g.segs.find(s=>!s.depth&&s.d2>=head);if(sg){const t=clamp((head-sg.d1)/(sg.d2-sg.d1),0,1);glow(c,'#fff2e0',sg.x1+(sg.x2-sg.x1)*t,sg.y1+(sg.y2-sg.y1)*t,7,.8)}}}};
 // 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
-SK.add=add;
+SK.add=add;SK.img={};SK.loadImg=(k,src)=>{const im=new Image();im.onload=()=>{SK.img[k]=im};im.src=src};
 R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
   const s=(26-14*ease(q));c.strokeStyle=`rgba(255,120,120,${.5+.5*q})`;c.lineWidth=1.3;c.save();c.translate(x2,y2);c.rotate(q*1.6);for(let i=0;i<4;i++){c.rotate(Math.PI/2);c.beginPath();c.moveTo(s,0);c.lineTo(s-6,0);c.stroke()}c.restore();glow(c,'#ff6a6a',x2,y2,6+6*q,.6)};
 // 화염방사: 잡음으로 만든 불길 장면을 돌려 가며 찍는다. 0 불길 / 1 불티와 연기 / 2 흰 불심 / 진화 푸른 불심과 넓은 불길
