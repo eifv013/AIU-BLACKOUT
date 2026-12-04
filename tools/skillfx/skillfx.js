@@ -256,12 +256,12 @@ R.drop=(c,o,q,age)=>{const r=o.r,gold=o.t>=3?1:0,S=sShield(gold),hitT=.17,E=Math
 function spawnSmash(o,power){add({k:'smash',...o,dur:N(o,[.6,.7,.8,.9]),power})}
 R0.smash=(c,o,q,age)=>{const hit=o.t>=1?.05:0;if(age<hit)return;const e=(age-hit)/(o.dur-hit),r=o.r;soft(c,'#050308',o.x,o.y,r*N(o,[.35,.45,.55,.6]),.55*(1-e));if(o.t>=2)band(c,o.x,o.y,r*(.3+ease(e/.8)*1.05),r*.3,'#050308',.28*(1-e))};
 R.smash=(c,o,q,age)=>{const r=o.r,hit=o.t>=1?.05:0,P=o.power*N(o,[.75,.9,1,1.2]);c.globalCompositeOperation='lighter';
-  if(age<hit){const t=age/hit;band(c,o.x,o.y,r*(.95-t*.7),r*.16,mix(o.color,'#ffffff',.4),.2+t*.3);return}
+  if(age<hit){const t=age/hit;if(!o.quiet)band(c,o.x,o.y,r*(.95-t*.7),r*.16,mix(o.color,'#ffffff',.4),.2+t*.3);return}
   const e=(age-hit)/(o.dur-hit);
   if(!o.popped){o.popped=true;shake=Math.max(shake,N(o,[6,9,12,14])*o.power*(o.quiet?.3:1));if(!o.quiet)hitStopFx(N(o,[0,25,40,55]));rocks(o.x,o.y,r,'#6e6474',Math.round(N(o,[7,11,16,18])*o.power),P);if(o.t>=2)rocks(o.x,o.y,r*.5,'#857a8a',Math.round(5*o.power),P*1.3);if(o.t>=1)dust(o.x,o.y,r,N(o,[0,8,12,16]));sparks(o.x,o.y,'#fff0e0',N(o,[4,6,9,12]),r*4,{life:.8,size:1.6})}
   if(o.t>=3&&!o.pop2&&e>.22){o.pop2=true;rocks(o.x,o.y,r*1.1,'#857a8a',8,1.7);shake=Math.max(shake,10);dust(o.x,o.y,r*1.2,10)}
   if(e<.1)glow(c,'#fff2e0',o.x,o.y,r*N(o,[.28,.34,.4,.46]),(1-e/.1)*.7);
-  if(e<.4)band(c,o.x,o.y,r*(.15+ease(e/.4)),r*.3,mix(o.color,'#ffffff',.35),N(o,[.25,.32,.4,.46])*(1-e/.4),.05);
+  if(e<.4)band(c,o.x,o.y,r*(.15+ease(e/.4)),r*.3,mix(o.color,'#ffffff',.35),N(o,[.25,.32,.4,.46])*(1-e/.4)*(o.quiet?.3:1),.05);
   if(o.t>=2){const rand=srand(o.seed);for(let i=0;i<6;i++){const a=rand()*TAU,d=r*rand()*.35;glow(c,mix(o.color,'#ff8a5a',.5),o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,5,.5*(1-e)*(.6+.4*Math.sin(age*10+i)))}}};
 
 // 닻 강타: 0 물보라와 작은 거품 / 1 바닥 파편 / 2 물빛 일렁임과 큰 거품 / 진화 두 번째 물결
@@ -425,17 +425,17 @@ R.shrap=(c,o,q,age)=>{if(!o.shape){o.shape=rockShape();o.s=N(o,[8,9,10.5,12])*(.
 R.chip=(c,o,q)=>{c.globalCompositeOperation='lighter';if(!o.init){o.init=true;rocks(o.x,o.y,8,'#857a8a',3,.6);sparks(o.x,o.y,'#fff0e0',3,200,{dir:o.a,spread:1.4,life:.7,size:1.4})}glow(c,'#ffffff',o.x,o.y,o.r*1.8,(1-q)*.7)};
 // 낙뢰(연쇄 번개 갈래): ① 벼락이 내리꽂히고 바로 사라짐 → ② 착지점에서 전기가 파앙 하고 방출됨(사용자 참고 그림: 전기 막이 부풀며 번개 갈래가 사방으로 뻗는 폭발)
 R0.thunder=(c,o,q,age)=>{const f=age<.05?age/.05:1-easeIn(clamp((q-.3)/.7,0,1));soft(c,'#08060c',o.x,o.y,o.r*.45,.55*f)};
-R.thunder=(c,o,q,age)=>{const r=o.r,K=N(o,[1,1.1,1.25,1.45]);c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
-  if(!o.init){o.init=true;o.top=o.y-N(o,[250,270,290,310]);o.ox=rnd(-45,45);o.marks=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-o.x,e.y-o.y)<r+(e.r||10)).slice(0,12).map(e=>({e,d:Math.hypot(e.x-o.x,e.y-o.y)}));
-    sparks(o.x,o.y,'#fff6c8',N(o,[8,10,14,18]),r*4.5,{life:1,size:1.6});rocks(o.x,o.y,r*.4,'#4a4652',N(o,[2,3,5,7]),.7);shake=Math.max(shake,N(o,[4,6,8,10]));hitStopFx(N(o,[0,16,26,36]))}
+R.thunder=(c,o,q,age)=>{const r=o.r,K=N(o,[1,1.1,1.25,1.45])*(o.mini?.62:1);c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
+  if(!o.init){o.init=true;o.top=o.y-N(o,[250,270,290,310]);o.ox=rnd(-45,45)*(o.mini?1.6:1);o.marks=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-o.x,e.y-o.y)<r+(e.r||10)).slice(0,12).map(e=>({e,d:Math.hypot(e.x-o.x,e.y-o.y)}));
+    if(o.mini){sparks(o.x,o.y,'#fff6c8',4,r*5,{life:.8,size:1.4});shake=Math.max(shake,1.5)}else{sparks(o.x,o.y,'#fff6c8',N(o,[8,10,14,18]),r*4.5,{life:1,size:1.6});rocks(o.x,o.y,r*.4,'#4a4652',N(o,[2,3,5,7]),.7);shake=Math.max(shake,N(o,[4,6,8,10]));hitStopFx(N(o,[0,16,26,36]))}}
   // ① 벼락: 0.14초 안에 번쩍이고 끝. 줄기를 남기지 않음
   const BL=.14;if(age<BL){const lin=age<.08?1:1-(age-.08)/(BL-.08),seed=o.seed+Math.floor(age/.035)*977;
-    for(const[d,wk]of[[0,1],[-6,.6],[7,.5]].slice(0,o.t>=2?3:2)){const path=boltPath(o.x+o.ox+d,o.top,o.x,o.y,seed+d*13,.16);c.globalAlpha=1;c.strokeStyle=rgba(o.color,.16*lin*wk);c.lineWidth=14*K;strokePath(c,path);c.strokeStyle=rgba(mix(o.color,'#ffffff',.35),.9*lin*wk);c.lineWidth=4.2*K*wk;strokePath(c,path);c.strokeStyle=rgba('#ffffff',lin*wk);c.lineWidth=1.8*K;strokePath(c,path)}
+    for(const[d,wk]of[[0,1],[-6,.6],[7,.5]].slice(0,o.mini?1:o.t>=2?3:2)){const path=boltPath(o.x+o.ox+d,o.top,o.x,o.y,seed+d*13,.16);c.globalAlpha=1;c.strokeStyle=rgba(o.color,.16*lin*wk);c.lineWidth=14*K;strokePath(c,path);c.strokeStyle=rgba(mix(o.color,'#ffffff',.35),.9*lin*wk);c.lineWidth=4.2*K*wk;strokePath(c,path);c.strokeStyle=rgba('#ffffff',lin*wk);c.lineWidth=1.8*K;strokePath(c,path)}
     glow(c,'#ffffff',o.x,o.y,r*.55,lin*.85);const g=c.createLinearGradient(o.x+o.ox*.5-r*.5,0,o.x+o.ox*.5+r*.5,0);g.addColorStop(0,rgba(o.color,0));g.addColorStop(.5,rgba('#fffbe6',.24*lin));g.addColorStop(1,rgba(o.color,0));c.globalAlpha=1;c.fillStyle=g;c.fillRect(o.x+o.ox*.5-r*.5,o.top,r,o.y-o.top)}
   // ② 방출(파앙): 착지점에서 전기 막이 한 번에 부풀어 터져 나감. 반투명한 막 + 중심에서 막 끝까지 뻗는 번개 갈래가 함께 커지고,
   //    다 퍼지는 순간 꺼짐. 퍼진 뒤에 남는 것은 없음
   const T0=.04,BT=o.dur-T0,t=(age-T0)/BT;if(t>0&&t<1){const e=1-Math.pow(1-t,3),R=r*(.15+.95*e),al=1-Math.pow(t,1.8),tick=Math.floor(age/.03);
-    if(!o.rays){const rand=srand(o.seed);o.rays=[];const n=N(o,[12,15,19,24]),a0=rand()*TAU;for(let i=0;i<n;i++)o.rays.push({a:a0+i/n*TAU+(rand()-.5)*.4,l:.82+rand()*.26,w:.6+rand()*.8,f:rand()<.65?(rand()<.5?1:-1)*(.3+rand()*.45):0,fj:.4+rand()*.3})}
+    if(!o.rays){const rand=srand(o.seed);o.rays=[];const n=o.mini?6:N(o,[12,15,19,24]),a0=rand()*TAU;for(let i=0;i<n;i++)o.rays.push({a:a0+i/n*TAU+(rand()-.5)*.4,l:.82+rand()*.26,w:.6+rand()*.8,f:rand()<.65?(rand()<.5?1:-1)*(.3+rand()*.45):0,fj:.4+rand()*.3})}
     // 막: 속은 옅게 차 있고 가장자리로 갈수록 밝은 반투명 껍질
     glow(c,o.color,o.x,o.y,R*1.15,.3*al);band(c,o.x,o.y,R,R*.55,mix(o.color,'#ffffff',.25),.34*al,.22);band(c,o.x,o.y,R*1.02,R*.14,'#ffffff',.3*al*(1-e*.5));
     // 번개 갈래: 매 순간 모양이 바뀌며 막과 함께 뻗어 나감
@@ -447,6 +447,9 @@ R.thunder=(c,o,q,age)=>{const r=o.r,K=N(o,[1,1.1,1.25,1.45]);c.globalCompositeOp
     for(const mk of o.marks){if(mk.hit||mk.e.hp<=0||mk.d>R)continue;mk.hit=age;sparks(mk.e.x,mk.e.y,'#fff6c8',3,170,{life:.6,size:1.3})}
     if(t>.85&&!o.tips){o.tips=true;for(const ry of o.rays)if(high()||Math.random()<.5)sparks(o.x+Math.cos(ry.a)*r*ry.l,o.y+Math.sin(ry.a)*r*ry.l,'#fff6c8',1,150,{dir:ry.a,spread:1,life:.6,size:1.3})}}
   for(const mk of o.marks){if(!mk.hit||mk.e.hp<=0)continue;const k=1-(age-mk.hit)/.14;if(k<=0)continue;glow(c,'#fff6c8',mk.e.x,mk.e.y,(mk.e.r||10)*2,.75*k)}};
+// 폭풍 구역(낙뢰 폭풍): 벼락이 쏟아지는 동안 바닥이 어두워지고 번쩍임
+R0.stormzone=(c,o,q)=>{const f=q<.12?q/.12:q>.8?1-(q-.8)/.2:1;soft(c,'#06040c',o.x,o.y,o.r*1.25,.6*f)};
+R.stormzone=(c,o,q,age)=>{const f=q<.12?q/.12:q>.8?1-(q-.8)/.2:1;c.globalCompositeOperation='lighter';glow(c,o.color,o.x,o.y,o.r*1.2,.08*f*(Math.sin(age*47+o.seed)>.6?2.2:1))};
 // 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
 SK.add=add;
 R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
