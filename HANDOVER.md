@@ -1209,3 +1209,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 조치(소리 자체는 그대로): wpn-bolt -4dB + 3.5kHz 위 -3dB + 0.55초로 페이드, sig-bolt -2dB + 3.5kHz 위 -2dB + 0.55초, fu-storm -3dB + 3.5kHz 위 -2dB + 0.7초
 - 결과: wpn-bolt -25.3, sig-bolt -24.7, fu-storm -25.9 (중간값보다 약간 작게). 원본은 git 이전 커밋에 있음. TEST+LIVE, 캐시 -sfx29
 - 추가(제작자 "조금만 더"): 세 파일 모두 2.5dB 더 줄임 → 원본 대비 wpn-bolt -6.5dB(+지지직 -3), sig-bolt -4.5dB(+지지직 -2), fu-storm -5.5dB(+지지직 -2). 캐시 -sfx30
+
+
+## 2026-12-04 TEST ART-02 R12 MAGNET 2.0
+- fe63647: beacon marks existing gems for accelerated attraction in saved world state; XP credited at arrival, not on activation. Frozen multiplier at activation; no duplicate activation credit, partial collection persists in existing gems snapshot. Removed visual-only flight gating, level checks can run while gems remain, trails drawn from actual positions. Gem-cap merging preserves pending XP value. Beacon pickup uses artifact cue instead of false level cue. No server/DB/LIVE changes. Inline scripts parsed. Mock tests exercised duplicate activation, serialization, distance and empty collection; real device animation/level UI and server recovery not yet tested. OTA source R12 committed.
