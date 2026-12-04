@@ -2768,8 +2768,8 @@ function bossDeathFx(e){
 
 /* ---------- 보스 등장 연출 ---------- */
 // 보스 별칭: 등장할 때마다 무작위 (형용 + 존재 두 단어, 한 작전 안에서는 겹치지 않음)
-const ALIAS_A=['잿빛','검은','멈춘','잠든','녹슨','젖은','텅 빈','붉은','차가운','깨진','속삭이는','잊힌','굶주린','눈먼','웃는','거꾸로 선','끝나지 않는','울지 않는','이름 없는','젖지 않는'];
-const ALIAS_B=['성가대','시계탑','등대지기','인형','목소리','우체부','정원사','거울','신부','손님','문지기','오르골','그림자','순례자','수집가','관객','사서','재단사','지휘자','방랑자'];
+const ALIAS_A=['잿빛','검은','멈춘','잠든','녹슨','텅 빈','붉은','차가운','깨진','속삭이는','잊힌','굶주린','눈먼','웃는','거꾸로 선','끝나지 않는','이름 없는','얼어붙은','타버린','흐느끼는'];
+const ALIAS_B=['성가대','시계탑','등대지기','인형','목소리','정원사','거울','문지기','오르골','그림자','순례자','수집가','관객','사서','재단사','지휘자','방랑자','조각상','사냥꾼','파수꾼'];
 function bossAlias(){const used=(p&&(p.bossAliasUsed||(p.bossAliasUsed=[])))||[];let n='';for(let k=0;k<30;k++){n=ALIAS_A[Math.floor(Math.random()*ALIAS_A.length)]+' '+ALIAS_B[Math.floor(Math.random()*ALIAS_B.length)];if(!used.includes(n))break}used.push(n);return n}
 function stageBossInfo(b){let desc='';try{desc=SOURCE_TYPES[stageIndex].desc}catch(_){}const alias=b.alias||(b.alias=bossAlias());return {name:'근원체 “'+alias+'”',alias,type:b.name||'근원체',desc,idx:(runBosses||0)+1}}
 function bossIntro(b){
