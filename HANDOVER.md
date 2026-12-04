@@ -1237,3 +1237,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - AUDIO_FILES.sig_vesper = ['sig-vesper'] (다른 소총 요원은 계속 shot/shot2)
 - sound()의 sig_vesper 0.105초 컷 제거(새 소리는 안에서 다시 치는 타격이 없음). vesperQuietUntil 0.42초(스킬 직후 xp/ehit/ekill 막기)는 유지
 - 헤드리스: TEST 14회/LIVE 7회 사용, 매번 1번만 재생. TEST+LIVE, 캐시 -sfx32
+
+
+## 2026-12-04 R14 FIELD SUPPLY 2.0 TEST server integration
+- TEST DB migrations field_supply_v2_stage_catalog and field_supply_v2_visit_purchase applied; 82 V2 catalog rows inactive globally, visit RPC generates and persists four weighted distinct-family offers plus fixed med/drone. Existing purchase RPC permits V2 only if in latest server visit; existing ownership, funds, duplicate and progression checks retained, purchased artifact family/cap checked. RLS and direct table writes revoked. Legacy active catalog unchanged. First migration attempt for visit RPC failed due to JS replacement interpolation; corrected retry succeeded. Client R14 b102316 connects authenticated shop visit RPC and purchase/receipt lookup, with failure message and return path. Four inline scripts parse. SQL metadata checks performed, no authenticated end-to-end purchase test; owned chest artifacts supplied by client and visit timing bounds are broad, not full authoritative combat verification. Currency conversion 90 unchanged pending actual run telemetry; fixed supplies once per run. No LIVE writes, no explicit APK build/deployment. Migration definitions available in TEST DB, not separately committed as SQL files.
