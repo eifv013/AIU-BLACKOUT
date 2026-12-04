@@ -1725,3 +1725,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R81
 - 916d56e77dc16e2533892181b26785608d256ee0: BALANCE 2.0 baseline audit of difficulty, XP and boss HP/phase rules. Final boss damage rejects nonfinite/nonpositive input and caps final-phase overkill to remaining HP; preserves existing 75/50/25% gates and .8s lock. Ten isolated phase/damage checks and 6 script parses passed. No changes to enemy HP, spawn, XP, VFX or economy tuning pending playtest. No real device testing, DB/LIVE changes, explicit deployment or APK build. Next R82 combat balance diagnostics.
+
+
+## 2026-12-04 TEST ART-02 R82
+- 9ad8cb721cce071aeab109a3ca849f5f1c8e2b81: boss diagnostics count effective HP damage, exclude blocked zero hits, separate shield damage, cap overkill in burst metrics, record average DPS and blocked damage in runtime boss reports. Eleven isolated checks and 6 script parses passed. No UI display or persistent telemetry added; no real combat testing, DB/LIVE changes, explicit deployment or APK build. Next R83 expose diagnostics in combat summary.
