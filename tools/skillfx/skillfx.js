@@ -89,7 +89,7 @@ function spawn(kind,w,o){
   if(kind==='impact'){if(w==='anchor')spawnWater(o);else spawnSmash(o,.8);return}
   if(kind==='pulse'){add({k:'wave',...o,dur:.7,tone:mix(c,'#ffffff',.3),rip:2});return}
   // ring: 무기별 성격
-  if(w==='shield'){const v=WEAPONS[o.id]?SK.v.shield:'B';if(v==='S1')spawnPlates(o);else if(v==='S2')spawnEmblem(o);else if(v==='S3')spawnShatter(o);else if(v==='S4')spawnBash(o);else if(v==='S5')spawnDrop(o);else spawnGuard(o);return}
+  if(w==='shield'){const v=WEAPONS[o.id]?SK.v.shield:'B';if(v==='S1')spawnPlates(o);else if(v==='S2')spawnEmblem(o);else if(v==='S3')spawnShatter(o);else if(v==='S5')spawnDrop(o);else spawnGuard(o);return}
   if(w==='halo'){spawnDawn(o);return}
   if(w==='scan'){add({k:'scan',...o,dur:.85,marks:enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<r+e.r).slice(0,14)});return}
   if(w==='break'){spawnSmash(o,1.15);return}
@@ -243,52 +243,35 @@ R.shatter=(c,o,q)=>{const r=o.r;c.globalCompositeOperation='lighter';
   else{if(!o.popped){o.popped=true;shake=Math.max(shake,N(o,[4,6,8,10]));const n=N(o,[10,14,20,28]);for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-.15,.15),d=r*rnd(.45,.95),v=r*rnd(1.2,2.6);part({kind:'hexshard',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.35,.6),size:r*rnd(.06,.11),drag:2.6,rot:rnd(0,TAU),vr:rnd(-9,9),color:o.t>=3&&i%3===0?'#ffe6b0':'#dcebff',add:true})}}
     const t=(q-.3)/.7;if(t<.25)glow(c,'#ffffff',o.x,o.y,r*.9,(1-t/.25)*.35);band(c,o.x,o.y,r*(.6+ease(t)*.6),r*.3,mix(o.color,'#ffffff',.4),.3*(1-t))}};
 
-// S4 합본: 발밑에 방패 문장이 찍히고 → 방패들이 사방으로 튀어나가 밀어낸 뒤 → 끝에서 조각나 흩어짐
-function spawnBash(o){add({k:'bash',...o,dur:N(o,[.6,.65,.7,.8]),rot:rnd(0,TAU),n:N(o,[4,5,6,8])});guardHits(o);shake=Math.max(shake,N(o,[3,5,7,9]));if(o.t>=1)dust(o.x,o.y,o.r,N(o,[0,6,8,10]),'#565a6a');if(o.t>=2)rocks(o.x,o.y,o.r*.7,'#5d5a66',o.t>=3?8:5,.7)}
-R0.bash=(c,o,q)=>{soft(c,'#05060c',o.x,o.y,o.r*.6,.4*(1-q))};
-R.bash=(c,o,q)=>{const r=o.r,gold=o.t>=3?1:0,S=sShield(gold),sz=Math.min(42,r*N(o,[.26,.28,.3,.32]));c.globalCompositeOperation='lighter';
-  // 1) 문장: 짧게 찍히고 사라짐
-  if(q<.32){const t=q/.32,pop=t<.4?1.45-.45*ease(t/.4):1,al=t<.2?t/.2:1-easeIn((t-.3)/.7);img(c,S,o.x,o.y,Math.min(64,r*N(o,[.36,.4,.44,.48]))*pop,al*.85);if(t>.25&&t<.6)glow(c,'#ffffff',o.x,o.y,Math.min(56,r*.36),(1-Math.abs(t-.42)/.18)*.5)}
-  // 2) 방패 돌출
-  const a0=.14,a1=.62;if(q>a0&&q<a1){const t=(q-a0)/(a1-a0),mv=ease(t/.8),al=t<.12?t/.12:1;
-    for(let i=0;i<o.n;i++){const a=o.rot+i/o.n*TAU,d=r*(.2+.72*mv);for(let k=2;k>=0;k--){const dd=d-k*r*.09*(1-mv*.6);if(dd<0)continue;img(c,S,o.x+Math.cos(a)*dd,o.y+Math.sin(a)*dd,sz*(1-k*.06),al*(k?.2:.92),a+Math.PI/2)}}
-    const bt=clamp(t/.8,0,1);band(c,o.x,o.y,r*(.2+ease(bt)*.8),r*.3,mix(o.color,'#ffffff',.4),.18*(1-bt))}
-  // 3) 파쇄: 방패가 닿은 자리에서 조각으로 흩어짐
-  if(q>=a1){if(!o.popped){o.popped=true;const per=N(o,[2,3,3,4]);for(let i=0;i<o.n;i++){const a=o.rot+i/o.n*TAU,x=o.x+Math.cos(a)*r*.92,y=o.y+Math.sin(a)*r*.92;part({kind:'blob',x,y,vx:0,vy:0,life:.16,color:'#ffffff',size:sz*.5,grow:sz*.5});
-      for(let k=0;k<per;k++){const b=a+rnd(-.9,.9),v=r*rnd(.7,1.6);part({kind:'hexshard',x:x+rnd(-6,6),y:y+rnd(-6,6),vx:Math.cos(b)*v,vy:Math.sin(b)*v,life:rnd(.3,.5),size:sz*rnd(.18,.3),drag:2.8,rot:rnd(0,TAU),vr:rnd(-9,9),color:gold?'#ffe6b0':'#dcebff',add:true})}}}
-    const t=(q-a1)/(1-a1);band(c,o.x,o.y,r*(.85+ease(t)*.4),r*.5,gold?'#ffe6b0':mix(o.color,'#ffffff',.4),N(o,[.1,.12,.14,.17])*(1-t))}};
-
 // S5: 방패 문장이 위에서 쿵 떨어지고 → 벌집 물결이 촥 퍼진 뒤 → 챙 하고 깨짐
 const h2=(i,j,k)=>{let n=(i*374761393+j*668265263+k*2147483647)|0;n=(n^(n>>>13))*1274126177|0;return((n^(n>>>16))>>>0)/4294967296};
 function spawnDrop(o){add({k:'drop',...o,dur:N(o,[.75,.8,.85,.95])});}
-R0.drop=(c,o,q)=>{const hitT=.17,t=clamp(q/hitT,0,1);if(q<hitT){soft(c,'#020306',o.x,o.y,o.r*(.12+.3*t),.25+.4*t);return}const e=(q-hitT)/(1-hitT);soft(c,'#020306',o.x,o.y,o.r*.55,.6*(1-e));band(c,o.x,o.y,o.r*(.3+ease(e/.5)*.9),o.r*.35,'#020306',.3*(1-clamp(e/.5,0,1)))};
+R0.drop=(c,o,q)=>{const hitT=.17,t=clamp(q/hitT,0,1);if(q<hitT){soft(c,'#020306',o.x,o.y,o.r*(.12+.3*t),.25+.4*t);return}const e=(q-hitT)/(1-hitT);soft(c,'#020306',o.x,o.y,o.r*.55,.6*(1-e));if(o.t>=2)band(c,o.x,o.y,o.r*(.3+ease(e/.5)*.9),o.r*.35,'#020306',N(o,[0,0,.12,.2])*(1-clamp(e/.5,0,1)))};
 R.drop=(c,o,q,age)=>{const r=o.r,gold=o.t>=3?1:0,S=sShield(gold),hitT=.17,E=Math.min(62,r*N(o,[.4,.44,.48,.52]));c.globalCompositeOperation='lighter';
   // 1) 낙하: 위에서 빠르게 내려꽂힘(잔상과 속도선)
-  if(q<hitT){const t=q/hitT,k=easeIn(t),y=o.y-(1-k)*110;for(let g=3;g>=0;g--){const kk=Math.max(0,k-g*.09);img(c,S,o.x,o.y-(1-kk)*110,E*(1.9-.9*kk),(g?.14:.3+.7*k))}
+  if(q<hitT){const t=q/hitT,k=easeIn(t),y=o.y-(1-k)*110;for(let g=N(o,[1,2,3,3]);g>=0;g--){const kk=Math.max(0,k-g*.09);img(c,S,o.x,o.y-(1-kk)*110,E*(1.9-.9*kk),(g?.14:.3+.7*k))}
     c.globalAlpha=1;c.strokeStyle=`rgba(255,255,255,${.35*k})`;c.lineWidth=1.2;c.beginPath();for(const dx of[-.7,-.3,.3,.7]){c.moveTo(o.x+dx*E,y-E*.6);c.lineTo(o.x+dx*E,y-E*.6-40*k)}c.stroke();return}
-  if(!o.hit){o.hit=true;shake=Math.max(shake,N(o,[9,11,13,16]));hitStopFx(N(o,[30,38,46,55]));try{const F=window.AIU_COMBAT_FX;if(F&&!F.cam&&typeof cameraZoom!=='undefined')F.cam={from:cameraZoom,to:cameraZoom*N(o,[1.025,1.03,1.04,1.05]),t0:performance.now(),dur:240}}catch(_){}
+  if(!o.hit){o.hit=true;shake=Math.max(shake,N(o,[1.5,3,5,8]));hitStopFx(N(o,[0,0,14,26]));
     const hit=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-o.x,e.y-o.y)<r+e.r).slice(0,10);for(const e of hit){const a=Math.atan2(e.y-o.y,e.x-o.x);sparks(e.x-Math.cos(a)*(e.r||10),e.y-Math.sin(a)*(e.r||10),'#eaf2ff',N(o,[2,3,4,5]),220,{dir:a,spread:1.4,life:.8})}
-    dust(o.x,o.y,r*.9,N(o,[8,10,12,14]),'#565a6a');rocks(o.x,o.y,r*.6,'#5d5a66',N(o,[5,7,10,13]),N(o,[.8,.9,1,1.1]));sparks(o.x,o.y,'#ffffff',N(o,[10,12,14,18]),r*3.4,{life:.9,size:1.8})}
+    dust(o.x,o.y,r*.9,N(o,[3,6,10,14]),'#565a6a');if(o.t>=1)rocks(o.x,o.y,r*.6,'#5d5a66',N(o,[0,4,8,13]),N(o,[.8,.9,1,1.1]));sparks(o.x,o.y,'#ffffff',N(o,[4,7,11,16]),r*3.2,{life:.9,size:1.7})}
   const e=(q-hitT)/(1-hitT);
   // 충격: 강한 섬광, 두꺼운 충격 띠, 찍힌 문장이 눌렸다 튐
-  if(e<.16){glow(c,'#ffffff',o.x,o.y,Math.min(78,r*.55)*(1+e*2),(1-e/.16)*.62);glow(c,gold?'#ffe6b0':o.color,o.x,o.y,r*.9,(1-e/.16)*.35)}
-  if(e<.38){const t=e/.38;band(c,o.x,o.y,r*(.15+ease(t)*.95),r*.42,'#ffffff',.42*(1-t),.05)}
-  {const sq=e<.16?1+.22*Math.sin(e/.16*Math.PI):1;img(c,S,o.x,o.y,E*sq,(1-easeIn(clamp(e/.75,0,1)))*.9)}
+  if(e<.16){glow(c,'#ffffff',o.x,o.y,Math.min(78,r*.55)*N(o,[.6,.75,.9,1])*(1+e*1.2),(1-e/.16)*N(o,[.3,.4,.5,.6]));glow(c,gold?'#ffe6b0':o.color,o.x,o.y,r*.8,(1-e/.16)*N(o,[.1,.16,.22,.3]))}
+  if(e<.38){const t=e/.38;band(c,o.x,o.y,r*(.15+ease(t)*.95),r*.4,'#ffffff',N(o,[0,.06,.12,.2])*(1-t),.02)}
+  {const sq=e<.16?1+N(o,[.03,.06,.1,.14])*Math.sin(e/.16*Math.PI):1;img(c,S,o.x,o.y,E*sq,(1-easeIn(clamp(e/.75,0,1)))*.9)}
   // 2) 벌집 물결: 칸마다 켜지는 때와 밝기, 남는 시간이 조금씩 달라 살아 움직이는 막처럼 보임
   const brk=.62,h=r*.105,hw=h*Math.sqrt(3),cols=Math.ceil(r*1.1/hw)+1,rows=Math.ceil(r*1.1/(h*1.5))+1,A=N(o,[.55,.62,.7,.78]),sd=o.seed&1023;c.lineJoin='round';
-  if(e<brk+.12){const waves=o.t>=3?[0,.14]:[0];
+  if(e<1){const waves=o.t>=3?[0,.14]:[0];
     for(let j=-rows;j<=rows;j++)for(let i=-cols;i<=cols;i++){const cx=o.x+(i+(j&1?.5:0))*hw,cy=o.y+j*h*1.5,d=Math.hypot(cx-o.x,cy-o.y);if(d>r*1.02||d<r*.14)continue;const n1=h2(i,j,sd),n2=h2(i,j,sd+7),n3=h2(i,j,sd+13);if(n3<.12)continue;
-      let al=0;for(const dl of waves){const t=clamp((e-dl)/(brk-dl),0,1.25),front=r*(.16+.9*ease(t))+(n1-.5)*h*2.2,x=front-d;if(x<-h*.6)continue;const lead=x<0?1+x/(h*.6):Math.exp(-x/(h*(1.4+3*n2)));al=Math.max(al,lead*(dl?.6:1))}
-      al*=A*(.55+.6*n2)*(e>brk?1-(e-brk)/.12:1);if(al<.05)continue;const sc=.62+.34*Math.min(1,al*1.6),fl=.85+.15*Math.sin(age*40+n1*30);
+      let al=0;for(const dl of waves){const t=clamp((e-dl)/(brk-dl),0,1.6),front=r*(.16+.9*ease(t))+(n1-.5)*h*2.2,x=front-d;if(x<-h*.6)continue;const lead=x<0?1+x/(h*.6):Math.exp(-x/(h*(1.4+3*n2)));al=Math.max(al,lead*(dl?.6:1))}
+      al*=A*(.55+.6*n2);if(al<.05)continue;const sc=.62+.34*Math.min(1,al*1.6),fl=.85+.15*Math.sin(age*40+n1*30);
       c.globalAlpha=1;c.beginPath();for(let v=0;v<6;v++){const a=Math.PI/6+v*TAU/6,px=cx+Math.cos(a)*h*.92*sc,py=cy+Math.sin(a)*h*.92*sc;v?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();
       c.fillStyle=rgba(gold?'#ffe6b0':mix(o.color,'#ffffff',.25),al*.5*fl);c.fill();c.strokeStyle=rgba(gold?'#fff3d6':'#ffffff',al*.55*fl);c.lineWidth=.8;c.stroke()}
     const t=clamp(e/brk,0,1);band(c,o.x,o.y,r*(.16+.9*ease(t)),r*.3,mix(o.color,'#ffffff',.4),.14*(1-t*.6))}
-  // 3) 파쇄: 막이 깨지며 크고 작은 파편이 빙글 돌며 날아감
-  if(e>=brk){if(!o.popped){o.popped=true;shake=Math.max(shake,N(o,[3,4,5,7]));const n=N(o,[16,22,28,38]);
-      for(let i=0;i<n;i++){const a=rnd(0,TAU),d=r*rnd(.55,1),big=Math.random()<.25,v=r*rnd(.5,1.9)*(big?.7:1),sz=h*(big?rnd(.8,1.3):rnd(.3,.65)),k=3+((Math.random()*3)|0);
-        part({kind:'shard',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:Math.cos(a+rnd(-.5,.5))*v,vy:Math.sin(a+rnd(-.5,.5))*v,life:rnd(.4,.8),size:sz,hmax:rnd(8,26),drag:rnd(1.6,2.6),rot:rnd(0,TAU),vr:rnd(-7,7),flip:rnd(8,18),ph:rnd(0,TAU),shape:Array.from({length:k},(_,m)=>{const an=m/k*TAU+rnd(-.4,.4),rr=rnd(.5,1);return[Math.cos(an)*rr,Math.sin(an)*rr]}),color:gold&&i%2?'#ffe6b0':'#dcebff',add:true})}
-      sparks(o.x,o.y,'#ffffff',N(o,[8,10,14,18]),r*2.4,{life:1.1,size:1.2,drag:2.5})}
-    const t=(e-brk)/(1-brk);if(t<.3)glow(c,'#ffffff',o.x,o.y,r*1.05,(1-t/.3)*.16)}};
+  // 3) 파쇄: 물결 뒤쪽에서부터 칸이 깨져 파편이 계속 흘러나옴(멈췄다가 한꺼번에 터지지 않음)
+  {const dt=Math.max(0,age-(o.last??age));o.last=age;const t=clamp(e/brk,0,1.3),front=r*(.16+.9*ease(Math.min(1,t)));
+    if(e>.18&&e<brk*1.25){o.acc=(o.acc||0)+dt*N(o,[26,36,48,66])*(t>.8?1.8:1);while(o.acc>=1){o.acc-=1;const a=rnd(0,TAU),d=Math.max(r*.2,front-h*rnd(1.5,4.5)),big=Math.random()<.22,v=r*rnd(.4,1.5)*(big?.7:1),sz=h*(big?rnd(.7,1.15):rnd(.28,.6)),k=3+((Math.random()*3)|0);
+      part({kind:'shard',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:Math.cos(a+rnd(-.5,.5))*v,vy:Math.sin(a+rnd(-.5,.5))*v,life:rnd(.4,.8),size:sz,hmax:rnd(8,26),drag:rnd(1.6,2.6),rot:rnd(0,TAU),vr:rnd(-7,7),flip:rnd(8,18),ph:rnd(0,TAU),shape:Array.from({length:k},(_,m)=>{const an=m/k*TAU+rnd(-.4,.4),rr=rnd(.5,1);return[Math.cos(an)*rr,Math.sin(an)*rr]}),color:gold&&Math.random()<.5?'#ffe6b0':'#dcebff',add:true})}}}};
 
 // 강타(파쇄 강타, 대표 스킬 충격): 0 파편 몇 개와 짧은 충격 / 1 압력 모으기와 흙먼지 / 2 많은 파편, 패인 자국과 열기 / 진화 큰 바위가 한 번 더 솟음
 function spawnSmash(o,power){add({k:'smash',...o,dur:N(o,[.6,.7,.8,.9]),power})}
