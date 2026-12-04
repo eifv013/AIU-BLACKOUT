@@ -1448,7 +1448,7 @@ function readResumeIntent(uid,run){try{const key=resumeIntentKey(uid,run.run_id)
 function rebaseResumeSnapshot(v,r){if(!Number.isSafeInteger(r.epoch)||r.epoch!==v.epoch+1||!Number.isSafeInteger(v.revision)||v.revision>=Number.MAX_SAFE_INTEGER)return null;return {...v,epoch:r.epoch,revision:v.revision+1}}
 function persistResumedCheckpoint(v,r,uid){try{const next=rebaseResumeSnapshot(v,r);if(!next||next.uid!==uid||!validResumeSnapshot(next,r))return false;const raw=JSON.stringify(next);if(raw.length>COMBAT_LOCAL_LIMIT)return false;const key=combatConfirmedKey(uid,r.run_id),fence=combatRecoveryFenceKey(uid,r.run_id);localStorage.setItem(key,raw);localStorage.setItem(fence,String(next.revision));return localStorage.getItem(key)===raw&&localStorage.getItem(fence)===String(next.revision)}catch(_){return false}}
 function restoreCombatSnapshot(v,r,uid){
- agentIndex=AGENTS.findIndex(a=>a.id===v.agent);stageIndex=v.sector;diffIndex=v.difficulty;operationMode=v.operation;p=v.player;time=v.seconds;kills=v.kills;runBosses=v.bosses;runEvolutions=v.evolutions;runAwakenings=v.awakenings;runCredits=v.credits;spawn=v.spawn;finalKilled=v.finalKilled;bossMarks=v.bossMarks;enemies=v.enemies;gems=v.gems;chests=v.chests;boss=v.bossIndex<0?null:enemies[v.bossIndex];hazards=v.hazards.map(h=>{const {ownerIndex,...rest}=h;return ownerIndex<0?rest:{...rest,owner:enemies[ownerIndex]}});cameraZoom=v.cameraZoom;fx=[];particles=[];shake=hurt=0;touch=null;keys.clear();displayedCredit=0;creditNoticeAt=0;hudAt=0;
+ agentIndex=AGENTS.findIndex(a=>a.id===v.agent);stageIndex=v.sector;diffIndex=v.difficulty;operationMode=v.operation;p=v.player;time=v.seconds;p.damageRecordResumeAt=time;kills=v.kills;runBosses=v.bosses;runEvolutions=v.evolutions;runAwakenings=v.awakenings;runCredits=v.credits;spawn=v.spawn;finalKilled=v.finalKilled;bossMarks=v.bossMarks;enemies=v.enemies;gems=v.gems;chests=v.chests;boss=v.bossIndex<0?null:enemies[v.bossIndex];hazards=v.hazards.map(h=>{const {ownerIndex,...rest}=h;return ownerIndex<0?rest:{...rest,owner:enemies[ownerIndex]}});cameraZoom=v.cameraZoom;fx=[];particles=[];shake=hurt=0;touch=null;keys.clear();displayedCredit=0;creditNoticeAt=0;hudAt=0;
  runAudit={uid,id:r.run_id,serverManaged:true,sourceVersion:r.source_save_version,policyVersion:r.policy_version,moduleSnapshot:serverModuleCombatSnapshot(r.module_levels),supplies:r.supplies,recoveryRevision:v.revision+1,checkpoint:{epoch:r.epoch,seq:r.next_seq,seconds:r.checkpoint.seconds,kills:r.checkpoint.kills,extraCores:r.checkpoint.extra_cores,bosses:r.checkpoint.bosses,level:r.checkpoint.level,credits:r.checkpoint.run_credits,busy:false,pending:null,retryAt:0}};
  localStorage.setItem(combatRecoveryFenceKey(uid,r.run_id),String(runAudit.recoveryRevision));serverRecoveryBlocked=false;mode='play';document.querySelector('#hud').hidden=false;last=performance.now();hide();unlockAudio();primeCombatAudio();captureCombatLocal(true);
 }
@@ -4189,22 +4189,23 @@ function drawArtifactWorld(c2){
 // 화면 표시용 기록일 뿐 보상, 판정, 서버 보고에는 쓰지 않는다.
 function effectiveDamageDelta(before,after){return Number.isFinite(before)&&Number.isFinite(after)?Math.max(0,Math.min(Math.max(0,before),before-after)):0}
 function hasCurrentDamageRecord(record,player){return !!player&&record.run===player&&Number.isFinite(record.total)&&record.total>0}
-const DMG={run:null,src:Object.create(null),buckets:[],total:0};
-function dmgRun(){if(DMG.run!==p){DMG.run=p;DMG.src=Object.create(null);DMG.buckets=[];DMG.total=0}return DMG}
+function damageRecordWindow(epoch,start,end){const partial=Number.isSafeInteger(epoch)&&epoch>0;const from=partial&&Number.isFinite(start)?Math.max(0,Math.min(start,end)):0;return {partial,from,duration:Math.max(1,end-from)}}
+const DMG={run:null,src:Object.create(null),buckets:[],total:0,from:0,partial:false};
+function dmgRun(){if(DMG.run!==p){DMG.run=p;DMG.src=Object.create(null);DMG.buckets=[];DMG.total=0;const w=damageRecordWindow(runAudit?.checkpoint?.epoch,p?.damageRecordResumeAt,time);DMG.from=w.from;DMG.partial=w.partial}return DMG}
 if(typeof damage==='function'){
   const origDamage=damage;
   damage=function(e,n,color,opts){
     const hp0=e&&e.hp,sh0=(e&&e.shield)||0,isBreak=!!(p&&(p.breakables||[]).includes(e)),src=(typeof vfxWeaponContext!=='undefined'&&vfxWeaponContext)||'_other';
     const r=origDamage.apply(this,arguments);
     try{if(!isBreak&&hp0>0&&p){const dealt=effectiveDamageDelta(hp0,e.hp)+effectiveDamageDelta(sh0,(e&&e.shield)||0);
-      if(dealt>0){const d=dmgRun(),a=d.src[src]||(d.src[src]={total:0,hits:0,kills:0,first:time});a.total+=dealt;a.hits++;a.last=time;if(e.hp<=0)a.kills++;d.total+=dealt;const b=Math.floor(time/5);d.buckets[b]=(d.buckets[b]||0)+dealt}}}catch(_){}
+      if(dealt>0){const d=dmgRun(),a=d.src[src]||(d.src[src]={total:0,hits:0,kills:0,first:time});a.total+=dealt;a.hits++;a.last=time;if(e.hp<=0)a.kills++;d.total+=dealt;const b=Math.max(0,Math.floor((time-d.from)/5));d.buckets[b]=(d.buckets[b]||0)+dealt}}}catch(_){}
     return r};
 }
 function dmgName(id){try{if(id==='_other')return '기타 (아이템, 장비, 환경)';if(WEAPONS[id])return weaponName(id);if(FUSIONS[id])return (p.awakened&&p.awakened[id]&&typeof AWAKENINGS!=='undefined'&&AWAKENINGS[id])?AWAKENINGS[id]:FUSIONS[id].name}catch(_){}return id}
 const nfmt=v=>Math.round(v||0).toLocaleString('ko-KR');
 function openDpsPopup(){
   if(document.querySelector('.dpsPop')||!hasCurrentDamageRecord(DMG,p))return;
-  const d=DMG,dur=Math.max(1,time||1),rows=Object.entries(d.src).sort((a,b)=>b[1].total-a[1].total),peak=Math.max(0,...d.buckets.map(x=>x||0))/5;
+  const d=DMG,dur=Math.max(1,time-d.from),rows=Object.entries(d.src).sort((a,b)=>b[1].total-a[1].total),peak=Math.max(0,...d.buckets.map(x=>x||0))/5;
   const wrap=document.createElement('div');wrap.className='dpsPop';
   wrap.innerHTML=`<style>
 .dpsPop{position:fixed;inset:0;z-index:9600;background:rgba(4,3,8,.72);display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;animation:dpsFade .2s ease}
@@ -4226,16 +4227,16 @@ function openDpsPopup(){
 .dpsPop .row .bar{height:6px;border-radius:3px;background:#251e34;margin:6px 0 5px;overflow:hidden}.dpsPop .row .bar i{display:block;height:100%;background:linear-gradient(90deg,#8d6bd8,#c7a0ff)}
 .dpsPop .row .m{display:flex;gap:12px;font-size:11px;color:#a99bb6;font-weight:700}.dpsPop .row .m b{color:#efe7f7}
 .dpsPop .empty{padding:24px 0;text-align:center;color:#a99bb6;font-size:13px}
-</style><div class="sheet"><div class="hd"><div><small>COMBAT RECORD</small><b>전투 기록</b></div><button class="x" type="button">닫기</button></div>
+</style><div class="sheet"><div class="hd"><div><small>COMBAT RECORD</small><b>전투 기록</b>${d.partial?'<small>복귀 이후 기록 / 이전 피해 미포함</small>':''}</div><button class="x" type="button">닫기</button></div>
 <div class="sum"><div><small>총 피해</small><strong>${nfmt(d.total)}</strong></div><div><small>평균 DPS</small><strong>${nfmt(d.total/dur)}</strong></div><div><small>최고 DPS</small><strong>${nfmt(peak)}</strong></div></div>
-<div class="chart"></div><div class="cap"><span>00:00</span><span>시간별 피해</span><span>${fmt(Math.floor(dur))}</span></div><div class="list"></div></div>`;
+<div class="chart"></div><div class="cap"><span>${fmt(Math.floor(d.from))}</span><span>시간별 피해</span><span>${fmt(Math.floor(time))}</span></div><div class="list"></div></div>`;
   const chart=wrap.querySelector('.chart'),list=wrap.querySelector('.list');
   const n=Math.max(1,Math.ceil(dur/5)),step=Math.max(1,Math.ceil(n/60)),vals=[];for(let i=0;i<n;i+=step){let v=0;for(let k=i;k<Math.min(n,i+step);k++)v+=d.buckets[k]||0;vals.push(v)}
   const mx=Math.max(1,...vals);vals.forEach(v=>{const b=document.createElement('i');b.style.height=Math.max(2,v/mx*100)+'%';chart.append(b)});
   if(!rows.length)list.innerHTML='<div class="empty">기록된 피해가 없습니다</div>';
   const top=rows.length?rows[0][1].total:1;
   for(const [id,a] of rows){const row=document.createElement('div');row.className='row';const g=document.createElement('div');g.className='g';try{if(id!=='_other')g.append(skillGlyph(id))}catch(_){}
-    const active=Math.max(1,dur-(a.first||0)),pct=d.total?a.total/d.total*100:0;
+    const active=Math.max(1,time-Math.max(d.from,a.first||0)),pct=d.total?a.total/d.total*100:0;
     const body=document.createElement('div');body.innerHTML=`<div class="t"><span></span><span>${nfmt(a.total)}  ${pct.toFixed(1)}%</span></div><div class="bar"><i style="width:${a.total/top*100}%"></i></div><div class="m"><span>DPS <b>${nfmt(a.total/active)}</b></span><span>처치 <b>${nfmt(a.kills)}</b></span><span>타격 <b>${nfmt(a.hits)}</b></span></div>`;
     body.querySelector('.t span').textContent=dmgName(id);row.append(g,body);list.append(row)}
   const close=()=>wrap.remove();wrap.querySelector('.x').onclick=close;wrap.addEventListener('click',ev=>{if(ev.target===wrap)close()});
@@ -4333,4 +4334,4 @@ function rcTick(){try{const root=document.querySelector('#panel .combatResult');
 {const pn=document.querySelector('#panel');if(pn&&window.MutationObserver)new MutationObserver(()=>rcTick()).observe(pn,{childList:true,subtree:false});setInterval(rcTick,500)}
 
 })();
-</script></html><div id="aiuTestBadge" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483647;pointer-events:none;font:400 10px/1.3 system-ui;letter-spacing:.03em;color:rgba(225,229,240,.55);text-shadow:none;background:none;border:0;padding:0">TEST ART-02 R85</div><script>(()=>{const b=document.getElementById('aiuTestBadge');const base=b.textContent;let last=null;function refresh(){const id=typeof currentIdentity==='function'?currentIdentity()?.id:null;const uid=typeof id==='string'&&/^[0-9]{10}$/.test(id)?id:'';if(uid===last)return;last=uid;const left=document.createElement('span'),right=document.createElement('span');left.className='testUid';left.textContent=uid?'UID '+uid:'';right.className='testRevision';right.textContent=base;b.replaceChildren(left,right);}refresh();setInterval(refresh,500);})();</script>
+</script></html><div id="aiuTestBadge" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483647;pointer-events:none;font:400 10px/1.3 system-ui;letter-spacing:.03em;color:rgba(225,229,240,.55);text-shadow:none;background:none;border:0;padding:0">TEST ART-02 R86</div><script>(()=>{const b=document.getElementById('aiuTestBadge');const base=b.textContent;let last=null;function refresh(){const id=typeof currentIdentity==='function'?currentIdentity()?.id:null;const uid=typeof id==='string'&&/^[0-9]{10}$/.test(id)?id:'';if(uid===last)return;last=uid;const left=document.createElement('span'),right=document.createElement('span');left.className='testUid';left.textContent=uid?'UID '+uid:'';right.className='testRevision';right.textContent=base;b.replaceChildren(left,right);}refresh();setInterval(refresh,500);})();</script>
