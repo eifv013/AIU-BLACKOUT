@@ -1468,3 +1468,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R49
 - cf18f6b: local basic research free acceleration 10/20/30 minutes per daily shared counter, no credit deduction; cloud UI matches free policy. Main/roster dock polls module jobs every 15 seconds, combines slot availability and completed claims with development alerts, invalidates module cache on cloud reload. Five inline scripts parsed, seven isolated helper checks passed. Growth management summary still needs shared slot detail; actual account/browser tests pending, no DB/LIVE changes, explicit deployment or APK build. Next R50 growth management summary and transactional regression.
+
+
+## 2026-12-04 TEST ART-02 R50
+- 436a3a1: growth control overview now displays aggregate HQ/armory/personnel work counts, combined laboratory slots with module research names and countdowns, and dedicated module development slot with management link. Polls server module statuses every 15 seconds while view is active; preserves existing development controls and account/view guards. Five inline scripts parsed. Browser rendering, actual account transactions and polling failure handling remain to be tested; no DB/LIVE changes, explicit deployment or APK build. Next R51 transactional regression and UI stability checks.
