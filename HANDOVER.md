@@ -1287,3 +1287,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 R23 FIELD SUPPLY purchase validation retest
 - 03ee73f: R22 positive-path mock omitted spent/bought/purchases and fieldRecoveryReceipt dependency, so its failure did not demonstrate a real purchase bug. R23 rejects non-string catalog IDs, awaits checkpoint save on retry path, and rechecks UID/run/view after await. Full receipt contract mock passes 6/6 (valid purchase, busy/stale/revision checkpoint, storage failure, invalid receipt); inline scripts parse. Existing receipt integrity checks retained. Actual authenticated end-to-end purchase, device recovery and balance telemetry remain unverified. No DB/LIVE writes or explicit deployment.
+
+
+## 2026-12-04 R24 UI-01 shared menu styling foundation
+- f3afe23: TEST scoped shell design tokens for dark violet surfaces, borders, text and spacing; shared nav header and 44px navigation buttons, resource cards, section headings, basic section buttons and keyboard focus. Existing prism-last ordering preserved; bespoke HQ/roster card layouts and combat HUD excluded from general style overrides, shared nav still applies. No menu routes, game logic, DB or LIVE changes. Four inline scripts parsed; CSS brace and scope checks passed. Actual visual rendering, mobile device and OTA verification not performed. UI-01 foundation only; next UI-02 inventory and simplify menu routes, then per-screen research/development redesign. Do not claim all menus redesigned.
