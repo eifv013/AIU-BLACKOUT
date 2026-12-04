@@ -267,7 +267,7 @@ const sPillar=()=>tex('pillar',64,(u,v,o)=>{const x=Math.abs(u-.5)*2,I=Math.pow(
 // 부드러운 고리(광자 고리)
 const sRing=()=>tex('ring',128,(u,v,o)=>{const r=Math.hypot(u-.5,v-.5)*2,I=Math.exp(-Math.pow((r-.8)/.07,2));o[0]=255;o[1]=240;o[2]=255;o[3]=I});
 // 한가할 때 차례로 미리 만들기
-(()=>{const jobs=[sIce,sDisk,sRays,sPillar,sRing,()=>sRipple('#aab4ff'),()=>sRipple('#7bdfd9')];for(let f=0;f<8;f++){jobs.push(()=>sFire(f,0))}for(let f=0;f<8;f+=2)jobs.push(()=>sFire(f,1));let i=0;const run=()=>{if(i>=jobs.length)return;try{jobs[i++]()}catch(_){}setTimeout(run,60)};setTimeout(run,1800)})();
+(()=>{const jobs=[()=>sCrystal(),sIce,sDisk,sRays,sPillar,sRing,()=>sRipple('#aab4ff'),()=>sRipple('#7bdfd9')];for(let f=0;f<8;f++){jobs.push(()=>sFire(f,0))}for(let f=0;f<8;f+=2)jobs.push(()=>sFire(f,1));let i=0;const run=()=>{if(i>=jobs.length)return;try{jobs[i++]()}catch(_){}setTimeout(run,60)};setTimeout(run,1800)})();
 function star(c,x,y,s,col,a){c.globalAlpha=1;c.fillStyle=rgba(col,a);c.beginPath();c.moveTo(x,y-s);c.lineTo(x+s*.18,y-s*.18);c.lineTo(x+s,y);c.lineTo(x+s*.18,y+s*.18);c.lineTo(x,y+s);c.lineTo(x-s*.18,y+s*.18);c.lineTo(x-s,y);c.lineTo(x-s*.18,y-s*.18);c.closePath();c.fill()}
 function img(c,s,x,y,rad,a,rot=0,sy=1){if(a<=.01)return;c.save();c.translate(x,y);if(sy!==1)c.scale(1,sy);if(rot)c.rotate(rot);c.globalAlpha=clamp(a,0,1);c.drawImage(s,-rad,-rad,rad*2,rad*2);c.restore()}
 
@@ -287,7 +287,9 @@ R.beam=(c,o,q)=>{const dx=o.x2-o.x,dy=o.y2-o.y,len=Math.hypot(dx,dy)||1,ux=dx/le
     if(o.t>=1){const k=N(o,[0,.8,1,1.25]);c.save();c.translate(mx,my);c.rotate(a);c.globalAlpha=1;c.fillStyle=rgba('#fff3d6',1-mq);for(const[l,w,r]of[[24*k,3.4*k,0],[11*k,2.4*k,1.1],[11*k,2.4*k,-1.1]]){c.save();c.rotate(r);c.beginPath();c.moveTo(0,-w);c.lineTo(l*(1-mq*.4),0);c.lineTo(0,w);c.closePath();c.fill();c.restore()}c.restore()}}};
 
 // 빙결 파동: 얼음 가시가 안에서 바깥으로 차례로 솟는 물결 + 금 간 얼음 바닥. 0 가시 한 겹 / 1 두 겹 / 2 세 겹과 얼어붙는 적 / 진화 큰 가시, 산산조각, 반짝임
-function crystal(c,x,y,h,rot){c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=1;for(const[a,sc]of[[-.42,.6],[.45,.52],[0,1]]){c.save();c.rotate(a);const H=h*sc,W=H*.2;
+const sCrystal=()=>mk('crystal',96,g=>{drawCrystal(g,48,92,84,0)});
+function crystal(c,x,y,h,rot){const k=h/84;c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=1;c.drawImage(sCrystal(),-48*k,-92*k,96*k,96*k);c.restore()}
+function drawCrystal(c,x,y,h,rot){c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=1;for(const[a,sc]of[[-.42,.6],[.45,.52],[0,1]]){c.save();c.rotate(a);const H=h*sc,W=H*.2;
   c.fillStyle='rgba(44,128,172,.9)';c.beginPath();c.moveTo(-W,0);c.lineTo(-W*.8,-H*.7);c.lineTo(0,-H);c.lineTo(0,0);c.closePath();c.fill();
   c.fillStyle='rgba(176,232,250,.95)';c.beginPath();c.moveTo(0,0);c.lineTo(0,-H);c.lineTo(W*.8,-H*.7);c.lineTo(W,0);c.closePath();c.fill();
   c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.moveTo(0,-H);c.lineTo(W*.8,-H*.7);c.lineTo(W*.25,-H*.55);c.closePath();c.fill();c.restore()}c.restore()}
