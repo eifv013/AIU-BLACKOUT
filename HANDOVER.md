@@ -1217,3 +1217,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 FIELD SUPPLY 2.0 catalog preparation
 - a299ab2: user confirmed tier weights 40/30/20/10 (normal/advanced/classified/omega). Added isolated candidate sampler with 4 unique artifact families excluding owned families, proposed prices 15/25/40/60 passes. Seeded 40,000 offer simulation: 16,208 / 11,936 / 7,917 / 3,939; four inline scripts syntax checked. Candidate not wired to shop; existing eight-offer server contract and active R12 unchanged. Next implement versioned server catalog/visit and receipt/recovery validation before activation; do not reuse old IDs with changed effects. No DB/LIVE changes or explicit deployment.
+
+
+## 2026-12-04 FIELD SUPPLY 2.0 final pricing
+- d9b711c: confirmed fixed med/drone 5/5, tier prices 10/20/30/40 and weights 40/30/20/10 in candidate constants. Seeded 40,000 offers counts 15965/11934/8033/4068; all tier prices checked, inline JS syntax passed. TEST SQL read-only inspection confirmed existing purchase cap `(kills*8+bosses*100)/90+8*waves`, immutable per-run offer IDs and catalog price validation. Do not change legacy catalog in place; new versioned visit/purchase contract required. Target initial visit balance 15–25, second 30–45 before spending, 10-min total roughly 35–60 (design targets only, telemetry needed after R11 spawn nerf); retain 90 point conversion until matched server migration and simulation. R12 active shop unchanged; no DB/LIVE writes. Next integrate new catalog and receipts, then OTA revision and actual purchase tests.
