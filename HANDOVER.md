@@ -1733,3 +1733,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R83
 - a56a60fb5d015972bc34436d8a7dca652e667884: collapsible boss diagnostics in local and same-session server settlement debrief, eight metrics per defeated boss, latest 20 reports, labeled device-side diagnostics unrelated to authoritative rewards. No fabricated data for missing reports or recovered settlement. Eleven isolated formatting checks and 6 script parses passed. Actual device/server playtest pending. No DB/LIVE changes, explicit deployment or APK build. Next R84 skill damage attribution audit.
+
+
+## 2026-12-04 TEST ART-02 R84
+- 8daeeb692f0edf7b1e4c6faf6856fc55ef741c92: damage diagnostics now bound HP and shield deltas to actual remaining values, reject nonfinite deltas, isolate result buttons and popup to the current player object with positive damage, and use prototype-free attribution map. Eleven isolated helper checks and 6 script parses passed. This addresses stale previous-run display; delayed projectile/zone attribution and resume telemetry completeness still require review. No VFX, damage formulas, DB/LIVE changes, explicit deployment or APK build. Next R85 delayed attack attribution audit.
