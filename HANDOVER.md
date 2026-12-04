@@ -1271,3 +1271,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 R19 FIELD SUPPLY same-second recovery
 - a115610: refresh locally confirmed settled shop snapshot at same checkpoint second only when all server checkpoint counters match, no pending/uncertain purchase, and snapshot validates; refresh also after in-flight checkpoint response. Reject uncertain purchases in resume snapshot validation. Four inline scripts parsed; five mocked refresh cases passed (success, busy, uncertain, mismatched checkpoint, invalid snapshot). Existing server receipt matching at resume retained. Full force-close recovery while RPC outcome unknown still not implemented; real authenticated purchase/recovery and device balance tests pending. No DB/LIVE writes.
+
+
+## 2026-12-04 R20 FIELD SUPPLY purchase intent recovery
+- 92934ed: persist account/run-bound pre-purchase snapshot and immutable payload before RPC; reject purchase if local write fails; recover journal only when existing server checkpoint counters match, replay same request and validate exact receipt delta before/after resume, apply item on restored pre-purchase state. Journal cleared on confirmed settled save or run cleanup. Four inline scripts parse; isolated receipt validation cases [true,true,true,true,true]. Limitations: actual device/authenticated recovery untested; if checkpoint has not reached purchase time, storage is unavailable, server rejects replay, or termination occurs during resume/epoch transition, existing settlement fallback may still be needed. No DB/LIVE writes. R20 source committed.
