@@ -1775,3 +1775,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 지속 연소: 폭발을 없앰. 방사가 끝나면 지나간 부채꼴(afterburn, 그을음은 바닥 층)과 맞은 적(kindle)이 2/2.5/3초 동안 계속 타며 0.4초마다 피해.
 - 극저온 제어: 사용자 참고 그림(얼음 결계)을 보고 다시 만듦. 가운데 고리와 작은 결정 문양, 뻗는 금, 바깥 두 겹 고리와 눈금과 네 방향 별빛(이상 바닥 층), 고리를 따라 솟는 얼음 가시, 빛기둥, 찬바람 띠, 떠 있는 눈 결정. dur 2.1.
 - 지워진 연출: anchordrop, whirl, fracture, 옛 cryo. combust와 fuse는 코드에 남아 있으나 쓰지 않음.
+
+
+## 2026-12-05 TEST ART-02 R88
+- 45dbab135f1b82955577c63ea948efc25f4a9545: smooth existing abrupt enemy spawn interval change at 35s over 35–60s, preserving previous cadence from 60s onward, difficulty multipliers and minimum interval. Reviewed enemy and boss growth curves; no HP coefficient changes without playtest. Eight isolated checks and 6 script parses passed. No VFX, DB/LIVE changes, explicit deployment or APK build. Actual combat test pending. Next R89 XP growth audit.
