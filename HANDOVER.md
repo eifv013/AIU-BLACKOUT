@@ -1321,3 +1321,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - Supabase 성능 점검 "unindexed_foreign_keys": LIVE 19개, TEST 20개(field_supply_v2_visits 포함) → create index if not exists ..._fk_idx 로 추가. 마이그레이션 이름 fk_covering_indexes_20261204 (두 프로젝트). SQL: supabase/LIVE_FK_INDEXES_20261204.sql
 - 점검 후 LIVE에서 unindexed_foreign_keys 0개. 새 색인은 아직 사용 전이라 unused_index로 표시되는 건 정상
 - 보안 점검: 유출 비밀번호 차단은 Supabase Pro 이상 기능, 현재 조직(AIU STUDIO) 플랜 free라 켤 수 없음
+
+
+## 2026-12-04 UI-06 / TEST ART-02 R29
+- cbe87af: common combat dialog styling for pause, level choices, artifact grade labels, special chest selection progress, field supply purchase/retry states and server settlement results; pause summary displays existing cooldown/crit/regen limits. Four inline scripts parse; seven static source checks {"pause":true,"growth":true,"chest":true,"artifact":true,"field":true,"settlement":true,"version":true}. Local result presentation unchanged. Existing HUD, gameplay, balances, purchase guards and server settlement unchanged. Actual mobile layout, interactions, OTA delivery unverified. No DB/LIVE changes or explicit deployment/build. Next UI-07 responsive and functional regression checks, including local result layout.
