@@ -1799,3 +1799,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R91
 - e623eb463625c93bcd52badfa3878c2d28dd27bb: extracted auto-growth selection policy; supply-only drafts honor explicit player heal/credit selection even when skill auto-growth is disabled; mixed drafts never automatically select supplies based on HP or score. Existing skill priorities and input-preserving resume unchanged. Nine isolated checks and 6 script parses passed. Actual touch/movement regression test pending. No VFX, DB/LIVE changes, explicit deployment or APK build.
+
+
+## 2026-12-05 TEST ART-02 R92
+- 3ddd38b766e634c35f7063e66f60fad666dac948: unified finite XP readiness predicate for level-up and chained growth resume, preventing invalid thresholds from taking the resume early-return branch. Existing input preservation, level pacing and recovery fences unchanged. Seven isolated predicate checks and 6 script parses passed. Real touch continuity and chained growth playtest pending; no VFX, DB/LIVE changes, explicit deployment or APK build. Next R93 auto-growth preset controls review.
