@@ -1307,3 +1307,4 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 원인: 비밀값 AIU_LIVE_KEYSTORE_PASSWORD 없음 → 제작자 추가. 이어서 AIU_LIVE_KEYSTORE_B64에 11글자(비밀번호로 보임)만 들어 있던 것 확인 → 제작자가 PowerShell로 키스토어 파일을 base64로 바꿔 다시 넣음(5736글자, MII로 시작)
 - android.yml: B64를 BEGIN/END 줄, 줄바꿈, url-safe, 패딩 누락까지 받아들이게 보강 + 값 없이 길이/형식만 찍는 진단 줄 추가
 - 실행 47259805347 성공: 서명 CN=AIU Studio, O=AIU Studio, C=KR, 산출물 AIU-BLACKOUT-SURVIVORS(APK)
+- 12-04 12:50 제작자 결정: TEST → LIVE 승격은 "지금은 그대로". GPT 작업(필드 보급 2.0 검증 등)이 끝난 뒤 한 번에 올림. 그 시점 차이: GPT 커밋 약 30건 + TEST DB 마이그레이션 2개(field_supply_v2_stage_catalog, field_supply_v2_visit_purchase). LIVE DB는 live_sync_20261203 part1~5까지
