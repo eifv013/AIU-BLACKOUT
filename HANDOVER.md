@@ -1531,3 +1531,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R61
 - f1fc2f17: reject stale pending field purchase journal when a valid confirmed or pending snapshot at the current revision already records the purchased offer. Recovery UI disables both actions during asynchronous execution, restores prior disabled states only while the original screen remains mounted. Five inline scripts parsed; six isolated stale-journal predicate cases passed with stub snapshot validator. Device UI, real storage and concurrency integration not exercised. No DB/LIVE changes, explicit deployment or APK build. Next R62 review recovery RPC retry and cross-session safeguards.
+
+
+## 2026-12-04 TEST ART-02 R62
+- 98e9c988: recheck server transaction identity before field recovery, immediately before resume RPC, and after resume approval before local restore; compare run ID, epoch, save/policy version, agent/operation/sector/difficulty and checkpoint counters. Five scripts parsed; ten isolated identity comparator cases passed. Initial harness structuredClone unavailable, replaced with JSON clone. Checks reduce stale-session risk but are not atomic server compare-and-swap; actual concurrent sessions and RPC response compatibility still need integration testing. No DB/LIVE changes, explicit deployment or APK build. Next R63 verify resume RPC/status contract and atomic epoch guard in TEST.
