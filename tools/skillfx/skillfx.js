@@ -89,7 +89,7 @@ function spawn(kind,w,o){
   if(kind==='impact'){if(w==='anchor')spawnWater(o);else spawnSmash(o,.8);return}
   if(kind==='pulse'){add({k:'wave',...o,dur:.7,tone:mix(c,'#ffffff',.3),rip:2});return}
   // ring: 무기별 성격
-  if(w==='shield'){add({k:'guard',...o,dur:o.t>=3?.7:.55});if(o.t>=2)rocks(x,y,r*.6,'#5d5a66',o.t>=3?9:6,.7);return}
+  if(w==='shield'){spawnGuard(o);return}
   if(w==='halo'){spawnDawn(o);return}
   if(w==='scan'){add({k:'scan',...o,dur:.85,marks:enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<r+e.r).slice(0,14)});return}
   if(w==='break'){spawnSmash(o,1.15);return}
@@ -173,8 +173,8 @@ R.bolt=(c,o,q,age)=>{const flick=Math.floor(age/.05),fade=q<.15?1:1-easeIn((q-.1
   glow(c,o.color,o.x2,o.y2,N(o,[12,16,22,28]),fade);if(o.t>=2)glow(c,'#ffffff',o.x2,o.y2,8,fade)};
 
 // 화염탄: 0 작은 불덩이 / 1 불씨와 연기, 열기 띠 / 2 그을음과 남는 불씨 / 진화 큰 화구와 두 번째 열기 띠
-R0.fireball=(c,o,q,age)=>{if(o.t<2)return;const fly=o.small?0:.17;if(age<fly)return;const e=age-fly,r=o.r*(o.small?.75:1),sc=1-clamp((e-.5)/.6,0,1);soft(c,'#140806',o.x,o.y,r*.7,.5*sc)};
-R.fireball=(c,o,q,age)=>{const fly=o.small?0:.17,r=o.r*(o.small?.75:1),k=N(o,[.7,.85,1,1.15]);c.globalCompositeOperation='lighter';
+R0.fireball=(c,o,q,age)=>{if(o.t<2)return;const fly=o.small?0:.1;if(age<fly)return;const e=age-fly,r=o.r*(o.small?.75:1),sc=1-clamp((e-.5)/.6,0,1);soft(c,'#140806',o.x,o.y,r*.7,.5*sc)};
+R.fireball=(c,o,q,age)=>{const fly=o.small?0:.1,r=o.r*(o.small?.75:1),k=N(o,[.7,.85,1,1.15]);c.globalCompositeOperation='lighter';
   if(age<fly){const t=age/fly,arc=Math.sin(t*Math.PI)*Math.min(26,Math.hypot(o.x-o.sx,o.y-o.sy)*.18),fx=o.sx+(o.x-o.sx)*t,fy=o.sy+(o.y-o.sy)*t-arc;
     if(!o.launched){o.launched=true;part({kind:'blob',x:o.sx,y:o.sy,vx:0,vy:0,life:.14,color:'#ffb35c',size:7*k,grow:10*k})}
     if(o.t>=1||Math.random()<.5)part({kind:'fire',x:fx+rnd(-2,2),y:fy+rnd(-2,2),vx:rnd(-12,12),vy:rnd(-22,-6),life:rnd(.18,.28),size:3*k,grow:7*k,drag:2});
@@ -199,19 +199,24 @@ R.rift=(c,o,q,age)=>{for(const k of o.cuts){const t=(age-k.dl)/.48;if(t<0||t>1)c
     c.globalCompositeOperation='lighter';lens(Wd+2);c.strokeStyle=rgba(o.color,.28*fade);c.lineWidth=4;c.stroke();lens(Wd);c.strokeStyle=rgba(mix(o.color,'#ffffff',.65),.85*fade);c.lineWidth=1.1;c.stroke();
     if(o.t>=3&&open<.3&&t>.5&&Math.random()<.35){const s=Math.random();part({kind:'mote',x:x1+(x2-x1)*s,y:y1+(y2-y1)*s,vx:rnd(-6,6),vy:rnd(-20,-6),life:.5,color:o.color,size:1.4,drag:1})}}};
 
-// 방패 충격: 0 빛 띠와 옅은 벌집 / 1 선명한 벌집 물결 / 2 튀는 파편 / 진화 두 번째 벌집 물결
-R.guard=(c,o,q)=>{const r=o.r,h=r*.11,hw=h*Math.sqrt(3),cols=Math.ceil(r*1.1/hw)+1,rows=Math.ceil(r*1.1/(h*1.5))+1,A=N(o,[.35,.55,.65,.7]);
-  c.globalCompositeOperation='lighter';c.lineJoin='round';c.globalAlpha=1;
-  for(const dl of o.t>=3?[0,.16]:[0]){const qq=(q-dl)/(1-dl);if(qq<0)continue;const front=r*(.15+.95*ease(qq/.55)),fade=1-easeIn(clamp((qq-.25)/.75,0,1));
-    for(let j=-rows;j<=rows;j++)for(let i=-cols;i<=cols;i++){const cx=o.x+(i+(j&1?.5:0))*hw,cy=o.y+j*h*1.5,d=Math.hypot(cx-o.x,cy-o.y);if(d>front+h||d<front-h*2.6)continue;const k=Math.exp(-Math.pow((d-front)/(h*1.3),2)),al=k*A*fade*(dl?.6:1);if(al<.05)continue;
-      c.beginPath();for(let v=0;v<6;v++){const a=Math.PI/6+v*TAU/6,px=cx+Math.cos(a)*h*.9,py=cy+Math.sin(a)*h*.9;v?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();c.fillStyle=rgba(o.color,al*.4);c.fill();c.strokeStyle=rgba(mix(o.color,'#ffffff',.5),al*.8);c.lineWidth=.9;c.stroke()}
-    band(c,o.x,o.y,front,r*.2,mix(o.color,'#ffffff',.4),.24*fade*(dl?.6:1))}
-  if(q<.14)glow(c,mix(o.color,'#ffffff',.4),o.x,o.y,r*.4,(1-q/.14)*.6)};
+// 방패 충격: 벌집 방호막이 순간 펼쳐지며 밀어냄. 0 방호막과 충격 / 1 밀려나는 먼지, 적 충돌 불꽃 / 2 튀는 파편 / 진화 금빛 테두리와 두 번째 충격
+const sDome=(gold)=>tex('dome'+gold,224,(u,v,o)=>{const x=(u-.5)*2,y=(v-.5)*2,r=Math.hypot(x,y),S=.105,q=(Math.sqrt(3)/3*x-y/3)/S,rr=(2/3*y)/S;let cx=Math.round(q),cz=Math.round(rr),cy=Math.round(-q-rr);const dq=Math.abs(cx-q),dr=Math.abs(cz-rr),ds=Math.abs(cy+q+rr);if(dq>dr&&dq>ds)cx=-cy-cz;else if(dr>ds)cz=-cx-cy;
+  const hx=S*Math.sqrt(3)*(cx+cz/2),hy=S*1.5*cz,ax=Math.abs(x-hx),ay=Math.abs(y-hy),d=Math.max(ax*.866+ay*.5,ay)/(S*.866),edge=sm(d,.8,.98),rim=sm(r,.55,.95),body=1-sm(r,.93,1),cell=.5+.5*fbm(cx*1.7+9,cz*1.7+4,1);
+  const I=(edge*(.35+.65*rim)+(1-edge)*(.05+.3*rim*rim)*cell)*body;if(gold){o[0]=255;o[1]=225+20*edge;o[2]=170+60*edge}else{o[0]=185+70*edge;o[1]=205+50*edge;o[2]=235+20*edge}o[3]=clamp(I,0,1)});
+function spawnGuard(o){add({k:'guard',...o,dur:N(o,[.5,.55,.6,.75]),rot:rnd(0,TAU)});const hit=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-o.x,e.y-o.y)<o.r+e.r).slice(0,10);
+  if(o.t>=1){dust(o.x,o.y,o.r,N(o,[0,8,10,12]),'#565a6a');for(const e of hit){const a=Math.atan2(e.y-o.y,e.x-o.x);sparks(e.x-Math.cos(a)*(e.r||10),e.y-Math.sin(a)*(e.r||10),'#eaf2ff',o.t>=3?5:3,220,{dir:a,spread:1.4,life:.8})}}
+  if(o.t>=2)rocks(o.x,o.y,o.r*.7,'#5d5a66',o.t>=3?9:6,.75);hitStopFx(N(o,[0,14,22,30]))}
+R.guard=(c,o,q)=>{const r=o.r;c.globalCompositeOperation='lighter';
+  const pop=q<.22?.55+.5*ease(q/.22)*1.06:1.03+.12*(q-.22),al=q<.1?q/.1:1-easeIn((q-.1)/.9);
+  img(c,sDome(0),o.x,o.y,r*pop,al*N(o,[.42,.48,.54,.58]),Math.PI/6);
+  if(o.t>=3){img(c,sDome(1),o.x,o.y,r*pop*1.04,al*.28,Math.PI/6);const t2=clamp((q-.25)/.6,0,1);if(q>.25)band(c,o.x,o.y,r*(.3+ease(t2)*.95),r*.28,'#ffe6b0',.3*(1-t2))}
+  const t=clamp(q/.5,0,1);band(c,o.x,o.y,r*(.25+ease(t)*.9),r*.3,mix(o.color,'#ffffff',.4),N(o,[.22,.26,.3,.34])*(1-t));
+  if(q<.12)glow(c,'#ffffff',o.x,o.y,r*.4,(1-q/.12)*.6)};
 
 // 강타(파쇄 강타, 대표 스킬 충격): 0 파편 몇 개와 짧은 충격 / 1 압력 모으기와 흙먼지 / 2 많은 파편, 패인 자국과 열기 / 진화 큰 바위가 한 번 더 솟음
 function spawnSmash(o,power){add({k:'smash',...o,dur:N(o,[.6,.7,.8,.9]),power})}
-R0.smash=(c,o,q,age)=>{const hit=o.t>=1?.1:0;if(age<hit)return;const e=(age-hit)/(o.dur-hit),r=o.r;soft(c,'#050308',o.x,o.y,r*N(o,[.35,.45,.55,.6]),.55*(1-e));if(o.t>=2)band(c,o.x,o.y,r*(.3+ease(e/.8)*1.05),r*.3,'#050308',.28*(1-e))};
-R.smash=(c,o,q,age)=>{const r=o.r,hit=o.t>=1?.1:0,P=o.power*N(o,[.75,.9,1,1.2]);c.globalCompositeOperation='lighter';
+R0.smash=(c,o,q,age)=>{const hit=o.t>=1?.05:0;if(age<hit)return;const e=(age-hit)/(o.dur-hit),r=o.r;soft(c,'#050308',o.x,o.y,r*N(o,[.35,.45,.55,.6]),.55*(1-e));if(o.t>=2)band(c,o.x,o.y,r*(.3+ease(e/.8)*1.05),r*.3,'#050308',.28*(1-e))};
+R.smash=(c,o,q,age)=>{const r=o.r,hit=o.t>=1?.05:0,P=o.power*N(o,[.75,.9,1,1.2]);c.globalCompositeOperation='lighter';
   if(age<hit){const t=age/hit;band(c,o.x,o.y,r*(.95-t*.7),r*.16,mix(o.color,'#ffffff',.4),.2+t*.3);return}
   const e=(age-hit)/(o.dur-hit);
   if(!o.popped){o.popped=true;shake=Math.max(shake,N(o,[6,9,12,14])*o.power);hitStopFx(N(o,[0,25,40,55]));rocks(o.x,o.y,r,'#6e6474',Math.round(N(o,[7,11,16,18])*o.power),P);if(o.t>=2)rocks(o.x,o.y,r*.5,'#857a8a',Math.round(5*o.power),P*1.3);if(o.t>=1)dust(o.x,o.y,r,N(o,[0,8,12,16]));sparks(o.x,o.y,'#fff0e0',N(o,[4,6,9,12]),r*4,{life:.8,size:1.6})}
@@ -263,7 +268,7 @@ const sPillar=()=>tex('pillar',64,(u,v,o)=>{const x=Math.abs(u-.5)*2,I=Math.pow(
 // 부드러운 고리(광자 고리)
 const sRing=()=>tex('ring',128,(u,v,o)=>{const r=Math.hypot(u-.5,v-.5)*2,I=Math.exp(-Math.pow((r-.8)/.07,2));o[0]=255;o[1]=240;o[2]=255;o[3]=I});
 // 한가할 때 차례로 미리 만들기
-(()=>{const jobs=[()=>sCrystal(),()=>sRime(),()=>sCold(),sDisk,sRays,sPillar,sRing,()=>sRipple('#aab4ff'),()=>sRipple('#7bdfd9')];for(let f=0;f<8;f++){jobs.push(()=>sFire(f,0))}for(let f=0;f<8;f+=2)jobs.push(()=>sFire(f,1));let i=0;const run=()=>{if(i>=jobs.length)return;try{jobs[i++]()}catch(_){}setTimeout(run,60)};setTimeout(run,1800)})();
+(()=>{const jobs=[()=>sDome(0),()=>sDome(1),()=>sCrystal(),()=>sRime(),()=>sCold(),sDisk,sRays,sPillar,sRing,()=>sRipple('#aab4ff'),()=>sRipple('#7bdfd9')];for(let f=0;f<8;f++){jobs.push(()=>sFire(f,0))}for(let f=0;f<8;f+=2)jobs.push(()=>sFire(f,1));let i=0;const run=()=>{if(i>=jobs.length)return;try{jobs[i++]()}catch(_){}setTimeout(run,60)};setTimeout(run,1800)})();
 function star(c,x,y,s,col,a){c.globalAlpha=1;c.fillStyle=rgba(col,a);c.beginPath();c.moveTo(x,y-s);c.lineTo(x+s*.18,y-s*.18);c.lineTo(x+s,y);c.lineTo(x+s*.18,y+s*.18);c.lineTo(x,y+s);c.lineTo(x-s*.18,y+s*.18);c.lineTo(x-s,y);c.lineTo(x-s*.18,y-s*.18);c.closePath();c.fill()}
 function img(c,s,x,y,rad,a,rot=0,sy=1){if(a<=.01)return;c.save();c.translate(x,y);if(sy!==1)c.scale(1,sy);if(rot)c.rotate(rot);c.globalAlpha=clamp(a,0,1);c.drawImage(s,-rad,-rad,rad*2,rad*2);c.restore()}
 
@@ -313,18 +318,17 @@ R.frost=(c,o,q,age)=>{const r=o.r;c.globalCompositeOperation='lighter';
 // 중력구체: 블랙홀. 기울어진 강착 원반이 돌고, 검은 구와 빛 고리, 빨려드는 빛. 0 작은 구와 옅은 원반 / 1 밝은 원반 / 2 뒤로 휘어 보이는 빛 고리와 파편 / 진화 위아래 분출과 큰 붕괴
 function spawnGravity(o){add({k:'grav',...o,dur:N(o,[.8,.9,1,1.1])});for(let i=0;i<N(o,[0,0,8,12]);i++){const a=rnd(0,TAU),d=o.r*rnd(.75,1.05);part({kind:'rock',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:(-Math.cos(a)-Math.sin(a)*.6)*d*1.5,vy:(-Math.sin(a)+Math.cos(a)*.6)*d*1.5,life:rnd(.5,.7),size:rnd(1.6,2.8),hmax:rnd(6,14),drag:.3,rot:rnd(0,TAU),vr:rnd(-10,10),shape:rockShape(),color:mix(o.color,'#1a1428',.55),add:false})}}
 R0.grav=(c,o,q)=>{const pre=.8;if(q>=pre)return;soft(c,'#05020c',o.x,o.y,o.r*.9*ease(q/.2),.55)};
-R.grav=(c,o,q,age)=>{const r=o.r,pre=.8,K=N(o,[.7,.82,.95,1.1]),on=ease(q/.2),spin=-age*2.2,D=sDisk();
-  if(q<pre){const sh=1-.12*clamp(q/pre,0,1),rd=r*K*on*sh,hole=rd*.27,al=N(o,[.42,.52,.6,.66]);
-    c.globalCompositeOperation='lighter';glow(c,o.color,o.x,o.y,rd*1.1,.12);
-    if(o.t>=3){const jl=rd*1.5*ease(q/.35);c.save();c.globalAlpha=.3;c.drawImage(sPillar(),o.x-rd*.12,o.y-jl,rd*.24,jl);c.translate(o.x,o.y);c.scale(1,-1);c.drawImage(sPillar(),-rd*.12,-jl,rd*.24,jl);c.restore()}
-    img(c,D,o.x,o.y,rd,al,spin,.42);                                   // 원반(전체)
-    if(o.t>=2)img(c,D,o.x,o.y,hole*2.3,.3,spin*.6);                    // 뒤쪽 빛이 휘어 구를 감싸는 고리
-    c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#020105';c.beginPath();c.arc(o.x,o.y,hole,0,TAU);c.fill();
-    c.globalCompositeOperation='lighter';img(c,sRing(),o.x,o.y,hole*1.32,.5);       // 광자 고리
-    c.save();c.beginPath();c.rect(o.x-rd*1.2,o.y,rd*2.4,rd);c.clip();img(c,D,o.x,o.y,rd,al,spin,.42);c.restore();   // 원반 앞쪽 절반이 구를 가림
-    if(Math.random()<N(o,[.3,.45,.6,.8])){const a=rnd(0,TAU),d=r*rnd(.85,1.1),tg=a+Math.PI/2;part({kind:'spark',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d*.6,vx:(Math.cos(tg)*.9-Math.cos(a))*d*2.6,vy:(Math.sin(tg)*.9-Math.sin(a))*d*1.6,life:.3,color:'#d9ccff',size:1.1,drag:2})}}
+R.grav=(c,o,q,age)=>{const r=o.r,pre=.8,K=N(o,[.72,.84,.95,1.08]),on=ease(q/.2),spin=-age*2.2,D=sDisk();
+  if(q<pre){const sh=1-.12*clamp(q/pre,0,1),rd=r*K*on*sh,hole=rd*.25,al=N(o,[.4,.45,.5,.5]);
+    c.globalCompositeOperation='lighter';glow(c,o.color,o.x,o.y,rd*1.05,.08);
+    img(c,D,o.x,o.y,rd,al,spin);                                         // 위에서 본 소용돌이 원반
+    if(o.t>=2)img(c,D,o.x,o.y,rd*.62,al*.6,-spin*1.6+1);                 // 안쪽에서 반대로 도는 빠른 띠
+    if(o.t>=3)img(c,D,o.x,o.y,rd*1.22,.13,spin*.5+2);                    // 진화: 바깥으로 넓게 퍼진 옅은 팔
+    c.globalCompositeOperation='source-over';soft(c,'#020105',o.x,o.y,hole*1.9,.95);c.globalAlpha=1;c.fillStyle='#020105';c.beginPath();c.arc(o.x,o.y,hole,0,TAU);c.fill();
+    c.globalCompositeOperation='lighter';img(c,sRing(),o.x,o.y,hole*1.3,N(o,[.3,.38,.45,.5]));
+    if(Math.random()<N(o,[.3,.45,.6,.8])){const a=rnd(0,TAU),d=r*rnd(.85,1.1),tg=a+Math.PI/2;part({kind:'spark',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:(Math.cos(tg)*.9-Math.cos(a))*d*2.4,vy:(Math.sin(tg)*.9-Math.sin(a))*d*2.4,life:.3,color:'#d9ccff',size:1.1,drag:2})}}
   else{const e=(q-pre)/(1-pre);c.globalCompositeOperation='lighter';if(!o.popped){o.popped=true;if(o.t>=1)sparks(o.x,o.y,'#e6dcff',N(o,[0,6,10,16]),r*3.2);hitStopFx(N(o,[0,0,20,28]));shake=Math.max(shake,N(o,[1,2,4,6]))}
-    img(c,D,o.x,o.y,r*K*(1-ease(e))*.9,(1-e)*.6,spin*1.5,.42);glow(c,'#e6dcff',o.x,o.y,(r*.22*(1-e)+3)*K,(1-e)*.7);glow(c,o.color,o.x,o.y,r*.8*K*ease(e),.28*(1-e))}};
+    img(c,D,o.x,o.y,r*K*(1-ease(e))*.9,(1-e)*.6,spin*1.5);glow(c,'#e6dcff',o.x,o.y,(r*.22*(1-e)+3)*K,(1-e)*.7);glow(c,o.color,o.x,o.y,r*.8*K*ease(e),.28*(1-e))}};
 
 // 광휘 파동: 금빛 빛살이 퍼지며 돌고, 맞은 적 위로 빛기둥이 내리꽂힘. 0 빛살과 물결 / 1 빛기둥 몇 개 / 2 모든 적에 빛기둥, 회복 빛 / 진화 겹빛살, 큰 빛기둥, 두 번째 물결
 function spawnDawn(o){const hit=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-o.x,e.y-o.y)<o.r+e.r).slice(0,N(o,[0,4,10,12]));

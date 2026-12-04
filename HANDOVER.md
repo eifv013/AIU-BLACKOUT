@@ -1545,3 +1545,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R63
 - c1ecf3e2: TEST migration combat_resume_checked_r63 creates authenticated checked resume RPC, acquiring existing user advisory lock and comparing expected epoch and checkpoint seq before increment. Client uses checked RPC. Five scripts parsed, six SQL structural/privilege checks true. Legacy one-argument RPC retained for compatibility; actual concurrent RPC execution and legacy bypass policy remain pending. No LIVE changes, explicit deployment or APK build. Next R64 rollback transaction tests and legacy RPC access review.
+## 2026-12-04 TEST: 스킬 연출 모듈 적용 + 정밀 사격 특성별 발사 방식 (Claude)
+- docs/test/index.html에 `<script id="skillFxModule">`(tools/skillfx/skillfx.js)를 combatFxModule 앞에 삽입. effect/draw/update를 감싸 무기 13종, 대표 스킬, 퓨전의 화면 연출만 교체(판정과 피해는 본체 그대로). 레벨 단계(Lv1~3, 4~6, 7~8, 진화)마다 연출이 달라짐. 다시 넣을 때: `python3 /home/claude/cand_sk/build.py apply`(tools/skillfx에 사본).
+- 정밀 사격 규칙 변경(TEST만): Lv5 전술 특성에 따라 발사 방식이 갈림. 특성 0 도탄 사격(튕김 3/5/8회 + 관통 강화 수, 회당 10% 감쇠, 기본 피해 80%), 특성 1 조준 저격(보스 > 정예 > 체력 순으로 0.35초 조준 뒤 2.6배/3배, Lv7부터 주변 50% 폭발), 특성 2 연발 저격(3/4/6발 + 관통 강화 수, 발당 70%). 특성 이름과 설명, 진화 이름(페네트라 → 리코셰) 변경. Lv1~4는 기존 직선 관통. tickWeapons에 rifleQueue(게임 시간 기준 지연 발사) 추가. 발사마다 skillSound 호출로 소리와 화면을 맞춤. 피해 수치는 1차 값이라 균형 검증 필요.
+- 연출 손질: 중력구체를 위에서 본 평면 소용돌이로(눕힌 원반 제거), 방패 충격을 벌집 방호막이 펼쳐지는 방식으로. 화염탄 비행 0.17 → 0.1초, 강타 뜸 0.1 → 0.05초로 줄여 소리와 시점을 맞춤.
+- LIVE 미적용.
