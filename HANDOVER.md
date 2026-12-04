@@ -1591,3 +1591,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R69
 - 37fb150533838bc61058ad62886b0915d18968a9: distinguish server checkpoint from locally matching record; check local account/run/epoch/revision/fence/time before showing saved status, and warn if current combat time differs from server checkpoint. Recovery metrics in responsive three-column grid with inline styles and wrapping. Eight isolated display cases and 6 script parses passed. Local check is identity/time only, not full snapshot validation; device layout not exercised. No DB/LIVE change, explicit deployment or APK build. Next R70 full snapshot validation for pause save indicator and release checklist.
+## 2026-12-04 TEST: 진화 갈래 2차 수정 (Claude)
+- 낙뢰 폭풍: 벼락 4/6/9회 → 2/3/4회, 한 발을 크게(170~210% + 주변 50%, 반경 70/82/98), 적이 몰린 곳 우선. 연출 thunder(굵은 줄기, 바닥으로 번지는 전기, 그을림).
+- 지면 균열: 길이 축소(반경의 1.0/1.1/1.25배), 피해 115%. 연출 재작성(벌어진 틈, 곁가지, 들뜬 돌판, 달아오른 속).
+- 낙석 폐기 → 파편 사출(발밑 강타 70% + 돌 파편 8/12/16개가 사방으로, 처음 맞은 적에게 50%). 진화 이름 슈래프널. 연출 shrap.
