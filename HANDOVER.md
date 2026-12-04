@@ -1779,3 +1779,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R88
 - 45dbab135f1b82955577c63ea948efc25f4a9545: smooth existing abrupt enemy spawn interval change at 35s over 35–60s, preserving previous cadence from 60s onward, difficulty multipliers and minimum interval. Reviewed enemy and boss growth curves; no HP coefficient changes without playtest. Eight isolated checks and 6 script parses passed. No VFX, DB/LIVE changes, explicit deployment or APK build. Actual combat test pending. Next R89 XP growth audit.
+
+
+## 2026-12-05 TEST ART-02 R89
+- e3dac6b6e743db236e2eb449d4281458815482f3: guard combat XP grants against invalid multiplier/current XP and overflow; preserve ordinary XP, beacon and fixed reward rates. Verified strictly increasing existing XP thresholds through Lv.201. Eleven isolated checks and 6 script parses passed. Existing XP curve unchanged to preserve recovery snapshot compatibility; actual pace tuning requires playtest. No VFX, DB/LIVE changes, explicit deployment or APK build. Next R90 difficulty integration audit.
