@@ -1571,3 +1571,12 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R68
 - 836d158a456e010dd40f26592727aa416c7d6654: pause screen shows checkpoint status, local persistence retry, pending server confirmation, blocked session and last acknowledged combat time; recovery screen shows server checkpoint time/kills/level and action-specific busy status with existing button locks. Six inline scripts parsed, eight isolated status-display checks passed. No gameplay, DB/LIVE changes, explicit deployment or APK build. Actual device layout and accessibility behavior not tested. Next R69 review recovery UI layout and save status correctness.
+
+## 2026-12-04 TEST: 방패 충격 확정본 + 진화 갈래 1차(화염탄, 연쇄 번개, 파쇄 강타) (Claude)
+- 방패 충격 연출 확정: 방패 문장 낙하 → 불규칙하게 번지는 벌집 물결 → 물결 뒤쪽부터 파편이 흘러나오며 깨짐. Lv1은 화면 움직임이 거의 없고 진화에서 강해짐(멀미 지적 반영: 화면 당김 제거, 멈춤은 Lv7부터). skillfx 기본값.
+- 진화 갈래(Lv5 전술 특성 = 진화 방식). tickWeapons에 갈래 분기 추가, rifleQueue를 무기 공용 지연 대기열로 일반화(j.c = 무기 id), skillZones(지속 피해 구역) 추가.
+  - 화염탄: 0 고폭 탄두(반경 1.35배, 1.5배 피해, 불바다 2/2.6/3.2초) / 1 확산 폭발(3/4/6곳 동시, 곳당 62%) / 2 분열 폭탄(본 폭발 뒤 소형 3/4/6발, 발당 38%)
+  - 연쇄 번개: 0 고전압(한 줄기 2.4/2.8/3.2배, 주변 60%) / 1 전도 확장(맞은 적마다 주변 35% 번짐) / 2 연쇄 과부하(튕김 +3/+5/+9, 90%)
+  - 파쇄 강타: 0 집중 파쇄(가까운 적 지점, 반경 62%, 1.9/2.1/2.3배) / 1 진동 확산(반경 1.35~1.6배, 85%, 감속) / 2 연속 강타(3/3/4연타, 타당 45%)
+  - 특성 설명 문구에 동작을 덧붙임. 피해 수치는 1차 값, 균형 검증 필요. Lv1~4와 특성 미선택 시 기존 동작.
+- 남은 갈래: 방패, 광휘, 탐지, 반향, 화염방사, 닻, 빙결, 검격, 중력(9종). LIVE 미적용.

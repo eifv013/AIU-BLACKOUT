@@ -2,8 +2,8 @@
 (()=>{
 const SK=window.AIU_SKILL_FX;if(!SK)return;
 const ORDER=['rifle','bolt','fire','flame','ice','blade','gravity','shield','halo','scan','break','echo','anchor'];
-let cur='shield',evo=false,lvl=1;
-const ALTW={},PICK={};SK.v.shield='S5';
+let cur='fire',evo=false,lvl=1;
+const ALTW={},PICK={};
 const vname=id=>SK.v[id]==='off'?'기존 연출':PICK[id]&&SK.v[id]===PICK[id][0]?PICK[id][1]:SK.v[id]==='B'?'1차 시안':ALTW[id]?.[SK.v[id]]||'신규 연출';
 const el=document.createElement('div');el.id='skLab';
 el.innerHTML=`<style>
@@ -19,9 +19,9 @@ el.innerHTML=`<style>
 #skLab .cap{color:#b9a6d6;font-size:11px;margin:0 2px 5px}
 </style><button class="hide">접기</button><div class="body"></div>`;
 document.body.append(el);const body=el.querySelector('.body');
-function equip(id){cur=id;if(typeof p==='undefined'||!p)return;p.weapons={[id]:lvl};p.cooldowns={[id]:0};p.evolved=evo?{[id]:true}:{};p.flameStream=null;p.traitsChosen=p.traitsChosen||{};if(rifleTrait>=0)p.traitsChosen.rifle=rifleTrait;else delete p.traitsChosen.rifle;render()}
+function equip(id){cur=id;if(typeof p==='undefined'||!p)return;p.weapons={[id]:lvl};p.cooldowns={[id]:0};p.evolved=evo?{[id]:true}:{};p.flameStream=null;p.traitsChosen={};if(trait>=0&&HAS.includes(id))p.traitsChosen[id]=trait;render()}
 function render(){body.innerHTML='';
-  const cap=document.createElement('div');cap.className='cap';cap.textContent=`${WEAPONS[cur].name}${cur==='rifle'&&rifleTrait>=0?'  /  '+RT[rifleTrait]:''}  /  ${vname(cur)}  /  ${evo?'진화':'Lv'+lvl}`;body.append(cap);
+  const cap=document.createElement('div');cap.className='cap';cap.textContent=`${WEAPONS[cur].name}${HAS.includes(cur)&&trait>=0?'  /  '+SKILL_TRAITS[cur][trait][0]:''}  /  ${vname(cur)}  /  ${evo?'진화':'Lv'+lvl}`;body.append(cap);
   const g=document.createElement('div');g.className='grid';
   for(const id of ORDER){const b=document.createElement('button');b.textContent=WEAPONS[id].name;if(id===cur)b.className='on';b.onclick=ev=>{ev.stopPropagation();equip(id)};g.append(b)}
   body.append(g);
@@ -31,12 +31,11 @@ function render(){body.innerHTML='';
   else if(PICK[cur]){mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('손질본',()=>{SK.v[cur]=PICK[cur][0]},SK.v[cur]===PICK[cur][0])}
   else{mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('손질본',()=>{SK.v[cur]='B'},SK.v[cur]!=='off')}
   mk('적 몰려오기',()=>{if(mode!=='play')return;for(let i=0;i<26;i++){try{addEnemy()}catch(_){}}for(const e of enemies.slice(-26)){const a=Math.random()*6.28,d=110+Math.random()*130;e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d}});
-  if(cur==='shield'){body.append(r);r=document.createElement('div');r.className='row';for(const[t,v]of[['낙하 + 벌집 + 파쇄','S5'],['벌집 방호막','B']])mk(t,()=>{SK.v.shield=v},SK.v.shield===v)}
-  if(cur==='rifle'){body.append(r);r=document.createElement('div');r.className='row';mk('특성 없음',()=>SK.rifleTrait(-1),rifleTrait<0);RT.forEach((t,i)=>mk(t,()=>SK.rifleTrait(i),rifleTrait===i))}
+  if(HAS.includes(cur)){body.append(r);r=document.createElement('div');r.className='row';mk('갈래 없음',()=>SK.trait(-1),trait<0);SKILL_TRAITS[cur].forEach((t,i)=>mk(t[0],()=>SK.trait(i),trait===i))}
   body.append(r);r=document.createElement('div');r.className='row';for(const[t,l,e]of[['Lv1',1,false],['Lv5',5,false],['Lv8',8,false],['진화',8,true]])mk(t,()=>{lvl=l;evo=e;equip(cur)},lvl===l&&evo===e);body.append(r)}
-/* 정밀 사격: 전술 특성(도탄, 조준, 연발) 고르기. Lv5부터 적용되는 실제 게임 규칙 */
-let rifleTrait=-1;const RT=['도탄 사격','조준 저격','연발 저격'];
-SK.rifleTrait=i=>{rifleTrait=i;if(p){p.traitsChosen=p.traitsChosen||{};if(i<0)delete p.traitsChosen.rifle;else{p.traitsChosen.rifle=i;if(lvl<5){lvl=5}}}equip(cur)};
+/* 진화 갈래(전술 특성) 고르기: Lv5부터 적용되는 실제 게임 규칙 */
+let trait=-1;const HAS=['rifle','fire','bolt','break'];
+SK.trait=i=>{trait=i;if(i>=0&&lvl<5)lvl=5;equip(cur)};SK.rifleTrait=SK.trait;
 el.querySelector('.hide').onclick=ev=>{ev.stopPropagation();el.classList.toggle('min');ev.target.textContent=el.classList.contains('min')?'펼치기':'접기'};
 render();
 async function boot(){try{
