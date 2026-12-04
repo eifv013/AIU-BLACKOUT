@@ -1886,6 +1886,22 @@ const FIELD_OFFERS=[
 {id:'intel',name:'전술 분석 자료',desc:'다음 레벨 경험치 35% 획득',price:25,apply:()=>{awardCombatXp(p.next*.35,false)}},
 {id:'plating',durable:true,name:'현장 장갑판',desc:'받는 피해 3% 감소',price:30,apply:()=>{p.itemArmor+=.03}},
 {id:'fire',durable:true,name:'화력 지원',desc:'기본 스킬 피해 +6%p',price:35,apply:()=>{p.damage+=CONFIG.damage*.06}}];
+// FIELD SUPPLY 2.0 candidate catalog. Server activation requires a versioned catalog RPC.
+const FIELD_ARTIFACT_WEIGHTS=Object.freeze([40,30,20,10]);
+const FIELD_ARTIFACT_PRICES=Object.freeze([15,25,40,60]);
+function fieldArtifactOffers(catalog,owned=[],random=Math.random){
+ const excluded=new Set(owned.map(a=>a.key)),out=[];
+ for(let slot=0;slot<4;slot++){
+  const pool=catalog.filter(a=>!excluded.has(a.key)&&Number.isInteger(a.t)&&a.t>=1&&a.t<=4);
+  if(!pool.length)break;
+  const grades=FIELD_ARTIFACT_WEIGHTS.map((weight,i)=>({t:i+1,weight,pool:pool.filter(a=>a.t===i+1)})).filter(g=>g.pool.length);
+  let roll=random()*grades.reduce((n,g)=>n+g.weight,0);
+  const grade=grades.find(g=>(roll-=g.weight)<0)||grades[grades.length-1];
+  const a=grade.pool[Math.min(grade.pool.length-1,Math.floor(random()*grade.pool.length))];
+  excluded.add(a.key);out.push({id:a.id,key:a.key,t:a.t,name:a.name,desc:a.desc,price:FIELD_ARTIFACT_PRICES[a.t-1]});
+ }
+ return out;
+}
 function fieldKey(){if(fieldServerMode())return '';return runAudit?.id?'aiu-field-'+runAudit.id:''}
 function fieldValidState(f){if(!f||typeof f!=='object'||!Number.isSafeInteger(f.earned)||!Number.isSafeInteger(f.spent)||f.earned<0||f.spent<0||f.spent>f.earned||!Array.isArray(f.ledger))return false;const ids=new Set();let sum=0;for(const x of f.ledger){const o=FIELD_OFFERS.find(q=>q.id===x?.id);if(!o||ids.has(o.id)||x.price!==o.price)return false;ids.add(o.id);sum+=o.price}return sum===f.spent}
 function fieldInitRun(){p.field={points:0,earned:0,spent:0,bought:{},ledger:[],visits:[],officer:null,delta:0,deltaUntil:0};p.wave={done:[],active:null,cleared:0};fieldRestore();if(fieldServerMode())void fieldServerSync()}
