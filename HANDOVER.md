@@ -1275,3 +1275,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 R20 FIELD SUPPLY purchase intent recovery
 - 92934ed: persist account/run-bound pre-purchase snapshot and immutable payload before RPC; reject purchase if local write fails; recover journal only when existing server checkpoint counters match, replay same request and validate exact receipt delta before/after resume, apply item on restored pre-purchase state. Journal cleared on confirmed settled save or run cleanup. Four inline scripts parse; isolated receipt validation cases [true,true,true,true,true]. Limitations: actual device/authenticated recovery untested; if checkpoint has not reached purchase time, storage is unavailable, server rejects replay, or termination occurs during resume/epoch transition, existing settlement fallback may still be needed. No DB/LIVE writes. R20 source committed.
+
+
+## 2026-12-04 R21 FIELD SUPPLY receipt integration checks
+- db61548: apply full receipt delta and purchased-ID set validation to normal purchase and already-purchased status path, not just recovery. Four inline scripts parsed; isolated purchase-flow tests 5/5 (normal, timeout retry, wrong total retry, explicit rejection, storage failure without RPC). No DB/LIVE writes. Actual authenticated RPC, force-close recovery, OTA and gameplay balance verification remain pending; no claim of end-to-end device test.
