@@ -1792,3 +1792,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R90
 - 91df7a11e1dc40302a813f86bb5022bdcd2da737: validated difficulty ordering for spawn cadence, reward and boss HP growth, spawn-weight normalization across 20 sectors, three difficulties and four durations, and boss base HP phase ordering. Boss time growth now falls back to normal coefficient for invalid difficulty index (not a global invalid-difficulty recovery). 2488 isolated assertions and 6 script parses passed. Existing valid coefficients unchanged. Actual integrated combat/device validation pending; no VFX, DB/LIVE changes, explicit deployment or APK build. Next: auto-growth regression audit.
+## 2026-12-05 TEST: 극저온 제어 바닥 교체, 빙창 낙하를 사용자 참고 그림 기준으로 (Claude)
+- 극저온 제어 바닥: 나뭇가지처럼 뻗던 금을 버리고 갈라진 얼음판으로(icePlates = 지면 균열의 판 계산 platesGeo를 얼음 빛깔로, iceSlabs, 가장자리 서리 rimeEdge). 바깥 판은 흐려져 테두리가 생기지 않게 함.
+- 빙창 낙하: 참고 그림 요소를 직접 그림. 창은 면이 나뉜 결정(spear)과 빛 꼬리, 꽂힌 자리는 꽃처럼 벌어진 큰 무더기와 양옆 작은 무더기, 시전 범위에 lancefield(세 겹 고리와 네 방향 마름모는 바닥 층, 위로 찬바람 고리와 떠다니는 조각). 창이 꽂힌 둘레부터 얼음판이 드러남(cell.rev). 게임 쪽은 시전 때 lancefield를 추가하고 lance에 cx(시전 중심)를 넘김.
