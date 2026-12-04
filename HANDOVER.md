@@ -1626,3 +1626,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R72
 - d51a481289c2470662f5159f8131e3141f8c9309: shared resource metrics place prisms in the rightmost column even on incomplete final rows, deduplicate resource keys, filter unknown keys, and permit wrapping when numeric text cannot fit at minimum font size. Eight isolated ordering/placement checks and 6 script parses passed. Actual device layout not tested; no DB/LIVE changes, explicit deployment or APK build. Next R73 audit remaining bespoke currency displays and menu spacing.
+
+
+## 2026-12-04 TEST ART-02 R73
+- a45f7240edc7444b8594c22029081bf10293a764: common inline currency rows move prism entries last and align them right, preserve all signed amounts and repeated entries, allow numeric wrapping, and right-align inventory counts. Six isolated ordering tests and 6 script parses passed. Scope is shared resourceLine/resourceCard helpers; bespoke screens and actual device layout not verified. No DB/LIVE changes, explicit deployment or APK build.
