@@ -1604,3 +1604,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-04 TEST: 낙뢰 폭풍, 지면 균열 연출 재작성 (Claude)
 - 낙뢰 폭풍: 벼락 → 착지점에서 파동(부드러운 띠) → 파동 범위 안에 전류가 0.6/0.75/0.9초 흐름. 전류 지대는 skillZones로 0.2초마다 약한 피해(본 피해의 10%), 주변 즉시 피해는 50% → 35%.
 - 지면 균열: 게임 균열 연출의 공통 구성을 참고해 재작성. 나뭇가지처럼 꺾이며 갈라지는 줄기(본줄기, 곁가지, 실금), 틈 안의 달아오른 빛(중심일수록 뜨겁고 식어 감), 틈을 따라 솟았다 가라앉는 돌 송곳, 흙먼지.
+
+
+## 2026-12-04 TEST ART-02 R70
+- 125fd7116b83924b863abbdb28fbc2442ee3288a: retain acknowledged kills and extra cores on save/resume; pause indicator now invokes existing full snapshot validator against acknowledged counters, account and revision fence, with size/parse guards. Ten isolated wrapper cases with stubbed validator passed; 6 inline scripts parsed. Release checklist: source syntax and prior SQL/mock regressions recorded; real device layout, reconnect, process kill, concurrent HTTP and APK release QA remain unverified. No DB/LIVE changes, explicit deployment or APK build.
