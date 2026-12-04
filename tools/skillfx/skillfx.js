@@ -89,7 +89,7 @@ function spawn(kind,w,o){
   if(kind==='impact'){if(w==='anchor')spawnWater(o);else spawnSmash(o,.8);return}
   if(kind==='pulse'){add({k:'wave',...o,dur:.7,tone:mix(c,'#ffffff',.3),rip:2});return}
   // ring: 무기별 성격
-  if(w==='shield'){const v=WEAPONS[o.id]?SK.v.shield:'B';if(v==='S1')spawnPlates(o);else if(v==='S2')spawnEmblem(o);else if(v==='S3')spawnShatter(o);else spawnGuard(o);return}
+  if(w==='shield'){const v=WEAPONS[o.id]?SK.v.shield:'B';if(v==='S1')spawnPlates(o);else if(v==='S2')spawnEmblem(o);else if(v==='S3')spawnShatter(o);else if(v==='S4')spawnBash(o);else spawnGuard(o);return}
   if(w==='halo'){spawnDawn(o);return}
   if(w==='scan'){add({k:'scan',...o,dur:.85,marks:enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<r+e.r).slice(0,14)});return}
   if(w==='break'){spawnSmash(o,1.15);return}
@@ -241,6 +241,21 @@ R.shatter=(c,o,q)=>{const r=o.r;c.globalCompositeOperation='lighter';
   if(q<.3){const t=q/.3;img(c,sDome(0),o.x,o.y,r*(.5+.5*ease(t)),(.5+.4*t)*N(o,[.6,.7,.8,.9]),Math.PI/6);if(o.t>=3)img(c,sDome(1),o.x,o.y,r*(.5+.5*ease(t))*1.03,.35,Math.PI/6)}
   else{if(!o.popped){o.popped=true;shake=Math.max(shake,N(o,[4,6,8,10]));const n=N(o,[10,14,20,28]);for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-.15,.15),d=r*rnd(.45,.95),v=r*rnd(1.2,2.6);part({kind:'hexshard',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.35,.6),size:r*rnd(.06,.11),drag:2.6,rot:rnd(0,TAU),vr:rnd(-9,9),color:o.t>=3&&i%3===0?'#ffe6b0':'#dcebff',add:true})}}
     const t=(q-.3)/.7;if(t<.25)glow(c,'#ffffff',o.x,o.y,r*.9,(1-t/.25)*.35);band(c,o.x,o.y,r*(.6+ease(t)*.6),r*.3,mix(o.color,'#ffffff',.4),.3*(1-t))}};
+
+// S4 합본: 발밑에 방패 문장이 찍히고 → 방패들이 사방으로 튀어나가 밀어낸 뒤 → 끝에서 조각나 흩어짐
+function spawnBash(o){add({k:'bash',...o,dur:N(o,[.6,.65,.7,.8]),rot:rnd(0,TAU),n:N(o,[4,5,6,8])});guardHits(o);shake=Math.max(shake,N(o,[3,5,7,9]));if(o.t>=1)dust(o.x,o.y,o.r,N(o,[0,6,8,10]),'#565a6a');if(o.t>=2)rocks(o.x,o.y,o.r*.7,'#5d5a66',o.t>=3?8:5,.7)}
+R0.bash=(c,o,q)=>{soft(c,'#05060c',o.x,o.y,o.r*.6,.4*(1-q))};
+R.bash=(c,o,q)=>{const r=o.r,gold=o.t>=3?1:0,S=sShield(gold),sz=Math.min(42,r*N(o,[.26,.28,.3,.32]));c.globalCompositeOperation='lighter';
+  // 1) 문장: 짧게 찍히고 사라짐
+  if(q<.32){const t=q/.32,pop=t<.4?1.45-.45*ease(t/.4):1,al=t<.2?t/.2:1-easeIn((t-.3)/.7);img(c,S,o.x,o.y,Math.min(64,r*N(o,[.36,.4,.44,.48]))*pop,al*.85);if(t>.25&&t<.6)glow(c,'#ffffff',o.x,o.y,Math.min(56,r*.36),(1-Math.abs(t-.42)/.18)*.5)}
+  // 2) 방패 돌출
+  const a0=.14,a1=.62;if(q>a0&&q<a1){const t=(q-a0)/(a1-a0),mv=ease(t/.8),al=t<.12?t/.12:1;
+    for(let i=0;i<o.n;i++){const a=o.rot+i/o.n*TAU,d=r*(.2+.72*mv);for(let k=2;k>=0;k--){const dd=d-k*r*.09*(1-mv*.6);if(dd<0)continue;img(c,S,o.x+Math.cos(a)*dd,o.y+Math.sin(a)*dd,sz*(1-k*.06),al*(k?.2:.92),a+Math.PI/2)}}
+    const bt=clamp(t/.8,0,1);band(c,o.x,o.y,r*(.2+ease(bt)*.8),r*.3,mix(o.color,'#ffffff',.4),.18*(1-bt))}
+  // 3) 파쇄: 방패가 닿은 자리에서 조각으로 흩어짐
+  if(q>=a1){if(!o.popped){o.popped=true;const per=N(o,[2,3,3,4]);for(let i=0;i<o.n;i++){const a=o.rot+i/o.n*TAU,x=o.x+Math.cos(a)*r*.92,y=o.y+Math.sin(a)*r*.92;part({kind:'blob',x,y,vx:0,vy:0,life:.16,color:'#ffffff',size:sz*.5,grow:sz*.5});
+      for(let k=0;k<per;k++){const b=a+rnd(-.9,.9),v=r*rnd(.7,1.6);part({kind:'hexshard',x:x+rnd(-6,6),y:y+rnd(-6,6),vx:Math.cos(b)*v,vy:Math.sin(b)*v,life:rnd(.3,.5),size:sz*rnd(.18,.3),drag:2.8,rot:rnd(0,TAU),vr:rnd(-9,9),color:gold?'#ffe6b0':'#dcebff',add:true})}}}
+    const t=(q-a1)/(1-a1);band(c,o.x,o.y,r*(.85+ease(t)*.4),r*.5,gold?'#ffe6b0':mix(o.color,'#ffffff',.4),N(o,[.1,.12,.14,.17])*(1-t))}};
 
 // 강타(파쇄 강타, 대표 스킬 충격): 0 파편 몇 개와 짧은 충격 / 1 압력 모으기와 흙먼지 / 2 많은 파편, 패인 자국과 열기 / 진화 큰 바위가 한 번 더 솟음
 function spawnSmash(o,power){add({k:'smash',...o,dur:N(o,[.6,.7,.8,.9]),power})}
