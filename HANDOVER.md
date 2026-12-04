@@ -1408,3 +1408,12 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 MODULE-04A / TEST ART-02 R42
 - 37a8738: TEST migration tactical_module_development_r42 adds dedicated single-slot server-timed development with start/claim, levels 1–10, existing costs 500*lv^2 credits + 2*lv tacticalData, lv*2 hours. Authenticated RPC, locked account/save, version and wallet delta checks, duplicate start/claim idempotence, no level change before server completion. Menu wired with costs and completion status. Four inline scripts parsed; RLS/privilege checks 5/5. Actual authenticated transactions and concurrent requests untested. Free/prism acceleration and shared slot integration remain pending; no LIVE changes, explicit deployment or APK build. Next MODULE-04B acceleration and regression validation before combat snapshot integration.
+
+## 2026-12-04 전투 연출 1단계 (TEST): 처치 / 보스 등장 / 종료
+- 사용자 선택: 처치 B 글리치 소멸, 보스 등장 B 착지 예고, 종료 C 신호 연출. 피드백 반영해 셋 다 다듬음(글리치 품질, 착지 충격파와 이름표 재작업, 승리 연출 재작업)
+- 위치: docs/test/index.html 맨 뒤 `<script id="combatFxModule">`. 본체 함수 update/draw/end/fieldKillPoints를 감싸는 방식이라 GPT 작업 영역과 겹치지 않음. 보상, 데미지, 판정은 그대로이고 화면 연출과 시간 흐름(히트스톱, 종료 시 정지)만 바꿈
+- 처치(글리치 소멸): 흰 실루엣 → 빨강/청록 색 분리 + 가로 7조각 어긋남 → 픽셀 조각 흩어짐(깜빡임) → 가로선으로 꺼짐. 엘리트는 색 분리 고리 + 흔들림. 보스 처치는 히트스톱 0.16초, 고리 3겹, 파편 22개. 저사양(visual.quality low)이면 조각 수 줄임
+- 보스 등장(착지 예고): 보스를 플레이어에서 210px 화면 안쪽으로 옮겨 1.2초 조준 원(회전 눈금, 시계 방향 진행 호, 줄어드는 안쪽 원, 커지는 낙하 그림자) → 착지: 섬광, 충격파 2겹, 균열 8갈래(2.6초), 파편 18개, 먼지, 주황 화면 번쩍임, 카메라 살짝 당김, 히트스톱 → 화면 아래쪽 이름표(띠 배경, "근원체 01 출현", 이름이 왼쪽부터 드러남, 밑줄, 설명)
+- 종료(신호 연출): 승리 2.3초 = 화면 정지, 격리 고리가 퍼지며 육각 격자가 드러나고 지나가는 적을 글리치로 지움(화면 정리용, 처치 수와 보상에 영향 없음), 가는 선 사이로 "격리 성공" 정돈, 작전 시간/처치 알약 칸. 패배 1.7초 = 글리치 줄무늬 → 가로선으로 꺼짐 "SIGNAL LOST". 그 뒤 기존 결과 화면
+- 시안 실험실: tools/fxlab/fxlab.js(후보 전환 패널). 확인: 390px에서 처치/보스/승리/패배 흐름 오류 0, 결과 화면 정상, 화면 점검 25개 기존과 동일
+- LIVE 미반영(사용자 확인 후 올림)
