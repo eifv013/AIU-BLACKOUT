@@ -1748,3 +1748,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 닻 강타: 닻과 사슬을 가는 빛줄로 그리는 공용 함수 anchorGlyph, chainLine 추가(덩어리 도형 없음). 0 중량 충격 = 사슬에 매달린 닻이 떨어져 박힘(그림자와 잔물결은 바닥 층) / 2 회전 사슬 = 소용돌이가 아니라 요원이 사슬에 매단 닻을 휘돌림(초승달 물보라 꼬리, 마지막에 풀어 던지듯 터짐).
 - 빙결 파동: 바닥의 방사형 원판(sRime, sCold) 제거. 0 빙점 파쇄 = 적 하나하나가 중심(얼음이 자람 → 발밑으로 각진 금이 번짐(바닥 층, GROUND_SPLIT에 fracture 추가) → 깨짐) / 2 극저온 제어 = 발밑에 여섯 갈래 눈 결정이 마디마다 가지를 치며 자라고(바닥 층), 두 번째 물결은 결정을 타고 흐르는 빛.
 - 특성 설명 문구를 새 동작에 맞춤. "감속 요청"으로 잘못 적힌 문구 3곳을 "감속 지속"으로 고침. 피해 수치는 그대로(실전 균형 미검증).
+
+
+## 2026-12-04 TEST ART-02 R86
+- 38c485d0c1647cfc65b9e048c0a7f2e1f7f52874: resumed combat DPS uses the restored time as the recording start, shifts five-second chart buckets and labels incomplete records explicitly. Previous damage is not reconstructed. Eight isolated window checks and 6 script parses passed. Actual resume playtest pending; no VFX, damage coefficient, DB/LIVE changes, explicit deployment or APK build.
