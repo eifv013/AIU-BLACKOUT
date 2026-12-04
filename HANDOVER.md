@@ -1316,3 +1316,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-04 빌드 도구 갱신 + 사이트 아이콘
 - .github/workflows 3개: actions/checkout, setup-node, setup-java, upload-artifact v4 → v5 (Node 20 지원 종료 대비, Node 24 실행). 사용 옵션 변화 없음
 - docs/favicon.png, docs/test/favicon.png (앱 아이콘 vesper-icon 192px) + 두 html <title> 뒤에 icon/apple-touch-icon 링크. 로드 시 404 콘솔 오류 0
+
+## 2026-12-04 DB 외래 키 색인 추가 (LIVE + TEST)
+- Supabase 성능 점검 "unindexed_foreign_keys": LIVE 19개, TEST 20개(field_supply_v2_visits 포함) → create index if not exists ..._fk_idx 로 추가. 마이그레이션 이름 fk_covering_indexes_20261204 (두 프로젝트). SQL: supabase/LIVE_FK_INDEXES_20261204.sql
+- 점검 후 LIVE에서 unindexed_foreign_keys 0개. 새 색인은 아직 사용 전이라 unused_index로 표시되는 건 정상
+- 보안 점검: 유출 비밀번호 차단은 Supabase Pro 이상 기능, 현재 조직(AIU STUDIO) 플랜 free라 켤 수 없음
