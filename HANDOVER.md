@@ -1612,3 +1612,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R71
 - e1f19a6df158e52cfdbf2e0417a4caba009d9e1f: common menu navigation blocks transitions during eleven active transaction states, avoids duplicated navigation bars, ignores detached/disabled button callbacks, and skips detached metric layout callbacks. Thirteen isolated navigation predicate cases and 6 script parses passed. Existing menu visual style retained; device interaction not tested. No DB/LIVE changes, explicit deployment or APK build. Next R72 common menu layout and resource alignment review.
+## 2026-12-04 TEST: 낙뢰 폭풍 방전, 지면 균열 폐기 (Claude)
+- 낙뢰 폭풍: 벼락 착지 후 전기가 사방으로 방전(11~23갈래 번개 줄기가 0.16초에 범위 끝까지 뻗고 떨다 꺼짐). 전류 지대(skillZones)와 둥근 띠는 제거, 주변 즉시 피해 50%로 복귀.
+- 파쇄 강타 갈래 2: 지면 균열 폐기 → 연쇄 파열(가까운 적 방향 2/3/4줄로 땅이 4/4/5번 줄지어 터짐, 회당 50%, 마지막 75%, 감속). 기존 파쇄(smash) 연출을 quiet 옵션(흔들림 30%, 멈춤 없음)으로 재사용. crack 연출 코드 삭제.

@@ -258,7 +258,7 @@ R0.smash=(c,o,q,age)=>{const hit=o.t>=1?.05:0;if(age<hit)return;const e=(age-hit
 R.smash=(c,o,q,age)=>{const r=o.r,hit=o.t>=1?.05:0,P=o.power*N(o,[.75,.9,1,1.2]);c.globalCompositeOperation='lighter';
   if(age<hit){const t=age/hit;band(c,o.x,o.y,r*(.95-t*.7),r*.16,mix(o.color,'#ffffff',.4),.2+t*.3);return}
   const e=(age-hit)/(o.dur-hit);
-  if(!o.popped){o.popped=true;shake=Math.max(shake,N(o,[6,9,12,14])*o.power);hitStopFx(N(o,[0,25,40,55]));rocks(o.x,o.y,r,'#6e6474',Math.round(N(o,[7,11,16,18])*o.power),P);if(o.t>=2)rocks(o.x,o.y,r*.5,'#857a8a',Math.round(5*o.power),P*1.3);if(o.t>=1)dust(o.x,o.y,r,N(o,[0,8,12,16]));sparks(o.x,o.y,'#fff0e0',N(o,[4,6,9,12]),r*4,{life:.8,size:1.6})}
+  if(!o.popped){o.popped=true;shake=Math.max(shake,N(o,[6,9,12,14])*o.power*(o.quiet?.3:1));if(!o.quiet)hitStopFx(N(o,[0,25,40,55]));rocks(o.x,o.y,r,'#6e6474',Math.round(N(o,[7,11,16,18])*o.power),P);if(o.t>=2)rocks(o.x,o.y,r*.5,'#857a8a',Math.round(5*o.power),P*1.3);if(o.t>=1)dust(o.x,o.y,r,N(o,[0,8,12,16]));sparks(o.x,o.y,'#fff0e0',N(o,[4,6,9,12]),r*4,{life:.8,size:1.6})}
   if(o.t>=3&&!o.pop2&&e>.22){o.pop2=true;rocks(o.x,o.y,r*1.1,'#857a8a',8,1.7);shake=Math.max(shake,10);dust(o.x,o.y,r*1.2,10)}
   if(e<.1)glow(c,'#fff2e0',o.x,o.y,r*N(o,[.28,.34,.4,.46]),(1-e/.1)*.7);
   if(e<.4)band(c,o.x,o.y,r*(.15+ease(e/.4)),r*.3,mix(o.color,'#ffffff',.35),N(o,[.25,.32,.4,.46])*(1-e/.4),.05);
@@ -415,41 +415,6 @@ R.burn=(c,o,q,age)=>{const r=o.r,f=q<.1?q/.1:1-easeIn(clamp((q-.75)/.25,0,1)),ra
   if(Math.random()<.08*f)part({kind:'smoke',x:o.x+rnd(-r,r)*.6,y:o.y+rnd(-r,r)*.6,vx:0,vy:-18,life:.8,color:'#2e2422',size:8,grow:16,drag:1,add:false})};
 // 전기 번짐(연쇄 번개 전도 확장 갈래): 고리 없이 번쩍이는 전기 빛과 잔 불꽃
 R.zap=(c,o,q)=>{c.globalCompositeOperation='lighter';if(!o.init){o.init=true;sparks(o.x,o.y,'#fff6c8',4,o.r*5,{life:.7,size:1.2})}glow(c,o.color,o.x,o.y,o.r*(.7+.5*ease(q)),(1-q)*.4);glow(c,'#ffffff',o.x,o.y,o.r*.3,(1-q)*.5)};
-// 지면 균열(파쇄 강타 갈래). 참고한 구성(게임 균열 연출의 공통 구조): 가운데에서 바깥으로 드러나는 균열 무늬 + 어두운 틈과 그 안의 달아오른 빛(중심일수록 뜨거움)
-// + 갈라진 틈을 따라 솟구쳤다 가라앉는 돌 송곳 + 첫 순간부터 이는 흙먼지와 파편 + 끝에는 빛이 식고 금만 남았다가 스러짐.
-// 모양은 나뭇가지처럼 꺾이며 갈라지는 줄기(굵은 본줄기 → 곁가지 → 실금), 매끈한 곡선이 아니라 각진 마디
-function crackGeo(o){if(o.geo)return o.geo;const rand=srand(o.seed),segs=[],spikes=[],L=Math.hypot(o.x2-o.x,o.y2-o.y),A=Math.atan2(o.y2-o.y,o.x2-o.x),W=N(o,[7,8.5,10,12]);
-  const grow=(x,y,ang,len,w,d0,depth)=>{const n=depth?3+Math.floor(rand()*2):6+Math.floor(rand()*2);let a=ang,d=d0;for(let i=0;i<n;i++){const sl=len/n*(.7+rand()*.6),na=ang+(rand()-.5)*(depth?.9:.62),x2=x+Math.cos(na)*sl,y2=y+Math.sin(na)*sl,w2=w*(1-(i+1)/n)*(.75+rand()*.4)+(i<n-1?.6:0);segs.push({x1:x,y1:y,x2,y2,w1:w,w2,d1:d,d2:d+sl,depth});
-      if(w>2.2&&depth<2&&i>0&&rand()<(depth?.45:.8)){const sd=rand()<.5?1:-1;grow(x,y,na+sd*(.55+rand()*.5),len*(depth?.4:.3+rand()*.18),w*.55,d,depth+1)}
-      if(depth===0&&i>0&&w>3)for(const sd of[1,-1])if(rand()<.75)spikes.push({x:x+Math.cos(na+sd*1.57)*w*.9,y:y+Math.sin(na+sd*1.57)*w*.9,d,a:na+sd*(1.1+rand()*.5),h:(8+rand()*8)*(w/W*.6+.5)*N(o,[.8,.95,1.1,1.3]),b:5.5+rand()*4.5});
-      x=x2;y=y2;w=w2;d+=sl;a=na}};
-  grow(o.x,o.y,A,L,W,0,0);const hair=[];for(let k=0;k<N(o,[4,6,8,10]);k++){const sg=segs[Math.floor(rand()*segs.length)],an=Math.atan2(sg.y2-sg.y1,sg.x2-sg.x1)+(rand()<.5?1:-1)*(.7+rand()*.7),len=10+rand()*22;hair.push({d:sg.d2,p:boltPath(sg.x2,sg.y2,sg.x2+Math.cos(an)*len,sg.y2+Math.sin(an)*len,o.seed+k*17,.2)})}
-  return o.geo={segs,spikes,hair,L,W,steps:N(o,[4,5,6,7])}}
-function crackHead(o,g,age){const T=.3,u=clamp(age/T,0,1)*g.steps,k=Math.floor(u),f=u-k;return clamp((k+Math.min(1,f/.3))/g.steps,0,1)*g.L*1.5}
-// 드러난 구간만 사다리꼴로 채움. k = 폭 배율, ox,oy = 밀어 그리기(밝은 테)
-function crackQuads(c,g,head,k,ox=0,oy=0){c.beginPath();for(const s of g.segs){if(s.d1>=head)continue;const t=clamp((head-s.d1)/(s.d2-s.d1),0,1),op=ease(clamp((head-s.d1)/(g.L*.3),0,1)),x2=s.x1+(s.x2-s.x1)*t,y2=s.y1+(s.y2-s.y1)*t,w1=s.w1*k*op,w2=(s.w1+(s.w2-s.w1)*t)*k*op*(t<1?.4:1),dx=s.x2-s.x1,dy=s.y2-s.y1,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
-    c.moveTo(s.x1+nx*w1+ox,s.y1+ny*w1+oy);c.lineTo(x2+nx*w2+ox,y2+ny*w2+oy);c.lineTo(x2-nx*w2+ox,y2-ny*w2+oy);c.lineTo(s.x1-nx*w1+ox,s.y1-ny*w1+oy);c.closePath();if(k<.8&&s.w1>0){c.moveTo(s.x1+w1*.95+ox,s.y1+oy);c.arc(s.x1+ox,s.y1+oy,w1*.95,0,TAU)}}c.fill()}
-R0.crack=(c,o,q,age)=>{const g=crackGeo(o),head=crackHead(o,g,age),f=q<.72?1:1-easeIn((q-.72)/.28),close=q<.6?1:1-.5*ease((q-.6)/.4);
-  // 눌린 자국(넓고 옅게) → 들린 가장자리의 밝은 면 → 벽 → 검은 틈
-  c.globalAlpha=.2*f;c.fillStyle='#050308';crackQuads(c,g,head,2.6);
-  c.globalAlpha=.75*f;c.fillStyle='#8a7f94';crackQuads(c,g,head,1.12*close,-1.3,-2);
-  c.globalAlpha=f;c.fillStyle='#231b28';crackQuads(c,g,head,1.08*close,.8,1.2);c.fillStyle='#020103';crackQuads(c,g,head,.82*close);for(const s of g.segs){if(s.d1<head&&!s.depth){c.beginPath();c.arc(s.x1,s.y1,s.w1*.8*close*ease(clamp((head-s.d1)/(g.L*.3),0,1)),0,TAU);c.fill()}}
-  c.strokeStyle='#07050a';c.lineCap='round';c.lineWidth=1.1;c.globalAlpha=.8*f;for(const h of g.hair)if(h.d<head)strokePath(c,h.p);
-  // 솟구친 돌 송곳: 틈이 지나가면 튀어나왔다가 끝에 가라앉음. 밝은 면과 어두운 면으로 입체감
-  for(const sp of g.spikes){if(sp.d>=head)continue;const tp=clamp((age-(sp.t0??(sp.t0=age)))/.12,0,1),pop=(tp<1?easeOutBack(tp):1)*(q<.62?1:1-ease((q-.62)/.3));if(pop<=.02)continue;const h=sp.h*pop,tx=sp.x+Math.cos(sp.a)*h*.55,ty=sp.y+Math.sin(sp.a)*h*.55-h*.75,px=-Math.sin(sp.a)*sp.b,py=Math.cos(sp.a)*sp.b*.6;
-    c.globalAlpha=.35*f;c.fillStyle='#000';c.beginPath();c.ellipse(sp.x+3,sp.y+3,sp.b*1.5,sp.b*.7,0,0,TAU);c.fill();
-    c.globalAlpha=1;c.fillStyle='#4d4456';c.beginPath();c.moveTo(sp.x-px,sp.y-py);c.lineTo(tx,ty);c.lineTo(sp.x+px,sp.y+py);c.closePath();c.fill();
-    c.fillStyle='#9a8fa6';c.beginPath();c.moveTo(sp.x-px,sp.y-py);c.lineTo(tx,ty);c.lineTo(sp.x-px*.1,sp.y-py*.1+1);c.closePath();c.fill();
-    if(!sp.burst){sp.burst=true;rocks(sp.x,sp.y,10,'#6e6474',2,.7);part({kind:'smoke',x:sp.x,y:sp.y,vx:Math.cos(sp.a)*30,vy:Math.sin(sp.a)*30-12,life:.55,color:'#4a4048',size:5,grow:15,drag:2.2,add:false})}}
-  // 마디가 터질 때마다 약한 흔들림과 불티
-  const st=Math.min(g.steps,Math.floor(clamp(age/.3,0,1)*g.steps)+1);if((o.st||0)<st){o.st=st;const d=st/g.steps*g.L,sg=g.segs.find(s=>!s.depth&&s.d2>=d)||g.segs[0];sparks(sg.x2,sg.y2,'#ffd9b0',N(o,[3,4,5,7]),220,{life:.8,size:1.4});shake=Math.max(shake,N(o,[1.5,2,3,4]))}
-  if(!o.popped){o.popped=true;hitStopFx(N(o,[0,0,16,24]));dust(o.x,o.y,26,N(o,[4,5,7,9]))}};
-R.crack=(c,o,q,age)=>{const g=crackGeo(o),head=crackHead(o,g,age),heat=1-easeIn(clamp((age-.15)/.75,0,1)),fw=1-clamp(age/.28,0,1);if(heat<=.01)return;c.globalCompositeOperation='lighter';
-  const hot=mix(o.color,'#ff8436',.75),fl=.85+.15*Math.sin(age*34+o.seed);c.globalAlpha=.55*heat*fl;c.fillStyle=hot;crackQuads(c,g,head,.5);if(fw>.01){c.globalAlpha=.8*fw;c.fillStyle='#fff1dc';crackQuads(c,g,head,.2)}
-  // 중심일수록 뜨겁게: 뿌리 쪽에 열기
-  for(const s of g.segs){if(s.depth||s.d1>=head)continue;const k=1-s.d1/g.L;glow(c,hot,s.x1,s.y1,s.w1*3.2+6,.32*heat*k*fl)}
-  if(head<g.L){const sg=g.segs.find(s=>!s.depth&&s.d2>=head);if(sg){const t=clamp((head-sg.d1)/(sg.d2-sg.d1),0,1),hx=sg.x1+(sg.x2-sg.x1)*t,hy=sg.y1+(sg.y2-sg.y1)*t;glow(c,'#fff2e0',hx,hy,14,.75);glow(c,'#ffffff',hx,hy,5,.9)}}
-  if(heat>.3&&Math.random()<.4){const s=g.segs[Math.floor(Math.random()*g.segs.length)];if(s.d2<head&&!s.depth)part({kind:'spark',x:s.x2,y:s.y2,vx:rnd(-20,20),vy:rnd(-70,-30),life:rnd(.3,.5),color:'#ffb070',size:1.4,drag:1})}};
 // 파편 사출(파쇄 강타 갈래): 강타 지점에서 큰 돌 파편이 낮게 날아가 맞은 자리에서 부서짐. o.x2,o.y2 = 도착점
 R0.shrap=(c,o,q)=>{const x=o.x+(o.x2-o.x)*q,y=o.y+(o.y2-o.y)*q;c.globalAlpha=.4;c.fillStyle='#000';c.beginPath();c.ellipse(x,y+3,o.s*.9,o.s*.45,0,0,TAU);c.fill()};
 R.shrap=(c,o,q,age)=>{if(!o.shape){o.shape=rockShape();o.s=N(o,[8,9,10.5,12])*(.8+(o.seed%5)*.1)}const x=o.x+(o.x2-o.x)*q,y=o.y+(o.y2-o.y)*q,h=Math.sin(q*Math.PI)*10+5,a=Math.atan2(o.y2-o.y,o.x2-o.x);
@@ -458,29 +423,32 @@ R.shrap=(c,o,q,age)=>{if(!o.shape){o.shape=rockShape();o.s=N(o,[8,9,10.5,12])*(.
   if(q>.93&&!o.done){o.done=true;rocks(o.x2,o.y2,10,'#6e6474',o.hit?4:2,.6);if(o.hit){sparks(o.x2,o.y2,'#fff0e0',4,190,{dir:a,spread:2.2,life:.7});part({kind:'smoke',x:o.x2,y:o.y2,vx:0,vy:-12,life:.5,color:'#4a4048',size:6,grow:14,drag:1.5,add:false})}}};
 // 파편이 적을 뚫고 지나갈 때의 돌 부스러기
 R.chip=(c,o,q)=>{c.globalCompositeOperation='lighter';if(!o.init){o.init=true;rocks(o.x,o.y,8,'#857a8a',3,.6);sparks(o.x,o.y,'#fff0e0',3,200,{dir:o.a,spread:1.4,life:.7,size:1.4})}glow(c,'#ffffff',o.x,o.y,o.r*1.8,(1-q)*.7)};
-// 낙뢰(연쇄 번개 갈래): ① 굵은 벼락이 내리꽂힘 → ② 착지점에서 파동이 퍼짐 → ③ 파동이 지나간 범위 안에 전류가 잠깐 흐르다 꺼짐
-// o.field = 전류가 흐르는 시간(초). 파동은 선이 아니라 부드러운 띠, 전류는 범위 안의 점과 적 사이를 잇는 잔 번개
-R0.thunder=(c,o,q,age)=>{const f=age<.05?age/.05:1-easeIn(clamp((q-.6)/.4,0,1));soft(c,'#08060c',o.x,o.y,o.r*.7,.65*f)};
-R.thunder=(c,o,q,age)=>{const r=o.r,WV=.26,FE=WV*.5+(o.field||.7);c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
-  if(!o.init){o.init=true;o.top=o.y-N(o,[250,270,290,310]);o.ox=rnd(-45,45);const rand=srand(o.seed);o.nodes=[];for(let i=0;i<N(o,[7,9,12,15]);i++){const a=rand()*TAU,d=r*Math.sqrt(.08+rand()*.9);o.nodes.push([o.x+Math.cos(a)*d,o.y+Math.sin(a)*d])}
-    o.marks=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-o.x,e.y-o.y)<r+(e.r||10)).slice(0,10);
+// 낙뢰(연쇄 번개 갈래): ① 굵은 벼락이 내리꽂힘 → ② 착지점에서 전기가 사방으로 촤악 방전됨.
+// 방전 = 바닥을 타고 바깥으로 뻗어 나가는 수십 갈래의 번개 줄기(끝에서 다시 갈라짐). 0.16초 만에 범위 끝까지 퍼지고, 퍼진 채로 파르르 떨다 꺼짐
+R0.thunder=(c,o,q,age)=>{const f=age<.05?age/.05:1-easeIn(clamp((q-.5)/.5,0,1));soft(c,'#08060c',o.x,o.y,o.r*.7,.6*f)};
+R.thunder=(c,o,q,age)=>{const r=o.r;c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
+  if(!o.init){o.init=true;o.top=o.y-N(o,[250,270,290,310]);o.ox=rnd(-45,45);const rand=srand(o.seed),n=N(o,[11,14,18,23]),a0=rand()*TAU;o.arms=[];
+    for(let i=0;i<n;i++){const a=a0+i/n*TAU+(rand()-.5)*.35,len=r*(.7+rand()*.38),ex=o.x+Math.cos(a)*len,ey=o.y+Math.sin(a)*len,main=boltPath(o.x,o.y,ex,ey,o.seed+i*91,.13),forks=[];
+      for(let k=0;k<(rand()<.7?2:1);k++){const j=Math.floor(main.length*(.35+rand()*.4)),fa=a+(rand()<.5?1:-1)*(.35+rand()*.5),fl=len*(.25+rand()*.25);forks.push({j,p:boltPath(main[j][0],main[j][1],main[j][0]+Math.cos(fa)*fl,main[j][1]+Math.sin(fa)*fl,o.seed+i*91+k*7+3,.18)})}
+      o.arms.push({main,forks,w:.7+rand()*.6,dl:rand()*.03})}
+    o.marks=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-o.x,e.y-o.y)<r+(e.r||10)).slice(0,12);
     sparks(o.x,o.y,'#fff6c8',N(o,[8,10,14,18]),r*4.5,{life:1,size:1.6});rocks(o.x,o.y,r*.4,'#4a4652',N(o,[2,3,5,7]),.7);shake=Math.max(shake,N(o,[4,6,8,10]));hitStopFx(N(o,[0,16,26,36]))}
-  // ① 벼락 줄기: 0.12초 번쩍인 뒤 짧게 잔상으로 꺼짐
-  const BL=.42;if(age<BL){const strike=age<.12,seed=o.seed+(strike?Math.floor(age/.04)*977:0),lin=strike?1:Math.pow(1-(age-.12)/(BL-.12),1.5),K=N(o,[1,1.15,1.3,1.5]);
+  // ① 벼락 줄기
+  const BL=.36;if(age<BL){const strike=age<.1,seed=o.seed+(strike?Math.floor(age/.035)*977:0),lin=strike?1:Math.pow(1-(age-.1)/(BL-.1),1.5),K=N(o,[1,1.15,1.3,1.5]);
     for(const[d,wk]of[[0,1],[-6,.6],[7,.5]].slice(0,o.t>=2?3:2)){const path=boltPath(o.x+o.ox+d,o.top,o.x,o.y,seed+d*13,.16);
       c.globalAlpha=1;c.strokeStyle=rgba(o.color,.16*lin*wk);c.lineWidth=(strike?14:9*lin+2)*K;strokePath(c,path);c.strokeStyle=rgba(mix(o.color,'#ffffff',.35),.85*lin*wk);c.lineWidth=(strike?4.2:.8+2.4*lin)*K*wk;strokePath(c,path);if(strike){c.strokeStyle=rgba('#ffffff',wk);c.lineWidth=1.8*K;strokePath(c,path)}}
-    const fl=age<.1?1-age/.1:0;if(fl>0){glow(c,'#ffffff',o.x,o.y,r*.7,fl*.85);const g=c.createLinearGradient(o.x+o.ox*.5-r*.5,0,o.x+o.ox*.5+r*.5,0);g.addColorStop(0,rgba(o.color,0));g.addColorStop(.5,rgba('#fffbe6',.26*fl));g.addColorStop(1,rgba(o.color,0));c.globalAlpha=1;c.fillStyle=g;c.fillRect(o.x+o.ox*.5-r*.5,o.top,r,o.y-o.top)}}
-  // ② 파동: 착지 직후 바깥으로 퍼지는 부드러운 띠(두 겹), 앞머리에 잔 불꽃
-  const wt=(age-.04)/WV;if(wt>0&&wt<1.25){const e=ease(clamp(wt,0,1)),R=r*(.12+.98*e),al=wt<1?1:1-(wt-1)/.25;band(c,o.x,o.y,R,r*.34,mix(o.color,'#ffffff',.35),.5*al*(1-.45*e),.1);band(c,o.x,o.y,R*.72,r*.2,o.color,.22*al*(1-e));
-    if(wt<1){const rand=srand(o.seed+Math.floor(age/.03)*13);for(let i=0;i<N(o,[5,6,8,10]);i++){const a=rand()*TAU;glow(c,'#fffbe6',o.x+Math.cos(a)*R,o.y+Math.sin(a)*R*1,3.5+rand()*3,.9*(1-e*.5))}}}
-  // ③ 전류: 파동이 지나간 안쪽에만 흐름. 바닥이 옅게 빛나고, 점과 점, 적과 적 사이로 잔 번개가 0.06초마다 자리를 바꿈
-  const ft=age-WV*.5;if(ft>0&&age<FE){const span=FE-WV*.5,u=ft/span,al=(u<.12?u/.12:1)*(u>.6?1-(u-.6)/.4:1),reach=r*(.12+.98*ease(clamp(wt,0,1))),tick=Math.floor(age/.06),rand=srand(o.seed+tick*101);
-    glow(c,o.color,o.x,o.y,reach*1.05,.2*al*(.8+.2*Math.sin(age*40)));
-    const P=o.nodes.filter(n=>Math.hypot(n[0]-o.x,n[1]-o.y)<=reach);for(const e of o.marks)if(e.hp>0&&Math.hypot(e.x-o.x,e.y-o.y)<=reach+12)P.push([e.x,e.y,1]);P.push([o.x,o.y]);
-    const arcs=Math.min(P.length-1,N(o,[4,5,7,9]));for(let i=0;i<arcs;i++){const A=P[Math.floor(rand()*P.length)];let B=null,best=1e9;for(let k=0;k<4;k++){const Cn=P[Math.floor(rand()*P.length)];if(Cn===A)continue;const d=Math.hypot(Cn[0]-A[0],Cn[1]-A[1]);if(d>10&&d<best){best=d;B=Cn}}if(!B)continue;const path=boltPath(A[0],A[1],B[0],B[1],o.seed+tick*7+i*31,.11);
-      c.globalAlpha=1;c.strokeStyle=rgba(o.color,.2*al);c.lineWidth=5;strokePath(c,path);c.strokeStyle=rgba('#fff8d8',.9*al);c.lineWidth=N(o,[1.1,1.3,1.5,1.8]);strokePath(c,path);glow(c,'#fff6c8',B[0],B[1],B[2]?9:4.5,.8*al);if(B[2])glow(c,o.color,B[0],B[1],16,.35*al)}
-    if(Math.random()<.5*al){const n=P[Math.floor(Math.random()*P.length)];sparks(n[0],n[1],'#fff6c8',1,130,{life:.6,size:1.2})}}
-  if(age<.3)glow(c,'#ffffff',o.x,o.y,r*.22,.8*(1-age/.3))};
+    const fl=age<.09?1-age/.09:0;if(fl>0){glow(c,'#ffffff',o.x,o.y,r*.6,fl*.85);const g=c.createLinearGradient(o.x+o.ox*.5-r*.5,0,o.x+o.ox*.5+r*.5,0);g.addColorStop(0,rgba(o.color,0));g.addColorStop(.5,rgba('#fffbe6',.24*fl));g.addColorStop(1,rgba(o.color,0));c.globalAlpha=1;c.fillStyle=g;c.fillRect(o.x+o.ox*.5-r*.5,o.top,r,o.y-o.top)}}
+  // ② 방전: 착지 0.04초 뒤부터 사방으로 뻗음
+  const T0=.04,GR=.16,dt=age-T0;if(dt<=0)return;const HOLD=o.dur-T0-GR,ht=clamp((dt-GR)/HOLD,0,1),fade=dt<GR?1:Math.pow(1-ht,1.4),flick=dt<GR?1:(.65+.35*Math.sin(age*70+o.seed))*(Math.sin(age*23)>.7?1.25:1),al=Math.min(1,fade*flick),K=N(o,[1,1.1,1.25,1.45]);
+  const front=ease(clamp(dt/GR,0,1));glow(c,o.color,o.x,o.y,r*(.4+.9*front),(dt<GR?.34:.22)*al);
+  const jit=dt>GR?Math.floor(age/.05):0;c.globalAlpha=1;
+  for(let i=0;i<o.arms.length;i++){const A=o.arms[i],g=ease(clamp((dt-A.dl)/GR,0,1));if(g<=0)continue;const src=jit?boltPath(A.main[0][0],A.main[0][1],A.main[A.main.length-1][0],A.main[A.main.length-1][1],o.seed+i*91+jit*5,.13):A.main,m=Math.max(2,Math.ceil(src.length*g)),path=src.slice(0,m);
+    c.strokeStyle=rgba(o.color,.2*al);c.lineWidth=6*A.w*K;strokePath(c,path);c.strokeStyle=rgba('#fff8d8',.92*al);c.lineWidth=(dt<GR?2.2:1+1.1*fade)*A.w*K;strokePath(c,path);
+    for(const f of A.forks){if(f.j>=m-1)continue;const fg=clamp((m-f.j)/(src.length*.3),0,1),fp=f.p.slice(0,Math.max(2,Math.ceil(f.p.length*fg)));if(jit){const o0=src[f.j];fp[0]=o0}c.strokeStyle=rgba('#fff8d8',.7*al);c.lineWidth=(dt<GR?1.4:.9)*A.w*K;strokePath(c,fp)}
+    const tip=path[m-1];glow(c,'#ffffff',tip[0],tip[1],(dt<GR?9:4.5)*K,(dt<GR?1:.7)*al);if(g>=1&&!A.done){A.done=true;sparks(tip[0],tip[1],'#fff6c8',2,170,{life:.7,size:1.3})}}
+  // 범위 안의 적에게 전기가 옮겨붙어 잠깐 감전
+  for(const e of o.marks){if(e.hp<=0)continue;const d=Math.hypot(e.x-o.x,e.y-o.y);if(d>r*(.1+front)+12)continue;glow(c,'#fff6c8',e.x,e.y,(e.r||10)*1.9,.6*al);if(Math.sin(age*50+d)>.2){c.strokeStyle=rgba('#fffbe6',.9*al);c.lineWidth=1.2;strokePath(c,boltPath(e.x-(e.r||10),e.y+rnd(-6,6),e.x+(e.r||10),e.y+rnd(-6,6),o.seed+Math.floor(age/.04)*3+d,.5))}}
+  if(dt<.3)glow(c,'#ffffff',o.x,o.y,r*.2,.85*(1-dt/.3))};
 // 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
 SK.add=add;
 R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
