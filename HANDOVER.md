@@ -1267,3 +1267,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 R18 FIELD SUPPLY recovery checkpoint groundwork
 - 2cd83c3: allow settled fieldShop snapshots/checkpoints, request checkpoint after visit and resolved purchase, invalidate older recovery snapshot before purchase and reject capture while purchase/visit pending or uncertain. Inline scripts parsed. Existing strict checkpoint matching preserved. Same-second checkpoint restriction and in-flight checkpoint contention may defer post-purchase save until combat resumes; forced termination during uncertain transaction still falls back to settlement, not full resume. No DB/LIVE changes; device and authenticated end-to-end tests pending. Initial patch attempt stopped on nonunique anchor, corrected before commit.
+
+
+## 2026-12-04 R19 FIELD SUPPLY same-second recovery
+- a115610: refresh locally confirmed settled shop snapshot at same checkpoint second only when all server checkpoint counters match, no pending/uncertain purchase, and snapshot validates; refresh also after in-flight checkpoint response. Reject uncertain purchases in resume snapshot validation. Four inline scripts parsed; five mocked refresh cases passed (success, busy, uncertain, mismatched checkpoint, invalid snapshot). Existing server receipt matching at resume retained. Full force-close recovery while RPC outcome unknown still not implemented; real authenticated purchase/recovery and device balance tests pending. No DB/LIVE writes.
