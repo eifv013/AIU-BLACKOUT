@@ -1213,3 +1213,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R12 MAGNET 2.0
 - fe63647: beacon marks existing gems for accelerated attraction in saved world state; XP credited at arrival, not on activation. Frozen multiplier at activation; no duplicate activation credit, partial collection persists in existing gems snapshot. Removed visual-only flight gating, level checks can run while gems remain, trails drawn from actual positions. Gem-cap merging preserves pending XP value. Beacon pickup uses artifact cue instead of false level cue. No server/DB/LIVE changes. Inline scripts parsed. Mock tests exercised duplicate activation, serialization, distance and empty collection; real device animation/level UI and server recovery not yet tested. OTA source R12 committed.
+
+
+## 2026-12-04 FIELD SUPPLY 2.0 catalog preparation
+- a299ab2: user confirmed tier weights 40/30/20/10 (normal/advanced/classified/omega). Added isolated candidate sampler with 4 unique artifact families excluding owned families, proposed prices 15/25/40/60 passes. Seeded 40,000 offer simulation: 16,208 / 11,936 / 7,917 / 3,939; four inline scripts syntax checked. Candidate not wired to shop; existing eight-offer server contract and active R12 unchanged. Next implement versioned server catalog/visit and receipt/recovery validation before activation; do not reuse old IDs with changed effects. No DB/LIVE changes or explicit deployment.
