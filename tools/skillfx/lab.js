@@ -2,7 +2,7 @@
 (()=>{
 const SK=window.AIU_SKILL_FX;if(!SK)return;
 const ORDER=['rifle','bolt','fire','flame','ice','blade','gravity','shield','halo','scan','break','echo','anchor'];
-let cur='rifle',evo=false,lvl=1;
+let cur='shield',evo=false,lvl=1;
 const ALTW={},PICK={};
 const vname=id=>SK.v[id]==='off'?'기존 연출':PICK[id]&&SK.v[id]===PICK[id][0]?PICK[id][1]:SK.v[id]==='B'?'1차 시안':ALTW[id]?.[SK.v[id]]||'신규 연출';
 const el=document.createElement('div');el.id='skLab';
@@ -31,6 +31,7 @@ function render(){body.innerHTML='';
   else if(PICK[cur]){mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('손질본',()=>{SK.v[cur]=PICK[cur][0]},SK.v[cur]===PICK[cur][0])}
   else{mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('손질본',()=>{SK.v[cur]='B'},SK.v[cur]!=='off')}
   mk('적 몰려오기',()=>{if(mode!=='play')return;for(let i=0;i<26;i++){try{addEnemy()}catch(_){}}for(const e of enemies.slice(-26)){const a=Math.random()*6.28,d=110+Math.random()*130;e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d}});
+  if(cur==='shield'){body.append(r);r=document.createElement('div');r.className='row';for(const[t,v]of[['현재 벌집','B'],['1 방패 돌출','S1'],['2 방패 문장','S2'],['3 방호막 파쇄','S3']])mk(t,()=>{SK.v.shield=v},SK.v.shield===v)}
   if(cur==='rifle'){body.append(r);r=document.createElement('div');r.className='row';mk('특성 없음',()=>SK.rifleTrait(-1),rifleTrait<0);RT.forEach((t,i)=>mk(t,()=>SK.rifleTrait(i),rifleTrait===i))}
   body.append(r);r=document.createElement('div');r.className='row';for(const[t,l,e]of[['Lv1',1,false],['Lv5',5,false],['Lv8',8,false],['진화',8,true]])mk(t,()=>{lvl=l;evo=e;equip(cur)},lvl===l&&evo===e);body.append(r)}
 /* 정밀 사격: 전술 특성(도탄, 조준, 연발) 고르기. Lv5부터 적용되는 실제 게임 규칙 */

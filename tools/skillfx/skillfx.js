@@ -89,7 +89,7 @@ function spawn(kind,w,o){
   if(kind==='impact'){if(w==='anchor')spawnWater(o);else spawnSmash(o,.8);return}
   if(kind==='pulse'){add({k:'wave',...o,dur:.7,tone:mix(c,'#ffffff',.3),rip:2});return}
   // ring: 무기별 성격
-  if(w==='shield'){spawnGuard(o);return}
+  if(w==='shield'){const v=WEAPONS[o.id]?SK.v.shield:'B';if(v==='S1')spawnPlates(o);else if(v==='S2')spawnEmblem(o);else if(v==='S3')spawnShatter(o);else spawnGuard(o);return}
   if(w==='halo'){spawnDawn(o);return}
   if(w==='scan'){add({k:'scan',...o,dur:.85,marks:enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<r+e.r).slice(0,14)});return}
   if(w==='break'){spawnSmash(o,1.15);return}
@@ -146,6 +146,7 @@ function drawPart(c,q){const t=(SK.clock-q.t0)/q.life;if(t<0||t>1)return;const a
   case'mist':glow(c,q.color,q.x,q.y,q.size+q.grow*ease(t),.22*a);return;
   case'flame':glow(c,FLAME[Math.min(11,t*12|0)],q.x,q.y,q.size+q.grow*t,(t<.12?t/.12:1)*(1-easeIn(t))*.68);return;
   case'fire':glow(c,FIRE[Math.min(11,t*12|0)],q.x,q.y,q.size+q.grow*ease(t),(t<.08?t/.08:1)*(1-easeIn(t))*.5);return;
+  case'hexshard':{c.save();c.translate(q.x,q.y);c.rotate(q.rot);c.globalAlpha=a;c.beginPath();for(let v=0;v<6;v++){const an=v*TAU/6,rr=q.size*(v%2?.7:1);v?c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr):c.moveTo(Math.cos(an)*rr,Math.sin(an)*rr)}c.closePath();c.fillStyle=rgba(q.color,.3);c.fill();c.strokeStyle=q.color;c.lineWidth=1.2;c.stroke();c.restore();return}
   case'ishard':{c.save();c.translate(q.x,q.y);c.rotate(q.rot);c.globalAlpha=a;c.fillStyle='#effcff';c.beginPath();c.moveTo(0,-q.size);c.lineTo(q.size*.5,q.size*.6);c.lineTo(-q.size*.5,q.size*.6);c.closePath();c.fill();c.restore();return}
   case'rock':{const h=Math.sin(t*Math.PI)*q.hmax,s=q.size*(1+h/q.hmax*.35),al=t>.8?(1-t)/.2:1;
     c.globalAlpha=.35*al;c.fillStyle='#000';c.beginPath();c.ellipse(q.x,q.y,s*.9,s*.45,0,0,TAU);c.fill();
@@ -212,6 +213,34 @@ R.guard=(c,o,q)=>{const r=o.r;c.globalCompositeOperation='lighter';
   if(o.t>=3){img(c,sDome(1),o.x,o.y,r*pop*1.04,al*.28,Math.PI/6);const t2=clamp((q-.25)/.6,0,1);if(q>.25)band(c,o.x,o.y,r*(.3+ease(t2)*.95),r*.28,'#ffe6b0',.3*(1-t2))}
   const t=clamp(q/.5,0,1);band(c,o.x,o.y,r*(.25+ease(t)*.9),r*.3,mix(o.color,'#ffffff',.4),N(o,[.22,.26,.3,.34])*(1-t));
   if(q<.12)glow(c,'#ffffff',o.x,o.y,r*.4,(1-q/.12)*.6)};
+
+// ---- 방패 충격 후보 (SK.v.shield = 'S1' 방패 돌출 / 'S2' 방패 문장 / 'S3' 방호막 파쇄, 기본 'B' 벌집 방호막)
+const sShield=(gold)=>mk('shield2'+gold,128,(g,S)=>{const path=k=>{g.beginPath();g.moveTo(64-44*k,64-46*k);g.quadraticCurveTo(64,64-58*k,64+44*k,64-46*k);g.quadraticCurveTo(64+48*k,64+10*k,64,64+56*k);g.quadraticCurveTo(64-48*k,64+10*k,64-44*k,64-46*k);g.closePath()};
+  const c1=gold?'255,226,160':'190,214,245',c2=gold?'255,244,214':'240,248,255';const gr=g.createLinearGradient(0,10,0,120);gr.addColorStop(0,`rgba(${c1},.5)`);gr.addColorStop(1,`rgba(${c1},.12)`);path(1);g.fillStyle=gr;g.fill();
+  g.lineJoin='round';g.strokeStyle=`rgba(${c1},.35)`;g.lineWidth=9;g.stroke();g.strokeStyle=`rgba(${c2},.95)`;g.lineWidth=2.5;g.stroke();path(.72);g.strokeStyle=`rgba(${c2},.5)`;g.lineWidth=1.5;g.stroke();
+  g.strokeStyle=`rgba(${c2},.7)`;g.lineWidth=3;g.beginPath();g.moveTo(44,50);g.lineTo(64,68);g.lineTo(84,50);g.moveTo(44,66);g.lineTo(64,84);g.lineTo(84,66);g.stroke()});
+function guardHits(o){const hit=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-o.x,e.y-o.y)<o.r+e.r).slice(0,10);if(o.t>=1)for(const e of hit){const a=Math.atan2(e.y-o.y,e.x-o.x);sparks(e.x-Math.cos(a)*(e.r||10),e.y-Math.sin(a)*(e.r||10),'#eaf2ff',o.t>=3?5:3,220,{dir:a,spread:1.4,life:.8})}hitStopFx(N(o,[0,14,22,30]))}
+// S1 방패 돌출: 방패 여러 장이 사방으로 튀어나가 밀어냄
+function spawnPlates(o){add({k:'plates',...o,dur:N(o,[.45,.5,.55,.65]),rot:rnd(0,TAU),n:N(o,[4,5,6,8])});guardHits(o);if(o.t>=1)dust(o.x,o.y,o.r,N(o,[0,6,8,10]),'#565a6a');if(o.t>=2)rocks(o.x,o.y,o.r*.7,'#5d5a66',6,.7)}
+R.plates=(c,o,q)=>{const r=o.r,mv=ease(q/.45),al=q<.6?1:1-(q-.6)/.4,S=sShield(o.t>=3?1:0),sz=Math.min(46,r*N(o,[.28,.3,.32,.34]));c.globalCompositeOperation='lighter';
+  for(let i=0;i<o.n;i++){const a=o.rot+i/o.n*TAU,d=r*(.18+.72*mv),x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
+    for(let k=2;k>=0;k--){const dd=d-k*r*.09*(1-mv*.6);if(dd<0)continue;img(c,S,o.x+Math.cos(a)*dd,o.y+Math.sin(a)*dd,sz*(1-k*.06),al*(k?.22:.95),a+Math.PI/2)}
+    if(q>.4&&q<.6)glow(c,'#ffffff',x+Math.cos(a)*sz*.5,y+Math.sin(a)*sz*.5,sz*.6,(1-Math.abs(q-.5)/.1)*.6)}
+  if(q<.12)glow(c,'#ffffff',o.x,o.y,r*.35,(1-q/.12)*.6);const t=clamp(q/.5,0,1);band(c,o.x,o.y,r*(.2+ease(t)*.85),r*.3,mix(o.color,'#ffffff',.4),.18*(1-t))};
+// S2 방패 문장: 발밑에 큰 방패 문장이 찍히며 충격
+function spawnEmblem(o){add({k:'emblem',...o,dur:N(o,[.55,.6,.65,.8])});guardHits(o);if(o.t>=1)dust(o.x,o.y,o.r,N(o,[0,8,10,12]),'#565a6a');if(o.t>=2)rocks(o.x,o.y,o.r*.8,'#5d5a66',o.t>=3?10:7,.8);shake=Math.max(shake,N(o,[4,6,8,10]))}
+R0.emblem=(c,o,q)=>{soft(c,'#05060c',o.x,o.y,o.r*.8,.45*(1-q))};
+R.emblem=(c,o,q)=>{const r=o.r,pop=q<.16?1.5-.5*ease(q/.16):1+.04*(q-.16),al=q<.08?q/.08:1-easeIn((q-.2)/.8);c.globalCompositeOperation='lighter';
+  img(c,sShield(o.t>=3?1:0),o.x,o.y,Math.min(120,r*N(o,[.6,.64,.68,.72]))*pop,al*N(o,[.9,.85,.8,.7]));
+  if(q>.12){const t=clamp((q-.12)/.5,0,1);band(c,o.x,o.y,r*(.3+ease(t)*.8),r*.32,mix(o.color,'#ffffff',.4),N(o,[.25,.3,.35,.4])*(1-t))}
+  if(o.t>=3&&q>.3){const t=clamp((q-.3)/.5,0,1);band(c,o.x,o.y,r*(.3+ease(t)*.95),r*.24,'#ffe6b0',.28*(1-t))}
+  if(q>.1&&q<.24)glow(c,'#ffffff',o.x,o.y,Math.min(70,r*.4),(1-Math.abs(q-.17)/.07)*.5)};
+// S3 방호막 파쇄: 방호막이 펼쳐졌다가 조각나 사방으로 날아감
+function spawnShatter(o){add({k:'shatter',...o,dur:N(o,[.5,.55,.6,.7])});guardHits(o);if(o.t>=1)dust(o.x,o.y,o.r,N(o,[0,6,8,10]),'#565a6a')}
+R.shatter=(c,o,q)=>{const r=o.r;c.globalCompositeOperation='lighter';
+  if(q<.3){const t=q/.3;img(c,sDome(0),o.x,o.y,r*(.5+.5*ease(t)),(.5+.4*t)*N(o,[.6,.7,.8,.9]),Math.PI/6);if(o.t>=3)img(c,sDome(1),o.x,o.y,r*(.5+.5*ease(t))*1.03,.35,Math.PI/6)}
+  else{if(!o.popped){o.popped=true;shake=Math.max(shake,N(o,[4,6,8,10]));const n=N(o,[10,14,20,28]);for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-.15,.15),d=r*rnd(.45,.95),v=r*rnd(1.2,2.6);part({kind:'hexshard',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.35,.6),size:r*rnd(.06,.11),drag:2.6,rot:rnd(0,TAU),vr:rnd(-9,9),color:o.t>=3&&i%3===0?'#ffe6b0':'#dcebff',add:true})}}
+    const t=(q-.3)/.7;if(t<.25)glow(c,'#ffffff',o.x,o.y,r*.9,(1-t/.25)*.35);band(c,o.x,o.y,r*(.6+ease(t)*.6),r*.3,mix(o.color,'#ffffff',.4),.3*(1-t))}};
 
 // 강타(파쇄 강타, 대표 스킬 충격): 0 파편 몇 개와 짧은 충격 / 1 압력 모으기와 흙먼지 / 2 많은 파편, 패인 자국과 열기 / 진화 큰 바위가 한 번 더 솟음
 function spawnSmash(o,power){add({k:'smash',...o,dur:N(o,[.6,.7,.8,.9]),power})}
