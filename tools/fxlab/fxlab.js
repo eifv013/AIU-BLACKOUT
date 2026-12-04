@@ -460,6 +460,11 @@ function rcStyle(){if(document.getElementById('rcStyle'))return;const st=documen
 #panel .combatResult.rc .rcStats div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #panel .combatResult.rc .rcStats div strong{color:#efe7d6;font-variant-numeric:tabular-nums}
 #panel .combatResult.rc .rcStats div:nth-last-child(-n+2){border-bottom:0}
+#panel .combatResult.rc .rcActions{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:8px;padding:10px 0 calc(4px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(10,11,18,0),#0a0b12 30%)}
+#panel .combatResult.rc .rcActions button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;padding:0 10px;margin:0;border-radius:12px;text-align:center}
+#panel .combatResult.rc .rcActions button small{display:none}
+#panel .combatResult.rc .rcActions button b{font-size:15px;white-space:nowrap}
+#panel .combatResult.rc .rcActions button svg{width:18px;height:18px;flex:none}
 #panel .combatResult.rc .rcDps{all:unset;cursor:pointer;font-size:12px;font-weight:700;color:#e4d6ff;padding:5px 11px;border:1px solid #6b55a0;border-radius:999px;background:#241c38}
 `;document.head.append(st)}
 function rcCells(grid){return [...grid.querySelectorAll('.resultCell')].map(c=>[c.querySelector('small')?.textContent||'',c.querySelector('strong')?.textContent||'',c.style.getPropertyValue('--result-tone')||''])}
@@ -490,6 +495,14 @@ function rebuildResult(root){
   // 서버 결과처럼 전투 분석이 없으면 요원 성장 제목 옆에 버튼
   if(!an&&gr&&gr._dps&&DMG.run){const head=[...root.querySelectorAll('.rcHead')].find(h=>h.textContent.includes('요원 성장'));if(head)head.append(gr._dps)}
   root.querySelector('.dpsOpen')?.remove();
+  // 하단 버튼: 세로 큰 칸 2개 → 한 줄 두 버튼(본부 복귀 작게, 재도전 크게), 화면 아래에 붙음
+  const btns=[...root.querySelectorAll(':scope > button')];
+  if(btns.length>=2){const bar=document.createElement('div');bar.className='rcActions';
+    const ico={home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7"/><path d="M6 10v10h12V10"/></svg>',again:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>'};
+    const primary=btns.filter(b=>b.classList.contains('primary')),rest=btns.filter(b=>!b.classList.contains('primary'));
+    for(const b of [...rest,...primary]){const t=b.querySelector('b')?.textContent||'';b.insertAdjacentHTML('afterbegin',/복귀|종료/.test(t)?ico.home:ico.again);bar.append(b)}
+    if(primary.length!==1||btns.length!==2)bar.style.gridTemplateColumns='repeat('+btns.length+',minmax(0,1fr))';
+    root.append(bar)}
 }
 
 // 결과 화면이 그려지면 바로 개편 (로컬, 서버 정산 모두). 개편이 안 되는 화면이면 첫 버튼 앞에 '전투 기록' 버튼만 넣는다
