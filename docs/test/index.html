@@ -2828,6 +2828,7 @@ unlockAudio();
 
 
 
+
 <script id="skillFxModule">
 /* AIU 스킬 연출 모듈 v4 (2단계 확정본)
    구조
@@ -3284,12 +3285,13 @@ R.thunder=(c,o,q,age)=>{const r=o.r,K=N(o,[1,1.1,1.25,1.45])*(o.mini?.6:1);c.glo
 const CK={P1:.16,P2:.42,TB:.5};
 function clipHalf(poly,mx,my,nx,ny){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=(a[0]-mx)*nx+(a[1]-my)*ny,db=(b[0]-mx)*nx+(b[1]-my)*ny;if(da<=0)out.push(a);if((da<0&&db>0)||(da>0&&db<0)){const t=da/(da-db);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return out}
 function platesGeo(o){if(o.geo)return o.geo;const rand=srand(o.seed),R=o.r,seeds=[],n=N(o,[46,54,62,72]);
-  for(let i=0;i<n;i++){const a=rand()*TAU,d=R*Math.pow(rand(),1.1)*1.02;seeds.push([Math.cos(a)*d,Math.sin(a)*d])}for(let i=0;i<14;i++){const a=i/14*TAU+rand()*.3;seeds.push([Math.cos(a)*R*1.45,Math.sin(a)*R*1.45])}
-  const cells=[];for(let i=0;i<n;i++){let poly=[[-R*2,-R*2],[R*2,-R*2],[R*2,R*2],[-R*2,R*2]];const s=seeds[i];for(let j=0;j<seeds.length&&poly.length>2;j++){if(j===i)continue;const t=seeds[j];poly=clipHalf(poly,(s[0]+t[0])/2,(s[1]+t[1])/2,t[0]-s[0],t[1]-s[1])}if(poly.length<3)continue;
+  for(let i=0;i<n;i++){const a=rand()*TAU,d=R*Math.pow(rand(),1.1)*1.02;seeds.push([Math.cos(a)*d,Math.sin(a)*d])}const extra=N(o,[8,10,12,14]);for(let i=0;i<extra;i++){const a=rand()*TAU,d=R*.26*Math.sqrt(rand());seeds.push([Math.cos(a)*d,Math.sin(a)*d])}const nIn=seeds.length;for(let i=0;i<14;i++){const a=i/14*TAU+rand()*.3;seeds.push([Math.cos(a)*R*1.45,Math.sin(a)*R*1.45])}
+  const jag=(a,b)=>{const fl=a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1]),p=fl?a:b,q2=fl?b:a,dx=q2[0]-p[0],dy=q2[1]-p[1],l=Math.hypot(dx,dy);if(l<9)return[];const h=k=>{const v=Math.sin((p[0]+q2[0])*12.9898*k+(p[1]+q2[1])*78.233+o.seed%97)*43758.5453;return v-Math.floor(v)-.5},nx=-dy/l,ny=dx/l,m=l>26?3:2,out=[];for(let k=1;k<=m;k++){const t=k/(m+1)+h(k)*.12,dsp=h(k+7)*Math.min(9,l*.2);out.push([p[0]+dx*t+nx*dsp,p[1]+dy*t+ny*dsp])}return fl?out:out.reverse()};
+  const cells=[];for(let i=0;i<nIn;i++){let poly=[[-R*2,-R*2],[R*2,-R*2],[R*2,R*2],[-R*2,R*2]];const s=seeds[i];for(let j=0;j<seeds.length&&poly.length>2;j++){if(j===i)continue;const t=seeds[j];poly=clipHalf(poly,(s[0]+t[0])/2,(s[1]+t[1])/2,t[0]-s[0],t[1]-s[1])}if(poly.length<3)continue;
     let cx=0,cy=0;for(const v of poly){cx+=v[0];cy+=v[1]}cx/=poly.length;cy/=poly.length;const d=Math.hypot(cx,cy)/R;if(d>1.12)continue;
     // 판 표면의 잔금 한두 줄
     const cr=[];for(let k=0;k<(rand()<.6?1:2);k++){const v1=poly[Math.floor(rand()*poly.length)],v2=poly[Math.floor(rand()*poly.length)];if(v1!==v2)cr.push([cx+(v1[0]-cx)*.75,cy+(v1[1]-cy)*.75,cx+(v2[0]-cx)*(rand()*.5),cy+(v2[1]-cy)*(rand()*.5)])}
-    cells.push({poly,cx,cy,d,tone:rand(),cr,ang:Math.atan2(cy,cx)})}
+    const jp=[];for(let k=0;k<poly.length;k++){const a=poly[k],b=poly[(k+1)%poly.length];jp.push(a,...jag(a,b))}cells.push({poly:jp,cx,cy,d,tone:rand(),cr,ang:Math.atan2(cy,cx)})}
   const hair=[];for(let k=0;k<N(o,[9,11,14,17]);k++){const a=rand()*TAU,r0=R*(.92+rand()*.12),len=R*(.18+rand()*.3);hair.push(boltPath(o.x+Math.cos(a)*r0,o.y+Math.sin(a)*r0,o.x+Math.cos(a+(rand()-.5)*.5)*(r0+len),o.y+Math.sin(a+(rand()-.5)*.5)*(r0+len),o.seed+k*23,.16))}
   const rays=[];for(let k=0;k<N(o,[7,9,11,14]);k++){const a=-Math.PI/2+(rand()-.5)*2.6;rays.push({a,l:R*(.5+rand()*.75)*(1-Math.abs(a+Math.PI/2)*.22),w:3+rand()*6,ph:rand()*TAU})}
   return o.geo={cells,hair,rays,R}}
@@ -3315,7 +3317,7 @@ R0.plates=(c,o,q,age)=>{const g=platesGeo(o),R=g.R,rev=platesReveal(age),burst=a
 R.plates=(c,o,q,age)=>{const g=platesGeo(o),R=g.R,rev=platesReveal(age),burst=age>=CK.TB,hot=mix(o.color,'#ff4a34',.8),fl=.86+.14*Math.sin(age*34+o.seed);c.globalCompositeOperation='lighter';c.lineJoin='round';c.lineCap='round';
   const pre=age<CK.P2?.22:age<CK.TB?.22+.78*ease((age-CK.P2)/(CK.TB-CK.P2)):0,post=burst?1-easeIn(clamp((age-CK.TB-.08)/.7,0,1)):0,heat=Math.max(pre,post);if(heat<=.01)return;
   // 틈에서 번지는 빛: 넓고 옅은 선 위에 가늘고 밝은 선을 겹쳐 번짐(블룸)을 만듦. 가운데일수록 밝음
-  for(const[w,al]of burst?[[9,.1],[4,.2],[1.3,.75]]:[[5,.1],[1.1,.7]]){c.lineWidth=w;for(const cl of g.cells){if(cl.d>rev)continue;const k=heat*fl*(1-.6*Math.min(1,cl.d));c.strokeStyle=rgba(w<2?mix(hot,'#fff0e0',.55*(1-cl.d)*heat):hot,al*k);c.globalAlpha=1;cellPath(c,o,cl,1,0,0);c.stroke()}}
+  for(const[w,al]of burst?[[18,.05],[9,.1],[4,.2],[1.3,.8]]:[[6,.1],[1.1,.7]]){c.lineWidth=w;for(const cl of g.cells){if(cl.d>rev)continue;const k=heat*fl*(1-.6*Math.min(1,cl.d));c.strokeStyle=rgba(w<2?mix(hot,'#fff0e0',.55*(1-cl.d)*heat):hot,al*k);c.globalAlpha=1;cellPath(c,o,cl,1,0,0);c.stroke()}}
   if(burst){const fw=1-clamp((age-CK.TB)/.22,0,1);glow(c,hot,o.x,o.y,R*1.05,.3*post*fl);glow(c,mix(hot,'#ffffff',.5),o.x,o.y,R*.45,.5*post*fl);if(fw>.01)glow(c,'#ffffff',o.x,o.y,R*.5,.85*fw);
     // 중심에서 솟는 빛줄기
     const rt=clamp((age-CK.TB)/.5,0,1);if(rt<1)for(const ry of g.rays){const len=ry.l*(rt<.25?easeOutBack(rt/.25):1)*(1-.3*rt),al=(1-rt)*(.6+.4*Math.sin(age*40+ry.ph)),ex=o.x+Math.cos(ry.a)*len,ey=o.y+Math.sin(ry.a)*len,nx=-Math.sin(ry.a)*ry.w,ny=Math.cos(ry.a)*ry.w,gr=c.createLinearGradient(o.x,o.y,ex,ey);gr.addColorStop(0,rgba('#fff4e6',.85*al));gr.addColorStop(.4,rgba(hot,.5*al));gr.addColorStop(1,rgba(hot,0));c.globalAlpha=1;c.fillStyle=gr;c.beginPath();c.moveTo(o.x+nx,o.y+ny);c.lineTo(ex,ey);c.lineTo(o.x-nx,o.y-ny);c.closePath();c.fill()}
