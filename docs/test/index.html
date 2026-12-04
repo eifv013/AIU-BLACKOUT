@@ -2563,16 +2563,17 @@ if(id==='rifle'&&lv>=5&&p.traitsChosen?.rifle!==undefined){const br=p.traitsChos
  p.cooldowns[id]=skillCooldown(id);continue}
 if(id==='rifle'){let dx=target.x-p.x,dy=target.y-p.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,reach=p.range*r,hit=enemies.filter(e=>onScreen(e)).map(e=>({e,t:(e.x-p.x)*ux+(e.y-p.y)*uy,d:Math.abs((e.x-p.x)*uy-(e.y-p.y)*ux)})).filter(q=>q.t>=0&&q.t<=reach&&q.d<q.e.r+14).sort((a,b)=>a.t-b.t).slice(0,2+m.pierce+(evo?2:0));hitBreakableLine(p.x,p.y,p.x+ux*Math.min(reach,len+70),p.y+uy*Math.min(reach,len+70),14,52*power);for(const q of hit)damage(q.e,52*power*(1+.4*m.extra)*(AGENTS[agentIndex].id==='longshot'?1.2:1),w.color);effect('beam',p.x,p.y,0,w.color,{x2:p.x+ux*Math.min(reach,len+70),y2:p.y+uy*Math.min(reach,len+70)})}
 // 파쇄 강타 갈래: 0 집중 파쇄(가까운 적 한 점에 강하게) / 1 지면 균열(여러 갈래 직선, 감속) / 2 파편 사출(사방으로 돌 파편)
-if(id==='break'&&lv>=5&&p.traitsChosen?.break!==undefined){const bk=p.traitsChosen.break,Tk=evo?2:lv>=7?1:0,rad=125*r,base=60*power*(1+.4*m.extra),col=w.color;if(!attackNearby(rad*(bk===2?1.5:bk===1?1.2:1.6)))continue;
+if(id==='break'&&lv>=5&&p.traitsChosen?.break!==undefined){const bk=p.traitsChosen.break,Tk=evo?2:lv>=7?1:0,rad=125*r,base=60*power*(1+.4*m.extra),col=w.color;if(!attackNearby(rad*(bk===2?1.8:bk===1?1.2:1.6)))continue;
  const slam=(x,y,R,dmg,slow)=>{area(x,y,R,dmg,col,e=>{const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy)||1,k=35*m.push*(e.type==='boss'?.15:1);e.x+=dx/d*k;e.y+=dy/d*k;if(slow)applySlow(e,slow)});effect('ring',x,y,R,col)};
  if(bk===0)slam(target.x,target.y,rad*.62,base*[1.9,2.1,2.3][Tk]);
  else if(bk===1){// 지면 균열: 가까운 적들 쪽으로 땅이 갈라짐. 균열 위의 적에게 피해와 감속
-  const n=[3,4,6][Tk],L=rad*[1,1.1,1.25][Tk],wd=22*r,near=enemies.filter(e=>e.hp>0&&onScreen(e)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)),angs=[];for(const e of near){const a=Math.atan2(e.y-p.y,e.x-p.x);if(angs.every(b=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))>.45))angs.push(a);if(angs.length>=n)break}for(let i=0;angs.length<n;i++)angs.push((angs[0]||0)+(i+1)*6.283/n);
-  const hit=new Set();for(const a of angs){const ux=Math.cos(a),uy=Math.sin(a);window.AIU_SKILL_FX?.add?.({k:'crack',x:p.x,y:p.y,x2:p.x+ux*L,y2:p.y+uy*L,r:L,dur:1.1,t:Tk+1,color:col});for(const e of enemies){if(e.hp<=0||hit.has(e))continue;const dx=e.x-p.x,dy=e.y-p.y,along=dx*ux+dy*uy,off=Math.abs(dx*uy-dy*ux);if(along>-e.r&&along<L+e.r&&off<wd+e.r){hit.add(e);damage(e,base*1.15,col);if(e.hp>0)applySlow(e,1.2+.3*Tk)}}}shake=Math.max(shake,5+Tk*2)}
- else{// 파편 사출: 발밑을 내리쳐 큰 돌 파편을 사방으로 날림. 파편은 처음 맞은 적에서 부서짐(절반은 가까운 적 조준)
-  const n=[8,12,16][Tk],reach=rad*1.7,spd=620,wd=9;slam(p.x,p.y,rad*.6,base*.7);const near=enemies.filter(e=>e.hp>0&&onScreen(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=reach).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)),a0=Math.random()*6.283,ox=p.x,oy=p.y;
-  for(let i=0;i<n;i++){const aim=i%2===0&&near[i/2],ang=aim?Math.atan2(aim.y-oy,aim.x-ox)+(Math.random()-.5)*.08:a0+i/n*6.283,ux=Math.cos(ang),uy=Math.sin(ang);let hitE=null,dist=reach*(.8+Math.random()*.2);for(const e of enemies){if(e.hp<=0)continue;const dx=e.x-ox,dy=e.y-oy,al=dx*ux+dy*uy;if(al>rad*.3&&al<dist&&Math.abs(dx*uy-dy*ux)<wd+e.r){dist=al;hitE=e}}
-   const t=dist/spd;window.AIU_SKILL_FX?.add?.({k:'shrap',x:ox+ux*14,y:oy+uy*14,x2:ox+ux*dist,y2:oy+uy*dist,r:dist,dur:t,delay:.05,t:Tk+1,color:col,hit:!!hitE});if(hitE)rifleQueue.push({t:t+.05,c:'break',f:()=>{if(hitE.hp>0){damage(hitE,base*.5,col);const k=14*m.push*(hitE.type==='boss'?.15:1);hitE.x+=ux*k;hitE.y+=uy*k}}})}}
+  const n=[3,4,6][Tk],L=rad*[1,1.1,1.2][Tk],wd=24*r,near=enemies.filter(e=>e.hp>0&&onScreen(e)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)),angs=[];for(const e of near){const a=Math.atan2(e.y-p.y,e.x-p.x);if(angs.every(b=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))>.45))angs.push(a);if(angs.length>=n)break}for(let i=0;angs.length<n;i++)angs.push((angs[0]||0)+(i+1)*6.283/n);
+  const hit=new Set();for(const a of angs){const ux=Math.cos(a),uy=Math.sin(a);window.AIU_SKILL_FX?.add?.({k:'crack',x:p.x,y:p.y,x2:p.x+ux*L,y2:p.y+uy*L,r:L,dur:1.5,t:Tk+1,color:col});for(const e of enemies){if(e.hp<=0||hit.has(e))continue;const dx=e.x-p.x,dy=e.y-p.y,along=dx*ux+dy*uy,off=Math.abs(dx*uy-dy*ux);if(along>-e.r&&along<L+e.r&&off<wd+e.r){hit.add(e);damage(e,base*1.15,col);if(e.hp>0)applySlow(e,1.2+.3*Tk)}}}shake=Math.max(shake,5+Tk*2)}
+ else{// 파편 사출: 발밑을 내리쳐 큰 돌 파편을 날림. 파편은 사거리 안 적을 하나씩 나눠 조준하고(적이 모자라면 다시 가까운 적부터), 지나가는 길의 적을 관통
+  const n=[8,12,16][Tk],reach=rad*1.9,spd=640,wd=20*r,pierce=[2,3,4][Tk];slam(p.x,p.y,rad*.6,base*.7);const near=enemies.filter(e=>e.hp>0&&onScreen(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=reach).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)),a0=Math.random()*6.283,ox=p.x,oy=p.y;
+  for(let i=0;i<n;i++){const aim=near.length?near[i%near.length]:null,ang=aim?Math.atan2(aim.y-oy,aim.x-ox)+(i>=near.length?(Math.random()-.5)*.3:0):a0+i/n*6.283,ux=Math.cos(ang),uy=Math.sin(ang),hits=[];for(const e of enemies){if(e.hp<=0)continue;const dx=e.x-ox,dy=e.y-oy,al=dx*ux+dy*uy;if(al>0&&al<reach&&Math.abs(dx*uy-dy*ux)<wd+e.r)hits.push([al,e])}hits.sort((a,b)=>a[0]-b[0]);hits.length=Math.min(hits.length,pierce);
+   const dist=hits.length>=pierce?hits[hits.length-1][0]:reach*(.85+Math.random()*.15),t=dist/spd;window.AIU_SKILL_FX?.add?.({k:'shrap',x:ox+ux*14,y:oy+uy*14,x2:ox+ux*dist,y2:oy+uy*dist,r:dist,dur:t,delay:.05,t:Tk+1,color:col,hit:hits.length>0});
+   for(const[al,e]of hits)rifleQueue.push({t:al/spd+.05,c:'break',f:()=>{if(e.hp>0){damage(e,base*.5,col);const k=14*m.push*(e.type==='boss'?.15:1);e.x+=ux*k;e.y+=uy*k;window.AIU_SKILL_FX?.add?.({k:'chip',x:e.x,y:e.y,r:e.r||10,dur:.2,t:Tk+1,color:col,a:ang})}}})}}
  skillSound(id,evo);p.cooldowns[id]=skillCooldown(id);continue}
 if(['shield','halo','scan','break','echo'].includes(id)){let rad=({shield:125,halo:150,scan:180,break:125,echo:155}[id])*r;if(!attackNearby(rad))continue;let base={shield:45,halo:36,scan:32,break:60,echo:42}[id];area(p.x,p.y,rad,base*power*(1+.4*m.extra),w.color,e=>{if(id==='scan'||id==='echo')applySlow(e,moduleDuration(1.4+m.duration,p.modules));if(id==='scan'&&evo)e.markUntil=Math.max(e.markUntil||0,time+2);if(id==='shield'||id==='break'){let dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1,k=35*m.push*(e.type==='boss'?.15:1);e.x+=dx/d*k;e.y+=dy/d*k}});if(id==='halo')skillHeal(1+.5*m.heal);if(id==='shield'&&evo)grantBarrier(6,1.5);effect('ring',p.x,p.y,rad,w.color);for(let k=0;k<m.extra+(id==='echo'?1:0);k++)effect('ring',p.x,p.y,rad*(.65+.1*k),'#ffffff')}
 if(id==='flame'){let rad=190*r;if(Math.hypot(target.x-p.x,target.y-p.y)>rad+target.r||p.flameStream)continue;p.flameStream={angle:Math.atan2(target.y-p.y,target.x-p.x),arc:Math.min(Math.PI,Math.PI/2+m.angle+(evo?Math.PI/6:0)),range:rad,left:moduleDuration(1+m.duration+(evo?.5:0)+(AGENTS[agentIndex].id==='inferno'?.4:0),p.modules),tick:0,damage:9*power}}
@@ -2590,7 +2591,7 @@ if(id==='bolt'&&br!==undefined){const col=w.color,base=32*power,thunder=AGENTS[a
  else{// 낙뢰 폭풍: 사거리 안 적들 머리 위로 벼락이 차례로 떨어짐(같은 적은 모두 한 번씩 맞은 뒤에 다시)
   const n=[2,3,4][T]+(m.extra+thunder>=2?1:0),k=[1.7,1.9,2.1][T]*(1+.12*(m.extra+thunder)),splash=[70,82,98][T]*r,hitSet=new Set();for(let i=0;i<n;i++)rifleQueue.push({t:i*.24,c:'bolt',f:()=>{let pool=enemies.filter(e=>e.hp>0&&onScreen(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=p.range);if(!pool.length)return;let fresh=pool.filter(e=>!hitSet.has(e)&&[...hitSet].every(h=>Math.hypot(h.x-e.x,h.y-e.y)>splash));if(!fresh.length)fresh=pool.filter(e=>!hitSet.has(e));if(!fresh.length)fresh=pool;
    // 주변에 적이 가장 많이 몰린 곳을 고름
-   let a=fresh[0],best=-1;for(const c of fresh.slice(0,24)){let cnt=0;for(const e of pool)if(Math.hypot(e.x-c.x,e.y-c.y)<splash)cnt++;if(cnt>best){best=cnt;a=c}}hitSet.add(a);damage(a,base*k,col);for(const e of enemies)if(e!==a&&e.hp>0&&Math.hypot(e.x-a.x,e.y-a.y)<splash+e.r)damage(e,base*k*.5,col);window.AIU_SKILL_FX?.add?.({k:'thunder',x:a.x,y:a.y,r:splash,dur:.6,t:T+1,color:col});if(i)skillSound('bolt',evo)}})}
+   let a=fresh[0],best=-1;for(const c of fresh.slice(0,24)){let cnt=0;for(const e of pool)if(Math.hypot(e.x-c.x,e.y-c.y)<splash)cnt++;if(cnt>best){best=cnt;a=c}}hitSet.add(a);damage(a,base*k,col);for(const e of enemies)if(e!==a&&e.hp>0&&Math.hypot(e.x-a.x,e.y-a.y)<splash+e.r)damage(e,base*k*.5,col);window.AIU_SKILL_FX?.add?.({k:'thunder',x:a.x,y:a.y,r:splash,dur:1.1,t:T+1,color:col});if(i)skillSound('bolt',evo)}})}
  skillSound(id,evo);p.cooldowns[id]=skillCooldown(id);continue}
 if(id==='fire'){let rad=80*r*(AGENTS[agentIndex].id==='blaze'?1.15:1);area(target.x,target.y,rad,36*power,w.color);effect('fire',target.x,target.y,rad,w.color);let extra=enemies.filter(e=>onScreen(e)&&e!==target&&Math.hypot(e.x-target.x,e.y-target.y)>rad*.6&&Math.hypot(e.x-p.x,e.y-p.y)<=p.range).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,m.extra+(evo?2:0));for(const e of extra){area(e.x,e.y,rad,36*power*.65,w.color);effect(evo?'fire':'ring',e.x,e.y,rad,w.color)}}
 if(id==='bolt'){let a=target,seen=new Set(),px=p.x,py=p.y;for(let i=0;i<3+m.extra+(evo?4:0)+(AGENTS[agentIndex].id==='thunder'?1:0)&&a;i++){seen.add(a);effect('line',px,py,0,w.color,{x2:a.x,y2:a.y});damage(a,32*power,w.color);px=a.x;py=a.y;let next=null,best=180*r;for(const e of enemies){let d=Math.hypot(e.x-px,e.y-py);if(onScreen(e)&&!seen.has(e)&&d<best){best=d;next=e}}a=next}}
@@ -2774,6 +2775,8 @@ if(window.AIUTitleAudio?.update)bgmTick();
 unlockAudio();
 
 </script>
+
+
 
 
 
@@ -3196,40 +3199,63 @@ R.burn=(c,o,q,age)=>{const r=o.r,f=q<.1?q/.1:1-easeIn(clamp((q-.75)/.25,0,1)),ra
   if(Math.random()<.08*f)part({kind:'smoke',x:o.x+rnd(-r,r)*.6,y:o.y+rnd(-r,r)*.6,vx:0,vy:-18,life:.8,color:'#2e2422',size:8,grow:16,drag:1,add:false})};
 // 전기 번짐(연쇄 번개 전도 확장 갈래): 고리 없이 번쩍이는 전기 빛과 잔 불꽃
 R.zap=(c,o,q)=>{c.globalCompositeOperation='lighter';if(!o.init){o.init=true;sparks(o.x,o.y,'#fff6c8',4,o.r*5,{life:.7,size:1.2})}glow(c,o.color,o.x,o.y,o.r*(.7+.5*ease(q)),(1-q)*.4);glow(c,'#ffffff',o.x,o.y,o.r*.3,(1-q)*.5)};
-// 지면 균열(파쇄 강타 갈래): 발밑에서 바깥으로 땅이 벌어지며 갈라짐. 가운데가 넓고 끝이 가늘며 곁가지가 뻗고, 틈 안쪽이 달아올랐다 식음
-function crackGeo(o){if(o.geo)return o.geo;const rand=srand(o.seed),pts=boltPath(o.x,o.y,o.x2,o.y2,o.seed,.13),n=pts.length,W=N(o,[6,7,8.5,10]),L=[],Rr=[];
-  for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,u=i/(n-1),w=W*(.25+Math.sin(Math.min(1,u*1.25)*Math.PI)*.9)*(1-u*.55)*(.7+rand()*.6);L.push([pts[i][0]-dy/l*w,pts[i][1]+dx/l*w]);Rr.push([pts[i][0]+dy/l*w,pts[i][1]-dx/l*w])}
-  const br=[];for(let k=0;k<N(o,[2,3,4,5]);k++){const i=Math.floor(n*(.2+rand()*.6)),ang=Math.atan2(o.y2-o.y,o.x2-o.x)+(rand()<.5?1:-1)*(.5+rand()*.5),len=o.r*(.14+rand()*.16);br.push({i,p:boltPath(pts[i][0],pts[i][1],pts[i][0]+Math.cos(ang)*len,pts[i][1]+Math.sin(ang)*len,o.seed+k*31,.16)})}
-  const slabs=[];for(let k=0;k<N(o,[4,6,8,10]);k++){const i=1+Math.floor((n-2)*rand()),sd=rand()<.5?L:Rr;slabs.push({i,x:sd[i][0]+(sd[i][0]-pts[i][0])*.9,y:sd[i][1]+(sd[i][1]-pts[i][1])*.9,s:4+rand()*5,rot:rand()*TAU,sh:rockShape()})}
-  return o.geo={pts,L,Rr,br,slabs,n}}
-function crackFill(c,g,n){c.beginPath();c.moveTo(g.L[0][0],g.L[0][1]);for(let i=1;i<n;i++)c.lineTo(g.L[i][0],g.L[i][1]);for(let i=n-1;i>=0;i--)c.lineTo(g.Rr[i][0],g.Rr[i][1]);c.closePath();c.fill()}
-R0.crack=(c,o,q)=>{const g=crackGeo(o),gr=ease(clamp(q/.22,0,1)),n=Math.max(2,Math.ceil(g.n*gr)),f=q<.72?1:1-(q-.72)/.28;
-  c.lineCap='round';c.lineJoin='round';c.globalAlpha=.3*f;c.strokeStyle='#050308';c.lineWidth=N(o,[16,19,22,26]);c.beginPath();c.moveTo(g.pts[0][0],g.pts[0][1]);for(let i=1;i<n;i++)c.lineTo(g.pts[i][0],g.pts[i][1]);c.stroke();
-  c.globalAlpha=.95*f;c.fillStyle='#050308';crackFill(c,g,n);
-  c.strokeStyle='#050308';c.lineWidth=1.6;c.globalAlpha=.8*f;for(const b of g.br){if(b.i>=n)continue;strokePath(c,b.p)}
-  for(const sl of g.slabs){if(sl.i>=n)continue;c.save();c.translate(sl.x,sl.y);c.rotate(sl.rot);c.globalAlpha=.35*f;c.fillStyle='#000';c.beginPath();sl.sh.forEach(([x,y],k)=>k?c.lineTo(x*sl.s+2,y*sl.s+3):c.moveTo(x*sl.s+2,y*sl.s+3));c.closePath();c.fill();c.globalAlpha=f;c.fillStyle='#5f5666';c.beginPath();sl.sh.forEach(([x,y],k)=>k?c.lineTo(x*sl.s,y*sl.s):c.moveTo(x*sl.s,y*sl.s));c.closePath();c.fill();c.fillStyle='#857a8a';c.beginPath();sl.sh.forEach(([x,y],k)=>k?c.lineTo(x*sl.s*.5-1,y*sl.s*.5-1.5):c.moveTo(x*sl.s*.5-1,y*sl.s*.5-1.5));c.closePath();c.fill();c.restore()}
-  if(!o.em)o.em=1;while(o.em<n){const[x,y]=g.pts[o.em];if(o.em%3===0){rocks(x,y,14,'#6e6474',o.t>=2?3:2,.7);if(o.t>=1)part({kind:'smoke',x,y,vx:rnd(-16,16),vy:-18,life:.7,color:'#4a4048',size:7,grow:16,drag:1.5,add:false})}if(o.em%5===0)sparks(x,y,'#ffd9b0',2,150,{life:.8,size:1.3});o.em++}
-  if(!o.popped){o.popped=true;shake=Math.max(shake,N(o,[4,5,7,9]));hitStopFx(N(o,[0,0,18,28]))}};
-R.crack=(c,o,q)=>{const g=crackGeo(o),gr=ease(clamp(q/.22,0,1)),n=Math.max(2,Math.ceil(g.n*gr)),f=q<.2?1:1-easeIn(clamp((q-.2)/.6,0,1));if(f<=.01)return;c.globalCompositeOperation='lighter';
-  const hot=mix(o.color,'#ffb070',.55);c.globalAlpha=.55*f;c.fillStyle=hot;c.save();c.translate(0,0);crackFill(c,{L:g.L.map((v,i)=>[(v[0]+g.pts[i][0])/2,(v[1]+g.pts[i][1])/2]),Rr:g.Rr.map((v,i)=>[(v[0]+g.pts[i][0])/2,(v[1]+g.pts[i][1])/2])},n);c.restore();
-  c.lineCap='round';c.lineJoin='round';c.globalAlpha=.8*f;c.strokeStyle='#fff0dc';c.lineWidth=1.1;c.beginPath();c.moveTo(g.pts[0][0],g.pts[0][1]);for(let i=1;i<n;i++)c.lineTo(g.pts[i][0],g.pts[i][1]);c.stroke();
-  if(o.t>=2)for(let i=2;i<n;i+=4)glow(c,hot,g.pts[i][0],g.pts[i][1],N(o,[0,0,16,22]),.35*f);
-  const[hx,hy]=g.pts[n-1];if(gr<1)glow(c,'#fff2e0',hx,hy,20,.9)};
+// 지면 균열(파쇄 강타 갈래): 틈이 뚝뚝 끊기며 앞으로 터져 나가고(콰드드득), 지나간 자리가 뒤따라 벌어짐.
+// 벌어진 틈은 벽면(밝은 쪽, 어두운 쪽)과 검은 바닥으로 깊이를 주고, 양옆 돌판이 밀려 올라가며, 속이 달아올랐다 식고 마지막에 살짝 닫힘
+function crackGeo(o){if(o.geo)return o.geo;const rand=srand(o.seed),pts=boltPath(o.x,o.y,o.x2,o.y2,o.seed,.15),n=pts.length,W=N(o,[10,12,14,17]),w=[],nx=[],ny=[];
+  for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,u=i/(n-1);nx.push(-dy/l);ny.push(dx/l);w.push(W*(.35+Math.sin(Math.min(1,u*1.3)*Math.PI)*.8)*(1-u*.6)*(.6+rand()*.8))}
+  const br=[];for(let k=0;k<N(o,[3,4,5,7]);k++){const i=2+Math.floor((n-4)*rand()),ang=Math.atan2(o.y2-o.y,o.x2-o.x)+(rand()<.5?1:-1)*(.45+rand()*.6),len=o.r*(.16+rand()*.2);br.push({i,w:1+rand()*1.6,p:boltPath(pts[i][0],pts[i][1],pts[i][0]+Math.cos(ang)*len,pts[i][1]+Math.sin(ang)*len,o.seed+k*31,.18)})}
+  const slabs=[];for(let k=0;k<N(o,[6,8,11,14]);k++){const i=1+Math.floor((n-2)*rand()),sd=rand()<.5?1:-1;slabs.push({i,sd,d:1.25+rand()*.9,s:5+rand()*7,rot:rand()*TAU,sh:rockShape()})}
+  const steps=N(o,[4,5,6,7]);return o.geo={pts,w,nx,ny,br,slabs,n,steps}}
+// 끊기며 나아가는 진행도: 한 마디씩 순간적으로 튀어 나감
+function crackHead(o,g,age){const T=.34,u=clamp(age/T,0,1)*g.steps,k=Math.floor(u),f=u-k;return clamp((k+Math.min(1,f/.3))/g.steps,0,1)}
+function crackOpen(g,i,head,age,close){const d=head*(g.n-1)-i;if(d<=0)return 0;const t=clamp(d/(g.n*.22),0,1),ov=1+.28*Math.sin(Math.min(1,t)*Math.PI)*(t<1?1:0);return ease(t)*ov*close}
+function crackSide(g,i,k,sd){return[g.pts[i][0]+g.nx[i]*g.w[i]*k*sd,g.pts[i][1]+g.ny[i]*g.w[i]*k*sd]}
+function crackPoly(c,g,m,ops,k0,k1,s0,s1){c.beginPath();for(let i=0;i<m;i++){const[x,y]=crackSide(g,i,ops[i]*k0,s0);i?c.lineTo(x,y):c.moveTo(x,y)}for(let i=m-1;i>=0;i--){const[x,y]=crackSide(g,i,ops[i]*k1,s1);c.lineTo(x,y)}c.closePath();c.fill()}
+R0.crack=(c,o,q,age)=>{const g=crackGeo(o),head=crackHead(o,g,age),m=Math.max(2,Math.ceil(g.n*head)),close=q<.78?1:1-.55*ease((q-.78)/.22),f=q<.8?1:1-(q-.8)/.2,ops=[];for(let i=0;i<m;i++)ops.push(crackOpen(g,i,head,age,close));
+  c.lineCap='round';c.lineJoin='round';
+  // 주변 땅이 눌린 어두운 자국
+  c.globalAlpha=.26*f;c.strokeStyle='#050308';c.lineWidth=N(o,[20,24,28,34]);c.beginPath();c.moveTo(g.pts[0][0],g.pts[0][1]);for(let i=1;i<m;i++)c.lineTo(g.pts[i][0],g.pts[i][1]);c.stroke();
+  // 곁가지 실금
+  c.strokeStyle='#0a070d';for(const b of g.br){if(b.i>=m-1)continue;const t=clamp((head*(g.n-1)-b.i)/5,0,1),k=Math.max(2,Math.ceil(b.p.length*t));c.globalAlpha=.85*f;c.lineWidth=b.w;c.beginPath();c.moveTo(b.p[0][0],b.p[0][1]);for(let j=1;j<k;j++)c.lineTo(b.p[j][0],b.p[j][1]);c.stroke()}
+  // 벽면: 한쪽은 밝게(빛 받는 면), 한쪽은 어둡게, 가운데는 검은 바닥
+  c.globalAlpha=f;c.fillStyle='#4b4252';crackPoly(c,g,m,ops,1,.5,1,1);c.fillStyle='#1b151f';crackPoly(c,g,m,ops,1,.5,-1,-1);c.fillStyle='#030204';crackPoly(c,g,m,ops,.55,.55,1,-1);
+  // 들린 땅 가장자리의 밝은 테
+  c.globalAlpha=.55*f;c.strokeStyle='#a79cb0';c.lineWidth=1;c.beginPath();for(let i=0;i<m;i++){const[x,y]=crackSide(g,i,ops[i]*1.08,1);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+  // 양옆으로 밀려 올라간 돌판
+  for(const sl of g.slabs){if(sl.i>=m)continue;const op=ops[sl.i];if(op<=.05)continue;const[x,y]=crackSide(g,sl.i,op*sl.d+.4,sl.sd),s=sl.s*Math.min(1,op);c.save();c.translate(x,y);c.rotate(sl.rot+op*.3*sl.sd);c.globalAlpha=.4*f;c.fillStyle='#000';c.beginPath();sl.sh.forEach(([px,py],k)=>k?c.lineTo(px*s+2,py*s+3.5):c.moveTo(px*s+2,py*s+3.5));c.closePath();c.fill();c.globalAlpha=f;c.fillStyle='#5a5162';c.beginPath();sl.sh.forEach(([px,py],k)=>k?c.lineTo(px*s,py*s):c.moveTo(px*s,py*s));c.closePath();c.fill();c.fillStyle='#8d8296';c.beginPath();sl.sh.forEach(([px,py],k)=>k?c.lineTo(px*s*.55-1.2,py*s*.55-1.8):c.moveTo(px*s*.55-1.2,py*s*.55-1.8));c.closePath();c.fill();c.restore()}
+  // 마디가 터질 때마다: 돌 튐, 흙먼지, 약한 흔들림
+  const st=Math.min(g.steps,Math.floor(clamp(age/.34,0,1)*g.steps)+1);if((o.st||0)<st){o.st=st;const i=Math.min(g.n-1,Math.round(st/g.steps*(g.n-1))),[x,y]=g.pts[i],a=Math.atan2(o.y2-o.y,o.x2-o.x);rocks(x,y,16,'#6e6474',N(o,[2,3,4,5]),.8);sparks(x,y,'#ffd9b0',N(o,[2,3,4,6]),210,{dir:a,spread:1.6,life:.8,size:1.4});for(const sd of[1,-1])part({kind:'smoke',x,y,vx:Math.cos(a+sd*1.3)*46,vy:Math.sin(a+sd*1.3)*46-10,life:.6,color:'#4a4048',size:6,grow:18,drag:2.2,add:false});shake=Math.max(shake,N(o,[1.5,2,3,4]))}
+  if(!o.popped){o.popped=true;hitStopFx(N(o,[0,0,16,24]))}};
+R.crack=(c,o,q,age)=>{const g=crackGeo(o),head=crackHead(o,g,age),m=Math.max(2,Math.ceil(g.n*head)),f=1-clamp(age/.75,0,1),fw=1-clamp(age/.3,0,1);c.globalCompositeOperation='lighter';
+  if(f>.01){const ops=[];for(let i=0;i<m;i++)ops.push(crackOpen(g,i,head,age,1));const hot=mix(o.color,'#ff8a40',.7);c.globalAlpha=.4*f;c.fillStyle=hot;crackPoly(c,g,m,ops,.2,.2,1,-1);if(fw>.01){c.globalAlpha=.7*fw;c.fillStyle='#fff1dc';crackPoly(c,g,m,ops,.08,.08,1,-1)}
+    if(o.t>=3)for(let i=2;i<m;i+=4)glow(c,hot,g.pts[i][0],g.pts[i][1],g.w[i]*ops[i]*1.6,.18*f)}
+  if(head<1){const[hx,hy]=g.pts[m-1];glow(c,'#fff2e0',hx,hy,13,.7);glow(c,'#ffffff',hx,hy,5,.9)}};
 // 파편 사출(파쇄 강타 갈래): 강타 지점에서 큰 돌 파편이 낮게 날아가 맞은 자리에서 부서짐. o.x2,o.y2 = 도착점
 R0.shrap=(c,o,q)=>{const x=o.x+(o.x2-o.x)*q,y=o.y+(o.y2-o.y)*q;c.globalAlpha=.4;c.fillStyle='#000';c.beginPath();c.ellipse(x,y+3,o.s*.9,o.s*.45,0,0,TAU);c.fill()};
-R.shrap=(c,o,q,age)=>{if(!o.shape){o.shape=rockShape();o.s=N(o,[6,7,8,9.5])*(.8+(o.seed%5)*.1)}const x=o.x+(o.x2-o.x)*q,y=o.y+(o.y2-o.y)*q,h=Math.sin(q*Math.PI)*10+5,a=Math.atan2(o.y2-o.y,o.x2-o.x);
+R.shrap=(c,o,q,age)=>{if(!o.shape){o.shape=rockShape();o.s=N(o,[8,9,10.5,12])*(.8+(o.seed%5)*.1)}const x=o.x+(o.x2-o.x)*q,y=o.y+(o.y2-o.y)*q,h=Math.sin(q*Math.PI)*10+5,a=Math.atan2(o.y2-o.y,o.x2-o.x);
   c.globalCompositeOperation='lighter';for(let k=1;k<=3;k++){const t=Math.max(0,q-k*.07);glow(c,'#b9a8c4',o.x+(o.x2-o.x)*t,o.y+(o.y2-o.y)*t-h,o.s*1.5,.16/k)}
   c.globalCompositeOperation='source-over';c.globalAlpha=1;c.save();c.translate(x,y-h);c.rotate(a+age*14);c.fillStyle='#6e6474';c.beginPath();o.shape.forEach(([px,py],k)=>k?c.lineTo(px*o.s,py*o.s):c.moveTo(px*o.s,py*o.s));c.closePath();c.fill();c.fillStyle='#958a9c';c.beginPath();o.shape.forEach(([px,py],k)=>k?c.lineTo(px*o.s*.5-1.5,py*o.s*.5-1.5):c.moveTo(px*o.s*.5-1.5,py*o.s*.5-1.5));c.closePath();c.fill();c.restore();
   if(q>.93&&!o.done){o.done=true;rocks(o.x2,o.y2,10,'#6e6474',o.hit?4:2,.6);if(o.hit){sparks(o.x2,o.y2,'#fff0e0',4,190,{dir:a,spread:2.2,life:.7});part({kind:'smoke',x:o.x2,y:o.y2,vx:0,vy:-12,life:.5,color:'#4a4048',size:6,grow:14,drag:1.5,add:false})}}};
-// 낙뢰(연쇄 번개 갈래): 굵은 벼락 한 줄기가 내리꽂히고, 바닥에 전기가 사방으로 기어 나가며 그을림이 남음
-R0.thunder=(c,o,q)=>{const f=q<.08?q/.08:1-easeIn(clamp((q-.4)/.6,0,1));soft(c,'#08060c',o.x,o.y,o.r*.75,.7*f)};
+// 파편이 적을 뚫고 지나갈 때의 돌 부스러기
+R.chip=(c,o,q)=>{c.globalCompositeOperation='lighter';if(!o.init){o.init=true;rocks(o.x,o.y,8,'#857a8a',3,.6);sparks(o.x,o.y,'#fff0e0',3,200,{dir:o.a,spread:1.4,life:.7,size:1.4})}glow(c,'#ffffff',o.x,o.y,o.r*1.8,(1-q)*.7)};
+// 낙뢰(연쇄 번개 갈래): 굵은 벼락이 내리꽂힌 뒤 줄기가 그 자리에 남아 떨리다 가늘어지며 사라짐. 바닥에는 전기가 기어 나가고 그을림이 남음
+R0.thunder=(c,o,q)=>{const f=q<.05?q/.05:1-easeIn(clamp((q-.5)/.5,0,1));soft(c,'#08060c',o.x,o.y,o.r*.75,.7*f)};
 R.thunder=(c,o,q,age)=>{const r=o.r;c.globalCompositeOperation='lighter';
-  if(!o.init){o.init=true;const top=o.y-N(o,[250,270,290,310]),ox=rnd(-40,40);for(const d of[0,-5,5].slice(0,o.t>=2?3:2))add({k:'bolt',x:o.x+ox+d,y:top,x2:o.x,y2:o.y,r:0,color:o.color,t:Math.min(3,o.t+1),dur:.4});
-    const n=N(o,[4,5,7,9]),a0=rnd(0,TAU);for(let i=0;i<n;i++){const a=a0+i/n*TAU+rnd(-.3,.3),d=r*rnd(.6,1.05);add({k:'bolt',x:o.x,y:o.y,x2:o.x+Math.cos(a)*d,y2:o.y+Math.sin(a)*d,r:0,color:o.color,t:0,dur:.3,delay:.03})}
+  if(!o.init){o.init=true;o.top=o.y-N(o,[250,270,290,310]);o.ox=rnd(-45,45);o.arms=[];const n=N(o,[4,5,7,9]),a0=rnd(0,TAU);for(let i=0;i<n;i++){const a=a0+i/n*TAU+rnd(-.3,.3),d=r*rnd(.6,1.05);o.arms.push([o.x+Math.cos(a)*d,o.y+Math.sin(a)*d])}
     sparks(o.x,o.y,'#fff6c8',N(o,[8,10,14,18]),r*4.5,{life:1,size:1.6});rocks(o.x,o.y,r*.4,'#4a4652',N(o,[2,3,5,7]),.7);shake=Math.max(shake,N(o,[4,6,8,10]));hitStopFx(N(o,[0,16,26,36]))}
-  const fl=q<.12?1-q/.12:0;if(fl>0){glow(c,'#ffffff',o.x,o.y,r*.9,fl*.85);const top=o.y-290,g=c.createLinearGradient(o.x-r*.5,0,o.x+r*.5,0);g.addColorStop(0,rgba(o.color,0));g.addColorStop(.5,rgba('#fffbe6',.3*fl));g.addColorStop(1,rgba(o.color,0));c.globalAlpha=1;c.fillStyle=g;c.fillRect(o.x-r*.5,top,r,o.y-top)}
-  glow(c,o.color,o.x,o.y,r*(.6+.5*ease(q)),(1-q)*.5);
-  if(q>.15&&q<.9){const rand=srand(o.seed+Math.floor(age/.06));for(let i=0;i<3;i++){const a=rand()*TAU,d=r*rand()*.7;glow(c,'#fff6c8',o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,4,(1-q)*.8)}}};
+  // 줄기: 처음 0.12초는 번쩍이며 모양이 바뀌고, 그 뒤로는 굳은 모양으로 남아 서서히 꺼짐(가끔 다시 번쩍)
+  const strike=age<.12,seed=o.seed+(strike?Math.floor(age/.04)*977:0),linger=strike?1:Math.pow(1-clamp((age-.12)/(o.dur-.12),0,1),1.6),re=!strike&&Math.sin(age*31+o.seed)>.86?1.6:1,al=Math.min(1,linger*re),K=N(o,[1,1.15,1.3,1.5]);
+  c.lineCap='round';c.lineJoin='round';c.globalAlpha=1;
+  for(const[d,wk]of[[0,1],[-6,.6],[7,.5]].slice(0,o.t>=2?3:2)){const path=boltPath(o.x+o.ox+d,o.top,o.x,o.y,seed+d*13,.16);
+    c.strokeStyle=rgba(o.color,.16*al*wk);c.lineWidth=(strike?14:9*linger+3)*K;strokePath(c,path);
+    c.strokeStyle=rgba(mix(o.color,'#ffffff',.35),.85*al*wk);c.lineWidth=(strike?4.2:1+2.4*linger)*K*wk;strokePath(c,path);
+    if(strike||linger>.5){c.strokeStyle=rgba('#ffffff',al*wk);c.lineWidth=(strike?1.8:.9)*K;strokePath(c,path)}
+    if(d===0&&al>.15){const rand=srand(o.seed+5);for(let k=0;k<N(o,[2,3,4,5]);k++){const i=Math.floor(path.length*(.15+rand()*.6)),[bx,by]=path[i],sd=rand()<.5?1:-1,len=30+rand()*45;c.strokeStyle=rgba(o.color,.5*al);c.lineWidth=.9;strokePath(c,boltPath(bx,by,bx+sd*len,by+len*(.4+rand()*.5),seed+k*71,.25))}}}
+  // 바닥으로 기어 나가는 전기: 줄기와 함께 남았다가 사라짐
+  for(let i=0;i<o.arms.length;i++){const[ax,ay]=o.arms[i],grow=clamp(age/.1,0,1),path=boltPath(o.x,o.y,o.x+(ax-o.x)*grow,o.y+(ay-o.y)*grow,o.seed+i*53+(strike?Math.floor(age/.04):Math.floor(age/.11))*7,.22);c.strokeStyle=rgba(o.color,.2*al);c.lineWidth=5;strokePath(c,path);c.strokeStyle=rgba('#fff8d8',.8*al);c.lineWidth=1.2+linger;strokePath(c,path);glow(c,'#fff6c8',ax,ay,5+4*linger,.7*al*grow)}
+  const fl=age<.1?1-age/.1:0;if(fl>0){glow(c,'#ffffff',o.x,o.y,r*.9,fl*.85);const g=c.createLinearGradient(o.x+o.ox*.5-r*.55,0,o.x+o.ox*.5+r*.55,0);g.addColorStop(0,rgba(o.color,0));g.addColorStop(.5,rgba('#fffbe6',.28*fl));g.addColorStop(1,rgba(o.color,0));c.globalAlpha=1;c.fillStyle=g;c.fillRect(o.x+o.ox*.5-r*.55,o.top,r*1.1,o.y-o.top)}
+  glow(c,o.color,o.x,o.y,r*(.55+.3*ease(clamp(q*2,0,1))),.5*linger);glow(c,'#ffffff',o.x,o.y,r*.22,.7*linger);
+  if(linger>.1&&Math.random()<.3*linger)sparks(o.x+rnd(-r,r)*.4,o.y+rnd(-r,r)*.3,'#fff6c8',1,120,{life:.6,size:1.2})};
 // 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
 SK.add=add;
 R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
