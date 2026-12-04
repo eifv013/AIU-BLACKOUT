@@ -2052,7 +2052,7 @@ const AUDIO_FILES={
   click:['click'], xp:['xp'], level:['ui-level'], equip:['click'], upgrade:['click'],
   confirm:['ui-confirm'], purchase:['ui-purchase'], error:['ui-error'], reward:['ui-reward'], artifact:['ui-artifact'],
   evolution:['ui-unlock'], fusion:['ui-unlock'], awakening:['ui-unlock'],
-  shot:['shot','shot2'], sig_vesper:['shot'], hurt:['hurt'], blast:['sfx-fxburst'], blade:['sig-nightfall'], blade_classic:['sfx-blade'], sig_ghost:['sig-ghost'], sig_reaper:['sig-reaper'],
+  shot:['shot','shot2'], sig_vesper:['sig-vesper'], hurt:['hurt'], blast:['sfx-fxburst'], blade:['sig-nightfall'], blade_classic:['sfx-blade'], sig_ghost:['sig-ghost'], sig_reaper:['sig-reaper'],
   bolt:['wpn-bolt'], storm:['fu-storm'], sig_bolt:['sig-bolt'], ice:['sfx-ice'], shield:['sfx-shield'], scan:['scan'], gravity:['wpn-gravity'], gravity_classic:['sfx-gravity'], rift:['fu-rift'],
   rail:['sfx-rail'], flame:['sfx-flame'], echo:['sfx-echo'], crush:['crush'],
   halo:['sfx-halo'], heal:['sfx-heal'], anchor:['sfx-anchor'], fireball:['sfx-fireball'],
@@ -2215,7 +2215,7 @@ function bgmTick(){
 const REMOTE_SFX_BASE='https://eifv013.github.io/AIU-BLACKOUT/test/audio/';
 const IN_APP_AUDIO=location.hostname==='localhost'&&location.pathname==='/game.html';
 const SFX_CACHE='aiu-sfx-v1';
-function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx31')}
+function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx32')}
 async function fetchSampleData(name){
   const file=sampleFile(name), urls=IN_APP_AUDIO?[REMOTE_SFX_BASE+file,'audio/'+file]:[audioBase+file];
   let store=null;
@@ -2329,7 +2329,7 @@ function sound(kind,strength=1){
   source.connect(gain).connect(sfxBus);
   source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect()};
   lastSound.set(kind,t);lastVariant.set(kind,name);voices.add(source);
-  if(kind==='sig_vesper'){const duration=Math.min(.105,source.buffer.duration);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.setValueAtTime(gain.gain.value,t+Math.max(0,duration-.018));gain.gain.linearRampToValueAtTime(0,t+duration);source.start(t,0,duration);}else source.start();
+  source.start();
   if(combat&&kind!=='xp'&&kind!=='ehit'&&kind!=='ekill'){
     bgmDuck.gain.cancelScheduledValues(t);
     bgmDuck.gain.setTargetAtTime(impact?.55:.76,t,.012);

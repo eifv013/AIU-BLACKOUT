@@ -1231,3 +1231,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - **버그 1 (LIVE만)**: GPT가 TEST에만 넣은 베스퍼 소리 분리(d36898e: sig_vesper 0.105초 컷, 0.42초 동안 xp/ehit/ekill 막기)가 LIVE에 없어서 LIVE 베스퍼는 shot/shot2 전체 길이로 두 번처럼 들릴 수 있었음 → LIVE에 같은 7곳 이식. 이제 오디오 상수/함수(AUDIO_FILES, SKILL_AUDIO, SIGNATURE_AUDIO, COMBAT_SOUNDS, sound, skillSound, skillAudioKind, queueHitSound, creditsRoll) TEST=LIVE 동일
 - 요원 27명 전원 헤드리스 9초 전투(TEST/LIVE 각각): 페이지 오류 0, 같은 소리 0.12초 안 겹침 0, 합성음 0
 - **버그 2**: 폰 스피커 대역(300~5000Hz) 크기가 중간값보다 6dB 넘게 작은 융합 소리(저음 위주) → 폰에서 거의 안 들림. 키움: 헬파이어 +6.9, 용암 사슬 +4.4, 중력 방벽 +4.0, 이온화 +2.4, 표식 검무 +2.2, 굴절 +1.6, 열파 공명 +1.3 (모두 중간값 -5dB 근처로). 원본은 이전 커밋. 캐시 -sfx31
+
+## 2026-12-04 베스퍼 황혼의 영역 소리 교체
+- 제작자 선택(베스퍼 후보 5번): sig-vesper.wav ← freesound_community "9mm pistol shoot short reverb" 7152 (Pixabay). 1.1초, 폰 대역 크기는 이전 소리와 같게(-47dB)
+- AUDIO_FILES.sig_vesper = ['sig-vesper'] (다른 소총 요원은 계속 shot/shot2)
+- sound()의 sig_vesper 0.105초 컷 제거(새 소리는 안에서 다시 치는 타격이 없음). vesperQuietUntil 0.42초(스킬 직후 xp/ehit/ekill 막기)는 유지
+- 헤드리스: TEST 14회/LIVE 7회 사용, 매번 1번만 재생. TEST+LIVE, 캐시 -sfx32
