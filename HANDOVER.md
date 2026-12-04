@@ -1535,3 +1535,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R62
 - 98e9c988: recheck server transaction identity before field recovery, immediately before resume RPC, and after resume approval before local restore; compare run ID, epoch, save/policy version, agent/operation/sector/difficulty and checkpoint counters. Five scripts parsed; ten isolated identity comparator cases passed. Initial harness structuredClone unavailable, replaced with JSON clone. Checks reduce stale-session risk but are not atomic server compare-and-swap; actual concurrent sessions and RPC response compatibility still need integration testing. No DB/LIVE changes, explicit deployment or APK build. Next R63 verify resume RPC/status contract and atomic epoch guard in TEST.
+## 2026-12-04 방패 충격 효과음 교체 + 스킬 연출 v5 시안 (Claude)
+- 효과음: sfx-shield.wav를 Freesound CC0 #370203(shield guard)로 교체, TEST와 LIVE 모두. 44.1kHz 모노 16비트, 기존 파일과 같은 최대 음량(-32.0dB)으로 맞춤. SFX_VERSIONS 갱신. 파쇄 강타(crush.wav)는 묵직한 후보 12개(겹친 소리 4개 포함)를 시안 페이지로 제시, 선택 대기.
+- 스킬 연출 v5(tools/skillfx, TEST 미적용): 레벨 단계 o.t 도입(0 = Lv1~3, 1 = Lv4~6, 2 = Lv7~8, 3 = 진화, 퓨전은 2, 각성은 3). 단계마다 요소가 늘어남. 화염방사는 미리 만든 불길 혀 그림을 늘려 찍는 방식으로 재작업. 중력구체는 선 대신 안개 팔. 빙결은 낮은 단계에서 결정 없이 옅은 서리만. 선 굵기와 진하기 전반 축소. 시안 패널에 Lv1 / Lv4 / Lv8 / 진화 버튼.
