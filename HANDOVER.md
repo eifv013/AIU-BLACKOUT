@@ -1559,3 +1559,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R65
 - 126dd3cd4d01f713e73c2161546edeedd5e59b3b: TEST rollback RPC contract checks 10/10 true (status, run identity, epoch, next seq, checkpoint, source/policy versions, agent/stage, module levels, numeric counters). Client additionally compares next sequence and exact integer module-level map regardless of key order. Nine isolated comparator tests and 6 script parses passed. SQL simulated identity and sequential execution, not device/concurrent HTTP. No DB/LIVE change or explicit deployment/build. Next R66 client recovery flow regression using mocked RPC and storage.
+
+
+## 2026-12-04 TEST ART-02 R66
+- 7ba2fca73120f2b8529acc8bf08d72a0e8de02ad: after field purchase recovery, directly preserve the new-epoch snapshot when all server checkpoint counters match; otherwise use existing checkpoint save path. Removes unused receipt variable. Extracted actual resume orchestration executed against mocked RPC/storage and dependencies: 14/14 cases passed, including ordinary/field recovery, capture/preserve failure fallback, missing snapshot, pending finish, module mismatch, stale status, field mismatch, intent failure, RPC denial, wrong epoch, account change and persistence failure. 6 scripts parsed. Mock dependencies are not real browser/device or concurrent network testing. No DB/LIVE change, explicit deployment or APK build. Next R67 review actual checkpoint storage failure paths and UI release QA.
