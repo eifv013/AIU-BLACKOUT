@@ -1527,3 +1527,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R60
 - 0daf0548: prioritize valid pending field journal during recovery, accept the bounded second fence increment following interrupted purchase application, and do not treat failed journal cleanup as a failed verified checkpoint write. Five scripts parsed, 18/18 isolated in-memory storage fault checks passed (confirmed write/fence write interruption and retry, intent write failure, cleanup failure, sequence mismatch and field fence bounds). Mock snapshot validator, not browser storage or actual forced-close integration. No DB/LIVE changes, explicit deployment or APK build. Next R61 audit recovery state consistency and remaining UI regression.
+
+
+## 2026-12-04 TEST ART-02 R61
+- f1fc2f17: reject stale pending field purchase journal when a valid confirmed or pending snapshot at the current revision already records the purchased offer. Recovery UI disables both actions during asynchronous execution, restores prior disabled states only while the original screen remains mounted. Five inline scripts parsed; six isolated stale-journal predicate cases passed with stub snapshot validator. Device UI, real storage and concurrency integration not exercised. No DB/LIVE changes, explicit deployment or APK build. Next R62 review recovery RPC retry and cross-session safeguards.
