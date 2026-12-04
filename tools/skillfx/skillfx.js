@@ -692,7 +692,10 @@ function cluster(c,x,y,H,geo,k,al,t){c.globalCompositeOperation='lighter';glow(c
 function iceRing(c,o,R,al,seed,K){if(al<=.02||R<4)return;const n=Math.max(14,Math.round(R*.22)),rand=srand(seed),pts=[];for(let i=0;i<n;i++){const a=i/n*TAU+(rand()-.5)*.12,rr=R*(1+(rand()-.5)*.09);pts.push([o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr,a])}c.lineJoin='miter';c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();line3(c,FROST,al,K);
   c.beginPath();for(const q of pts){if(rand()<.35)continue;const l=(6+rand()*18)*K,a=q[2]+(rand()-.5)*.5;c.moveTo(q[0],q[1]);c.lineTo(q[0]+Math.cos(a)*l,q[1]+Math.sin(a)*l)}c.strokeStyle=rgba('#bfe4ff',.5*al);c.lineWidth=2.4*K;c.stroke();c.strokeStyle=rgba('#ffffff',.95*al);c.lineWidth=1*K;c.stroke();c.lineJoin='round'}
 function star4(c,x,y,s,al,rot=0){if(al<=.02||s<1)return;c.save();c.translate(x,y);if(rot)c.rotate(rot);c.globalAlpha=1;c.lineCap='round';c.strokeStyle=rgba('#8fdcff',al*.3);c.lineWidth=3;c.beginPath();c.moveTo(-s*.45,0);c.lineTo(s*.45,0);c.moveTo(0,-s);c.lineTo(0,s);c.stroke();c.strokeStyle=rgba('#ffffff',al);c.lineWidth=1;c.stroke();c.restore();glow(c,'#ffffff',x,y,s*.3,al*.8)}
-// 얼어붙은 바닥: 금을 선으로 긋는 게 아니라, 땅이 얼음판 조각들로 갈라지고 조각 사이 틈에서 푸른 빛이 새어 나옴(지면 균열과 같은 판 계산을 얼음 빛깔로)
+// 서리 낀 바닥: 판이나 금으로 쪼개지 않고, 땅에 서리가 얼룩얼룩 끼어 가장자리로 갈수록 하얗게 피어오른 모습. 잔 결정 알갱이가 반짝임
+const sFrost=()=>tex('frostfloor',224,(u,v,o)=>{const dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy)*2,a=Math.atan2(dy,dx),edge=.86+.2*(fbm(Math.cos(a)*2.2+5,Math.sin(a)*2.2+5,3)-.5)*2,m=1-sm(r,edge-.3,edge),cl=fbm(u*5+3,v*5+7,4),cl2=fbm(u*11+9,v*11+2,3),fine=fbm(u*46,v*46,2);
+  let I=m*(.16+.5*sm(cl,.38,.72)*(.35+.65*sm(r,.25,.85))+.42*sm(r,.5,.92)*sm(cl2,.35,.7));I+=m*(fine>.7?(fine-.7)*2.2:0)*(.4+.6*cl);I=clamp(I,0,1);ramp(I,[[0,20,50,120],[.4,50,110,210],[.75,140,195,255],[1,235,248,255]],o);o[3]=clamp(I*1.15,0,1)});
+// 얼어붙은 바닥(쓰지 않음): 금을 선으로 긋는 게 아니라, 땅이 얼음판 조각들로 갈라지고 조각 사이 틈에서 푸른 빛이 새어 나옴(지면 균열과 같은 판 계산을 얼음 빛깔로)
 function icePlates(o,R){if(!o.pg)o.pg=platesGeo({x:o.x,y:o.y,r:R,seed:o.seed,t:o.t});return o.pg}
 function iceSlabs(c,o,pg,vis,fade,t){for(const cl of pg.cells){const v=vis(cl)*clamp((1.16-cl.far)/.3,0,1);if(v<=0)continue;cellPath(c,o,cl,.93,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle=rgba(mix('#07162e','#143a72',cl.tone),.5*v*fade);c.fill();c.globalCompositeOperation='lighter';const sh=Math.sin(t*1.8+cl.tone*40);if(sh>.7){c.fillStyle=rgba('#5fa8ff',(sh-.7)*.45*v*fade);c.fill()}c.lineJoin='round';c.strokeStyle=rgba('#3f9ae0',.24*v*fade);c.lineWidth=4.5;c.stroke();c.strokeStyle=rgba('#d6f0ff',.75*v*fade);c.lineWidth=.9;c.stroke()}}
 function rimeEdge(c,o,R,g,fade){if(!o.rime){const rand=srand(o.seed+11);o.rime=[];for(let i=0;i<54;i++)o.rime.push([rand()*TAU,.9+rand()*.38,8+rand()*20,rand()])}for(const q of o.rime){if(q[1]>g*1.4)continue;glow(c,q[3]<.3?'#dff3ff':'#7fb4f0',o.x+Math.cos(q[0])*R*q[1],o.y+Math.sin(q[0])*R*q[1],q[2],(q[3]<.3?.22:.12)*fade)}}
@@ -711,8 +714,7 @@ function lightCol(c,x,y0,y1,w,al,col=FROST){if(al<=.02)return;const g=c.createLi
 const LNT=.16;
 function iceCrack(x,y,a,L,rand){const pts=[[x,y]],n=3+(rand()*2|0);for(let i=0;i<n;i++){a+=(rand()-.5)*.9;const l=L/n*(.7+rand()*.6);x+=Math.cos(a)*l;y+=Math.sin(a)*l;pts.push([x,y])}return pts}
 // 얼음 창이 쏟아지는 자리: 바닥의 세 겹 고리와 네 방향 마름모(바닥 층), 창이 꽂힌 둘레부터 얼음판이 갈라져 드러남. 위로는 찬바람 고리와 떠다니는 얼음 조각
-R0.lancefield=(c,o,q,age)=>{const r=o.r,pg=icePlates(o,r),k=clamp(age/.25,0,1),fade=1-easeIn(clamp((q-.8)/.2,0,1));soft(c,'#051628',o.x,o.y,r*1.2,.5*k*fade);
-  iceSlabs(c,o,pg,cl=>cl.rev?clamp((SK.clock-cl.rev)/.12,0,1):0,fade,age);c.globalCompositeOperation='lighter';rimeEdge(c,o,r,k,fade*.8);
+R0.lancefield=(c,o,q,age)=>{const r=o.r,k=clamp(age/.25,0,1),fade=1-easeIn(clamp((q-.8)/.2,0,1));soft(c,'#051628',o.x,o.y,r*1.2,.5*k*fade);c.globalCompositeOperation='lighter';img(c,sFrost(),o.x,o.y,r*1.3*(.5+.5*ease(k)),.5*k*fade,o.seed%6);
   c.lineCap='round';for(const[rr,lw,al]of[[.9,1.2,.9],[.95,.7,.55],[.84,.7,.45]]){c.beginPath();c.arc(o.x,o.y,r*rr,o.seed%6,o.seed%6+TAU*k);c.globalAlpha=1;c.strokeStyle=rgba('#3f9ae0',.2*al*fade);c.lineWidth=lw*4;c.stroke();c.strokeStyle=rgba('#e6f6ff',al*fade);c.lineWidth=lw;c.stroke()}
   for(let i=0;i<4;i++){const a=o.seed%6+i*TAU/4,kk=clamp(k*1.6-i*.2,0,1),x=o.x+Math.cos(a)*r*.9,y=o.y+Math.sin(a)*r*.9;star4(c,x,y,r*.16*kk,.9*kk*fade,a+Math.PI/2);chip(c,x,y,r*.045*kk,a+Math.PI/2,kk*fade)}};
 R.lancefield=(c,o,q,age)=>{const r=o.r,fade=1-easeIn(clamp((q-.8)/.2,0,1)),k=clamp(age/.3,0,1);c.globalCompositeOperation='lighter';
@@ -720,7 +722,7 @@ R.lancefield=(c,o,q,age)=>{const r=o.r,fade=1-easeIn(clamp((q-.8)/.2,0,1)),k=cla
   c.lineCap='butt';for(let i=0;i<2;i++){const th=o.seed%5+age*(i?-1.6:2.1),up=170+i*26,R=r*(.86-i*.12),n=18,len=2.6;c.save();c.translate(o.x,o.y-up);c.scale(1,.3);for(let j=0;j<n;j++){const u0=j/n,w=Math.sin(Math.PI*u0),aa=th-len*u0,ab=th-len*(j+1.15)/n;c.beginPath();c.moveTo(Math.cos(aa)*R,Math.sin(aa)*R);c.lineTo(Math.cos(ab)*R,Math.sin(ab)*R);c.strokeStyle=rgba('#5f80f0',.26*w*k*fade);c.lineWidth=3+20*w;c.stroke();c.strokeStyle=rgba('#dff3ff',.6*w*w*k*fade);c.lineWidth=.8+1.8*w;c.stroke()}c.restore()}
   for(const b of o.bits){const tw=.5+.5*Math.sin(age*3*b.sp+b.ph),x=o.x+b.x*r,y=o.y+b.y*r-age*10;if(b.fl)flake6(c,x,y,b.s,.8*tw*k*fade,age*b.sp+b.ph);else{chip(c,x,y,b.s,age*b.sp*1.5+b.ph,(.4+.6*tw)*k*fade);glow(c,'#bfe0ff',x,y,b.s*1.8,.3*tw*k*fade)}}};
 R0.lance=(c,o,q,age)=>{const r=o.r*(o.big?1.5:1);if(age<LNT){const k=age/LNT;soft(c,'#000000',o.x,o.y,r*(1-.45*k),.2+.35*k);c.globalCompositeOperation='lighter';glow(c,FROST,o.x,o.y,r*.7,.4*k);star4(c,o.x,o.y,r*.6*(1.5-.5*k),.9*k,Math.PI/4);return}
-  const t=age-LNT,fade=1-easeIn(t/(o.dur-LNT));c.globalCompositeOperation='lighter';glow(c,'#3f8fe0',o.x,o.y,r*1.9,.26*fade);if(t<.2)glow(c,'#dff3ff',o.x,o.y,r*1.2,.5*(1-t/.2))};
+  const t=age-LNT,fade=1-easeIn(t/(o.dur-LNT));c.globalCompositeOperation='lighter';img(c,sFrost(),o.x,o.y,r*2.1*(.5+.5*ease(clamp(t/.15,0,1))),.7*fade,o.seed%6);glow(c,'#3f8fe0',o.x,o.y,r*1.9,.2*fade);if(t<.2)glow(c,'#dff3ff',o.x,o.y,r*1.2,.5*(1-t/.2))};
 R.lance=(c,o,q,age)=>{const B=o.big?1.6:1,r=o.r*B,K=N(o,[.9,1,1.12,1.25])*B;c.lineCap='round';c.lineJoin='round';c.globalCompositeOperation='lighter';if(!o.top){o.top=o.y-N(o,[270,290,310,330]);o.lean=(o.x-(o.cx??o.x))/400+rnd(-.06,.06)}
   if(age<LNT){const k=age/LNT,d=(o.y-o.top)*(1-k*k),x=o.x+Math.sin(o.lean)*d,y=o.y-Math.cos(o.lean)*d;spear(c,x,y,82*K,20*K,o.lean,1);
     if(Math.random()<.8)part({kind:'mote',x:x+rnd(-8,8),y:y-rnd(20,120),vx:rnd(-20,20),vy:rnd(-30,20),life:.25,color:'#dff6ff',size:1.1,drag:1});return}
@@ -759,10 +761,8 @@ R0.cryo=(c,o,q,age)=>{if(!o.geo)o.geo=domainGeo(o);const r=o.r,g=Math.min(1,age/
 R.cryo=(c,o,q,age)=>{const r=o.r;if(!o.geo)o.geo=domainGeo(o);if(!o.geo.cl){const rand=srand(o.seed+3);for(const sK of o.geo.sp)sK.w=.22+rand()*.12;o.geo.cl=[];const ns=N(o,[7,8,10,12]);for(let i=0;i<ns;i++)o.geo.cl.push({a:o.geo.rot+.2+i/ns*TAU+(rand()-.5)*.25,d:.9+rand()*.08,H:(40+rand()*26)*N(o,[.9,1,1.12,1.25]),dl:rand()*.14,geo:clusterGeo(rand,4+(rand()*2|0))});o.geo.cl.sort((a,b)=>Math.sin(a.a)-Math.sin(b.a))}o.marks=o.marks||[];
   const G=o.geo,g=Math.min(1.06,age/o.span*1.06),fade=1-easeIn(clamp((age-(o.dur-.5))/.5,0,1)),g2=(age-o.gap)/o.span,tE=o.span,te=age-tE,tick=Math.floor(age/.06);
   if(SK.pass==='g'){c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';c.globalAlpha=1;
-    // 얼어붙은 바닥: 가운데부터 얼음판으로 갈라져 나가고, 조각 사이 틈에서 빛이 샘. 두 번째 물결은 판 틈을 타고 번쩍이며 지나감
-    const pg=icePlates(o,r*.97);iceSlabs(c,o,pg,cl=>clamp((g-cl.d)/.1,0,1),fade,age);c.globalCompositeOperation='lighter';
-    if(g<1.04)for(const cl of pg.cells){const v=(g-cl.d)/.1;if(v>0&&v<1){cellPath(c,o,cl,.93,0,0);c.fillStyle=rgba('#bfe0ff',.35*(1-v));c.fill()}}
-    if(g2>0&&g2<1.25)for(const cl of pg.cells){const v=1-Math.abs(cl.d-g2)/.14;if(v<=0)continue;cellPath(c,o,cl,.93,0,0);c.fillStyle=rgba('#7fb8ff',.22*v);c.fill();c.strokeStyle=rgba('#ffffff',.9*v);c.lineWidth=1.6;c.stroke()}
+    // 서리 낀 바닥: 가운데부터 서리가 번져 나가고, 두 번째 물결 때 한 번 더 하얗게 빛남
+    c.globalCompositeOperation='lighter';img(c,sFrost(),o.x,o.y,r*1.32*(.25+.75*ease(Math.min(1,g))),(.62+(g2>0&&g2<1.2?.3*Math.sin(Math.PI*g2/1.2):0))*fade,o.geo.rot);if(g<1)band(c,o.x,o.y,r*g,r*.22,'#bfe0ff',.22,0);
     rimeEdge(c,o,r,g,fade);c.lineCap='round';c.lineJoin='round';c.globalAlpha=1;
     // 가운데 문양 자리: 판 위에 어두운 바탕을 깔아 문양이 또렷하게
     c.globalCompositeOperation='source-over';soft(c,'#061630',o.x,o.y,r*.36,.75*fade*Math.min(1,age/.2));c.globalCompositeOperation='lighter';

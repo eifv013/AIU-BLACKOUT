@@ -1803,3 +1803,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R92
 - 3ddd38b766e634c35f7063e66f60fad666dac948: unified finite XP readiness predicate for level-up and chained growth resume, preventing invalid thresholds from taking the resume early-return branch. Existing input preservation, level pacing and recovery fences unchanged. Seven isolated predicate checks and 6 script parses passed. Real touch continuity and chained growth playtest pending; no VFX, DB/LIVE changes, explicit deployment or APK build. Next R93 auto-growth preset controls review.
+## 2026-12-05 TEST: 얼음 스킬 바닥에서 갈라진 판과 금 제거 (Claude)
+- 사용자: 바닥을 판으로 쪼개거나 금을 긋는 연출 자체가 싫다(대륙을 갈라 놓은 것 같다). → 극저온 제어, 빙창 낙하 바닥에서 얼음판(iceSlabs)과 금을 모두 뺌. 대신 서리 얼룩 결(sFrost: 가장자리로 갈수록 하얗게 피는 서리, 잔 알갱이)만 깖. icePlates, iceSlabs 함수는 남아 있으나 쓰지 않음.
+- 교훈: 얼음 바닥에 판 쪼개기, 나뭇가지 금, 방사형 선을 쓰지 말 것. 지면 균열(파쇄 강타)에서만 통과된 연출임.
