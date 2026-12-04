@@ -1651,3 +1651,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-04 TEST: 지면 균열 균열망, 그림 텍스처 방식 시연 (Claude)
 - 지면 균열: 사용자 참고 그림 기준으로 발밑에서 사방으로 번지는 균열망(web)으로 변경. 원형 범위(반경의 1.0/1.1/1.2배)에 0.5초 뒤 120% 피해와 감속. 5단계 쌓기 구성은 유지.
 - 방식 전환 제안: 도형으로 그리는 연출은 품질 한계가 뚜렷함(사용자 지적: 조잡함). skillfx에 그림 텍스처 지원 추가(AIU_SKILL_FX.loadImg(이름, 경로) → 불러와진 그림이 있으면 터짐 단계에서 도형 대신 그림 사용). 현재는 시안 페이지(lab.js)에서만 사용자가 준 참고 그림으로 시연하며, 그림 출처가 확인되지 않아 저장소와 게임에는 넣지 않음. TEST 게임 화면은 도형 버전 그대로.
+
+
+## 2026-12-04 TEST ART-02 R75
+- 8bda2a12ac399a05dc4f7707759277a0d47c4d21: ordinary menu selected, unselected and disabled button styles standardized; explicit locked class receives a separate disabled treatment. Native disabled and dynamic selected classes remain authoritative. Eight isolated classifier cases and 6 script parses passed. Bespoke HQ, roster and combat UI excluded; no real device visual test. No DB/LIVE changes, explicit deployment or APK build.
