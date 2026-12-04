@@ -186,8 +186,8 @@ R.fireball=(c,o,q,age)=>{const fly=o.small?0:.1,r=o.r*(o.small?.75:1),k=N(o,[.7,
     const n=N(o,[5,7,10,14]);for(let i=0;i<n;i++){const a=rnd(0,TAU),v=r*rnd(1.6,3.2)*k;part({kind:'fire',x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.4,.7),size:r*.14,grow:r*rnd(.24,.34)*k,drag:5.5})}
     if(o.t>=1){sparks(o.x,o.y,'#ffc278',N(o,[0,6,10,14]),r*4,{life:1.3});for(let i=0;i<N(o,[0,2,4,5]);i++){const a=rnd(0,TAU);part({kind:'smoke',x:o.x+Math.cos(a)*r*.4,y:o.y+Math.sin(a)*r*.4,vx:Math.cos(a)*18,vy:-14,life:rnd(.9,1.2),color:'#2e2422',size:r*.25,grow:r*.5,drag:.9,add:false,t0:SK.clock+.12})}}}
   if(e<.08)glow(c,'#ffe2a8',o.x,o.y,r*.55*k,(1-e/.08)*.65);
-  if(o.t>=1&&e<.3)band(c,o.x,o.y,r*(.3+ease(e/.3)*.9),r*.26,'#ff9a50',.26*(1-e/.3));
-  if(o.t>=3&&e>.1&&e<.5)band(c,o.x,o.y,r*(.3+ease((e-.1)/.4)*1.15),r*.2,'#ffd08a',.22*(1-(e-.1)/.4));
+  if(o.t>=1&&e<.3)band(c,o.x,o.y,r*(.3+ease(e/.3)*.8),r*.5,'#ff9a50',.12*(1-e/.3));
+  if(o.t>=3&&e>.1&&e<.5)band(c,o.x,o.y,r*(.3+ease((e-.1)/.4)*1.05),r*.45,'#ffd08a',.1*(1-(e-.1)/.4));
   if(o.t>=2){const sc=1-clamp((e-.5)/.6,0,1),rand=srand(o.seed);for(let i=0;i<5;i++){const a=rand()*TAU,d=r*rand()*.45;glow(c,'#ff7a2a',o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,3.5,sc*(.5+.5*Math.sin(age*9+i*2))*.7*clamp((e-.3)/.2,0,1))}}};
 
 // 차원 검격: 균열 수 1 / 2 / 3 / 진화 5와 빛 가루
@@ -414,6 +414,19 @@ R.burn=(c,o,q,age)=>{const r=o.r,f=q<.1?q/.1:1-easeIn(clamp((q-.75)/.25,0,1)),ra
   if(Math.random()<.08*f)part({kind:'smoke',x:o.x+rnd(-r,r)*.6,y:o.y+rnd(-r,r)*.6,vx:0,vy:-18,life:.8,color:'#2e2422',size:8,grow:16,drag:1,add:false})};
 // 전기 번짐(연쇄 번개 전도 확장 갈래): 고리 없이 번쩍이는 전기 빛과 잔 불꽃
 R.zap=(c,o,q)=>{c.globalCompositeOperation='lighter';if(!o.init){o.init=true;sparks(o.x,o.y,'#fff6c8',4,o.r*5,{life:.7,size:1.2})}glow(c,o.color,o.x,o.y,o.r*(.7+.5*ease(q)),(1-q)*.4);glow(c,'#ffffff',o.x,o.y,o.r*.3,(1-q)*.5)};
+// 지면 균열(파쇄 강타 갈래): 발밑에서 바깥으로 땅이 갈라지며 돌이 튐. o.x2,o.y2 = 균열 끝
+function crackPts(o){if(!o.pts)o.pts=boltPath(o.x,o.y,o.x2,o.y2,o.seed,.1);return o.pts}
+function crackStroke(c,pts,n,w){c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<n;i++)c.lineTo(pts[i][0],pts[i][1]);c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke()}
+R0.crack=(c,o,q)=>{const pts=crackPts(o),g=ease(clamp(q/.3,0,1)),n=Math.max(2,Math.ceil(pts.length*g)),f=q<.7?1:1-(q-.7)/.3,W=N(o,[5,6,7.5,9]);
+  c.globalAlpha=.85*f;c.strokeStyle='#07050a';crackStroke(c,pts,n,W);c.globalAlpha=.4*f;c.strokeStyle='#07050a';crackStroke(c,pts,n,W*2.4);
+  if(!o.em)o.em=1;while(o.em<n){const[x,y]=pts[o.em];if(o.em%4===0){rocks(x,y,16,'#6e6474',o.t>=2?3:2,.75);if(o.t>=1)part({kind:'smoke',x,y,vx:rnd(-14,14),vy:-16,life:.6,color:'#4a4048',size:6,grow:14,drag:1.5,add:false})}o.em++}
+  if(!o.popped){o.popped=true;shake=Math.max(shake,N(o,[4,5,7,9]))}};
+R.crack=(c,o,q)=>{const pts=crackPts(o),g=ease(clamp(q/.3,0,1)),n=Math.max(2,Math.ceil(pts.length*g)),f=q<.25?1:1-easeIn(clamp((q-.25)/.5,0,1));if(f<=.01)return;c.globalCompositeOperation='lighter';
+  c.globalAlpha=.75*f;c.strokeStyle=mix(o.color,'#ffffff',.45);crackStroke(c,pts,n,N(o,[1.4,1.7,2,2.4]));const[hx,hy]=pts[n-1];if(g<1)glow(c,'#fff2e0',hx,hy,16,.8)};
+// 낙석(파쇄 강타 갈래): 그림자가 커지며 바위가 떨어짐. 착지 순간의 파쇄는 게임 쪽에서 이어서 부름
+R0.boulder=(c,o,q)=>{const t=easeIn(q);c.globalAlpha=.15+.4*t;c.fillStyle='#000';c.beginPath();c.ellipse(o.x,o.y,o.r*(.25+.5*t),o.r*(.12+.25*t),0,0,TAU);c.fill()};
+R.boulder=(c,o,q)=>{if(!o.shape)o.shape=rockShape();const t=easeIn(q),h=(1-t)*N(o,[190,210,230,250]),s=o.r*.5;c.globalCompositeOperation='source-over';c.globalAlpha=clamp(q/.2,0,1);c.save();c.translate(o.x,o.y-h);c.rotate(o.seed%7+q*2.4);c.beginPath();o.shape.forEach(([x,y],k)=>k?c.lineTo(x*s,y*s):c.moveTo(x*s,y*s));c.closePath();c.fillStyle='#6e6474';c.fill();c.beginPath();o.shape.forEach(([x,y],k)=>k?c.lineTo(x*s*.55-s*.12,y*s*.55-s*.14):c.moveTo(x*s*.55-s*.12,y*s*.55-s*.14));c.closePath();c.fillStyle='#8f8596';c.fill();c.restore();
+  c.globalCompositeOperation='lighter';c.globalAlpha=.25*(1-q);c.strokeStyle='#d8cfe0';c.lineWidth=1.2;c.beginPath();c.moveTo(o.x,o.y-h-s);c.lineTo(o.x,o.y-h-s-34*(1-q)-8);c.stroke()};
 // 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
 SK.add=add;
 R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
