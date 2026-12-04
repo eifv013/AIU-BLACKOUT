@@ -1695,3 +1695,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-04 TEST: 바닥 층 추가, 집중 파쇄와 파편 사출 품질 손질 (Claude)
 - 사용자 지적: 바닥 장판이면 바닥에 깔려야 한다. 원인: skillfx가 모든 연출을 게임 화면을 다 그린 뒤 맨 위에 덧그리고 있어서 장판이 적과 요원을 덮었음. → 바닥 층 추가: drawEnvironmentAccent(격자 직후, 모든 개체보다 먼저)를 감싸 burn 전체와 plates, crater의 바닥 부분(R0)을 그 시점에 그림. GROUND, GROUND_LIT 표로 관리.
 - 집중 파쇄, 파편 사출: 방향은 괜찮고 퀄리티를 올리라는 평가(특히 파쇄). 파쇄: 금 굵기를 중심에서 끝으로 가늘게, 2차 곁가지, 충격선 증가, 가로 섬광, 두 번째 먼지 고리, 식는 동안 금 위에 깜박이는 불씨와 연기, 파편 크기 차이 확대. 사출: 전선의 땅 긁는 빛줄기와 흙먼지, 돌 크기 차이.
+
+
+## 2026-12-04 TEST ART-02 R76
+- a277775e194108e9e24a69e6b5ad77409744256e: shared menu button selection labels, aria-pressed and locked data state now follow dynamic class changes; observer disconnected on next shell. Eight isolated mock checks and 6 script parses passed. Browser/device visual verification pending. VFX work paused at user request; Nightfall B candidate only, no VFX patch. No DB/LIVE changes, explicit deployment or APK build. Next R77 tactical module loadout presets.
