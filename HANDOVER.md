@@ -1737,3 +1737,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R84
 - 8daeeb692f0edf7b1e4c6faf6856fc55ef741c92: damage diagnostics now bound HP and shield deltas to actual remaining values, reject nonfinite deltas, isolate result buttons and popup to the current player object with positive damage, and use prototype-free attribution map. Eleven isolated helper checks and 6 script parses passed. This addresses stale previous-run display; delayed projectile/zone attribution and resume telemetry completeness still require review. No VFX, damage formulas, DB/LIVE changes, explicit deployment or APK build. Next R85 delayed attack attribution audit.
+
+
+## 2026-12-04 TEST ART-02 R85
+- 3e3fe731992ead5b473df612e7b58a0aa408e442: delayed rifle queue and persistent damage zones execute with scoped weapon context restored even on exceptions; explicitly label all three legacy rifle queue producers. Nine isolated scope tests and 6 script parses passed. Existing damage coefficients and VFX drawing code unchanged. No real combat/device test, DB/LIVE changes, explicit deployment or APK build. Next R86 audit resumed-run damage telemetry and label incomplete records.
