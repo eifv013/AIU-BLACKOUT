@@ -1263,3 +1263,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 R17 FIELD SUPPLY uncertain purchase recovery
 - 74660c8: retain immutable request UUID and full payload during uncertain purchase, retry same offer, lock other purchases and return until resolved. Explicit known SQL rejections release lock; ambiguous transport errors keep retry state. Receipt bound to UID/run/view, matching ID/price; duplicate purchase status path applies current item if not yet applied. Four inline scripts parse. Isolated tests: [["throw",true],["gateway",true],["reject",true]]. Scope is in-session retry only: app termination recovery still fenced by existing combat recovery policy; prolonged outage can block shop exit, visit response retry and actual authenticated end-to-end testing pending. No DB/LIVE changes or explicit APK build. R17 source committed.
+
+
+## 2026-12-04 R18 FIELD SUPPLY recovery checkpoint groundwork
+- 2cd83c3: allow settled fieldShop snapshots/checkpoints, request checkpoint after visit and resolved purchase, invalidate older recovery snapshot before purchase and reject capture while purchase/visit pending or uncertain. Inline scripts parsed. Existing strict checkpoint matching preserved. Same-second checkpoint restriction and in-flight checkpoint contention may defer post-purchase save until combat resumes; forced termination during uncertain transaction still falls back to settlement, not full resume. No DB/LIVE changes; device and authenticated end-to-end tests pending. Initial patch attempt stopped on nonunique anchor, corrected before commit.
