@@ -1198,3 +1198,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 RAID 2.0 / TEST ART-02 R09
 - 7f153f4: replaced opaque 47px raid HUD with 23px translucent status strip; added edge-only illumination, rotating double containment boundary, floor AIU mark, warning typography, activation shockwave, dual spawn rings, cleanup color/count and success reward text. Existing raid radius, continuous spawning, cleanup gating and rewards retained. Reused existing scan/shield/confirm/reward SFX, not new audio assets. Low quality reduces decorations; reducedUnlock reduces motion. Four inline scripts parsed; 8/8 mocked Canvas calls (low/high x warning/start/cleanup/success) completed with balanced save/restore. Not actual rendering, FPS, device sound or OTA validation. No LIVE/DB changes. R09 TEST HTML committed for existing OTA path. Field supply artifact catalog migration remains separate.
+
+
+## 2026-12-04 TEST ART-02 R10/R11
+- 9d357fe: fix raid status overlap by deriving HUD bottom from bounding rectangles in canvas CSS coordinates, remove upper placement clamp, keep 8px separation and omit strip if insufficient room; remove competing offsetHeight estimate. Four coordinate cases and inline script syntax passed.
+- 2ee5eb3: apply 0.8 multiplier to movement speed including boss movement and raid cleanup chase, normal continuous spawn interval divided by 0.8, raid gap .35 -> .4375 and raid live cap 240 ->192. Special scripted spawn batches and global cap unchanged, actual enemy count may vary. HP, damage, reward formulas unchanged. Inline script syntax passed. TEST R11 OTA source committed; device layout, FPS and balance not verified. No LIVE/DB change.
