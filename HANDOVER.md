@@ -1655,3 +1655,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R75
 - 8bda2a12ac399a05dc4f7707759277a0d47c4d21: ordinary menu selected, unselected and disabled button styles standardized; explicit locked class receives a separate disabled treatment. Native disabled and dynamic selected classes remain authoritative. Eight isolated classifier cases and 6 script parses passed. Bespoke HQ, roster and combat UI excluded; no real device visual test. No DB/LIVE changes, explicit deployment or APK build.
+## 2026-12-04 TEST: 지면 균열을 갈라지는 판(plates) 방식으로 재작성, 그림 붙이기 철회 (Claude)
+- 사용자 지침: 참고 그림은 참고해서 직접 만들라는 뜻이며, 그림을 그대로 넣는 것은 스킬 이펙트가 아님. 그림 텍스처 지원 코드와 시안 페이지의 참고 그림 삭제.
+- 지면 균열: 땅을 조각(보로노이 칸)으로 나눠 계산. 터지기 전에는 칸 경계가 가는 금으로 번지고, 0.5초에 틈이 벌어지며 빛이 새어 나오고 가운데 판만 들뜸(바깥은 빛나는 금만), 중심에서 빛줄기와 불티. 5단계 쌓기 유지. 연출 종류 plates.
