@@ -1707,3 +1707,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R78
 - 85f1f0e8a116e1e42bc9cbc3d4ea11d216739dd9: six proposed four-module set groups; server menu displays equipped composition and 2/4 thresholds, explicitly marked under review. No combat or reward bonuses applied pending balance and authoritative server policy. Ten isolated checks and 6 script parses passed. Device verification pending. No DB/LIVE changes, explicit deployment or APK build.
+## 2026-12-04 TEST: 바닥 층 전면 적용, 진화 갈래 2차 묶음(화염방사, 닻 강타, 빙결 파동) 시안 (Claude)
+- 사용자 지침: 바닥에 깔려야 하는 것은 시안 단계부터 전부 점검. → skillfx의 모든 바닥 요소(R0)를 개체 아래(바닥 층)에 그림. 빛 가운데 바닥에 붙은 것(불장판, 물결, 달아오른 금, 서리 물결)은 GROUND_LIT(통째로) 또는 GROUND_SPLIT(R 안에서 SK.pass 'g'/'t'로 구분)으로 내림. 기본 스킬의 서리 장판, 물 얼룩, 그을림, 그림자도 함께 내려감. 새 연출을 만들 때 바닥 요소는 반드시 R0 또는 위 두 표에 넣을 것.
+- 화염방사: 0 고열 방사(좁고 긴 푸른 줄기, 190~230%) / 1 확산 화염(불줄기가 1~1.5바퀴 휘돎, flameStream.spin) / 2 지속 연소(맞은 적에게 불이 붙고 방사가 끝나면 차례로 폭발, flameStream.lit, combust). tickFlame 수정.
+- 닻 강타: 0 중량 충격(닻 낙하, 끌어모은 뒤 0.28초에 180~220%, anchordrop) / 1 심해 파동(물결 2~3겹이 닿는 순서대로 피해와 밀어내기, tide) / 2 회전 사슬(소용돌이가 1~1.2초 끌어들이며 0.2초마다 피해, 마지막에 튕겨 냄, whirl).
+- 빙결 파동: 0 빙점 파쇄(얼린 뒤 0.55초에 깨지며 150~210%, fracture) / 1 서리 확산(2~3초 눈보라 지대, blizzard) / 2 극저온 제어(서리 물결 두 겹, 긴 감속, cryo).
+- 특성 설명에 동작 문구 추가. 피해 수치는 1차 값.
