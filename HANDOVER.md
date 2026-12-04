@@ -1358,3 +1358,14 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 STABILITY-03 / TEST ART-02 R33
 - bcb894b: validate legacy shop/mission response save versions and account, reject duplicate/malformed field purchase receipts, disable purchase button during request and block detached shop/mission controls. Existing request IDs, server RPCs, prices and reward calculations unchanged. Four inline scripts parsed; seven mocked field receipt cases passed. Authenticated purchase, duplicate settlement, network interruption, device and OTA regression remain unverified. No DB/LIVE writes or explicit deployment/build. Next STABILITY-04 XP and growth regression.
+## 2026-12-04 TEST R31 → LIVE 승격 (페이지 + DB + 전신 일러스트) / 롱샷 사격음 버그
+- 페이지: tools/build_live_site.py로 docs/test/index.html → docs/index.html. 빌드 도구 보완: 테스트 배지 검사를 id/getElementById 기준으로(CSS 선택자 오탐 제거), AGENT_ART_URL /test/agent-art/ → /agent-art/ 치환 추가
+- docs/agent-art: docs/test/agent-art 28개 복사(전신 일러스트, LIVE 경로)
+- DB(LIVE wgupfihtptdnlnpzzbpz) 마이그레이션 4개
+  - field_supply_v2_stage_catalog: offer_id 검사식 확장, v2_med/v2_drone + 유물 20계열 x 4단계(비활성 목록, 방문 때만 노출) 82개
+  - field_supply_v2_visit_purchase: aiu_field_supply_v2_visits 표(RLS, 직접 접근 회수, user_id 인덱스), aiu_field_supply_v2_visit(), aiu_field_supply_purchase() v2 판매 허용
+  - agent_art_release_20261204: aiu_agent_art_release(켜짐, 5코어), request_kind에 agent_art 추가, combat_supply_receipts personnel_levels 검사식, aiu_agent_art_status(), aiu_purchase_agent_art()
+  - agent_art_once_index: 요원별 일러스트 1회 구매 고유 인덱스
+- TEST와 비교: 나머지 13개 함수는 줄바꿈 차이뿐(내용 동일). 적용 후 함수 본문/열/제약/인덱스/RLS/보급 목록/일러스트 설정 해시 비교 → 남은 차이는 권한 표기 순서뿐(같은 권한), TEST 전용 디버그 표 _cc_log는 제외
+- 롱샷 사격음 "탕 틱 탕 틱": 원인은 AUDIO_FILES.shot=['shot','shot2'] — 소리가 다른 두 파일을 번갈아 재생(변형 교대). 전체 점검 결과 여러 파일을 번갈아 쓰는 소리는 shot 하나뿐. 임시로 shot 한 파일만 쓰게 하고 shot2.wav 삭제. 정식 교체음 후보 23개 시안 제공(사용자 선택 대기)
+- 요원 소리 점검 도구에 '변형 교대' 항목 추가(같은 시각 중복만 보던 빈틈 보완)

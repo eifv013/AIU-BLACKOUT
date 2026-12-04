@@ -39,7 +39,11 @@ n = s.count("'https://eifv013.github.io/AIU-BLACKOUT/test/audio/'")
 if n != 2:
     raise SystemExit(f'[음원 주소] {n}회 (2회여야 함) - 중단')
 s = s.replace("'https://eifv013.github.io/AIU-BLACKOUT/test/audio/'", "'https://eifv013.github.io/AIU-BLACKOUT/audio/'")
-for bad in ('biqeyjrcrushhbsndlnr', 'aiu-test:', 'aiuTestBadge', '[TEST]', 'AIU-BLACKOUT/test'):
+# 요원 일러스트 팩(docs/test/agent-art → docs/agent-art, 폴더 복사는 따로)
+if "AGENT_ART_URL='https://eifv013.github.io/AIU-BLACKOUT/test/agent-art/'" in s:
+    once("AGENT_ART_URL='https://eifv013.github.io/AIU-BLACKOUT/test/agent-art/'", "AGENT_ART_URL='https://eifv013.github.io/AIU-BLACKOUT/agent-art/'", '일러스트 주소')
+# CSS에 #aiuTestBadge 선택자가 남는 건 무해(요소가 없음). 요소와 스크립트만 없으면 됨
+for bad in ('biqeyjrcrushhbsndlnr', 'aiu-test:', 'id="aiuTestBadge"', "getElementById('aiuTestBadge')", '[TEST]', 'AIU-BLACKOUT/test'):
     if bad in s:
         raise SystemExit(f'[검사] TEST 흔적 남음: {bad} - 중단')
 open(out, 'w', encoding='utf-8').write(s)
