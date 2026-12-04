@@ -2916,9 +2916,12 @@ function drawWorld(){
       const heat=Math.min(1,q*1.6),col='rgb(255,'+Math.round(205-145*heat)+','+Math.round(150-70*heat)+')';c.globalAlpha=Math.pow(1-q,1.5);c.strokeStyle=col;c.shadowColor=col;c.shadowBlur=14;c.lineWidth=2.5;c.beginPath();c.arc(o.x,o.y,o.r*.42,0,7);c.stroke();c.lineWidth=1;c.globalAlpha*=.5;c.beginPath();c.arc(o.x,o.y,o.r*.58,0,7);c.stroke();c.shadowBlur=0}
     else if(o.k==='streak'){const k=ease(q),r1=o.r0+o.len*k,r0=o.r0+o.len*Math.max(0,k-.45),ca=Math.cos(o.a),sa=Math.sin(o.a),px=-sa,py=ca,wd=o.wd*(1-q*.6);c.globalAlpha=.75*(1-q);c.fillStyle='#fff0e4';c.beginPath();c.moveTo(o.x+ca*r0+px*wd/2,o.y+sa*r0+py*wd/2);c.lineTo(o.x+ca*r1,o.y+sa*r1);c.lineTo(o.x+ca*r0-px*wd/2,o.y+sa*r0-py*wd/2);c.closePath();c.fill()}
     else if(o.k==='seal'){c.globalAlpha=1-q*.6;c.strokeStyle='#d6aaff';c.lineWidth=3;c.shadowColor='#c48aff';c.shadowBlur=14;c.beginPath();c.arc(o.x,o.y,o.r*ease(Math.min(1,q*2)),0,7);c.stroke();c.shadowBlur=0}
-    else if(o.k==='pillar'){const hgt=320,a=q<.2?q/.2:1-(q-.2)/.8,wd=o.r*(1-q*.4);const g=c.createLinearGradient(0,o.y,0,o.y-hgt);g.addColorStop(0,'rgba('+o.c+','+(.75*a)+')');g.addColorStop(1,'rgba('+o.c+',0)');c.fillStyle=g;c.fillRect(o.x-wd,o.y-hgt,wd*2,hgt);c.globalAlpha=a;c.fillStyle='rgba(255,255,255,.7)';c.fillRect(o.x-wd*.18,o.y-hgt,wd*.36,hgt);const gg=c.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*1.6);gg.addColorStop(0,'rgba('+o.c+','+(.6*a)+')');gg.addColorStop(1,'rgba('+o.c+',0)');c.fillStyle=gg;c.beginPath();c.ellipse(o.x,o.y,o.r*1.6,o.r*.7,0,0,7);c.fill()}
+    else if(o.k==='pillar'){const hgt=320,a=q<.2?q/.2:1-(q-.2)/.8,wd=o.r*(1-q*.4);const g=c.createLinearGradient(0,o.y,0,o.y-hgt);g.addColorStop(0,'rgba('+o.c+','+(.75*a)+')');g.addColorStop(1,'rgba('+o.c+',0)');c.fillStyle=g;c.shadowColor='rgba('+o.c+','+(.8*a)+')';c.shadowBlur=26;c.beginPath();c.moveTo(o.x-wd,o.y);c.lineTo(o.x+wd,o.y);c.lineTo(o.x+wd*.35,o.y-hgt);c.lineTo(o.x-wd*.35,o.y-hgt);c.closePath();c.fill();c.shadowBlur=0;const cg=c.createLinearGradient(0,o.y,0,o.y-hgt);cg.addColorStop(0,'rgba(255,255,255,'+(.75*a)+')');cg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=cg;c.beginPath();c.moveTo(o.x-wd*.2,o.y);c.lineTo(o.x+wd*.2,o.y);c.lineTo(o.x+wd*.06,o.y-hgt);c.lineTo(o.x-wd*.06,o.y-hgt);c.closePath();c.fill();const gg=c.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*1.6);gg.addColorStop(0,'rgba('+o.c+','+(.6*a)+')');gg.addColorStop(1,'rgba('+o.c+',0)');c.fillStyle=gg;c.beginPath();c.ellipse(o.x,o.y,o.r*1.6,o.r*.7,0,0,7);c.fill()}
     else if(o.k==='snap'){const k=Math.min(1,q*1.6);c.globalAlpha=1-q;c.strokeStyle='#f1e2ff';c.lineWidth=2.5*(1-q)+.5;c.beginPath();c.moveTo(o.x,o.y);c.lineTo(o.x+(o.x2-o.x)*(.5-k*.5),o.y+(o.y2-o.y)*(.5-k*.5));c.moveTo(o.x2,o.y2);c.lineTo(o.x2+(o.x-o.x2)*(.5-k*.5),o.y2+(o.y-o.y2)*(.5-k*.5));c.stroke()}
     else if(o.k==='alert'){c.globalAlpha=1-q*q;c.fillStyle='#ff6d8a';c.font='900 16px -apple-system,sans-serif';c.textAlign='center';c.fillText('!',o.x,o.y-q*14)}
+    else if(o.k==='implode'){const R=o.r*(1-ease(q)*.93);c.globalAlpha=.4+.6*q;c.strokeStyle='#fff2ff';c.lineWidth=2+q*5;c.shadowColor='#d6aaff';c.shadowBlur=20;c.beginPath();c.arc(o.x,o.y,R,0,7);c.stroke();c.shadowBlur=0;c.globalAlpha=.5*(1-q);c.strokeStyle='#c48aff';c.lineWidth=1;c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.stroke()}
+    else if(o.k==='arcShard'){const k=1-Math.pow(1-q,2.2),R=o.r0+o.sp*1.1*k,a=o.a+o.vr*q;c.globalAlpha=1-q;c.strokeStyle='rgba('+o.c+',1)';c.lineWidth=3.5*(1-q)+.8;c.lineCap='round';c.shadowColor='rgba('+o.c+',1)';c.shadowBlur=10;c.beginPath();c.arc(o.x,o.y,R,a,a+o.len*(1-q*.5));c.stroke();c.shadowBlur=0}
+    else if(o.k==='mote'){const x=o.x+o.vx*dt,y=o.y+o.vy*dt,a=q<.2?q/.2:1-(q-.2)/.8,rr=o.s*3;const g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,'rgba('+o.c+','+a+')');g.addColorStop(.35,'rgba('+o.c+','+(a*.5)+')');g.addColorStop(1,'rgba('+o.c+',0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}
     else if(o.k==='debris'){const k=1-Math.pow(1-q,2),x=o.x+o.vx*.35*k,y=o.y+o.vy*.35*k;c.globalAlpha=1-q*q;c.fillStyle=o.c;c.save();c.translate(x,y);c.rotate(o.rot+o.vr*dt);c.fillRect(-o.s/2,-o.s/2,o.s,o.s*.7);c.restore()}
     else if(o.k==='dust'){const k=ease(q),x=o.x+o.vx*.5*k,y=o.y+o.vy*.5*k,rr=o.s*(.8+q*1.4);const g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,'rgba(185,167,176,'+(.22*(1-q))+')');g.addColorStop(1,'rgba(185,167,176,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}
     else if(o.k==='telegraph'){const r=o.r*(1-ease(q)*.7);c.globalAlpha=.35+.35*Math.abs(Math.sin(dt*14));c.fillStyle='rgba(255,60,90,.22)';c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.fill();c.globalAlpha=1;c.strokeStyle='#ff526e';c.lineWidth=3;c.beginPath();c.arc(o.x,o.y,r,0,7);c.stroke();c.setLineDash([10,8]);c.lineWidth=2;c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.stroke();c.setLineDash([]);
@@ -2942,6 +2945,7 @@ function drawOverlay(){
       txt('WARNING',w/2,cy-14,38,pulse>.3?'#ff4d6b':'#ffb2c0','900','center',6);
       txt('근원체 출현  '+o.info.name,w/2,cy+24,15,'#ffe1e7','700');
     }else if(o.k==='tint'){oc.fillStyle='rgba(255,170,120,'+(.28*(1-q))+')';oc.fillRect(0,0,w,h);
+    }else if(o.k==='goldTint'){const g=oc.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.7);g.addColorStop(0,'rgba(255,230,170,'+(.22*(1-q))+')');g.addColorStop(1,'rgba(255,200,120,'+(.10*(1-q))+')');oc.fillStyle=g;oc.fillRect(0,0,w,h);
     }else if(o.k==='artPlate'){
       const y=h*.64,inq=ease(e/320),outq=q>.82?ease((q-.82)/.18):0,cx=w/2;oc.globalAlpha=1-outq;oc.translate(0,-outq*8);
       const bg=oc.createLinearGradient(0,0,w,0);bg.addColorStop(0,'rgba(12,6,20,0)');bg.addColorStop(.2,'rgba(12,6,20,.8)');bg.addColorStop(.8,'rgba(12,6,20,.8)');bg.addColorStop(1,'rgba(12,6,20,0)');oc.fillStyle=bg;const bh=84*inq;oc.fillRect(0,y-bh/2,w,bh);
@@ -3100,11 +3104,16 @@ function tickArtifactFx(){
         add({k:'seal',x:c.x,y:c.y,r:150,dur:1.2});add({k:'wave',x:c.x,y:c.y,r0:40,r1:330,dur:.7,c:'196,138,255'});
         FX.overlay.push({k:'artPlate',t0:now(),dur:2600,eyebrow:'ARTIFACT ZONE',title:'유물 경계 구역',sub:'수호체 '+ARTIFACT_GUARD_COUNTS[diffIndex]+'체를 모두 처치하면 봉인 해제',rgb:'196,138,255'});
         shake=Math.max(shake,6);vib([20,40,20]);safeSound('error',.6)}
-      if(prev===1&&c.guardState===2){ // 봉인 해제
-        for(let i=0;i<16;i++){const a=i/16*6.28;add({k:'shard',x:c.x+Math.cos(a)*150,y:c.y+Math.sin(a)*150,vx:Math.cos(a)*220,vy:Math.sin(a)*220,rot:a,vr:(Math.random()-.5)*10,s:7,c:i%2?'#c48aff':'#f1e2ff',dur:.7})}
-        add({k:'pillar',x:c.x,y:c.y,r:34,dur:1.4,c:'228,196,255'});add({k:'wave',x:c.x,y:c.y,r0:30,r1:260,dur:.6,c:'255,231,163'});
-        FX.overlay.push({k:'artPlate',t0:now(),dur:2400,eyebrow:'SEAL BROKEN',title:'유물 봉인 해제',sub:'상자에 다가가 유물을 고르세요',rgb:'255,215,140'});
-        hitStop(70);shake=Math.max(shake,8);vib([30,30,60])}
+      if(prev===1&&c.guardState===2){ // 봉인 해제: 고리가 안으로 빨려 들어감 → 섬광, 충격파, 빛기둥 → 고리 파편이 호를 그리며 흩어짐 → 빛 입자가 피어오름
+        hitStop(80);add({k:'implode',x:c.x,y:c.y,r:150,dur:.26});safeSound('fxhold',.7);
+        setTimeout(()=>{
+          add({k:'flash',x:c.x,y:c.y,r:70,dur:.16});add({k:'wave',x:c.x,y:c.y,r0:20,r1:300,dur:.65,c:'255,226,150'});add({k:'wave',x:c.x,y:c.y,r0:10,r1:200,dur:.5,c:'214,170,255',delay:.06});
+          add({k:'pillar',x:c.x,y:c.y,r:40,dur:1.6,c:'255,236,190'});
+          for(let i=0;i<22;i++){const a=i/22*6.28+Math.random()*.2,sp=160+Math.random()*180;add({k:'arcShard',x:c.x,y:c.y,a,sp,len:.18+Math.random()*.16,r0:30,vr:(Math.random()-.5)*3,c:i%3?'214,170,255':'255,226,150',dur:.7+Math.random()*.3})}
+          for(let i=0;i<26;i++){const a=Math.random()*6.28,d=20+Math.random()*120;add({k:'mote',x:c.x+Math.cos(a)*d,y:c.y+Math.sin(a)*d*.6,vx:(Math.random()-.5)*20,vy:-25-Math.random()*45,s:2+Math.random()*3,c:i%2?'255,226,150':'226,196,255',dur:1.1+Math.random()*.8,delay:Math.random()*.3})}
+          FX.overlay.push({k:'goldTint',t0:now(),dur:320});
+          FX.overlay.push({k:'artPlate',t0:now()+120,dur:2400,eyebrow:'SEAL BROKEN',title:'유물 봉인 해제',sub:'상자에 다가가 유물을 고르세요',rgb:'255,215,140'});
+          shake=Math.max(shake,9);vib([30,30,70]);safeSound('artifact',1)},260)}
     }}
   for(const e of enemies){
     if(e.artifactGuard&&!e._fxRise){e._fxRise=true;add({k:'pillar',x:e.x,y:e.y,r:e.r+8,dur:.8,c:'196,138,255'});add({k:'ring',x:e.x,y:e.y,r0:4,r1:e.r*2.6,dur:.45,c:'#c48aff',w:2})}
@@ -3134,6 +3143,9 @@ function drawArtifactWorld(c2){
       c2.translate(e.x,e.y);c2.rotate(T*2);c2.strokeStyle='rgba(228,196,255,.8)';c2.lineWidth=1.5;for(let k=0;k<3;k++){c2.rotate(Math.PI*2/3);c2.beginPath();c2.arc(0,0,e.r+7,0,.8);c2.stroke()}
       c2.restore()}
   }
+  // 봉인이 풀린 유물 상자: 금빛 기운 + 천천히 도는 빛살
+  for(const c of chests){if(!c.artifact||c.guardState!==2)continue;const pu=.5+.5*Math.sin(T*3);c2.save();const g=c2.createRadialGradient(c.x,c.y,0,c.x,c.y,90);g.addColorStop(0,'rgba(255,232,170,'+(.35+.15*pu)+')');g.addColorStop(1,'rgba(255,210,130,0)');c2.fillStyle=g;c2.beginPath();c2.arc(c.x,c.y,90,0,7);c2.fill();
+    c2.translate(c.x,c.y);c2.rotate(T*.5);for(let i=0;i<8;i++){c2.rotate(Math.PI/4);const lg=c2.createLinearGradient(0,0,0,-80);lg.addColorStop(0,'rgba(255,236,190,'+(.22+.1*pu)+')');lg.addColorStop(1,'rgba(255,236,190,0)');c2.fillStyle=lg;c2.beginPath();c2.moveTo(-3,0);c2.lineTo(3,0);c2.lineTo(9,-80);c2.lineTo(-9,-80);c2.fill()}c2.restore()}
   // 잠든 적: 어둡게 덮고 천천히 숨쉬는 테두리
   for(const e of enemies){if(!e.dormant)continue;c2.save();c2.globalAlpha=.5;c2.fillStyle='#0b0812';c2.beginPath();c2.arc(e.x,e.y,e.r+1,0,7);c2.fill();c2.globalAlpha=.35+.25*Math.sin(T*2+e.x);c2.strokeStyle='#ff6d8a';c2.lineWidth=1;c2.beginPath();c2.arc(e.x,e.y,e.r+5,0,7);c2.stroke();c2.restore()}
 }
