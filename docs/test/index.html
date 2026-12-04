@@ -2729,6 +2729,7 @@ update=function(step){
   const s=scaleNow();
   FX.clock+=step*(FX.ending?1:s);
   if(s>0)origUpdate(step*s);
+  try{if(s>0&&mode==='play')tickArtifactFx()}catch(_){}
   // 보스 등장 감지: 새 보스 객체가 생기면 등장 연출
   try{if(typeof boss!=='undefined'&&boss&&boss!==FX.lastBoss){FX.lastBoss=boss;bossIntro(boss)}}catch(_){}
 };
@@ -2736,7 +2737,7 @@ update=function(step){
 /* ---------- 처치 연출 ---------- */
 const origKill=fieldKillPoints;
 fieldKillPoints=function(e){
-  try{if(e&&e.type!=='boss')killFx(e);else if(e)bossDeathFx(e)}catch(_){}
+  try{if(e&&e.type!=='boss')killFx(e);else if(e)bossDeathFx(e);if(e&&e.artifactGuard)artifactKillFx(e)}catch(_){}
   return origKill.apply(this,arguments);
 };
 function add(o){if(FX.list.length<500)FX.list.push({t0:FX.clock,...o})}
@@ -2882,6 +2883,7 @@ function drawWorld(){
   if(!p)return;const c=ctx;c.save();
   const z=(FX.cam?cameraZoom:cameraZoom);
   c.translate(W/2,H/2);c.scale(z,z);c.translate(-p.x,-p.y);
+  try{drawArtifactWorld(c)}catch(_){}
   FX.list=FX.list.filter(o=>FX.clock-o.t0<o.dur+(o.delay||0));
   // 바닥 흔적을 먼저
   for(const o of FX.list){if(o.k!=='scorch')continue;const q=(FX.clock-o.t0)/o.dur;c.save();c.translate(o.x,o.y);c.globalAlpha=(1-q)*.5;c.fillStyle='#07040a';c.beginPath();c.ellipse(0,0,o.r*1.2,o.r*.8,0,0,7);c.fill();c.globalAlpha=(1-q)*.7;c.strokeStyle=o.c;c.lineWidth=1.5;c.beginPath();for(let i=0;i<5;i++){const a=i*1.26+.4;c.moveTo(Math.cos(a)*o.r*.3,Math.sin(a)*o.r*.2);c.lineTo(Math.cos(a)*o.r*1.15,Math.sin(a)*o.r*.75)}c.stroke();c.restore()}
@@ -2913,6 +2915,10 @@ function drawWorld(){
     else if(o.k==='crater'){const g=c.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);g.addColorStop(0,'rgba(0,0,0,'+(.62*(1-q*q))+')');g.addColorStop(.62,'rgba(18,4,10,'+(.38*(1-q))+')');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.fill();
       const heat=Math.min(1,q*1.6),col='rgb(255,'+Math.round(205-145*heat)+','+Math.round(150-70*heat)+')';c.globalAlpha=Math.pow(1-q,1.5);c.strokeStyle=col;c.shadowColor=col;c.shadowBlur=14;c.lineWidth=2.5;c.beginPath();c.arc(o.x,o.y,o.r*.42,0,7);c.stroke();c.lineWidth=1;c.globalAlpha*=.5;c.beginPath();c.arc(o.x,o.y,o.r*.58,0,7);c.stroke();c.shadowBlur=0}
     else if(o.k==='streak'){const k=ease(q),r1=o.r0+o.len*k,r0=o.r0+o.len*Math.max(0,k-.45),ca=Math.cos(o.a),sa=Math.sin(o.a),px=-sa,py=ca,wd=o.wd*(1-q*.6);c.globalAlpha=.75*(1-q);c.fillStyle='#fff0e4';c.beginPath();c.moveTo(o.x+ca*r0+px*wd/2,o.y+sa*r0+py*wd/2);c.lineTo(o.x+ca*r1,o.y+sa*r1);c.lineTo(o.x+ca*r0-px*wd/2,o.y+sa*r0-py*wd/2);c.closePath();c.fill()}
+    else if(o.k==='seal'){c.globalAlpha=1-q*.6;c.strokeStyle='#c48aff';c.lineWidth=3;c.setLineDash([10,8]);c.beginPath();c.arc(o.x,o.y,o.r*ease(Math.min(1,q*2)),0,7);c.stroke();c.setLineDash([])}
+    else if(o.k==='pillar'){const hgt=320,a=q<.2?q/.2:1-(q-.2)/.8,wd=o.r*(1-q*.4);const g=c.createLinearGradient(0,o.y,0,o.y-hgt);g.addColorStop(0,'rgba('+o.c+','+(.75*a)+')');g.addColorStop(1,'rgba('+o.c+',0)');c.fillStyle=g;c.fillRect(o.x-wd,o.y-hgt,wd*2,hgt);c.globalAlpha=a;c.fillStyle='rgba(255,255,255,.7)';c.fillRect(o.x-wd*.18,o.y-hgt,wd*.36,hgt);const gg=c.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*1.6);gg.addColorStop(0,'rgba('+o.c+','+(.6*a)+')');gg.addColorStop(1,'rgba('+o.c+',0)');c.fillStyle=gg;c.beginPath();c.ellipse(o.x,o.y,o.r*1.6,o.r*.7,0,0,7);c.fill()}
+    else if(o.k==='snap'){const k=Math.min(1,q*1.6);c.globalAlpha=1-q;c.strokeStyle='#f1e2ff';c.lineWidth=2.5*(1-q)+.5;c.beginPath();c.moveTo(o.x,o.y);c.lineTo(o.x+(o.x2-o.x)*(.5-k*.5),o.y+(o.y2-o.y)*(.5-k*.5));c.moveTo(o.x2,o.y2);c.lineTo(o.x2+(o.x-o.x2)*(.5-k*.5),o.y2+(o.y-o.y2)*(.5-k*.5));c.stroke()}
+    else if(o.k==='alert'){c.globalAlpha=1-q*q;c.fillStyle='#ff6d8a';c.font='900 16px -apple-system,sans-serif';c.textAlign='center';c.fillText('!',o.x,o.y-q*14)}
     else if(o.k==='debris'){const k=1-Math.pow(1-q,2),x=o.x+o.vx*.35*k,y=o.y+o.vy*.35*k;c.globalAlpha=1-q*q;c.fillStyle=o.c;c.save();c.translate(x,y);c.rotate(o.rot+o.vr*dt);c.fillRect(-o.s/2,-o.s/2,o.s,o.s*.7);c.restore()}
     else if(o.k==='dust'){const k=ease(q),x=o.x+o.vx*.5*k,y=o.y+o.vy*.5*k,rr=o.s*(.8+q*1.4);const g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,'rgba(185,167,176,'+(.22*(1-q))+')');g.addColorStop(1,'rgba(185,167,176,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}
     else if(o.k==='telegraph'){const r=o.r*(1-ease(q)*.7);c.globalAlpha=.35+.35*Math.abs(Math.sin(dt*14));c.fillStyle='rgba(255,60,90,.22)';c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.fill();c.globalAlpha=1;c.strokeStyle='#ff526e';c.lineWidth=3;c.beginPath();c.arc(o.x,o.y,r,0,7);c.stroke();c.setLineDash([10,8]);c.lineWidth=2;c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.stroke();c.setLineDash([]);
@@ -2936,6 +2942,13 @@ function drawOverlay(){
       txt('WARNING',w/2,cy-14,38,pulse>.3?'#ff4d6b':'#ffb2c0','900','center',6);
       txt('근원체 출현  '+o.info.name,w/2,cy+24,15,'#ffe1e7','700');
     }else if(o.k==='tint'){oc.fillStyle='rgba(255,170,120,'+(.28*(1-q))+')';oc.fillRect(0,0,w,h);
+    }else if(o.k==='artPlate'){
+      const y=h*.64,inq=ease(e/320),outq=q>.82?ease((q-.82)/.18):0,cx=w/2;oc.globalAlpha=1-outq;oc.translate(0,-outq*8);
+      const bg=oc.createLinearGradient(0,0,w,0);bg.addColorStop(0,'rgba(12,6,20,0)');bg.addColorStop(.2,'rgba(12,6,20,.8)');bg.addColorStop(.8,'rgba(12,6,20,.8)');bg.addColorStop(1,'rgba(12,6,20,0)');oc.fillStyle=bg;const bh=84*inq;oc.fillRect(0,y-bh/2,w,bh);
+      oc.globalAlpha=(1-outq)*clamp((e-100)/250,0,1);txt(o.eyebrow,cx,y-24,11,'rgb('+o.rgb+')','800','center',3);
+      oc.shadowColor='rgba('+o.rgb+',.6)';oc.shadowBlur=12;txt(o.title,cx,y,23,'#ffffff','900','center',Math.round(8-6*inq));oc.shadowBlur=0;
+      const lw=Math.min(220,w*.56)*ease(clamp((e-250)/350,0,1));oc.fillStyle='rgba('+o.rgb+',.8)';oc.fillRect(cx-lw/2,y+16,lw,1.5);
+      oc.globalAlpha=(1-outq)*clamp((e-380)/300,0,1);txt(o.sub,cx,y+30,12,'#e3d6ef','600');
     }else if(o.k==='plate2'){
       // 하단 이름표: 띠 배경 → 눈썹 글 → 이름이 왼쪽부터 드러남 → 밑줄이 가운데서 퍼짐 → 설명
       const y=h*.64,inq=ease(e/380),outq=q>.84?ease((q-.84)/.16):0,cx=w/2;
@@ -3062,6 +3075,62 @@ function statBlock(o,ty,fade,sq,rgb){if(sq<=0)return;const st=o.stats,w=innerWid
   else if(st.agent){txt(st.agent+'  /  작전 레벨 '+(st.level||1)+'  /  최대 콤보 '+(st.combo||0).toLocaleString('ko-KR'),cx,y1-2,12,'#e8dfcc','700')}
   oc.restore()}
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+
+/* ---------- 유물 구역 연출 + 가는 길 적 배치 ----------
+   1) 유물 상자가 생기면 플레이어와 상자 사이 길목에 잠든 적 무리 5개를 깔아 둔다(가까이 가거나 맞으면 깨어나 덤빔).
+   2) 경계 구역 진입: 보라색 봉인 고리 + 수호체가 빛기둥에서 솟아오름 + 하단 알림판.
+   3) 수호체: 보라 기운, 회전 문양, 상자와 이어진 봉인 줄. 처치하면 줄이 끊기며 봉인 조각 하나가 꺼짐.
+   4) 전멸: 봉인 고리가 깨져 흩어지고 빛기둥 + 알림판. 판정과 보상은 기존 코드 그대로. */
+const ART={seeded:new WeakSet(),state:new WeakMap()};
+function artChest(id){try{return chests.find(c=>c.artifact&&c.guardId===id)}catch(_){return null}}
+function seedArtifactPath(c){
+  if(ART.seeded.has(c))return;ART.seeded.add(c);
+  const dx=c.x-p.x,dy=c.y-p.y,L=Math.hypot(dx,dy);if(L<700)return;
+  const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,packs=5;
+  for(let k=0;k<packs;k++){const f=.22+k*(.62/(packs-1)),side=(k%2?1:-1)*(40+Math.random()*90),cx=p.x+ux*L*f+nx*side,cy=p.y+uy*L*f+ny*side,n=4+Math.floor(Math.random()*2);
+    for(let j=0;j<n;j++){const e=addEnemy({type:j===0&&k>=3?'tank':Math.random()<.35?'runner':undefined});if(!e)return;const a=Math.random()*6.28,r=18+Math.random()*48;e.x=cx+Math.cos(a)*r;e.y=cy+Math.sin(a)*r;e.dormant=true;e.lockUntil=1e9;e.packId=c.guardId+'-'+k}}
+}
+function tickArtifactFx(){
+  if(!p||!chests)return;
+  for(const c of chests){if(!c.artifact)continue;
+    if(c.guardState===0)seedArtifactPath(c);
+    const prev=ART.state.get(c);
+    if(prev!==c.guardState){ART.state.set(c,c.guardState);
+      if(prev===0&&c.guardState===1){ // 경계 구역 진입
+        add({k:'seal',x:c.x,y:c.y,r:150,dur:1.2});add({k:'wave',x:c.x,y:c.y,r0:40,r1:330,dur:.7,c:'196,138,255'});
+        FX.overlay.push({k:'artPlate',t0:now(),dur:2600,eyebrow:'ARTIFACT ZONE',title:'유물 경계 구역',sub:'수호체 '+ARTIFACT_GUARD_COUNTS[diffIndex]+'체를 모두 처치하면 봉인 해제',rgb:'196,138,255'});
+        shake=Math.max(shake,6);vib([20,40,20]);safeSound('error',.6)}
+      if(prev===1&&c.guardState===2){ // 봉인 해제
+        for(let i=0;i<16;i++){const a=i/16*6.28;add({k:'shard',x:c.x+Math.cos(a)*150,y:c.y+Math.sin(a)*150,vx:Math.cos(a)*220,vy:Math.sin(a)*220,rot:a,vr:(Math.random()-.5)*10,s:7,c:i%2?'#c48aff':'#f1e2ff',dur:.7})}
+        add({k:'pillar',x:c.x,y:c.y,r:34,dur:1.4,c:'228,196,255'});add({k:'wave',x:c.x,y:c.y,r0:30,r1:260,dur:.6,c:'255,231,163'});
+        FX.overlay.push({k:'artPlate',t0:now(),dur:2400,eyebrow:'SEAL BROKEN',title:'유물 봉인 해제',sub:'상자에 다가가 유물을 고르세요',rgb:'255,215,140'});
+        hitStop(70);shake=Math.max(shake,8);vib([30,30,60])}
+    }}
+  for(const e of enemies){
+    if(e.artifactGuard&&!e._fxRise){e._fxRise=true;add({k:'pillar',x:e.x,y:e.y,r:e.r+8,dur:.8,c:'196,138,255'});add({k:'ring',x:e.x,y:e.y,r0:4,r1:e.r*2.6,dur:.45,c:'#c48aff',w:2})}
+    if(e.dormant&&(Math.hypot(e.x-p.x,e.y-p.y)<360||e.hp<e.maxHp)){for(const f of enemies){if(!f.dormant||f.packId!==e.packId)continue;f.dormant=false;f.lockUntil=0;add({k:'ring',x:f.x,y:f.y,r0:f.r,r1:f.r*2.4,dur:.3,c:'#ff6d8a',w:2});add({k:'alert',x:f.x,y:f.y-f.r-10,dur:.6})}}
+  }
+}
+function artifactKillFx(e){const c=artChest(e.artifactGuard);if(!c)return;add({k:'snap',x:e.x,y:e.y,x2:c.x,y2:c.y,dur:.35});add({k:'ring',x:c.x,y:c.y,r0:140,r1:165,dur:.3,c:'#e4c4ff',w:3})}
+function drawArtifactWorld(c2){
+  if(!chests)return;const T=FX.clock;
+  for(const c of chests){if(!c.artifact||c.guardState!==1)continue;
+    const target=ARTIFACT_GUARD_COUNTS[diffIndex],guards=enemies.filter(e=>e.artifactGuard===c.guardId&&e.hp>0),left=Math.max(guards.length,target-c.guardSpawned+guards.length);
+    // 봉인 고리: 남은 수호체만큼 조각이 켜짐
+    const R=150,seg=target,gap=.08;c2.save();c2.lineCap='round';
+    for(let i=0;i<seg;i++){const a0=-Math.PI/2+i*Math.PI*2/seg+gap,a1=a0+Math.PI*2/seg-gap*2,on=i<left;c2.strokeStyle=on?'rgba(196,138,255,.85)':'rgba(196,138,255,.15)';c2.lineWidth=on?4:2;if(on){c2.shadowColor='#c48aff';c2.shadowBlur=10}c2.beginPath();c2.arc(c.x,c.y,R,a0,a1);c2.stroke();c2.shadowBlur=0}
+    // 바닥 문양
+    c2.globalAlpha=.25;c2.strokeStyle='#c48aff';c2.lineWidth=1;c2.translate(c.x,c.y);c2.rotate(T*.3);for(let i=0;i<6;i++){c2.rotate(Math.PI/3);c2.beginPath();c2.moveTo(R*.55,0);c2.lineTo(R*.88,0);c2.stroke()}c2.restore();
+    // 봉인 줄 + 수호체 기운
+    for(const e of guards){const pul=.5+.5*Math.sin(T*6+e.x*.01);c2.save();
+      const g=c2.createLinearGradient(e.x,e.y,c.x,c.y);g.addColorStop(0,'rgba(196,138,255,'+(.55*pul+.15)+')');g.addColorStop(1,'rgba(196,138,255,.05)');c2.strokeStyle=g;c2.lineWidth=2;c2.setLineDash([6,6]);c2.lineDashOffset=-T*40;c2.beginPath();c2.moveTo(e.x,e.y);c2.lineTo(c.x,c.y);c2.stroke();c2.setLineDash([]);
+      const a=c2.createRadialGradient(e.x,e.y,e.r*.6,e.x,e.y,e.r*2.2);a.addColorStop(0,'rgba(196,138,255,.35)');a.addColorStop(1,'rgba(196,138,255,0)');c2.fillStyle=a;c2.beginPath();c2.arc(e.x,e.y,e.r*2.2,0,7);c2.fill();
+      c2.translate(e.x,e.y);c2.rotate(T*2);c2.strokeStyle='rgba(228,196,255,.8)';c2.lineWidth=1.5;for(let k=0;k<3;k++){c2.rotate(Math.PI*2/3);c2.beginPath();c2.arc(0,0,e.r+7,0,.8);c2.stroke()}
+      c2.restore()}
+  }
+  // 잠든 적: 어둡게 덮고 천천히 숨쉬는 테두리
+  for(const e of enemies){if(!e.dormant)continue;c2.save();c2.globalAlpha=.5;c2.fillStyle='#0b0812';c2.beginPath();c2.arc(e.x,e.y,e.r+1,0,7);c2.fill();c2.globalAlpha=.35+.25*Math.sin(T*2+e.x);c2.strokeStyle='#ff6d8a';c2.lineWidth=1;c2.setLineDash([3,4]);c2.beginPath();c2.arc(e.x,e.y,e.r+5,0,7);c2.stroke();c2.setLineDash([]);c2.restore()}
+}
 
 /* ---------- 전투 기록: 스킬별 피해와 DPS ---------- */
 // damage()를 감싸 실제로 깎인 체력(+보호막)을 그 순간 발동 중인 스킬(vfxWeaponContext) 기준으로 누적한다.

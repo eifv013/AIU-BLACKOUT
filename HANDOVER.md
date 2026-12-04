@@ -1432,3 +1432,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-04 MODULE-04B / TEST ART-02 R43
 - 6ce2e93: TEST migration tactical_module_acceleration_r43 adds shared labDaily counters (KST reset, creditUses 3, boostHours 6), both module research/development jobs, credit 100/200/400 for up to 10min, prism 20/50/100 for immediate 1/2/4h reduction equivalent to one hour at 2x/3x/5x. Immediate reduction is intentionally not a running multiplier; full equivalent time must remain to buy. Save/account locks, expected versions and wallet checks, authenticated-only. UI links both job types. Five inline scripts parsed; catalog/permissions/guard checks. Actual authenticated transactions, retry/concurrency and shared daily counter runtime verification pending. Existing separate HQ development counters unchanged; shared physical research slots and true free zero-cost acceleration not implemented. No LIVE changes, explicit deploy or APK build. Next verify transaction behavior and module combat snapshot integration.
 - 결과 화면 하단 버튼(사용자 지적): 세로 큰 칸 2개 → 한 줄 두 버튼(본부 복귀 집 아이콘 작게, 재도전/작전 준비 되돌림 아이콘 크게 1:1.7), 설명 글 숨김, 높이 50px, 화면 아래에 붙어 스크롤해도 보임
+- 유물 구역(사용자 지시: 수호체 연출, 가는 길에 적이 없음): combatFxModule tickArtifactFx/drawArtifactWorld
+  - 가는 길: 유물 상자가 생기면(700px 이상 떨어진 경우) 플레이어와 상자 사이 22~85% 지점 좌우로 잠든 적 무리 5개(무리당 4~5체, 뒤쪽 무리는 탱커 포함)를 배치. 잠든 적은 어둡게 덮이고 점선 테두리가 숨쉬듯 깜빡이며 움직이지 않음(lockUntil). 360px 안으로 들어오거나 맞으면 같은 무리 전체가 '!'와 함께 깨어남. 일반 적과 같은 보상/경험치
+  - 경계 구역 진입: 봉인 고리 퍼짐 + 충격파 + 하단 알림판(ARTIFACT ZONE / 유물 경계 구역 / 수호체 n체를 모두 처치하면 봉인 해제). 수호체는 보라 빛기둥에서 솟아오름
+  - 수호체: 보라 기운, 회전 문양 3개, 상자와 이어진 흐르는 봉인 줄. 상자 둘레 봉인 고리가 수호체 수만큼 조각으로 나뉘어 남은 수만큼 켜짐. 처치하면 줄이 끊어지는 효과
+  - 봉인 해제: 고리 조각 16개 흩어짐 + 빛기둥 + 히트스톱 + 하단 알림판(SEAL BROKEN / 유물 봉인 해제 / 상자에 다가가 유물을 고르세요). 판정과 보상은 기존 코드 그대로
