@@ -1330,3 +1330,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 원인: 앱(IN_APP_AUDIO)은 효과음을 Cache Storage 'aiu-sfx-v1'에 URL(…wav?v=버전-sfxN)로 저장. -sfxN을 올릴 때마다 새 URL로 100여 개(약 8.7MB)를 다시 받아 저장하고 옛 것은 안 지워서, 오늘만 10번 올린 만큼 기기 저장공간이 계속 늘 수 있었음
 - 수정: pruneSfxCache(store) — 세션마다 한 번, 4초 뒤 현재 버전이 아닌 효과음 캐시 삭제(huge-explosion은 유지). fetchSampleData에서 캐시 열 때 호출
 - 확인: localhost/game.html(앱과 같은 조건)에서 옛 버전 3개 삭제, 현재 버전과 huge-explosion 유지, 오류 0
+
+## 2026-12-04 효과음 파일별 버전 + 안 쓰는 효과음 정리 (TEST+LIVE, 음질 변화 없음)
+- const SFX_VERSIONS={파일:내용 해시 8자리}. sampleFile()은 SFX_VERSIONS를 먼저 쓰고 없으면 예전 방식(-sfxN). 이제 효과음 하나를 바꾸면 앱/웹이 그 파일만 새로 받음(예전엔 100개, 8.7MB 전부)
+- pruneSfxCache: 파일마다 현재 sampleFile(name)과 다른 캐시 삭제
+- **앞으로 효과음을 바꾸면 -sfxN을 올리지 말고 `python3 tools/sfx_versions.py` 실행**(TEST/LIVE html 둘 다 갱신, AUDIO_FILES에 있는 파일이 없으면 멈춤)
+- 안 쓰는 효과음 23개(0.57MB) docs/audio, docs/test/audio에서 삭제(예전에 교체되고 남은 파일, git 기록에 남아 있음)
+- 확인: 앱 조건(localhost/game.html) 100개 모두 파일별 버전으로 캐시, 옛 버전 캐시 삭제, 오류 0, 빠진 파일 0
