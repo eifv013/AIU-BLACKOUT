@@ -1523,3 +1523,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R59
 - 180ca41a: pending field purchase journal stores pre-resume intent; guarded matching next server epoch, checkpoint sequence, policy, account, run and revision fence permits journal rebase. Recovery selects journal snapshot when pending, preserves existing server receipt checks, and falls back to valid journal on checkpoint mismatch. Five scripts parsed; ten isolated journal matcher cases passed. Actual forced-close/storage failure and concurrent device integration remain unverified; no DB/LIVE changes, explicit deployment or APK build. Next R60 integrated local-storage fault injection and recovery regression.
+
+
+## 2026-12-04 TEST ART-02 R60
+- 0daf0548: prioritize valid pending field journal during recovery, accept the bounded second fence increment following interrupted purchase application, and do not treat failed journal cleanup as a failed verified checkpoint write. Five scripts parsed, 18/18 isolated in-memory storage fault checks passed (confirmed write/fence write interruption and retry, intent write failure, cleanup failure, sequence mismatch and field fence bounds). Mock snapshot validator, not browser storage or actual forced-close integration. No DB/LIVE changes, explicit deployment or APK build. Next R61 audit recovery state consistency and remaining UI regression.
