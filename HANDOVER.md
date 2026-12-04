@@ -1639,3 +1639,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 8c1acef685617b05b588e0a9c26cf9336119ce77: ordinary menu section cards, action buttons, choice buttons and headings share spacing and sizing rules; 48px primary action minimum, 44px choice minimum, narrow-screen padding and text wrapping. HQ redesign, roster and combat menu classes excluded from new rules. Eight static CSS checks and 6 script parses passed; no browser/device visual testing. No DB/LIVE changes, explicit deployment or APK build. Next R75 review bespoke menu spacing and selected/disabled states.
 ## 2026-12-04 TEST: 낙뢰 폭풍 벼락 수 축소 (Claude)
 - 사용자가 연출 방향 확정("이거지"). 벼락이 너무 많다는 지적으로 작은 벼락 5/7/10 → 2/3/4발(간격 0.13초) + 마지막 큰 벼락. 총 피해가 비슷하도록 발당 60% → 110%, 주변 25% → 45%. 연쇄 대상 모듈은 발 수 대신 피해 +12%씩(2개 이상이면 1발 추가).
+
+## 2026-12-04 TEST: 파쇄 강타 갈래 2를 선회 투척으로 교체 (Claude)
+- 땅을 깨는 계열 후보(지면 균열, 낙석, 연쇄 파열, 돌기둥, 부채꼴 충격파)는 모두 거절됨. 전혀 다른 방식인 선회 투척으로 교체: 망치 1/2/3개를 던져 가는 길과 오는 길의 적을 때림(회당 70%, 끝점 50%, 감속). 진화 이름 부메랑(임시). 후보 전환 코드(v.break1)와 pillar, cone 연출 삭제.
