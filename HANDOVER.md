@@ -1370,3 +1370,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 롱샷 사격음 "탕 틱 탕 틱": 원인은 AUDIO_FILES.shot=['shot','shot2'] — 소리가 다른 두 파일을 번갈아 재생(변형 교대). 전체 점검 결과 여러 파일을 번갈아 쓰는 소리는 shot 하나뿐. 임시로 shot 한 파일만 쓰게 하고 shot2.wav 삭제. 정식 교체음 후보 23개 시안 제공(사용자 선택 대기)
 - 요원 소리 점검 도구에 '변형 교대' 항목 추가(같은 시각 중복만 보던 빈틈 보완)
 - 롱샷 사격음 교체(사용자 선택 4번): Pixabay "shot-rifle-39-mm"(freesound_community) → shot.wav(TEST/LIVE 동일, 0.65초, 효과음 기준 음량). 이제 정밀 사격은 매번 같은 소리 한 개. tools/sfx_versions.py로 shot만 새 버전(848eef4d), 출처는 tests/category_audio_20261203.json
+
+
+## 2026-12-04 STABILITY-04 / TEST ART-02 R34
+- d1fc9f8: preserve prior pending beacon XP when all gem slots are occupied by beacon-pulling gems and a legacy gem lacks its frozen XP value; guard level() against wrong mode/insufficient or invalid XP; validate pending beacon numeric fields in resume snapshots. Existing XP multiplier, level curve, rewards and gem cap unchanged. Four inline scripts parsed; five isolated mocked cases passed (basic attraction and repeat activation, full-cap merge, legacy missing value merge, paused level guard, chained levels). Initial test script syntax error corrected before commit. Actual device movement/auto growth, authenticated resume, XP animation and performance unverified. No DB/LIVE edits or explicit deployment/build this turn. R33 LIVE promotion by other work noted above. Next STABILITY-05 performance and optimization, then OTA/integration verification.
