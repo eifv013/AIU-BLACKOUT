@@ -1249,3 +1249,13 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 R16 FIELD SUPPLY economy tuning
 - de13ab8: TEST new run pointRate=65 (legacy/restored missing rate defaults 90); fieldGain caps cumulative issuance against existing server ceiling `(kills*8+bosses*100)/90+8*waves` for both modes. No SQL or LIVE change. Historical TEST checkpoint aggregates: 210–270s 78 rows mean kills 422; 400–460s 70 rows mean kills 968. Not unique runs or R11-specific telemetry; V2 visits/purchases both zero at query. Illustrative points-per-kill assumptions 2.5/1.8 yield old 11/19 and new 16/26 passes before raid rewards; not measured balances. Four inline scripts parse, isolated accrual checks: [["new 65",true],["legacy 90",true],["wave excluded",true],["cap prevents additional issuance",true]]. Actual device/OTA, authenticated purchases and lost response recovery still pending. Next prioritize transaction recovery and live TEST measurements before further economy tuning.
+## 2026-12-04 패치 필요 항목 점검(음원 외) + LIVE 버그 수정 3개 이식
+- 화면 25개 TEST/LIVE 390px 자동 점검: 오류 0, 가로 넘침 0, 글자 잘림 0, '지금'/가운뎃점/undefined 0 (runEquipmentMenu는 전투 중에만 열리는 화면이라 제외)
+- 요원 27명 전투 TEST/LIVE: 오류 0
+- TEST에만 들어간 GPT 버그 수정 중 LIVE에도 같은 옛 코드가 있던 3개를 LIVE에 이식(화면 디자인 변경은 가져오지 않음):
+  - 9ad6108 서버 계정 로그인 시 요원 신원(UID) 불러오기 누락 → 등록 안내가 다시 뜨던 문제 (retryPersonnelIdentity, personnelAction duringLoad, loadCloud). LIVE 메뉴 문구는 LIVE 디자인 그대로 두고 '신원 동기화 중'만 추가
+  - fe63647 경험치 비콘: 켜는 순간이 아니라 보석이 도착할 때 경험치 지급, 수집 중 남은 보석 보존 (collectXpBeacon, drawXpFlights 등 TEST와 동일)
+  - 94f196b 보급 상자 보상 고를 때 해금 효과음 대신 일반 메뉴 클릭
+- 확인: LIVE 스크립트 문법 OK, LIVE 헤드리스 전투에서 비콘 수집 후 레벨업 정상, 오류 0
+- 남은 것: LIVE Android APK는 GitHub 비밀값 AIU_LIVE_KEYSTORE_PASSWORD가 비어 있어 계속 실패(12-04 01:45 실행 로그에서 값 없음 확인)
+- TEST에만 있는 기능(LIVE 미반영): HQ 화면 개편(HQ-03~06), 요원 일러스트 27종, RAID 2.0(R07~R11), 필드 보급 V2(R13~R14, 서버 연동 포함), 적 이동/생성 20% 감소, 전투 HUD 압축
