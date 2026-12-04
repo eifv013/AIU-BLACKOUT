@@ -1587,3 +1587,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 화염탄 고폭 탄두: 불바다 반경 1.5배(폭발 반경의 0.8 → 1.2배).
 - skillfx: crack, boulder 연출 추가, 화염탄 폭발의 둥근 테 약화, 고전압 착탄을 zap으로.
 - 시안 페이지(아티팩트)에 교체한 효과음 3개(crush, sfx-echo, sfx-shield)가 안 올라가 있던 것 수정. 게임(TEST, LIVE) 파일은 원래 정상.
+
+
+## 2026-12-04 TEST ART-02 R69
+- 37fb150533838bc61058ad62886b0915d18968a9: distinguish server checkpoint from locally matching record; check local account/run/epoch/revision/fence/time before showing saved status, and warn if current combat time differs from server checkpoint. Recovery metrics in responsive three-column grid with inline styles and wrapping. Eight isolated display cases and 6 script parses passed. Local check is identity/time only, not full snapshot validation; device layout not exercised. No DB/LIVE change, explicit deployment or APK build. Next R70 full snapshot validation for pause save indicator and release checklist.
