@@ -122,7 +122,12 @@ jobs:
           KEY="$RUNNER_TEMP/aiu-live.keystore"
           trap 'rm -f "$KEY"' EXIT
           # Windows certutil 출력(-----BEGIN/END----- 줄, CRLF, 공백)도 받아들이도록 글자만 남긴 뒤 해독
-          printf '%s' "$LIVE_KEYSTORE_B64" | sed 's/-----[A-Z ]*-----//g' | tr -cd 'A-Za-z0-9+/=' | base64 --decode > "$KEY"
+          # 진단(값은 출력하지 않고 길이와 글자 종류만): 비밀값 형식 문제를 찾기 위함
+          RAW_LEN=$(printf '%s' "$LIVE_KEYSTORE_B64" | wc -c); CLEAN=$(printf '%s' "$LIVE_KEYSTORE_B64" | sed 's/-----[A-Z ]*-----//g' | tr -cd 'A-Za-z0-9+/=_-')
+          echo "B64 diag: raw_len=$RAW_LEN clean_len=${#CLEAN} mod4=$(( ${#CLEAN} % 4 )) urlsafe=$(printf '%s' "$CLEAN" | tr -cd '_-' | wc -c) lines=$(printf '%s' "$LIVE_KEYSTORE_B64" | wc -l) begin=$(printf '%s' "$LIVE_KEYSTORE_B64" | grep -c 'BEGIN' || true) head3_is_MII=$([ "${CLEAN:0:3}" = MII ] && echo yes || echo no) pw_len=$(printf '%s' "$LIVE_KEYSTORE_PASSWORD" | wc -c)"
+          # url-safe(-_)는 표준으로 바꾸고, 길이가 4의 배수가 아니면 = 로 채움
+          CLEAN=$(printf '%s' "$CLEAN" | tr '_-' '/+'); while [ $(( ${#CLEAN} % 4 )) -ne 0 ]; do CLEAN="$CLEAN="; done
+          printf '%s' "$CLEAN" | base64 --decode > "$KEY"
           test -s "$KEY" || { echo "::error::LIVE keystore decode produced empty file"; exit 1; }
           keytool -list -keystore "$KEY" -storepass:env LIVE_KEYSTORE_PASSWORD -alias aiu-live >/dev/null
           python3 - <<'PY'
