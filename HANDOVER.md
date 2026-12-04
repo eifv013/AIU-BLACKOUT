@@ -1494,3 +1494,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R54
 - 4fe3f630a9384c42c68ee33f34dfb4727be18687: rollback SQL regression 14/14 true with disposable identities and synthetic save; sortie, frozen module snapshot, retry, transaction status, in-combat equip block, resume epoch and snapshot, cross-account resume denial, settlement, credit and mastery bonus, exact credit wallet delta, identical settlement replay, unchanged save on replay and changed payload denial. Used artificial start time and direct fixture module levels; core payout with nonzero base, real checkpoint/device resume, authenticated HTTP and concurrency remain untested. R52–R54 46/46 executed checks; 5 scripts parsed. Revision only, no DB formula change, LIVE changes, explicit deployment or APK build. Next R55 core reward and checkpoint recovery regression plus client UI checks where available.
+
+## 2026-12-04 2단계 스킬 연출 시안 (Claude, TEST 미적용)
+- tools/skillfx/skillfx.js: effect()를 감싸 무기 컨텍스트가 있는 스킬 효과만 새 연출로 그림(판정과 데미지는 그대로). draw/update를 감싸 월드 좌표에 'lighter' 합성으로 그림. 화염방사는 본체 draw 동안 p.flameStream을 숨기고 입자 불꽃으로 대체.
+- 무기 13종: 예광 관통탄, 갈래 번개, 화염탄(날아가서 폭발), 입자 화염, 서리 폭발, 초승달 참격, 중력 소용돌이, 벌집 방호막, 성광, 레이더 탐지, 파쇄 강타, 이중 음파, 심해 충격. 대표 스킬 14명과 퓨전 64종은 구성 무기 성격으로 자동 연결.
+- 시안 페이지: tools/skillfx/build.py가 TEST html 앞에 모듈을 끼우고 lab.js(무기 선택, 기존/신규, 진화, 적 몰려오기)를 붙임. 사용자 확인 뒤 `python3 tools/skillfx/build.py apply`로 TEST 적용 예정(경로 수정 필요).
+- 검증: 무기별 고정 장면 비교 촬영, 대표 스킬 14명과 퓨전 64종 오류 0, 무기 13개 동시 + 적 120에서 57fps.
