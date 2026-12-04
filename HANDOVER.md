@@ -1788,3 +1788,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 빙창 낙하: 빛기둥을 타고 창이 내리꽂힘 → 얼음 무더기와 서리 고리. 낙하 0.16초.
 - 극저온 제어: 금, 고리, 문양을 세 겹 빛으로. 바깥 고리 위를 달리는 빛, 서리 고리 물결 두 번, 빛의 결정 왕관, 가운데 높은 빛줄기와 고리, 찬바람 띠 강화. 주의: 바닥 층에서 R0가 먼저 o.geo를 만들므로 R 쪽 추가 초기화는 o.geo.cl 유무로 판단.
 - 지속 연소: 잔불과 옮겨붙는 불을 버림. 오래 뿜을수록 거세지는 불로 변경(0.5초마다 한 단, 세 단. 피해는 단마다 gain의 절반씩 증가: gain 1.2/1.4/1.6, 지속 +0.8/1.1/1.4초, 기본 피해 80%). afterburn, kindle, combust, fuse 연출은 코드에 남아 있으나 쓰지 않음.
+
+
+## 2026-12-05 TEST ART-02 R90
+- 91df7a11e1dc40302a813f86bb5022bdcd2da737: validated difficulty ordering for spawn cadence, reward and boss HP growth, spawn-weight normalization across 20 sectors, three difficulties and four durations, and boss base HP phase ordering. Boss time growth now falls back to normal coefficient for invalid difficulty index (not a global invalid-difficulty recovery). 2488 isolated assertions and 6 script parses passed. Existing valid coefficients unchanged. Actual integrated combat/device validation pending; no VFX, DB/LIVE changes, explicit deployment or APK build. Next: auto-growth regression audit.
