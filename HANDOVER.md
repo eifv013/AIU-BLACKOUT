@@ -1337,3 +1337,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - **앞으로 효과음을 바꾸면 -sfxN을 올리지 말고 `python3 tools/sfx_versions.py` 실행**(TEST/LIVE html 둘 다 갱신, AUDIO_FILES에 있는 파일이 없으면 멈춤)
 - 안 쓰는 효과음 23개(0.57MB) docs/audio, docs/test/audio에서 삭제(예전에 교체되고 남은 파일, git 기록에 남아 있음)
 - 확인: 앱 조건(localhost/game.html) 100개 모두 파일별 버전으로 캐시, 옛 버전 캐시 삭제, 오류 0, 빠진 파일 0
+
+
+## 2026-12-04 UI-07 / TEST ART-02 R30
+- fdb546f: local result screen uses shared server result layout, preserving reward calculations and boss reports; explicitly labels local result, displays already-awarded prism on success. Premium supply returns to original daily/weekly/stock tab on direct return. Narrow viewport CSS safeguards for result cells, growth slots and supply tabs. Four inline scripts parsed; seven static checks passed. UI-07 source cleanup implemented, real browser/device responsive/touch/scroll and authenticated regression tests and OTA delivery remain pending; do not mark full verification complete. No DB/LIVE changes or explicit build/deploy. Next verify R30 on actual device, fix findings before further UI expansion.
