@@ -1741,3 +1741,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R85
 - 3e3fe731992ead5b473df612e7b58a0aa408e442: delayed rifle queue and persistent damage zones execute with scoped weapon context restored even on exceptions; explicitly label all three legacy rifle queue producers. Nine isolated scope tests and 6 script parses passed. Existing damage coefficients and VFX drawing code unchanged. No real combat/device test, DB/LIVE changes, explicit deployment or APK build. Next R86 audit resumed-run damage telemetry and label incomplete records.
+## 2026-12-04 TEST: 진화 갈래 2차 묶음 재작업(화염방사 3갈래, 중량 충격, 회전 사슬, 빙점 파쇄, 극저온 제어) (Claude)
+- 사용자 반려로 7개를 처음부터 다시 만듦. 심해 파동, 서리 확산은 그대로.
+- 화염방사: 갈래는 drawFlameBranch가 따로 그림(기본 방사는 그대로). 0 고열 방사 = 압력으로 뿜는 좁은 푸른 줄기(흰 심지, 압력 마디, 맞은 적에게서 튀는 불티) / 1 확산 화염 = 한 바퀴 휘돌던 동작을 없애고 넓은 부채꼴(방사각 1.6~1.9배, 최대 234도)에 불 물결이 0.2초마다 밀려 나감 / 2 지속 연소 = 불붙은 기름 방울을 뿌리고, 맞은 적에 kindle(발밑 그을음은 바닥 층, 몸 위 불길)이 붙어 있다가 combust로 차례로 터짐.
+- 주의: 바닥 층은 게임 draw 안에서 그려지는데 그동안 p.flameStream이 숨겨져 있음. 방사 중인지 판단은 SK.flameLive(매 update에 기록)로 할 것.
+- 닻 강타: 닻과 사슬을 가는 빛줄로 그리는 공용 함수 anchorGlyph, chainLine 추가(덩어리 도형 없음). 0 중량 충격 = 사슬에 매달린 닻이 떨어져 박힘(그림자와 잔물결은 바닥 층) / 2 회전 사슬 = 소용돌이가 아니라 요원이 사슬에 매단 닻을 휘돌림(초승달 물보라 꼬리, 마지막에 풀어 던지듯 터짐).
+- 빙결 파동: 바닥의 방사형 원판(sRime, sCold) 제거. 0 빙점 파쇄 = 적 하나하나가 중심(얼음이 자람 → 발밑으로 각진 금이 번짐(바닥 층, GROUND_SPLIT에 fracture 추가) → 깨짐) / 2 극저온 제어 = 발밑에 여섯 갈래 눈 결정이 마디마다 가지를 치며 자라고(바닥 층), 두 번째 물결은 결정을 타고 흐르는 빛.
+- 특성 설명 문구를 새 동작에 맞춤. "감속 요청"으로 잘못 적힌 문구 3곳을 "감속 지속"으로 고침. 피해 수치는 그대로(실전 균형 미검증).
