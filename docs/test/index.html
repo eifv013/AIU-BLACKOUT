@@ -1888,7 +1888,8 @@ const FIELD_OFFERS=[
 {id:'fire',durable:true,name:'화력 지원',desc:'기본 스킬 피해 +6%p',price:35,apply:()=>{p.damage+=CONFIG.damage*.06}}];
 // FIELD SUPPLY 2.0 candidate catalog. Server activation requires a versioned catalog RPC.
 const FIELD_ARTIFACT_WEIGHTS=Object.freeze([40,30,20,10]);
-const FIELD_ARTIFACT_PRICES=Object.freeze([15,25,40,60]);
+const FIELD_ARTIFACT_PRICES=Object.freeze([10,20,30,40]);
+const FIELD_SUPPLY_V2_FIXED_PRICES=Object.freeze({med:5,drone:5});
 function fieldArtifactOffers(catalog,owned=[],random=Math.random){
  const excluded=new Set(owned.map(a=>a.key)),out=[];
  for(let slot=0;slot<4;slot++){
