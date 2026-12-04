@@ -222,6 +222,8 @@ function drawWorld(){
     else if(o.k==='implode'){const R=o.r*(1-ease(q)*.93);c.globalAlpha=.4+.6*q;c.strokeStyle='#fff2ff';c.lineWidth=2+q*5;c.shadowColor='#d6aaff';c.shadowBlur=20;c.beginPath();c.arc(o.x,o.y,R,0,7);c.stroke();c.shadowBlur=0;c.globalAlpha=.5*(1-q);c.strokeStyle='#c48aff';c.lineWidth=1;c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.stroke()}
     else if(o.k==='arcShard'){const k=1-Math.pow(1-q,2.2),R=o.r0+o.sp*1.1*k,a=o.a+o.vr*q;c.globalAlpha=1-q;c.strokeStyle='rgba('+o.c+',1)';c.lineWidth=3.5*(1-q)+.8;c.lineCap='round';c.shadowColor='rgba('+o.c+',1)';c.shadowBlur=10;c.beginPath();c.arc(o.x,o.y,R,a,a+o.len*(1-q*.5));c.stroke();c.shadowBlur=0}
     else if(o.k==='mote'){const x=o.x+o.vx*dt,y=o.y+o.vy*dt,a=q<.2?q/.2:1-(q-.2)/.8,rr=o.s*3;const g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,'rgba('+o.c+','+a+')');g.addColorStop(.35,'rgba('+o.c+','+(a*.5)+')');g.addColorStop(1,'rgba('+o.c+',0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}
+    else if(o.k==='bloom'){const k=q<.22?ease(q/.22)*1.7:1.7-0.7*ease((q-.22)/.78);drawRadiance(c,o.x,o.y,Math.max(0,q<.22?k:k-1),FX.clock);}
+    else if(o.k==='glint'){const sc=Math.sin(q*Math.PI),L=o.s*sc;c.save();c.globalCompositeOperation='lighter';c.translate(o.x,o.y);c.rotate(.3);for(let r=0;r<2;r++){c.rotate(Math.PI/2);const lg=c.createLinearGradient(-L,0,L,0);lg.addColorStop(0,'rgba(255,240,200,0)');lg.addColorStop(.5,'rgba(255,250,235,'+sc+')');lg.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=lg;c.beginPath();c.moveTo(-L,0);c.lineTo(0,-1.3);c.lineTo(L,0);c.lineTo(0,1.3);c.closePath();c.fill()}const d=c.createRadialGradient(0,0,0,0,0,L*.5);d.addColorStop(0,'rgba(255,255,255,'+sc+')');d.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=d;c.beginPath();c.arc(0,0,L*.5,0,7);c.fill();c.restore()}
     else if(o.k==='debris'){const k=1-Math.pow(1-q,2),x=o.x+o.vx*.35*k,y=o.y+o.vy*.35*k;c.globalAlpha=1-q*q;c.fillStyle=o.c;c.save();c.translate(x,y);c.rotate(o.rot+o.vr*dt);c.fillRect(-o.s/2,-o.s/2,o.s,o.s*.7);c.restore()}
     else if(o.k==='dust'){const k=ease(q),x=o.x+o.vx*.5*k,y=o.y+o.vy*.5*k,rr=o.s*(.8+q*1.4);const g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,'rgba(185,167,176,'+(.22*(1-q))+')');g.addColorStop(1,'rgba(185,167,176,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}
     else if(o.k==='telegraph'){const r=o.r*(1-ease(q)*.7);c.globalAlpha=.35+.35*Math.abs(Math.sin(dt*14));c.fillStyle='rgba(255,60,90,.22)';c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.fill();c.globalAlpha=1;c.strokeStyle='#ff526e';c.lineWidth=3;c.beginPath();c.arc(o.x,o.y,r,0,7);c.stroke();c.setLineDash([10,8]);c.lineWidth=2;c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.stroke();c.setLineDash([]);
@@ -404,22 +406,31 @@ function tickArtifactFx(){
         add({k:'seal',x:c.x,y:c.y,r:150,dur:1.2});add({k:'wave',x:c.x,y:c.y,r0:40,r1:330,dur:.7,c:'196,138,255'});
         FX.overlay.push({k:'artPlate',t0:now(),dur:2600,eyebrow:'ARTIFACT ZONE',title:'유물 경계 구역',sub:'수호체 '+ARTIFACT_GUARD_COUNTS[diffIndex]+'체를 모두 처치하면 봉인 해제',rgb:'196,138,255'});
         shake=Math.max(shake,6);vib([20,40,20]);safeSound('error',.6)}
-      if(prev===1&&c.guardState===2){ // 봉인 해제: 고리가 안으로 빨려 들어감 → 섬광, 충격파, 빛기둥 → 고리 파편이 호를 그리며 흩어짐 → 빛 입자가 피어오름
-        hitStop(80);add({k:'implode',x:c.x,y:c.y,r:150,dur:.26});safeSound('fxhold',.7);
+      if(prev===1&&c.guardState===2){ // 봉인 해제: 고리가 빨려 들어감 → 상자가 금빛 광원으로 피어남(빛살 회전, 반짝임) → 잔잔한 빛 입자
+        hitStop(80);add({k:'implode',x:c.x,y:c.y,r:150,dur:.26});safeSound('fxhold',.7);c.unsealAt=FX.clock+.26;
         setTimeout(()=>{
-          add({k:'flash',x:c.x,y:c.y,r:70,dur:.16});add({k:'wave',x:c.x,y:c.y,r0:20,r1:300,dur:.65,c:'255,226,150'});add({k:'wave',x:c.x,y:c.y,r0:10,r1:200,dur:.5,c:'214,170,255',delay:.06});
-          add({k:'pillar',x:c.x,y:c.y,r:40,dur:1.6,c:'255,236,190'});
-          for(let i=0;i<22;i++){const a=i/22*6.28+Math.random()*.2,sp=160+Math.random()*180;add({k:'arcShard',x:c.x,y:c.y,a,sp,len:.18+Math.random()*.16,r0:30,vr:(Math.random()-.5)*3,c:i%3?'214,170,255':'255,226,150',dur:.7+Math.random()*.3})}
-          for(let i=0;i<26;i++){const a=Math.random()*6.28,d=20+Math.random()*120;add({k:'mote',x:c.x+Math.cos(a)*d,y:c.y+Math.sin(a)*d*.6,vx:(Math.random()-.5)*20,vy:-25-Math.random()*45,s:2+Math.random()*3,c:i%2?'255,226,150':'226,196,255',dur:1.1+Math.random()*.8,delay:Math.random()*.3})}
-          FX.overlay.push({k:'goldTint',t0:now(),dur:320});
-          FX.overlay.push({k:'artPlate',t0:now()+120,dur:2400,eyebrow:'SEAL BROKEN',title:'유물 봉인 해제',sub:'상자에 다가가 유물을 고르세요',rgb:'255,215,140'});
-          shake=Math.max(shake,9);vib([30,30,70]);safeSound('artifact',1)},260)}
+          add({k:'bloom',x:c.x,y:c.y,dur:1.3});
+          add({k:'wave',x:c.x,y:c.y,r0:30,r1:240,dur:.7,c:'255,228,160'});
+          for(let i=0;i<12;i++){const a=Math.random()*6.28,d=30+Math.random()*110;add({k:'glint',x:c.x+Math.cos(a)*d,y:c.y+Math.sin(a)*d*.8,s:7+Math.random()*9,dur:.45+Math.random()*.3,delay:.05+Math.random()*.9})}
+          for(let i=0;i<18;i++){const a=Math.random()*6.28,d=20+Math.random()*100;add({k:'mote',x:c.x+Math.cos(a)*d,y:c.y+Math.sin(a)*d*.6,vx:(Math.random()-.5)*16,vy:-18-Math.random()*34,s:1.6+Math.random()*2.2,c:i%3?'255,226,160':'236,210,255',dur:1.3+Math.random()*.8,delay:Math.random()*.4})}
+          FX.overlay.push({k:'goldTint',t0:now(),dur:420});
+          FX.overlay.push({k:'artPlate',t0:now()+150,dur:2400,eyebrow:'SEAL BROKEN',title:'유물 봉인 해제',sub:'상자에 다가가 유물을 고르세요',rgb:'255,215,140'});
+          shake=Math.max(shake,6);vib([30,30,70]);safeSound('artifact',1)},260)}
     }}
   for(const e of enemies){
-    if(e.artifactGuard&&!e._fxRise){e._fxRise=true;add({k:'pillar',x:e.x,y:e.y,r:e.r+8,dur:.8,c:'196,138,255'});add({k:'ring',x:e.x,y:e.y,r0:4,r1:e.r*2.6,dur:.45,c:'#c48aff',w:2})}
+    if(e.artifactGuard&&!e._fxRise){e._fxRise=true;add({k:'core',x:e.x,y:e.y,r:e.r*2.6,dur:.35});add({k:'wave',x:e.x,y:e.y,r0:e.r,r1:e.r*4,dur:.5,c:'196,138,255'});add({k:'ring',x:e.x,y:e.y,r0:4,r1:e.r*2.6,dur:.45,c:'#c48aff',w:2})}
     if(e.dormant&&(Math.hypot(e.x-p.x,e.y-p.y)<360||e.hp<e.maxHp)){for(const f of enemies){if(!f.dormant||f.packId!==e.packId)continue;f.dormant=false;f.lockUntil=0;add({k:'ring',x:f.x,y:f.y,r0:f.r,r1:f.r*2.4,dur:.3,c:'#ff6d8a',w:2});add({k:'alert',x:f.x,y:f.y-f.r-10,dur:.6})}}
   }
 }
+
+// 금빛 광원: 부드러운 빛 덩어리 + 천천히 도는 가는 빛살(가산 혼합) — 기둥 없이 둥근 빛
+function drawRadiance(c2,x,y,k,T){if(k<=0)return;c2.save();c2.globalCompositeOperation='lighter';
+  const R=70+40*k,g=c2.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,'rgba(255,246,220,'+Math.min(1,.55*k)+')');g.addColorStop(.25,'rgba(255,214,140,'+(.32*k)+')');g.addColorStop(.6,'rgba(230,170,90,'+(.10*k)+')');g.addColorStop(1,'rgba(200,140,80,0)');c2.fillStyle=g;c2.beginPath();c2.arc(x,y,R,0,7);c2.fill();
+  const n=18;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+T*.25*(i%2?1:-.6),flick=.6+.4*Math.sin(T*2.3+i*1.7),L=(60+50*((i*37)%7)/7)*(.7+.5*k)*flick,wd=2.2+((i*13)%5)*.5;
+    const lg=c2.createLinearGradient(x,y,x+Math.cos(a)*L,y+Math.sin(a)*L);lg.addColorStop(0,'rgba(255,240,200,'+(.30*k)+')');lg.addColorStop(1,'rgba(255,220,150,0)');c2.fillStyle=lg;const px=-Math.sin(a),py=Math.cos(a);
+    c2.beginPath();c2.moveTo(x+px*wd,y+py*wd);c2.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L);c2.lineTo(x-px*wd,y-py*wd);c2.closePath();c2.fill()}
+  const cg=c2.createRadialGradient(x,y,0,x,y,16+6*k);cg.addColorStop(0,'rgba(255,255,255,'+Math.min(1,.8*k)+')');cg.addColorStop(1,'rgba(255,240,210,0)');c2.fillStyle=cg;c2.beginPath();c2.arc(x,y,16+6*k,0,7);c2.fill();
+  c2.restore()}
 function artifactKillFx(e){const c=artChest(e.artifactGuard);if(!c)return;add({k:'snap',x:e.x,y:e.y,x2:c.x,y2:c.y,dur:.35});add({k:'ring',x:c.x,y:c.y,r0:140,r1:165,dur:.3,c:'#e4c4ff',w:3})}
 function drawArtifactWorld(c2){
   if(!chests)return;const T=FX.clock;
@@ -443,9 +454,8 @@ function drawArtifactWorld(c2){
       c2.translate(e.x,e.y);c2.rotate(T*2);c2.strokeStyle='rgba(228,196,255,.8)';c2.lineWidth=1.5;for(let k=0;k<3;k++){c2.rotate(Math.PI*2/3);c2.beginPath();c2.arc(0,0,e.r+7,0,.8);c2.stroke()}
       c2.restore()}
   }
-  // 봉인이 풀린 유물 상자: 금빛 기운 + 천천히 도는 빛살
-  for(const c of chests){if(!c.artifact||c.guardState!==2)continue;const pu=.5+.5*Math.sin(T*3);c2.save();const g=c2.createRadialGradient(c.x,c.y,0,c.x,c.y,90);g.addColorStop(0,'rgba(255,232,170,'+(.35+.15*pu)+')');g.addColorStop(1,'rgba(255,210,130,0)');c2.fillStyle=g;c2.beginPath();c2.arc(c.x,c.y,90,0,7);c2.fill();
-    c2.translate(c.x,c.y);c2.rotate(T*.5);for(let i=0;i<8;i++){c2.rotate(Math.PI/4);const lg=c2.createLinearGradient(0,0,0,-80);lg.addColorStop(0,'rgba(255,236,190,'+(.22+.1*pu)+')');lg.addColorStop(1,'rgba(255,236,190,0)');c2.fillStyle=lg;c2.beginPath();c2.moveTo(-3,0);c2.lineTo(3,0);c2.lineTo(9,-80);c2.lineTo(-9,-80);c2.fill()}c2.restore()}
+  // 봉인이 풀린 유물 상자: 금빛 광원(빛 덩어리 + 천천히 도는 가는 빛살), 해제 직후 0.3초 동안 서서히 켜짐
+  for(const c of chests){if(!c.artifact||c.guardState!==2)continue;const on=c.unsealAt===undefined?1:clamp((T-c.unsealAt)/.3,0,1);drawRadiance(c2,c.x,c.y,on*(.85+.15*Math.sin(T*2.4)),T)}
   // 잠든 적: 어둡게 덮고 천천히 숨쉬는 테두리
   for(const e of enemies){if(!e.dormant)continue;c2.save();c2.globalAlpha=.5;c2.fillStyle='#0b0812';c2.beginPath();c2.arc(e.x,e.y,e.r+1,0,7);c2.fill();c2.globalAlpha=.35+.25*Math.sin(T*2+e.x);c2.strokeStyle='#ff6d8a';c2.lineWidth=1;c2.beginPath();c2.arc(e.x,e.y,e.r+5,0,7);c2.stroke();c2.restore()}
 }
