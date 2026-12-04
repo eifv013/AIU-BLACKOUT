@@ -1312,3 +1312,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 UI-05 / TEST ART-02 R28
 - ce2508e: common supply/mission reward states, mission progress bars, purchase limit usage bars, stock occupancy bars, premium preview notice and cards. Prices, rewards, limits and server mutations unchanged. Four inline scripts parsed; five progress boundary mocks passed. Actual mobile layout, authenticated interactions and OTA delivery unverified. No DB/LIVE changes or explicit deployment/build. Next UI-06 combat-related menus.
+
+## 2026-12-04 빌드 도구 갱신 + 사이트 아이콘
+- .github/workflows 3개: actions/checkout, setup-node, setup-java, upload-artifact v4 → v5 (Node 20 지원 종료 대비, Node 24 실행). 사용 옵션 변화 없음
+- docs/favicon.png, docs/test/favicon.png (앱 아이콘 vesper-icon 192px) + 두 html <title> 뒤에 icon/apple-touch-icon 링크. 로드 시 404 콘솔 오류 0
