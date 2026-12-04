@@ -1341,3 +1341,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 UI-07 / TEST ART-02 R30
 - fdb546f: local result screen uses shared server result layout, preserving reward calculations and boss reports; explicitly labels local result, displays already-awarded prism on success. Premium supply returns to original daily/weekly/stock tab on direct return. Narrow viewport CSS safeguards for result cells, growth slots and supply tabs. Four inline scripts parsed; seven static checks passed. UI-07 source cleanup implemented, real browser/device responsive/touch/scroll and authenticated regression tests and OTA delivery remain pending; do not mark full verification complete. No DB/LIVE changes or explicit build/deploy. Next verify R30 on actual device, fix findings before further UI expansion.
+
+## 2026-12-04 추가 점검: 서버 보안 1건 수정 + 2분 장시간 전투 시험
+- public.rls_auto_enable()(새 표에 RLS 자동 적용하는 이벤트 트리거 함수, SECURITY DEFINER)를 손님/로그인 사용자가 REST로 호출할 수 있던 것 → LIVE/TEST 모두 execute 권한 회수(revoke_rls_auto_enable_rpc_20261204). 회수 후에도 새 표 RLS 자동 적용 정상(롤백 시험)
+- Supabase health 점검: 문제 0
+- 2분 전투(나이트폴 + 무기 6개, 스테이지 9) TEST/LIVE: 오류 0, 초당 60프레임 유지, 메모리 TEST 5.0→5.5MB, LIVE 3.8→4.3MB로 거의 그대로(누수 없음), 동시 소리 최대 5
