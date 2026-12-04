@@ -1299,3 +1299,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 UI-03 / TEST ART-02 R26
 - 414ffdd, 1ec98e2: unified research/development/HQ facility slot summary, distinct locked/free/busy/claimable work card styles, progress tracks and acceleration headings; facility level progress displayed. Research slot cells reflect actual job slot indices, development cells represent occupancy counts only. Existing costs, durations, limits and RPCs unchanged. Four inline scripts parsed; three mocked slot occupancy scenarios passed. Actual mobile layout and OTA delivery unverified. No DB/LIVE writes or explicit APK build/deploy. Next UI-04 agent and tactical module UI review; server mutation gating remains unchanged.
+
+
+## 2026-12-04 UI-04 / TEST ART-02 R27
+- 9647097, 7eb18ef: roster hero ownership styling and separate representative badges; clarify existing full-body art entry (no art layout or asset changes). Module preview, local and server read-only screens share slot summaries and status styling. Server catalog now shows locked entries without enabling writes. Preserve originating tactical/supply return navigation; safe callback guard for local menu. Four inline scripts parse and six static checks pass. Real device layout, OTA delivery and actual interactions remain unverified. No DB/LIVE writes, new module mutations, APK build or explicit deployment. Next UI-05 supply and missions.
