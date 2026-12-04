@@ -1729,3 +1729,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R82
 - 9ad8cb721cce071aeab109a3ca849f5f1c8e2b81: boss diagnostics count effective HP damage, exclude blocked zero hits, separate shield damage, cap overkill in burst metrics, record average DPS and blocked damage in runtime boss reports. Eleven isolated checks and 6 script parses passed. No UI display or persistent telemetry added; no real combat testing, DB/LIVE changes, explicit deployment or APK build. Next R83 expose diagnostics in combat summary.
+
+
+## 2026-12-04 TEST ART-02 R83
+- a56a60fb5d015972bc34436d8a7dca652e667884: collapsible boss diagnostics in local and same-session server settlement debrief, eight metrics per defeated boss, latest 20 reports, labeled device-side diagnostics unrelated to authoritative rewards. No fabricated data for missing reports or recovered settlement. Eleven isolated formatting checks and 6 script parses passed. Actual device/server playtest pending. No DB/LIVE changes, explicit deployment or APK build. Next R84 skill damage attribution audit.
