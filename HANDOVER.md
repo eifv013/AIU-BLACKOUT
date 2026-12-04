@@ -1291,3 +1291,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 R24 UI-01 shared menu styling foundation
 - f3afe23: TEST scoped shell design tokens for dark violet surfaces, borders, text and spacing; shared nav header and 44px navigation buttons, resource cards, section headings, basic section buttons and keyboard focus. Existing prism-last ordering preserved; bespoke HQ/roster card layouts and combat HUD excluded from general style overrides, shared nav still applies. No menu routes, game logic, DB or LIVE changes. Four inline scripts parsed; CSS brace and scope checks passed. Actual visual rendering, mobile device and OTA verification not performed. UI-01 foundation only; next UI-02 inventory and simplify menu routes, then per-screen research/development redesign. Do not claim all menus redesigned.
+
+
+## 2026-12-04 UI-02 / TEST ART-02 R25
+- 5667b29: unify HQ/roster dock navigation in hqPrimaryRoutes, pass explicit return callbacks from roster, development and tactical entries into traits/armory/HQ facilities; preserve callbacks during rerender and agent changes. Default recruit back now roster. Legacy hideout remains for compatibility, no features removed. Four inline scripts parsed, static route checks {"dock":true,"rosterTrait":true,"rosterArmory":true,"development":true,"tactical":true,"revision":true}. Actual device navigation and OTA not verified; no DB/LIVE changes or explicit deployment. Next UI-03 research/development visual and slot status consolidation.
