@@ -1259,3 +1259,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 확인: LIVE 스크립트 문법 OK, LIVE 헤드리스 전투에서 비콘 수집 후 레벨업 정상, 오류 0
 - 남은 것: LIVE Android APK는 GitHub 비밀값 AIU_LIVE_KEYSTORE_PASSWORD가 비어 있어 계속 실패(12-04 01:45 실행 로그에서 값 없음 확인)
 - TEST에만 있는 기능(LIVE 미반영): HQ 화면 개편(HQ-03~06), 요원 일러스트 27종, RAID 2.0(R07~R11), 필드 보급 V2(R13~R14, 서버 연동 포함), 적 이동/생성 20% 감소, 전투 HUD 압축
+
+
+## 2026-12-04 R17 FIELD SUPPLY uncertain purchase recovery
+- 74660c8: retain immutable request UUID and full payload during uncertain purchase, retry same offer, lock other purchases and return until resolved. Explicit known SQL rejections release lock; ambiguous transport errors keep retry state. Receipt bound to UID/run/view, matching ID/price; duplicate purchase status path applies current item if not yet applied. Four inline scripts parse. Isolated tests: [["throw",true],["gateway",true],["reject",true]]. Scope is in-session retry only: app termination recovery still fenced by existing combat recovery policy; prolonged outage can block shop exit, visit response retry and actual authenticated end-to-end testing pending. No DB/LIVE changes or explicit APK build. R17 source committed.
