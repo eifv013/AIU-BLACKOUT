@@ -248,14 +248,10 @@ const sFire=(f,hot)=>tex('fire'+f+hot,112,(u,v,o)=>{const dx=u,dy=v-.5,r=Math.hy
   const n=fbm(r*5.5-f*.55,a*5+f*.13+7,3),n2=fbm(r*11-f*1.1+3,a*9,2);
   let I=(1-sm(r,.15,.9))*(1-Math.pow(clamp(e,0,1.4),2))*1.0+(n-.5)*1.5*(r*.9+.12)+(n2-.5)*.35;I*=sm(r,0,.06)*(1-sm(r,.7,.97))*(1-sm(e,.72,1.05));I=clamp(I,0,1);
   ramp(I,hot?FIRE_B:FIRE_R,o);o[3]=sm(I,.08,.5)*.95});
-// 얼음 바닥: 금 간 얼음판(보로노이 금) + 들쭉날쭉한 가장자리
-const sIce=()=>tex('ice',224,(()=>{const rr=srand(99),P=Array.from({length:110},()=>[rr(),rr()]);return(u,v,o)=>{let d1=9,d2=9;for(const q of P){const d=(q[0]-u)*(q[0]-u)+(q[1]-v)*(q[1]-v);if(d<d1){d2=d1;d1=d}else if(d<d2)d2=d}
-  const edge=Math.sqrt(d2)-Math.sqrt(d1),crack=1-sm(edge,0,.009),dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy)*2,a=Math.atan2(dy,dx),lim=.78+.2*fbm(Math.cos(a)*2+3,Math.sin(a)*2+3,2),body=1-sm(r,lim-.16,lim),n=fbm(u*7,v*7,3);
-  const sh=.55+.45*n;o[0]=120*sh+135*crack;o[1]=190*sh+65*crack;o[2]=225*sh+30*crack;o[3]=body*(.2+.16*n+.42*crack)*(.55+.45*sm(r,0,.5))}})());
 // 강착 원반: 나선으로 감긴 빛줄기(가운데는 비어 있음)
 const sDisk=()=>tex('disk',224,(u,v,o)=>{const dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy)*2,a=Math.atan2(dy,dx)+r*4.2,n=fbm(Math.cos(a)*2.6+9,Math.sin(a)*2.6+9+r*1.3,4),n2=fbm(Math.cos(a*2)*3+2,Math.sin(a*2)*3+r*5,2);
   const prof=sm(r,.2,.32)*(1-sm(r,.55,1)),I=clamp(prof*(.25+1.7*n*n+.5*n2*n2),0,1),heat=clamp(1.35-r*1.5,0,1);
-  o[0]=150+105*heat*I+40*heat;o[1]=120+110*heat*I;o[2]=255;o[3]=I});
+  o[0]=120+70*heat*I+20*heat;o[1]=95+70*heat*I;o[2]=225;o[3]=I*.8});
 // 빛살: 가운데서 뻗는 금빛 줄기
 const sRays=()=>tex('rays',192,(u,v,o)=>{const dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy)*2,a=Math.atan2(dy,dx),n=fbm(Math.cos(a)*5+4,Math.sin(a)*5+4,3),ray=Math.pow(sm(n,.42,.75),1.4);
   o[0]=255;o[1]=226+20*ray;o[2]=150+60*ray;o[3]=ray*sm(r,.04,.2)*Math.pow(clamp(1-r,0,1),1.1)*.95});
@@ -267,7 +263,7 @@ const sPillar=()=>tex('pillar',64,(u,v,o)=>{const x=Math.abs(u-.5)*2,I=Math.pow(
 // 부드러운 고리(광자 고리)
 const sRing=()=>tex('ring',128,(u,v,o)=>{const r=Math.hypot(u-.5,v-.5)*2,I=Math.exp(-Math.pow((r-.8)/.07,2));o[0]=255;o[1]=240;o[2]=255;o[3]=I});
 // 한가할 때 차례로 미리 만들기
-(()=>{const jobs=[()=>sCrystal(),sIce,sDisk,sRays,sPillar,sRing,()=>sRipple('#aab4ff'),()=>sRipple('#7bdfd9')];for(let f=0;f<8;f++){jobs.push(()=>sFire(f,0))}for(let f=0;f<8;f+=2)jobs.push(()=>sFire(f,1));let i=0;const run=()=>{if(i>=jobs.length)return;try{jobs[i++]()}catch(_){}setTimeout(run,60)};setTimeout(run,1800)})();
+(()=>{const jobs=[()=>sCrystal(),()=>sRime(),()=>sCold(),sDisk,sRays,sPillar,sRing,()=>sRipple('#aab4ff'),()=>sRipple('#7bdfd9')];for(let f=0;f<8;f++){jobs.push(()=>sFire(f,0))}for(let f=0;f<8;f+=2)jobs.push(()=>sFire(f,1));let i=0;const run=()=>{if(i>=jobs.length)return;try{jobs[i++]()}catch(_){}setTimeout(run,60)};setTimeout(run,1800)})();
 function star(c,x,y,s,col,a){c.globalAlpha=1;c.fillStyle=rgba(col,a);c.beginPath();c.moveTo(x,y-s);c.lineTo(x+s*.18,y-s*.18);c.lineTo(x+s,y);c.lineTo(x+s*.18,y+s*.18);c.lineTo(x,y+s);c.lineTo(x-s*.18,y+s*.18);c.lineTo(x-s,y);c.lineTo(x-s*.18,y-s*.18);c.closePath();c.fill()}
 function img(c,s,x,y,rad,a,rot=0,sy=1){if(a<=.01)return;c.save();c.translate(x,y);if(sy!==1)c.scale(1,sy);if(rot)c.rotate(rot);c.globalAlpha=clamp(a,0,1);c.drawImage(s,-rad,-rad,rad*2,rad*2);c.restore()}
 
@@ -293,35 +289,42 @@ function drawCrystal(c,x,y,h,rot){c.save();c.translate(x,y);c.rotate(rot);c.glob
   c.fillStyle='rgba(44,128,172,.9)';c.beginPath();c.moveTo(-W,0);c.lineTo(-W*.8,-H*.7);c.lineTo(0,-H);c.lineTo(0,0);c.closePath();c.fill();
   c.fillStyle='rgba(176,232,250,.95)';c.beginPath();c.moveTo(0,0);c.lineTo(0,-H);c.lineTo(W*.8,-H*.7);c.lineTo(W,0);c.closePath();c.fill();
   c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.moveTo(0,-H);c.lineTo(W*.8,-H*.7);c.lineTo(W*.25,-H*.55);c.closePath();c.fill();c.restore()}c.restore()}
-function spawnFrost(o){const rings=N(o,[[.8],[.5,.9],[.38,.68,.98],[.38,.68,.98]]),sp=[];rings.forEach((f,ri)=>{const n=Math.round((5+ri*3)*N(o,[1,1,1.1,1.3]));for(let i=0;i<n;i++){const a=i/n*TAU+ri*.5+rnd(-.12,.12),d=o.r*f*rnd(.92,1.06);sp.push({x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,a,h:(24+ri*7)*N(o,[.85,1,1.1,1.35])*rnd(.8,1.2),dl:f*.22})}});
-  const froz=o.t>=2?enemies.filter(e=>e.hp>0&&Math.hypot(e.x-o.x,e.y-o.y)<o.r+e.r).slice(0,10):[];
-  add({k:'frost',...o,dur:N(o,[.8,.9,1,1.15]),rot:rnd(0,TAU),sp,froz});
-  for(let i=0;i<N(o,[6,9,12,16]);i++){const a=rnd(0,TAU),v=o.r*rnd(1.5,2.3);part({kind:'mist',x:o.x+Math.cos(a)*o.r*.2,y:o.y+Math.sin(a)*o.r*.2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.5,.75),color:'#cdefff',size:o.r*.09,grow:o.r*.22,drag:3})}}
-R0.frost=(c,o,q)=>{const s=ease(q/.35),fade=1-easeIn(clamp((q-.5)/.5,0,1));img(c,sIce(),o.x,o.y,o.r*(.2+.95*s),N(o,[.6,.72,.85,1])*fade,o.rot)};
+// 서리 바닥: 잡음으로 만든 성에(금이나 테두리 없음), 군데군데 반짝이는 얼음 알갱이
+const sRime=()=>tex('rime',192,(u,v,o)=>{const dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy)*2,a=Math.atan2(dy,dx),body=1-sm(r,.35,.98),streak=fbm(Math.cos(a)*10+r*1.5,Math.sin(a)*10+r*1.5,3),soft2=fbm(u*5,v*5,2);
+  o[0]=90+60*streak;o[1]=185+40*streak;o[2]=255;o[3]=clamp(body*(.2+.4*streak*streak+.15*soft2),0,1)});
+// 냉기 앞머리: 넓고 흐린 띠가 잡음으로 흩어짐
+const sCold=()=>tex('cold',192,(u,v,o)=>{const dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy)*2,a=Math.atan2(dy,dx),n=fbm(Math.cos(a)*7+r*6,Math.sin(a)*7+r*6,3),I=Math.exp(-Math.pow((r-.78)/.13,2))*(.15+1.1*n*n);o[0]=200;o[1]=236;o[2]=255;o[3]=clamp(I*.7,0,1)*(r<1?1:0)});
+function spawnFrost(o){const hit=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-o.x,e.y-o.y)<o.r+e.r).slice(0,12).map(e=>({e,x:e.x,y:e.y,d:Math.hypot(e.x-o.x,e.y-o.y)/o.r,s:N(o,[0,.75,1,1.25])*(.85+.3*Math.random()),rot:rnd(-.35,.35)}));
+  add({k:'frost',...o,dur:N(o,[.85,1,1.1,1.25]),rot:rnd(0,TAU),hit});
+  for(let i=0;i<N(o,[8,12,16,22]);i++){const a=rnd(0,TAU),v=o.r*rnd(1.7,2.4);part({kind:'mist',x:o.x+Math.cos(a)*o.r*.15,y:o.y+Math.sin(a)*o.r*.15,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.5,.75),color:'#d7f3ff',size:o.r*.1,grow:o.r*.24,drag:3})}
+  for(let i=0;i<N(o,[6,10,14,20]);i++){const a=rnd(0,TAU),v=o.r*rnd(1.2,2.6);part({kind:'mote',x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.5,.9),color:'#ffffff',size:rnd(1,1.8),drag:2.6})}}
+R0.frost=(c,o,q)=>{const s=ease(q/.4),fade=1-easeIn(clamp((q-.55)/.45,0,1));soft(c,'#0c2a44',o.x,o.y,o.r*(.15+1.0*s),.4*fade);c.globalCompositeOperation='lighter';img(c,sRime(),o.x,o.y,o.r*(.15+1.05*s),N(o,[.5,.6,.7,.8])*fade,o.rot)};
 R.frost=(c,o,q,age)=>{const r=o.r;c.globalCompositeOperation='lighter';
-  if(q<.3){const t=q/.3;glow(c,'#dff6ff',o.x,o.y,r*(.3+.9*ease(t)),.3*(1-t))}
-  for(const e of o.froz){if(!(e.hp>0))continue;const f=1-easeIn(clamp((q-.4)/.6,0,1));glow(c,'#9fe4ff',e.x,e.y,(e.r||10)*2.2,.5*f)}
-  c.globalCompositeOperation='source-over';const brk=o.dur*.68;
-  for(const s of o.sp){const lt=(age-s.dl)/.1;if(lt<0)continue;
-    if(age>brk+s.dl*.4){if(!s.done){s.done=true;if(o.t>=1)for(let i=0;i<N(o,[0,1,2,4]);i++){const a=s.a+rnd(-1,1),v=rnd(50,140);part({kind:'ishard',x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,life:rnd(.3,.5),size:rnd(2.5,4.5),drag:3,rot:rnd(0,TAU),vr:rnd(-15,15),add:true})}if(o.t>=3)part({kind:'mist',x:s.x,y:s.y,vx:0,vy:-10,life:.45,color:'#cfefff',size:5,grow:12,drag:1})}continue}
-    const grow=lt<1?ease(lt)*1.2:lt<1.8?1.2-(lt-1)/.8*.2:1;crystal(c,s.x,s.y,s.h*grow,s.a+Math.PI/2);
-    if(o.t>=3&&lt>1&&((age*6+s.a*3)%1)<.1){c.globalCompositeOperation='lighter';star(c,s.x+Math.cos(s.a)*s.h*.8,s.y+Math.sin(s.a)*s.h*.8,5,'#ffffff',.9);c.globalCompositeOperation='source-over'}}};
+  for(const dl of o.t>=3?[0,.2]:[0]){const qq=(q-dl)/(1-dl);if(qq<0||qq>.6)continue;const t=qq/.6;img(c,sCold(),o.x,o.y,r*(.15+1.05*ease(t))/.78,(1-easeIn(t))*N(o,[.4,.48,.55,.62])*(dl?.7:1),o.rot+dl*9)}
+  if(q<.15)glow(c,'#e9fbff',o.x,o.y,r*.35,(1-q/.15)*.45);
+  const brk=o.dur*.72;
+  for(const h of o.hit){const t0=h.d*.26,lt=(age-t0)/.12;if(lt<0)continue;const alive=h.e.hp>0,x=alive?h.e.x:h.x,y=alive?h.e.y:h.y,er=h.e.r||10;
+    if(age>brk){if(!h.done){h.done=true;if(o.t>=1){for(let i=0;i<N(o,[0,3,5,8]);i++){const a=rnd(0,TAU),v=rnd(60,150);part({kind:'ishard',x,y:y-6,vx:Math.cos(a)*v,vy:Math.sin(a)*v-25,life:rnd(.3,.5),size:rnd(2.5,4.5)*h.s,drag:3,rot:rnd(0,TAU),vr:rnd(-15,15),add:true})}part({kind:'mist',x,y:y-4,vx:0,vy:-12,life:.5,color:'#cfefff',size:6,grow:14,drag:1})}}continue}
+    const f=Math.min(1,lt);c.globalCompositeOperation='lighter';glow(c,'#8fdcff',x,y,er*2.3,.55*f);
+    if(o.t>=1){c.globalCompositeOperation='source-over';const g=lt<1?ease(lt)*1.15:lt<1.7?1.15-(lt-1)/.7*.15:1,H=(er+12)*h.s*g;crystal(c,x-er*.5,y+er*.5,H*.8,h.rot-.5);crystal(c,x+er*.55,y+er*.5,H*.7,h.rot+.55);crystal(c,x,y+er*.7,H,h.rot);
+      if(o.t>=2&&lt>1&&((age*6+h.d*7)%1)<.12){c.globalCompositeOperation='lighter';star(c,x+3,y-H*.7,5,'#ffffff',.9)}}
+    c.globalCompositeOperation='lighter'}};
 
 // 중력구체: 블랙홀. 기울어진 강착 원반이 돌고, 검은 구와 빛 고리, 빨려드는 빛. 0 작은 구와 옅은 원반 / 1 밝은 원반 / 2 뒤로 휘어 보이는 빛 고리와 파편 / 진화 위아래 분출과 큰 붕괴
 function spawnGravity(o){add({k:'grav',...o,dur:N(o,[.8,.9,1,1.1])});for(let i=0;i<N(o,[0,0,8,12]);i++){const a=rnd(0,TAU),d=o.r*rnd(.75,1.05);part({kind:'rock',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:(-Math.cos(a)-Math.sin(a)*.6)*d*1.5,vy:(-Math.sin(a)+Math.cos(a)*.6)*d*1.5,life:rnd(.5,.7),size:rnd(1.6,2.8),hmax:rnd(6,14),drag:.3,rot:rnd(0,TAU),vr:rnd(-10,10),shape:rockShape(),color:mix(o.color,'#1a1428',.55),add:false})}}
 R0.grav=(c,o,q)=>{const pre=.8;if(q>=pre)return;soft(c,'#05020c',o.x,o.y,o.r*.9*ease(q/.2),.55)};
-R.grav=(c,o,q,age)=>{const r=o.r,pre=.8,K=N(o,[.7,.82,.95,1.1]),on=ease(q/.2),spin=-age*4.2,D=sDisk();
-  if(q<pre){const sh=1-.12*clamp(q/pre,0,1),rd=r*K*on*sh,hole=rd*.27,al=N(o,[.6,.8,.95,1]);
-    c.globalCompositeOperation='lighter';glow(c,o.color,o.x,o.y,rd*1.1,.22);
-    if(o.t>=3){const jl=rd*1.5*ease(q/.35);c.save();c.globalAlpha=.55;c.drawImage(sPillar(),o.x-rd*.12,o.y-jl,rd*.24,jl);c.translate(o.x,o.y);c.scale(1,-1);c.drawImage(sPillar(),-rd*.12,-jl,rd*.24,jl);c.restore()}
+R.grav=(c,o,q,age)=>{const r=o.r,pre=.8,K=N(o,[.7,.82,.95,1.1]),on=ease(q/.2),spin=-age*2.2,D=sDisk();
+  if(q<pre){const sh=1-.12*clamp(q/pre,0,1),rd=r*K*on*sh,hole=rd*.27,al=N(o,[.42,.52,.6,.66]);
+    c.globalCompositeOperation='lighter';glow(c,o.color,o.x,o.y,rd*1.1,.12);
+    if(o.t>=3){const jl=rd*1.5*ease(q/.35);c.save();c.globalAlpha=.3;c.drawImage(sPillar(),o.x-rd*.12,o.y-jl,rd*.24,jl);c.translate(o.x,o.y);c.scale(1,-1);c.drawImage(sPillar(),-rd*.12,-jl,rd*.24,jl);c.restore()}
     img(c,D,o.x,o.y,rd,al,spin,.42);                                   // 원반(전체)
-    if(o.t>=2)img(c,D,o.x,o.y,hole*2.3,.5,spin*.6);                    // 뒤쪽 빛이 휘어 구를 감싸는 고리
+    if(o.t>=2)img(c,D,o.x,o.y,hole*2.3,.3,spin*.6);                    // 뒤쪽 빛이 휘어 구를 감싸는 고리
     c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#020105';c.beginPath();c.arc(o.x,o.y,hole,0,TAU);c.fill();
-    c.globalCompositeOperation='lighter';img(c,sRing(),o.x,o.y,hole*1.32,.85);       // 광자 고리
+    c.globalCompositeOperation='lighter';img(c,sRing(),o.x,o.y,hole*1.32,.5);       // 광자 고리
     c.save();c.beginPath();c.rect(o.x-rd*1.2,o.y,rd*2.4,rd);c.clip();img(c,D,o.x,o.y,rd,al,spin,.42);c.restore();   // 원반 앞쪽 절반이 구를 가림
     if(Math.random()<N(o,[.3,.45,.6,.8])){const a=rnd(0,TAU),d=r*rnd(.85,1.1),tg=a+Math.PI/2;part({kind:'spark',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d*.6,vx:(Math.cos(tg)*.9-Math.cos(a))*d*2.6,vy:(Math.sin(tg)*.9-Math.sin(a))*d*1.6,life:.3,color:'#d9ccff',size:1.1,drag:2})}}
-  else{const e=(q-pre)/(1-pre);c.globalCompositeOperation='lighter';if(!o.popped){o.popped=true;if(o.t>=1)sparks(o.x,o.y,'#e6dcff',N(o,[0,6,10,16]),r*3.2);hitStopFx(N(o,[0,0,24,34]));shake=Math.max(shake,N(o,[2,4,6,9]))}
-    img(c,D,o.x,o.y,r*K*(1-ease(e))*.9,1-e,spin*3,.42);glow(c,'#ffffff',o.x,o.y,(r*.4*(1-e)+4)*K,1-e);glow(c,o.color,o.x,o.y,r*.9*K*ease(e),.5*(1-e))}};
+  else{const e=(q-pre)/(1-pre);c.globalCompositeOperation='lighter';if(!o.popped){o.popped=true;if(o.t>=1)sparks(o.x,o.y,'#e6dcff',N(o,[0,6,10,16]),r*3.2);hitStopFx(N(o,[0,0,20,28]));shake=Math.max(shake,N(o,[1,2,4,6]))}
+    img(c,D,o.x,o.y,r*K*(1-ease(e))*.9,(1-e)*.6,spin*1.5,.42);glow(c,'#e6dcff',o.x,o.y,(r*.22*(1-e)+3)*K,(1-e)*.7);glow(c,o.color,o.x,o.y,r*.8*K*ease(e),.28*(1-e))}};
 
 // 광휘 파동: 금빛 빛살이 퍼지며 돌고, 맞은 적 위로 빛기둥이 내리꽂힘. 0 빛살과 물결 / 1 빛기둥 몇 개 / 2 모든 적에 빛기둥, 회복 빛 / 진화 겹빛살, 큰 빛기둥, 두 번째 물결
 function spawnDawn(o){const hit=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-o.x,e.y-o.y)<o.r+e.r).slice(0,N(o,[0,4,10,12]));
@@ -360,6 +363,10 @@ R.sound=(c,o,q,age)=>{const r=o.r,n=N(o,[1,2,3,4]),gap=.14,S=sRipple('#aab4ff');
   if(q<.14)glow(c,'#d5dbff',o.x,o.y,r*N(o,[.25,.3,.36,.45]),(1-q/.14)*.6)};
 R.echo2=(c,o,q)=>{c.globalCompositeOperation='lighter';img(c,sRipple('#aab4ff'),o.x,o.y,o.r*(.4+.7*ease(q)),.35*(1-q),q*2)};
 
+// 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
+SK.add=add;
+R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
+  const s=(26-14*ease(q));c.strokeStyle=`rgba(255,120,120,${.5+.5*q})`;c.lineWidth=1.3;c.save();c.translate(x2,y2);c.rotate(q*1.6);for(let i=0;i<4;i++){c.rotate(Math.PI/2);c.beginPath();c.moveTo(s,0);c.lineTo(s-6,0);c.stroke()}c.restore();glow(c,'#ff6a6a',x2,y2,6+6*q,.6)};
 // 화염방사: 잡음으로 만든 불길 장면을 돌려 가며 찍는다. 0 불길 / 1 불티와 연기 / 2 흰 불심 / 진화 푸른 불심과 넓은 불길
 function drawFlame(c,f){const t=SK.clock,lv=p.weapons?.flame||1,T=p.evolved?.flame?3:lv>=7?2:lv>=4?1:0;
   if(f!==SK.flameObj){SK.flameObj=f;SK.flameT0=t}const grow=ease((t-SK.flameT0)/.18),R1=f.range*grow*[1.12,1.16,1.2,1.25][T],fr=Math.floor(t*14),n=Math.max(2,Math.ceil(f.arc/(HALF*1.25)));

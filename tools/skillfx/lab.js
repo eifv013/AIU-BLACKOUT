@@ -2,7 +2,7 @@
 (()=>{
 const SK=window.AIU_SKILL_FX;if(!SK)return;
 const ORDER=['rifle','bolt','fire','flame','ice','blade','gravity','shield','halo','scan','break','echo','anchor'];
-let cur='flame',evo=false,lvl=1;
+let cur='rifle',evo=false,lvl=1;
 const ALTW={},PICK={};
 const vname=id=>SK.v[id]==='off'?'기존 연출':PICK[id]&&SK.v[id]===PICK[id][0]?PICK[id][1]:SK.v[id]==='B'?'1차 시안':ALTW[id]?.[SK.v[id]]||'신규 연출';
 const el=document.createElement('div');el.id='skLab';
@@ -21,7 +21,7 @@ el.innerHTML=`<style>
 document.body.append(el);const body=el.querySelector('.body');
 function equip(id){cur=id;if(typeof p==='undefined'||!p)return;p.weapons={[id]:lvl};p.cooldowns={[id]:0};p.evolved=evo?{[id]:true}:{};p.flameStream=null;render()}
 function render(){body.innerHTML='';
-  const cap=document.createElement('div');cap.className='cap';cap.textContent=`${WEAPONS[cur].name}  /  ${vname(cur)}  /  ${evo?'진화':'Lv'+lvl}`;body.append(cap);
+  const cap=document.createElement('div');cap.className='cap';cap.textContent=`${WEAPONS[cur].name}${cur==='rifle'?'  /  '+RM[rifleMode]:''}  /  ${vname(cur)}  /  ${evo?'진화':'Lv'+lvl}`;body.append(cap);
   const g=document.createElement('div');g.className='grid';
   for(const id of ORDER){const b=document.createElement('button');b.textContent=WEAPONS[id].name;if(id===cur)b.className='on';b.onclick=ev=>{ev.stopPropagation();equip(id)};g.append(b)}
   body.append(g);
@@ -31,7 +31,24 @@ function render(){body.innerHTML='';
   else if(PICK[cur]){mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('손질본',()=>{SK.v[cur]=PICK[cur][0]},SK.v[cur]===PICK[cur][0])}
   else{mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('손질본',()=>{SK.v[cur]='B'},SK.v[cur]!=='off')}
   mk('적 몰려오기',()=>{if(mode!=='play')return;for(let i=0;i<26;i++){try{addEnemy()}catch(_){}}for(const e of enemies.slice(-26)){const a=Math.random()*6.28,d=110+Math.random()*130;e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d}});
+  if(cur==='rifle'){body.append(r);r=document.createElement('div');r.className='row';for(const m of Object.keys(RM))mk(m==='기존'?'기존 방식':m==='연발'?'연발 저격':m==='도탄'?'도탄':'조준 저격',()=>{SK.rifleMode(m)},rifleMode===m)}
   body.append(r);r=document.createElement('div');r.className='row';for(const[t,l,e]of[['Lv1',1,false],['Lv4',4,false],['Lv8',8,false],['진화',8,true]])mk(t,()=>{lvl=l;evo=e;equip(cur)},lvl===l&&evo===e);body.append(r)}
+/* ---------- 정밀 사격 방식 시안 (시안 전용, 게임 본체 규칙은 그대로) ---------- */
+let rifleMode='기존',labCd=0;const later=[];
+const RM={'기존':'직선 관통 1발','연발':'가까운 적부터 차례로 여러 발','도탄':'적 사이를 튕기는 탄','조준':'가장 센 적을 조준해 한 방'};
+function rPower(){try{const lv=p.weapons.rifle,m=modStats('rifle');return (1+(lv-1)*.1)*m.damage*effectiveDamageScale(p.damage/CONFIG.damage)*(p.evolved.rifle?1.5:1)*1.12}catch(_){return 1}}
+function shot(x1,y1,e,dmg,col){vfxWeaponContext='rifle';try{const dx=e.x-x1,dy=e.y-y1,l=Math.hypot(dx,dy)||1;damage(e,dmg,col);effect('beam',x1,y1,0,col,{x2:e.x+dx/l*14,y2:e.y+dy/l*14})}finally{vfxWeaponContext=null}}
+function fireRifle(){const T=evo?3:lvl>=7?2:lvl>=4?1:0,col=WEAPONS.rifle.color,pw=rPower(),live=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<420).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));if(!live.length)return false;
+  try{skillSound('rifle',evo)}catch(_){}
+  if(rifleMode==='연발'){const n=[2,3,4,6][T];for(let i=0;i<n;i++){const e=live[i%live.length];later.push({t:i*.09,f:()=>{if(e.hp>0)shot(p.x,p.y,e,34*pw,col)}})}}
+  else if(rifleMode==='도탄'){const n=[2,4,6,9][T],seen=new Set();let cur=live[0],x=p.x,y=p.y;for(let i=0;i<=n&&cur;i++){const e=cur,sx=x,sy=y,k=i;later.push({t:k*.06,f:()=>{if(e.hp>0)shot(sx,sy,e,46*pw*Math.pow(.9,k),col)}});seen.add(e);x=e.x;y=e.y;cur=enemies.filter(q=>q.hp>0&&!seen.has(q)&&Math.hypot(q.x-x,q.y-y)<190).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]}}
+  else if(rifleMode==='조준'){const e=live.slice().sort((a,b)=>(b.type==='boss'?3:b.elite?2:0)-(a.type==='boss'?3:a.elite?2:0)||b.hp-a.hp)[0];SK.add({k:'sight',x:p.x,y:p.y,x2:e.x,y2:e.y,r:0,ref:e,dur:.38,t:T,color:col});
+    later.push({t:.4,f:()=>{if(!(e.hp>0))return;shot(p.x,p.y,e,[150,190,240,300][T]*pw,col);shake=Math.max(shake,5+T*2);if(T>=1){vfxWeaponContext='rifle';try{const rad=[0,45,60,85][T];for(const q of enemies)if(q!==e&&q.hp>0&&Math.hypot(q.x-e.x,q.y-e.y)<rad+q.r)damage(q,60*pw,col);effect('pulse',e.x,e.y,rad,col)}finally{vfxWeaponContext=null}}}})}
+  return true}
+const labUpdate=update;update=function(step){labUpdate.apply(this,arguments);try{if(mode!=='play'||!p||cur!=='rifle'||rifleMode==='기존'){later.length=0;return}p.cooldowns.rifle=99;
+  for(const j of later)j.t-=step;for(let i=later.length-1;i>=0;i--)if(later[i].t<=0){const j=later.splice(i,1)[0];j.f()}
+  labCd-=step;if(labCd<=0&&fireRifle())labCd=rifleMode==='조준'?2.2:1.8}catch(err){console.warn('rifle lab',err)}};
+SK.rifleMode=m=>{rifleMode=m;labCd=0;if(p)p.cooldowns.rifle=0;render()};
 el.querySelector('.hide').onclick=ev=>{ev.stopPropagation();el.classList.toggle('min');ev.target.textContent=el.classList.contains('min')?'펼치기':'접기'};
 render();
 async function boot(){try{
