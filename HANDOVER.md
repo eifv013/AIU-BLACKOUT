@@ -1203,3 +1203,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-04 TEST ART-02 R10/R11
 - 9d357fe: fix raid status overlap by deriving HUD bottom from bounding rectangles in canvas CSS coordinates, remove upper placement clamp, keep 8px separation and omit strip if insufficient room; remove competing offsetHeight estimate. Four coordinate cases and inline script syntax passed.
 - 2ee5eb3: apply 0.8 multiplier to movement speed including boss movement and raid cleanup chase, normal continuous spawn interval divided by 0.8, raid gap .35 -> .4375 and raid live cap 240 ->192. Special scripted spawn batches and global cap unchanged, actual enemy count may vary. HP, damage, reward formulas unchanged. Inline script syntax passed. TEST R11 OTA source committed; device layout, FPS and balance not verified. No LIVE/DB change.
+## 2026-12-04 번개 효과음 크기 조정 (다른 효과음이 묻힌다는 지적)
+- 분석: A가중 크기 기준 전체 효과음 중간값 -23.4dB. wpn-bolt(연쇄 번개) -20.4(+3.0), sig-bolt(폭주 전격) -21.3(+2.1), 둘 다 3kHz 위 지지직 비중 60%+ 이고 0.77초 길게 이어져 다른 소리의 같은 대역을 가림. 연쇄 번개는 기본 무기라 가장 자주 울림. fu-storm(오버로드)도 1.1초 내내 지속
+- 헤드리스 전투(볼트 요원 + 무기 6개) 동시 재생 한도(5) 초과로 아예 안 나는 경우는 거의 없음 → 문제는 소리 가림(마스킹)
+- 조치(소리 자체는 그대로): wpn-bolt -4dB + 3.5kHz 위 -3dB + 0.55초로 페이드, sig-bolt -2dB + 3.5kHz 위 -2dB + 0.55초, fu-storm -3dB + 3.5kHz 위 -2dB + 0.7초
+- 결과: wpn-bolt -25.3, sig-bolt -24.7, fu-storm -25.9 (중간값보다 약간 작게). 원본은 git 이전 커밋에 있음. TEST+LIVE, 캐시 -sfx29
