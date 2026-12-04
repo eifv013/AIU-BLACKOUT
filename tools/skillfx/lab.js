@@ -2,10 +2,8 @@
 (()=>{
 const SK=window.AIU_SKILL_FX;if(!SK)return;
 const ORDER=['rifle','bolt','fire','flame','ice','blade','gravity','shield','halo','scan','break','echo','anchor'];
-let cur='fire',evo=false;
-const ALTW={halo:{C:'C안 새벽빛 파동',D:'D안 광륜'}};
-const PICK={fire:['C','C안 화구 확산 (투사체 손질)'],ice:['C','C안 결정 성장 + D안 바닥'],gravity:['M','1차 + D안 합본'],anchor:['D','D안 수압 폭발'],break:['D','D안 중량 낙하 강화'],blade:['D','D안 차원 균열 다듬음']};
-for(const k in PICK)SK.v[k]=PICK[k][0];SK.v.halo='C';
+let cur='ice',evo=false;
+const ALTW={},PICK={};
 const vname=id=>SK.v[id]==='off'?'기존 연출':PICK[id]&&SK.v[id]===PICK[id][0]?PICK[id][1]:SK.v[id]==='B'?'1차 시안':ALTW[id]?.[SK.v[id]]||'신규 연출';
 const el=document.createElement('div');el.id='skLab';
 el.innerHTML=`<style>
