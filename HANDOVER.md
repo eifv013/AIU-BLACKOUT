@@ -1563,3 +1563,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R66
 - 7ba2fca73120f2b8529acc8bf08d72a0e8de02ad: after field purchase recovery, directly preserve the new-epoch snapshot when all server checkpoint counters match; otherwise use existing checkpoint save path. Removes unused receipt variable. Extracted actual resume orchestration executed against mocked RPC/storage and dependencies: 14/14 cases passed, including ordinary/field recovery, capture/preserve failure fallback, missing snapshot, pending finish, module mismatch, stale status, field mismatch, intent failure, RPC denial, wrong epoch, account change and persistence failure. 6 scripts parsed. Mock dependencies are not real browser/device or concurrent network testing. No DB/LIVE change, explicit deployment or APK build. Next R67 review actual checkpoint storage failure paths and UI release QA.
+
+
+## 2026-12-04 TEST ART-02 R67
+- a54cff47d61654060d568977358addfb2d06bd9a: retain server-acknowledged checkpoint candidate in memory until local confirmed write succeeds; retry promotion after 3 seconds before issuing another checkpoint, without repeating acknowledged RPC; preserve newer pending storage during cleanup. Ten isolated promotion checks and 6 scripts parsed. Storage failure before initial pending write and process termination during unavailable storage remain limitations; device UI and actual concurrency not exercised. No DB/LIVE change, explicit deployment or APK build. Next R68 review client storage status feedback and recovery UI.
