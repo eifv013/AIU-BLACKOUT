@@ -1752,3 +1752,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R86
 - 38c485d0c1647cfc65b9e048c0a7f2e1f7f52874: resumed combat DPS uses the restored time as the recording start, shifts five-second chart buckets and labels incomplete records explicitly. Previous damage is not reconstructed. Eight isolated window checks and 6 script parses passed. Actual resume playtest pending; no VFX, damage coefficient, DB/LIVE changes, explicit deployment or APK build.
+
+
+## 2026-12-04 TEST ART-02 R87
+- fc1748fc4680703f6539abd7fb00c54637235a03: guard shared weapon/fusion damage scale against nonfinite and negative input. Valid scaling unchanged. Reviewed evolution, inherited fusion and awakening multipliers; no duplicate multiplier established by static review. Eight isolated checks and 6 script parses passed. Actual balance/playtest pending. No VFX, DB/LIVE changes, explicit deployment or APK build.
