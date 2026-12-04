@@ -1622,3 +1622,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-04 TEST: 낙뢰 폭풍을 폭풍 구역 방식으로, 연쇄 파열 축소 (Claude)
 - 낙뢰 폭풍: 적이 가장 몰린 곳에 구역(반경 95/110/130)을 잡고 벼락 5/7/10발이 0.07초 간격으로 쏟아진 뒤(발당 60%, 주변 25%), 마지막에 큰 벼락이 떨어져 전기가 한 번에 터짐(구역 전체 110/130/150%). 작은 벼락은 thunder의 mini 옵션, 구역 바닥은 stormzone.
 - 연쇄 파열: 과하다는 지적으로 축소. 방향 2/3/4 → 1/2/3줄, 4/4/5 → 3/3/4번, 돌 파편과 띠를 크게 줄임(quiet). 회당 피해 65%, 마지막 100%.
+
+
+## 2026-12-04 TEST ART-02 R72
+- d51a481289c2470662f5159f8131e3141f8c9309: shared resource metrics place prisms in the rightmost column even on incomplete final rows, deduplicate resource keys, filter unknown keys, and permit wrapping when numeric text cannot fit at minimum font size. Eight isolated ordering/placement checks and 6 script parses passed. Actual device layout not tested; no DB/LIVE changes, explicit deployment or APK build. Next R73 audit remaining bespoke currency displays and menu spacing.
