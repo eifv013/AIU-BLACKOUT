@@ -121,7 +121,9 @@ jobs:
           umask 077
           KEY="$RUNNER_TEMP/aiu-live.keystore"
           trap 'rm -f "$KEY"' EXIT
-          printf '%s' "$LIVE_KEYSTORE_B64" | base64 --decode > "$KEY"
+          # Windows certutil 출력(-----BEGIN/END----- 줄, CRLF, 공백)도 받아들이도록 글자만 남긴 뒤 해독
+          printf '%s' "$LIVE_KEYSTORE_B64" | sed 's/-----[A-Z ]*-----//g' | tr -cd 'A-Za-z0-9+/=' | base64 --decode > "$KEY"
+          test -s "$KEY" || { echo "::error::LIVE keystore decode produced empty file"; exit 1; }
           keytool -list -keystore "$KEY" -storepass:env LIVE_KEYSTORE_PASSWORD -alias aiu-live >/dev/null
           python3 - <<'PY'
           import os,re
