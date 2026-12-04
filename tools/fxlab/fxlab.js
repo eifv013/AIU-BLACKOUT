@@ -589,7 +589,7 @@ panelEl.innerHTML=`<style>
 #fxLab .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:1;min-width:0}
 #fxLab button{all:unset;box-sizing:border-box;display:block;text-align:center;border:1px solid #3d3150;background:#1c1628;color:#d9cfe8;border-radius:8px;padding:7px 2px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;cursor:pointer}
 #fxLab button.on{background:#c7a0ff;color:#160f22;border-color:#c7a0ff}
-#fxLab .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+#fxLab .acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px}
 #fxLab .acts button{background:#2a2140;color:#fff;padding:8px 2px}
 #fxLab .acts button.danger{background:#5a2232}
 #fxLab .hide{position:absolute;right:8px;top:-28px;padding:5px 12px;background:#1c1628}
@@ -607,6 +607,7 @@ function render(){body.innerHTML='';
   mk('보스 부르기',()=>{if(mode!=='play'||boss)return;const m=bossSchedule();const i=m.findIndex((x,j)=>!bossMarks.includes(j));if(i>=0)time=Math.max(time,m[i]+.05)});
   mk('승리 종료',()=>{if(mode==='play')end(true)});
   mk('패배 종료',()=>{if(mode==='play'){p.hp=0;end(false)}},'danger');
+  mk('유물 상자',()=>{if(mode!=='play')return;try{spawnArtifactChest('lab-'+Date.now())}catch(_){}});
   body.append(acts);
   if(document.querySelector('#panel .combatResult')){const again=document.createElement('div');again.className='acts';const b=document.createElement('button');b.textContent='다시 출격';b.style.gridColumn='1 / -1';b.onclick=ev=>{ev.stopPropagation();boot()};again.append(b);body.append(again)}
 }
