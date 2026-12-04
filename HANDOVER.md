@@ -1325,3 +1325,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 UI-06 / TEST ART-02 R29
 - cbe87af: common combat dialog styling for pause, level choices, artifact grade labels, special chest selection progress, field supply purchase/retry states and server settlement results; pause summary displays existing cooldown/crit/regen limits. Four inline scripts parse; seven static source checks {"pause":true,"growth":true,"chest":true,"artifact":true,"field":true,"settlement":true,"version":true}. Local result presentation unchanged. Existing HUD, gameplay, balances, purchase guards and server settlement unchanged. Actual mobile layout, interactions, OTA delivery unverified. No DB/LIVE changes or explicit deployment/build. Next UI-07 responsive and functional regression checks, including local result layout.
+
+## 2026-12-04 앱 효과음 캐시가 버전마다 쌓이던 문제 수정 (TEST+LIVE)
+- 원인: 앱(IN_APP_AUDIO)은 효과음을 Cache Storage 'aiu-sfx-v1'에 URL(…wav?v=버전-sfxN)로 저장. -sfxN을 올릴 때마다 새 URL로 100여 개(약 8.7MB)를 다시 받아 저장하고 옛 것은 안 지워서, 오늘만 10번 올린 만큼 기기 저장공간이 계속 늘 수 있었음
+- 수정: pruneSfxCache(store) — 세션마다 한 번, 4초 뒤 현재 버전이 아닌 효과음 캐시 삭제(huge-explosion은 유지). fetchSampleData에서 캐시 열 때 호출
+- 확인: localhost/game.html(앱과 같은 조건)에서 옛 버전 3개 삭제, 현재 버전과 huge-explosion 유지, 오류 0

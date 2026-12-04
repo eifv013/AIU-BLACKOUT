@@ -2244,10 +2244,15 @@ const REMOTE_SFX_BASE='https://eifv013.github.io/AIU-BLACKOUT/test/audio/';
 const IN_APP_AUDIO=location.hostname==='localhost'&&location.pathname==='/game.html';
 const SFX_CACHE='aiu-sfx-v1';
 function sampleFile(name){return name+(name==='huge-explosion'?'.mp3?v=huge-explosion-1':'.wav?v='+AUDIO_ASSET_VERSION+'-sfx32')}
+// 효과음 버전(-sfxN)을 올릴 때마다 기기 캐시에 옛 버전 파일이 통째로 쌓이던 문제: 세션마다 한 번,
+// 현재 버전이 아닌 효과음 캐시를 지움(현재 버전 파일과 huge-explosion은 남김)
+let sfxCachePruned=false;
+function pruneSfxCache(store){if(sfxCachePruned)return;sfxCachePruned=true;const cur=sampleFile('x').split('?v=')[1];setTimeout(()=>{store.keys().then(keys=>{for(const r of keys){const v=r.url.split('?v=')[1];if(v&&v!==cur&&!v.startsWith('huge-explosion'))store.delete(r).catch(()=>{})}}).catch(()=>{})},4000)}
 async function fetchSampleData(name){
   const file=sampleFile(name), urls=IN_APP_AUDIO?[REMOTE_SFX_BASE+file,'audio/'+file]:[audioBase+file];
   let store=null;
   try{if(IN_APP_AUDIO&&window.caches)store=await caches.open(SFX_CACHE)}catch(_){}
+  if(store)pruneSfxCache(store);
   if(store){try{const hit=await store.match(urls[0]);if(hit&&hit.ok)return await hit.arrayBuffer()}catch(_){}}
   for(const url of urls){
     try{
