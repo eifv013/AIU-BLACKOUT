@@ -1699,3 +1699,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R76
 - a277775e194108e9e24a69e6b5ad77409744256e: shared menu button selection labels, aria-pressed and locked data state now follow dynamic class changes; observer disconnected on next shell. Eight isolated mock checks and 6 script parses passed. Browser/device visual verification pending. VFX work paused at user request; Nightfall B candidate only, no VFX patch. No DB/LIVE changes, explicit deployment or APK build. Next R77 tactical module loadout presets.
+
+
+## 2026-12-04 TEST ART-02 R77
+- 5f57fdebb346d0d401199c8203213504334ada26: three account-scoped device-local tactical loadout presets in server module menu. Validate ownership, slot count and uniqueness, clear conflicting slots first, apply through existing revision-checked equip RPC, verify each response, reload authoritative state on interruption. Sequential application is not atomic; partial changes possible and disclosed in UI. Ten isolated checks and 6 script parses passed. No real server or device execution, DB/LIVE changes, explicit deployment or APK build. Next R78 set effects review.
