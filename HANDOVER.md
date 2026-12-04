@@ -1358,8 +1358,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 STABILITY-03 / TEST ART-02 R33
 - bcb894b: validate legacy shop/mission response save versions and account, reject duplicate/malformed field purchase receipts, disable purchase button during request and block detached shop/mission controls. Existing request IDs, server RPCs, prices and reward calculations unchanged. Four inline scripts parsed; seven mocked field receipt cases passed. Authenticated purchase, duplicate settlement, network interruption, device and OTA regression remain unverified. No DB/LIVE writes or explicit deployment/build. Next STABILITY-04 XP and growth regression.
-## 2026-12-04 TEST R31 → LIVE 승격 (페이지 + DB + 전신 일러스트) / 롱샷 사격음 버그
-- 페이지: tools/build_live_site.py로 docs/test/index.html → docs/index.html. 빌드 도구 보완: 테스트 배지 검사를 id/getElementById 기준으로(CSS 선택자 오탐 제거), AGENT_ART_URL /test/agent-art/ → /agent-art/ 치환 추가
+## 2026-12-04 TEST R33 → LIVE 승격 (페이지 + DB + 전신 일러스트) / 롱샷 사격음 버그
+- 페이지(GPT R32 복구 스냅샷, R33 거래 영수증 검증 포함): tools/build_live_site.py로 docs/test/index.html → docs/index.html. 빌드 도구 보완: 테스트 배지 검사를 id/getElementById 기준으로(CSS 선택자 오탐 제거), AGENT_ART_URL /test/agent-art/ → /agent-art/ 치환 추가
 - docs/agent-art: docs/test/agent-art 28개 복사(전신 일러스트, LIVE 경로)
 - DB(LIVE wgupfihtptdnlnpzzbpz) 마이그레이션 4개
   - field_supply_v2_stage_catalog: offer_id 검사식 확장, v2_med/v2_drone + 유물 20계열 x 4단계(비활성 목록, 방문 때만 노출) 82개
