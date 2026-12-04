@@ -47,6 +47,7 @@ effect=function(kind,x,y,r,color,extra={}){
   try{
     const w=weaponOf(id),evo=!!(p?.evolved?.[id]||p?.awakened?.[id]||(!WEAPONS[id]&&p?.fusions?.[id]));
     spawn(kind,w,{x,y,r:r||0,color:color||WEAPONS[w]?.color||'#ffffff',x2:extra.x2,y2:extra.y2,evo,id,fusion:!WEAPONS[id]});
+    const sec=['#ffffff','#fff0ce','#e7c8ff','#d8b4fe','#f1e6ff','#e8dbff','#dffaff'].includes(color);if(!sec&&typeof SK.marks==='function')SK.marks(kind,w,{x,y,r:r||0,color:color||'#ffffff',x2:extra.x2,y2:extra.y2});
     if(kind!=='line'&&kind!=='beam')shake=Math.max(shake,Math.min(kind==='impact'||w==='break'||w==='anchor'?9:5,(r||0)/26));
   }catch(err){console.warn('skillfx',err);return origEffect.apply(this,arguments)}
 };
@@ -54,7 +55,7 @@ function add(o){SK.stats[o.k]=(SK.stats[o.k]||0)+1;if(SK.list.length<220)SK.list
 
 function spawn(kind,w,o){
   const {x,y,r,color:c,evo}=o;
-  {const V=w&&WEAPONS[o.id]?SK.v[w]:'B';if(V==='C'||V==='D'){const h=ALT[w+V];if(h&&h(kind,o))return}}
+  {const V=w&&WEAPONS[o.id]?SK.v[w]:'B';if(V!=='B'&&V!=='off'){const h=ALT[w+V];if(h&&h(kind,o))return}}
   if(kind==='beam'){add({k:'beam',...o,dur:.38,sx:p.x,sy:p.y});
     const dx=o.x2-x,dy=o.y2-y,a=Math.atan2(dy,dx);
     sparks(o.x2,o.y2,c,8,260,{dir:a+Math.PI,spread:1.9});sparks(x+Math.cos(a)*14,y+Math.sin(a)*14,'#ffffff',4,180,{dir:a,spread:.8,life:.6});
@@ -428,5 +429,117 @@ R.bladeD=(c,o,q,age)=>{for(const k of o.cuts){const t=(age-k.dl)/(o.dur-.12);if(
     c.globalCompositeOperation='lighter';c.strokeStyle=rgba(o.color,.35*fade);c.lineWidth=6+W;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
     c.strokeStyle=rgba(mix(o.color,'#ffffff',.7),fade);c.lineWidth=1.4;c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo((x1+x2)/2+nx*W,(y1+y2)/2+ny*W,x2,y2);c.quadraticCurveTo((x1+x2)/2-nx*W,(y1+y2)/2-ny*W,x1,y1);c.stroke();
     if(t<.2)glow(c,'#ffffff',x2,y2,8,1)}};
+
+/* ---------- 3차 손질 (사용자 선택 반영 + 타격감) ---------- */
+// 짧은 멈춤: 무거운 타격에만, 0.45초에 한 번 이하
+function hitStopFx(ms){const F=window.AIU_COMBAT_FX;if(!F)return;const t=performance.now();if(t-(SK.lastStop||0)<450)return;SK.lastStop=t;F.stopUntil=Math.max(F.stopUntil||0,t+ms)}
+// 맞은 적 표시: 흰 번쩍임 + 작은 고리 + 튀는 불꽃
+function hitOne(e,col){add({k:'hit',x:e.x,y:e.y,r:e.r||10,color:col,dur:.18,ref:e});if(high())sparks(e.x,e.y,mix(col,'#ffffff',.45),3,170,{life:.7,size:1.4})}
+function hitMarks(x,y,r,col,max=12){let n=0;for(const e of enemies){if(n>=max)break;if(!(e.hp>0))continue;if(Math.hypot(e.x-x,e.y-y)<r+(e.r||10)){n++;hitOne(e,col)}}}
+function lineMarks(x1,y1,x2,y2,col,w=18,max=8){const dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy||1;let n=0;for(const e of enemies){if(n>=max)break;if(!(e.hp>0))continue;const t=clamp(((e.x-x1)*dx+(e.y-y1)*dy)/L2,0,1),px=x1+dx*t,py=y1+dy*t;if(Math.hypot(e.x-px,e.y-py)<w+(e.r||10)){n++;hitOne(e,col)}}}
+R.hit=(c,o,q)=>{const e=o.ref,x=e&&e.hp>0?e.x:o.x,y=e&&e.hp>0?e.y:o.y;c.globalCompositeOperation='lighter';glow(c,'#ffffff',x,y,o.r*1.8,(1-q)*.8);c.strokeStyle=rgba(mix(o.color,'#ffffff',.3),1-q);c.lineWidth=1.6;c.beginPath();c.arc(x,y,o.r*(1+q),0,TAU);c.stroke()};
+SK.marks=(kind,w,o)=>{const col=o.color;
+  if(kind==='beam'){lineMarks(o.x,o.y,o.x2,o.y2,col);return}
+  if(kind==='line'){const e=enemies.find(e=>e.hp>0&&Math.hypot(e.x-o.x2,e.y-o.y2)<(e.r||10)+4);if(e)hitOne(e,col);return}
+  if(['ring','pulse','impact','ice','slash','vortex','fire'].includes(kind)&&o.r>0)hitMarks(o.x,o.y,o.r,col);
+  if(w==='break'||kind==='impact')hitStopFx(38);else if(w==='anchor')hitStopFx(30)};
+
+// 화염탄 C: 날아가는 불덩이 (포물선, 일렁이는 불꽃 핵, 불꼬리, 발사 섬광)
+R.fireC=((orig)=>(c,o,q,age)=>{const fly=o.small?0:.17;
+  if(age<fly){const t=age/fly,arc=Math.sin(t*Math.PI)*Math.min(26,Math.hypot(o.x-o.sx,o.y-o.sy)*.18),fx=o.sx+(o.x-o.sx)*t,fy=o.sy+(o.y-o.sy)*t-arc;
+    if(!o.launched){o.launched=true;part({kind:'blob',x:o.sx,y:o.sy,vx:0,vy:0,life:.14,color:'#ffb35c',size:8,grow:14});sparks(o.sx,o.sy,'#ffc278',4,140,{dir:Math.atan2(o.y-o.sy,o.x-o.sx),spread:.9,life:.6})}
+    const n=high()?3:1;for(let i=0;i<n;i++)part({kind:'fire2',x:fx+rnd(-2,2),y:fy+rnd(-2,2),vx:rnd(-12,12),vy:rnd(-22,-6),life:rnd(.18,.3),size:3,grow:7,drag:2,add:true});
+    if(Math.random()<.35)part({kind:'smoke',x:fx,y:fy,vx:0,vy:-10,life:.4,color:'#3a2c2a',size:3,grow:9,drag:1,add:false});
+    c.globalCompositeOperation='lighter';for(let i=0;i<3;i++)glow(c,i?'#ff7a2a':'#ffc46b',fx+rnd(-1.5,1.5),fy+rnd(-1.5,1.5),(i?12:9)*(1+.15*Math.sin(age*60+i)),.9);glow(c,'#fff4d6',fx,fy,4.5,1);return}
+  if(!o.hitDone){o.hitDone=true;hitStopFx(20)}
+  return orig(c,o,q,age-(fly-.13>0?fly-.13:0))})(R.fireC);
+
+// 빙결 C 개선: 바닥은 D안의 냉기 띠, 결정은 두 면 음영과 반짝임, 부서질 때 안개와 파편
+R.iceC=(c,o,q,age)=>{const r=o.r,s=ease(q/.45),fade=1-easeIn(clamp((q-.35)/.65,0,1));
+  c.globalCompositeOperation='lighter';
+  const band=c.createRadialGradient(o.x,o.y,r*s*.65,o.x,o.y,r*s);band.addColorStop(0,rgba(o.color,0));band.addColorStop(.8,rgba('#dff8ff',.3*fade));band.addColorStop(1,rgba(o.color,0));c.fillStyle=band;c.beginPath();c.arc(o.x,o.y,r*s,0,TAU);c.fill();
+  c.strokeStyle=rgba('#ffffff',.55*fade);c.lineWidth=1.2;c.beginPath();c.arc(o.x,o.y,r*s*.97,0,TAU);c.stroke();
+  if(q<.2)glow(c,'#e9fbff',o.x,o.y,r*.45,(1-q/.2)*.55);
+  c.globalCompositeOperation='source-over';
+  for(const pt of o.pts){const t0=pt.d*.16,lt=(age-t0)/.14;if(lt<0)continue;const brk=.55+pt.d*.1;
+    if(age>brk){if(!pt.done){pt.done=true;for(let i=0;i<(high()?8:3);i++){const a=rnd(0,TAU),v=rnd(50,130);part({kind:'ishard',x:pt.x,y:pt.y-10*pt.s,vx:Math.cos(a)*v,vy:Math.sin(a)*v-25,life:rnd(.3,.55),color:'#e8fbff',size:rnd(2.5,4.5)*pt.s,drag:3,rot:rnd(0,TAU),vr:rnd(-15,15),add:true})}
+        part({kind:'smoke',x:pt.x,y:pt.y-6,vx:0,vy:-12,life:.5,color:'#cfefff',size:6*pt.s,grow:16*pt.s,drag:1,add:true});part({kind:'blob',x:pt.x,y:pt.y-8,vx:0,vy:0,life:.12,color:'#e9fbff',size:8,grow:10})}continue}
+    const grow=lt<1?ease(lt)*1.15:lt<1.6?1.15-(lt-1)/.6*.15:1;
+    // 바닥 서리 자국
+    const bg=c.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,14*pt.s);bg.addColorStop(0,'rgba(220,248,255,.35)');bg.addColorStop(1,'rgba(220,248,255,0)');c.fillStyle=bg;c.beginPath();c.ellipse(pt.x,pt.y,14*pt.s,7*pt.s,0,0,TAU);c.fill();
+    crystal2(c,pt.x,pt.y,26*pt.s*grow,pt.rot);
+    if(lt>1&&((age*7+pt.d*5)%1)<.12){c.globalCompositeOperation='lighter';star(c,pt.x+4*pt.s,pt.y-22*pt.s*grow,5,'#ffffff',.9);c.globalCompositeOperation='source-over'}}
+};
+function star(c,x,y,s,col,a){c.fillStyle=rgba(col,a);c.beginPath();c.moveTo(x,y-s);c.lineTo(x+s*.18,y-s*.18);c.lineTo(x+s,y);c.lineTo(x+s*.18,y+s*.18);c.lineTo(x,y+s);c.lineTo(x-s*.18,y+s*.18);c.lineTo(x-s,y);c.lineTo(x-s*.18,y-s*.18);c.closePath();c.fill()}
+function crystal2(c,x,y,h,rot){c.save();c.translate(x,y);for(const[a,sc]of[[rot-.5,.62],[rot+.55,.55],[rot,1]]){c.save();c.rotate(a);const H=h*sc,W=H*.22;
+  // 왼쪽 면(어두움)
+  let g=c.createLinearGradient(0,0,0,-H);g.addColorStop(0,'rgba(40,120,160,.85)');g.addColorStop(1,'rgba(170,230,250,.9)');c.fillStyle=g;c.beginPath();c.moveTo(-W,0);c.lineTo(-W,-H*.72);c.lineTo(0,-H);c.lineTo(0,0);c.closePath();c.fill();
+  // 오른쪽 면(밝음)
+  g=c.createLinearGradient(0,0,0,-H);g.addColorStop(0,'rgba(120,210,240,.85)');g.addColorStop(1,'rgba(245,253,255,.98)');c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.lineTo(0,-H);c.lineTo(W,-H*.72);c.lineTo(W,0);c.closePath();c.fill();
+  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=.9;c.beginPath();c.moveTo(-W,0);c.lineTo(-W,-H*.72);c.lineTo(0,-H);c.lineTo(W,-H*.72);c.lineTo(W,0);c.stroke();
+  c.strokeStyle='rgba(255,255,255,.7)';c.beginPath();c.moveTo(W*.45,-H*.1);c.lineTo(W*.45,-H*.7);c.stroke();c.restore()}c.restore()}
+
+// 중력 합본: 1차의 검은 핵과 나선 팔 + D안의 오그라드는 고리, 마지막에 안으로 터짐
+ALT.gravityM=(kind,o)=>{if(kind==='ring')return true;if(kind!=='vortex')return false;add({k:'gravM',...o,dur:.95});
+  for(let i=0;i<(high()?16:7);i++){const a=rnd(0,TAU),d=o.r*rnd(.75,1.05);part({kind:'chunk',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:(-Math.cos(a)-Math.sin(a)*.6)*d*1.5,vy:(-Math.sin(a)+Math.cos(a)*.6)*d*1.5,life:rnd(.5,.7),color:mix(o.color,'#1a1428',.4),size:rnd(2,3.5),drag:.3,rot:rnd(0,TAU),vr:rnd(-10,10),add:false})}return true};
+R.gravM=(c,o,q,age)=>{const r=o.r,pre=.78,on=ease(q/.18),k=clamp(q/pre,0,1),spin=age*6.5;
+  if(q<pre){const coreR=r*(.5-.18*k)*on;const core=c.createRadialGradient(o.x,o.y,0,o.x,o.y,coreR);core.addColorStop(0,'rgba(3,1,8,.92)');core.addColorStop(.55,rgba(mix(o.color,'#120a22',.75),.6));core.addColorStop(1,rgba(o.color,0));c.fillStyle=core;c.beginPath();c.arc(o.x,o.y,coreR,0,TAU);c.fill();
+    c.globalCompositeOperation='lighter';c.lineCap='round';
+    const arms=o.evo?5:4;for(let i=0;i<arms;i++){const base=i/arms*TAU+spin;c.beginPath();for(let s=0;s<=24;s++){const t=s/24,rr=r*(1-t)*on*(1-.25*k)+r*.05,a=base+t*3.2;const x=o.x+Math.cos(a)*rr,y=o.y+Math.sin(a)*rr;s?c.lineTo(x,y):c.moveTo(x,y)}c.strokeStyle=rgba(mix(o.color,'#ffffff',.2),.5);c.lineWidth=2;c.stroke()}
+    for(let i=0;i<3;i++){const t=((age*1.5+i/3)%1),rr=r*(1-ease(t))*.98+r*.05;c.strokeStyle=rgba(i%2?o.color:mix(o.color,'#ffffff',.4),t*.75*on);c.lineWidth=1+t*2.2;c.beginPath();c.arc(o.x,o.y,rr,0,TAU);c.stroke()}
+    glow(c,'#ffffff',o.x,o.y,4+k*7,.4+k*.5);
+    if(Math.random()<.7){const a=rnd(0,TAU),d=r*rnd(.8,1.05),tg=a+Math.PI/2;part({kind:'spark',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:(Math.cos(tg)*.8-Math.cos(a))*d*2.6,vy:(Math.sin(tg)*.8-Math.sin(a))*d*2.6,life:.28,color:mix(o.color,'#ffffff',.3),size:1.3,drag:2})}}
+  else{const e=(q-pre)/(1-pre);if(!o.popped){o.popped=true;sparks(o.x,o.y,mix(o.color,'#ffffff',.3),16,r*3.2);hitStopFx(28);shake=Math.max(shake,7)}
+    c.globalCompositeOperation='lighter';glow(c,'#ffffff',o.x,o.y,r*.45*(1-e)+5,1-e);glow(c,o.color,o.x,o.y,r*.8*(1-e),.5*(1-e));
+    c.strokeStyle=rgba(mix(o.color,'#ffffff',.4),1-e);c.lineWidth=5*(1-e)+1;c.beginPath();c.arc(o.x,o.y,r*(.1+ease(e)*1.05),0,TAU);c.stroke()}
+};
+
+// 파쇄 D 강화: 내리꽂는 압력선 + 섬광 + 세 겹 충격파 + 그림자 파문 + 바위 파편 + 흙먼지 + 남는 열기
+R.breakD=(c,o,q,age)=>{const r=o.r,hit=.1;c.lineCap='round';
+  if(age<hit){const t=age/hit;c.globalCompositeOperation='lighter';const sz=r*(.9-t*.65);c.strokeStyle=rgba(mix(o.color,'#ffffff',.5),.4+t*.6);c.lineWidth=2+t*2;c.beginPath();c.arc(o.x,o.y,sz,0,TAU);c.stroke();
+    for(let i=0;i<10;i++){const a=i/10*TAU+o.seed%7,r1=r*(1.1-t*.8),r2=r1-r*.22*(1-t*.4);c.strokeStyle=rgba('#ffffff',.25+t*.6);c.lineWidth=1.4;c.beginPath();c.moveTo(o.x+Math.cos(a)*r1,o.y+Math.sin(a)*r1);c.lineTo(o.x+Math.cos(a)*Math.max(4,r2),o.y+Math.sin(a)*Math.max(4,r2));c.stroke()}return}
+  const e=(age-hit)/(o.dur-hit);
+  if(!o.popped){o.popped=true;slamDebris(o,false);slamDebris(o,false);shake=Math.max(shake,13);hitStopFx(45);
+    for(let i=0;i<(high()?18:8);i++){const a=i/18*TAU+rnd(-.1,.1);part({kind:'smoke',x:o.x+Math.cos(a)*r*.3,y:o.y+Math.sin(a)*r*.3,vx:Math.cos(a)*r*2,vy:Math.sin(a)*r*2,life:rnd(.6,.9),color:'#4a3e44',size:r*.12,grow:r*.32,drag:3.5,add:false})}
+    sparks(o.x,o.y,'#fff0e0',14,r*4,{life:.8,size:1.8})}
+  // 그림자 파문 (어두운 띠가 천천히 번짐)
+  const sh=ease(e/.8),sr=r*(.3+sh*1.05);const sg=c.createRadialGradient(o.x,o.y,sr*.8,o.x,o.y,sr);sg.addColorStop(0,'rgba(6,4,10,0)');sg.addColorStop(.7,`rgba(6,4,10,${.35*(1-e)})`);sg.addColorStop(1,'rgba(6,4,10,0)');c.fillStyle=sg;c.beginPath();c.arc(o.x,o.y,sr,0,TAU);c.fill();
+  const cr=c.createRadialGradient(o.x,o.y,0,o.x,o.y,r*.5);cr.addColorStop(0,`rgba(6,4,10,${.6*(1-e)})`);cr.addColorStop(1,'rgba(6,4,10,0)');c.fillStyle=cr;c.beginPath();c.arc(o.x,o.y,r*.5,0,TAU);c.fill();
+  c.globalCompositeOperation='lighter';
+  if(e<.12)glow(c,'#ffffff',o.x,o.y,r*.65,(1-e/.12));
+  if(e<.45){const s=ease(e/.45);c.strokeStyle=rgba(o.color,(1-e/.45)*.45);c.lineWidth=26*(1-s)+2;c.beginPath();c.arc(o.x,o.y,r*(.15+s),0,TAU);c.stroke();c.strokeStyle=rgba('#ffffff',(1-e/.45));c.lineWidth=2.6;c.stroke()}
+  for(const[d,w]of[[.08,2],[.18,1.2]]){if(e<d||e>d+.5)continue;const s=ease((e-d)/.5);c.strokeStyle=rgba(mix(o.color,'#ffffff',.3),(1-(e-d)/.5)*.7);c.lineWidth=w;c.beginPath();c.arc(o.x,o.y,r*(.15+s*1.15),0,TAU);c.stroke()}
+  // 패인 자리의 열기
+  const rand=srand(o.seed);for(let i=0;i<7;i++){const a=rand()*TAU,d=r*rand()*.35;glow(c,mix(o.color,'#ff8a5a',.5),o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,5,.6*(1-e)*(.6+.4*Math.sin(age*10+i)))}
+};
+
+// 차원 검격 D 다듬기: 살짝 휜 렌즈 모양 균열이 차례로 열렸다 닫히고, 닫힌 자리엔 빛 가루
+ALT.bladeD=(kind,o)=>{if(kind!=='slash')return false;const n=o.evo?5:3,cuts=[],base=rnd(0,Math.PI),offs=[-.42,0,.42,-.2,.2].slice(0,n).sort(()=>Math.random()-.5);for(let i=0;i<n;i++){const a=base+i*.55+rnd(-.12,.12),off=offs[i]*o.r,L=Math.sqrt(Math.max(0,o.r*o.r-off*off))*rnd(.8,1),bend=rnd(-.12,.12)*L;cuts.push({a,off,L,bend,dl:i*.05})}add({k:'bladeD',...o,dur:.6,cuts});return true};
+R.bladeD=(c,o,q,age)=>{for(const k of o.cuts){const t=(age-k.dl)/.48;if(t<0||t>1)continue;const nx=-Math.sin(k.a),ny=Math.cos(k.a),dx=Math.cos(k.a),dy=Math.sin(k.a),cx=o.x+nx*k.off,cy=o.y+ny*k.off;
+    const x1=cx-dx*k.L,y1=cy-dy*k.L,x2=cx+dx*k.L,y2=cy+dy*k.L,mx=cx+nx*k.bend,my=cy+ny*k.bend;
+    const draw=ease(t/.14),open=t<.14?0:t<.38?ease((t-.14)/.24):1-easeIn((t-.38)/.62),W=o.r*.045*open,fade=t<.75?1:1-(t-.75)/.25;
+    if(t<.14){// 그어지는 순간: 끝을 따라가는 빛
+      const ex=x1+(x2-x1)*draw,ey=y1+(y2-y1)*draw;c.globalCompositeOperation='lighter';c.strokeStyle=rgba('#ffffff',.95);c.lineWidth=1.6;c.beginPath();c.moveTo(x1,y1);c.lineTo(ex,ey);c.stroke();glow(c,'#ffffff',ex,ey,10,1);continue}
+    if(!k.burst){k.burst=true;for(let i=0;i<(high()?8:3);i++){const s=Math.random(),px=x1+(x2-x1)*s,py=y1+(y2-y1)*s,sg=Math.random()<.5?1:-1;part({kind:'spark',x:px,y:py,vx:nx*sg*rnd(60,140),vy:ny*sg*rnd(60,140),life:.3,color:mix(o.color,'#ffffff',.4),size:1.3,drag:4})}}
+    const lens=(w)=>{c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(mx+nx*w*2,my+ny*w*2,x2,y2);c.quadraticCurveTo(mx-nx*w*2,my-ny*w*2,x1,y1);c.closePath()};
+    if(W>.4){c.globalCompositeOperation='source-over';const g=c.createLinearGradient(mx+nx*W*2,my+ny*W*2,mx-nx*W*2,my-ny*W*2);g.addColorStop(0,`rgba(40,14,70,${.9*fade})`);g.addColorStop(.5,`rgba(4,1,10,${.95*fade})`);g.addColorStop(1,`rgba(40,14,70,${.9*fade})`);lens(W);c.fillStyle=g;c.fill()}
+    c.globalCompositeOperation='lighter';lens(W+2);c.strokeStyle=rgba(o.color,.4*fade);c.lineWidth=5;c.stroke();lens(W);c.strokeStyle=rgba(mix(o.color,'#ffffff',.65),.95*fade);c.lineWidth=1.3;c.stroke();
+    if(open<.3&&t>.5&&Math.random()<.35){const s=Math.random();part({kind:'mote',x:x1+(x2-x1)*s,y:y1+(y2-y1)*s,vx:rnd(-6,6),vy:rnd(-20,-6),life:.5,color:o.color,size:1.4,drag:1})}}};
+
+// 광휘 C: 새벽빛 파동 (선명한 앞머리와 부드러운 꼬리, 바깥으로 쓸려 가는 빛 먼지, 중심의 회복 빛)
+ALT.haloC=(kind,o)=>{if(kind!=='ring')return false;if(o.color==='#ffffff')return true;add({k:'haloC',...o,dur:.8});
+  for(let i=0;i<(high()?22:9);i++){const a=rnd(0,TAU),d=rnd(.1,.4)*o.r,v=o.r*rnd(1.4,2.2);part({kind:'mote',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.45,.7),color:'#ffe9b0',size:rnd(1.2,2.2),drag:3})}
+  for(let i=0;i<(high()?8:4);i++)part({kind:'mote',x:o.x+rnd(-10,10),y:o.y+rnd(-6,10),vx:rnd(-6,6),vy:rnd(-60,-30),life:rnd(.6,.9),color:'#d9ffcf',size:rnd(1.4,2.2),drag:.8});return true};
+R.haloC=(c,o,q,age)=>{const r=o.r,s=ease(q/.55),fade=1-easeIn(clamp((q-.3)/.7,0,1)),R0=r*s;c.globalCompositeOperation='lighter';
+  const band=c.createRadialGradient(o.x,o.y,R0*.45,o.x,o.y,R0);band.addColorStop(0,'rgba(255,230,170,0)');band.addColorStop(.85,`rgba(255,226,150,${.28*fade})`);band.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=band;c.beginPath();c.arc(o.x,o.y,R0,0,TAU);c.fill();
+  c.strokeStyle=rgba('#fff6dc',.95*fade);c.lineWidth=2.2;c.beginPath();c.arc(o.x,o.y,R0*.97,0,TAU);c.stroke();
+  glow(c,'#ffe7a6',o.x,o.y,r*.35*(1-q*.5),.5*fade);glow(c,'#c9ffd0',o.x,o.y-4,14,.5*fade)};
+// 광휘 D: 광륜 (태양 같은 중심 빛, 두 겹 금빛 고리, 바깥으로 도는 별빛 섬광)
+ALT.haloD=(kind,o)=>{if(kind!=='ring')return false;if(o.color==='#ffffff')return true;add({k:'haloD',...o,dur:.85,rot:rnd(0,TAU)});return true};
+R.haloD=(c,o,q,age)=>{const r=o.r,fade=1-easeIn(clamp((q-.35)/.65,0,1));c.globalCompositeOperation='lighter';
+  glow(c,'#ffe7a6',o.x,o.y,r*(.3+.2*ease(q/.3)),.6*fade);glow(c,'#ffffff',o.x,o.y,10,.8*fade);
+  for(let i=0;i<16;i++){const a=o.rot+i/16*TAU+age*.6,l=r*(.18+.1*(i%2))*(1+.3*ease(q/.3));c.strokeStyle=rgba('#fff1c8',.35*fade);c.lineWidth=1.2;c.beginPath();c.moveTo(o.x+Math.cos(a)*10,o.y+Math.sin(a)*10);c.lineTo(o.x+Math.cos(a)*l,o.y+Math.sin(a)*l);c.stroke()}
+  for(const[sp,w,al]of[[.45,2.2,.9],[.65,1.2,.6]]){const s=ease(q/sp);c.strokeStyle=rgba('#ffe39a',al*fade);c.lineWidth=w;c.beginPath();c.arc(o.x,o.y,r*s,0,TAU);c.stroke()}
+  for(let i=0;i<6;i++){const a=o.rot+i/6*TAU+age*1.4,d=r*ease(q/.55)*.92;star(c,o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,7+3*Math.sin(age*20+i),'#fff7e0',.95*fade)}};
 
 })();
