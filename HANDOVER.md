@@ -1221,3 +1221,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 FIELD SUPPLY 2.0 final pricing
 - d9b711c: confirmed fixed med/drone 5/5, tier prices 10/20/30/40 and weights 40/30/20/10 in candidate constants. Seeded 40,000 offers counts 15965/11934/8033/4068; all tier prices checked, inline JS syntax passed. TEST SQL read-only inspection confirmed existing purchase cap `(kills*8+bosses*100)/90+8*waves`, immutable per-run offer IDs and catalog price validation. Do not change legacy catalog in place; new versioned visit/purchase contract required. Target initial visit balance 15–25, second 30–45 before spending, 10-min total roughly 35–60 (design targets only, telemetry needed after R11 spawn nerf); retain 90 point conversion until matched server migration and simulation. R12 active shop unchanged; no DB/LIVE writes. Next integrate new catalog and receipts, then OTA revision and actual purchase tests.
+
+
+## 2026-12-04 R13 FIELD SUPPLY 2.0 guest integration
+- f61c878: guest/local only shop displays fixed heal and beacon at 5 each, 4 random artifacts at 10/20/30/40, rarity borders, owned-family and cap guards. Fixed consumables remain one purchase per operation. Server-managed runs retain old catalog; local buy rejects server-mode calls. Versioned server visit/receipt contract and currency balancing remain unimplemented. No DB/LIVE writes. R13 source committed. Mock purchase tests performed; actual device and OTA not verified.
