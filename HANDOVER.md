@@ -1806,3 +1806,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-05 TEST: 얼음 스킬 바닥에서 갈라진 판과 금 제거 (Claude)
 - 사용자: 바닥을 판으로 쪼개거나 금을 긋는 연출 자체가 싫다(대륙을 갈라 놓은 것 같다). → 극저온 제어, 빙창 낙하 바닥에서 얼음판(iceSlabs)과 금을 모두 뺌. 대신 서리 얼룩 결(sFrost: 가장자리로 갈수록 하얗게 피는 서리, 잔 알갱이)만 깖. icePlates, iceSlabs 함수는 남아 있으나 쓰지 않음.
 - 교훈: 얼음 바닥에 판 쪼개기, 나뭇가지 금, 방사형 선을 쓰지 말 것. 지면 균열(파쇄 강타)에서만 통과된 연출임.
+
+
+## 2026-12-05 TEST ART-02 R93
+- 6dd1e0a051e7fc6161c67524370ea488b4ae4ae7: selecting growth profiles no longer silently enables automatic level-up; selected profile stays visible when automation is off. Validate preset and supply IDs, request existing checkpoint capture/save when changing in-run profile or supply selection. Nine isolated checks and 6 script parses passed. Actual device and checkpoint persistence behavior not exercised. No VFX, DB/LIVE changes, explicit deployment or APK build. Next R94 growth priorities and fusion preset checks.
