@@ -1225,3 +1225,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 R13 FIELD SUPPLY 2.0 guest integration
 - f61c878: guest/local only shop displays fixed heal and beacon at 5 each, 4 random artifacts at 10/20/30/40, rarity borders, owned-family and cap guards. Fixed consumables remain one purchase per operation. Server-managed runs retain old catalog; local buy rejects server-mode calls. Versioned server visit/receipt contract and currency balancing remain unimplemented. No DB/LIVE writes. R13 source committed. Mock purchase tests performed; actual device and OTA not verified.
+
+## 2026-12-04 소리 버그 전수 점검
+- 정적 점검(TEST/LIVE): AUDIO_FILES 105개 파일 모두 있음, SKILL_AUDIO/SIGNATURE_AUDIO 대상 모두 있음, sound() 종류 모두 정의(growth_는 동적), 오디오 폴더 TEST=LIVE
+- **버그 1 (LIVE만)**: GPT가 TEST에만 넣은 베스퍼 소리 분리(d36898e: sig_vesper 0.105초 컷, 0.42초 동안 xp/ehit/ekill 막기)가 LIVE에 없어서 LIVE 베스퍼는 shot/shot2 전체 길이로 두 번처럼 들릴 수 있었음 → LIVE에 같은 7곳 이식. 이제 오디오 상수/함수(AUDIO_FILES, SKILL_AUDIO, SIGNATURE_AUDIO, COMBAT_SOUNDS, sound, skillSound, skillAudioKind, queueHitSound, creditsRoll) TEST=LIVE 동일
+- 요원 27명 전원 헤드리스 9초 전투(TEST/LIVE 각각): 페이지 오류 0, 같은 소리 0.12초 안 겹침 0, 합성음 0
+- **버그 2**: 폰 스피커 대역(300~5000Hz) 크기가 중간값보다 6dB 넘게 작은 융합 소리(저음 위주) → 폰에서 거의 안 들림. 키움: 헬파이어 +6.9, 용암 사슬 +4.4, 중력 방벽 +4.0, 이온화 +2.4, 표식 검무 +2.2, 굴절 +1.6, 열파 공명 +1.3 (모두 중간값 -5dB 근처로). 원본은 이전 커밋. 캐시 -sfx31
