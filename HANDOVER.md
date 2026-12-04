@@ -1721,3 +1721,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R80
 - 13e575e0daf39e7c2784115efdb89826dc1bdeeb: module development claim completion dialog after validated server response and menu reload, showing module name, previous/new level and effect, max-level notice, existing premium reveal styling, reward sound and vibration. Nine isolated spec checks and 6 script parses passed. Browser/device and live RPC execution not tested. No DB/LIVE changes, explicit deployment or APK build. Next R81 BALANCE 2.0 audit.
+
+
+## 2026-12-04 TEST ART-02 R81
+- 916d56e77dc16e2533892181b26785608d256ee0: BALANCE 2.0 baseline audit of difficulty, XP and boss HP/phase rules. Final boss damage rejects nonfinite/nonpositive input and caps final-phase overkill to remaining HP; preserves existing 75/50/25% gates and .8s lock. Ten isolated phase/damage checks and 6 script parses passed. No changes to enemy HP, spawn, XP, VFX or economy tuning pending playtest. No real device testing, DB/LIVE changes, explicit deployment or APK build. Next R82 combat balance diagnostics.
