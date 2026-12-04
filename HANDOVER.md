@@ -1472,3 +1472,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R50
 - 436a3a1: growth control overview now displays aggregate HQ/armory/personnel work counts, combined laboratory slots with module research names and countdowns, and dedicated module development slot with management link. Polls server module statuses every 15 seconds while view is active; preserves existing development controls and account/view guards. Five inline scripts parsed. Browser rendering, actual account transactions and polling failure handling remain to be tested; no DB/LIVE changes, explicit deployment or APK build. Next R51 transactional regression and UI stability checks.
+
+## 2026-12-04 LIVE 승격: 전투 연출 1단계 + GPT R37–R50 (Claude)
+- PROD DB(wgupfihtptdnlnpzzbpz) 적용: tactical_module_unlock_r38, tactical_module_research_r39, tactical_module_expand_accelerate_shells_r41_r43, tactical_module_development_r42, tactical_module_combat_snapshot_r44, tactical_module_reward_r45, tactical_module_transaction_lock_r46, tactical_module_shared_research_r47, tactical_module_service_role_grants_parity. R40은 R46이 unlock을 대체해 생략. R48–R50은 DB 변경 없음.
+- TEST/PROD 비교: 함수 192/192 일치(공백·주석 정규화 기준), 전투 모듈 테이블 컬럼·제약·인덱스 일치, 정책 3/3 일치. 남은 차이는 TEST 전용 디버그 테이블 _cc_log뿐. 실행 권한 authenticated 동일, service_role도 맞춤.
+- LIVE 페이지 재생성(build_live_site.py): TEST와 환경값 12줄만 다름. 인라인 스크립트 3/3 문법 통과, 390px 로딩 오류 0, AIU_COMBAT_FX 고정 시안 kill B / boss B / end C 확인, TEST 배지 없음.
+- 포함: 처치 글리치, 보스 착지와 랜덤 근원체 이름, 격리 성공/작전 실패 종료 연출과 화면 터치 진행, 결과 화면 개편, 전투 기록(DPS) 팝업, 유물 경계 구역(잠든 무리, 수호자, 봉인 고리, 봉인 해제), 전술 모듈 연구/개발/장착/가속, 연구실 공용 슬롯.
