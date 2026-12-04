@@ -1295,3 +1295,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 UI-02 / TEST ART-02 R25
 - 5667b29: unify HQ/roster dock navigation in hqPrimaryRoutes, pass explicit return callbacks from roster, development and tactical entries into traits/armory/HQ facilities; preserve callbacks during rerender and agent changes. Default recruit back now roster. Legacy hideout remains for compatibility, no features removed. Four inline scripts parsed, static route checks {"dock":true,"rosterTrait":true,"rosterArmory":true,"development":true,"tactical":true,"revision":true}. Actual device navigation and OTA not verified; no DB/LIVE changes or explicit deployment. Next UI-03 research/development visual and slot status consolidation.
+
+
+## 2026-12-04 UI-03 / TEST ART-02 R26
+- 414ffdd, 1ec98e2: unified research/development/HQ facility slot summary, distinct locked/free/busy/claimable work card styles, progress tracks and acceleration headings; facility level progress displayed. Research slot cells reflect actual job slot indices, development cells represent occupancy counts only. Existing costs, durations, limits and RPCs unchanged. Four inline scripts parsed; three mocked slot occupancy scenarios passed. Actual mobile layout and OTA delivery unverified. No DB/LIVE writes or explicit APK build/deploy. Next UI-04 agent and tactical module UI review; server mutation gating remains unchanged.
