@@ -120,17 +120,22 @@ draw=function(){
   try{origDraw.apply(this,arguments)}finally{if(hidden)p.flameStream=hidden}
   try{if(p&&(SK.list.length||SK.parts.length||flameOn()))drawWorld()}catch(err){console.warn('skillfx draw',err)}
 };
+// 바닥 층: 장판과 땅의 금은 적과 요원 '아래'에 깔려야 하므로, 게임이 격자 바로 다음(모든 개체보다 먼저)에 부르는 drawEnvironmentAccent 뒤에 그림
+const GROUND={burn:1,plates:1,crater:1},GROUND_LIT={burn:1};
+if(typeof drawEnvironmentAccent==='function'){const origEnv=drawEnvironmentAccent;drawEnvironmentAccent=function(){origEnv.apply(this,arguments);try{if(!p||!SK.list.length)return;const c=ctx,vw=W/cameraZoom/2+80,vh=H/cameraZoom/2+80;
+    for(const o of SK.list){if(!GROUND[o.k])continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;c.save();try{R0[o.k]&&R0[o.k](c,o,age/o.dur,age);if(GROUND_LIT[o.k]){c.globalAlpha=1;R[o.k](c,o,age/o.dur,age)}}catch(err){console.warn(err)}c.restore()}
+    c.globalAlpha=1;c.globalCompositeOperation='source-over'}catch(err){console.warn('skillfx ground',err)}};SK.groundLayer=true}
 function drawWorld(){
   const c=ctx;c.save();c.translate(W/2,H/2);c.scale(cameraZoom,cameraZoom);c.translate(-p.x,-p.y);
   const vw=W/cameraZoom/2+80,vh=H/cameraZoom/2+80;
   // 바닥에 깔리는 것(장판, 연기, 그림자, 바위) 먼저 일반 합성
-  for(const o of SK.list){if(!R0[o.k])continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;c.save();try{R0[o.k](c,o,age/o.dur,age)}catch(err){console.warn(err)}c.restore()}
+  for(const o of SK.list){if(!R0[o.k]||(SK.groundLayer&&GROUND[o.k]))continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;c.save();try{R0[o.k](c,o,age/o.dur,age)}catch(err){console.warn(err)}c.restore()}
   for(const q of SK.parts)if(!q.add)drawPart(c,q);
   if(flameOn())drawFlame(c,p.flameStream);
   c.globalCompositeOperation='lighter';
   for(const q of SK.parts)if(q.add)drawPart(c,q);
   c.globalCompositeOperation='source-over';
-  for(const o of SK.list){if(!R[o.k])continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;c.save();try{R[o.k](c,o,age/o.dur,age)}catch(err){console.warn(err)}c.restore()}
+  for(const o of SK.list){if(!R[o.k]||(SK.groundLayer&&GROUND_LIT[o.k]))continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;c.save();try{R[o.k](c,o,age/o.dur,age)}catch(err){console.warn(err)}c.restore()}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';c.restore();
 }
 function vis(o,vw,vh){const rr=(o.r||0)*1.6+40,x2=o.x2??o.x,y2=o.y2??o.y;return !(Math.max(o.x,x2)+rr<p.x-vw||Math.min(o.x,x2)-rr>p.x+vw||Math.max(o.y,y2)+rr<p.y-vh||Math.min(o.y,y2)-rr>p.y+vh)}
@@ -465,33 +470,41 @@ function craterGeo(o){if(o.geo)return o.geo;const rand=srand(o.seed),R=o.r,n=N(o
   for(const a of angs){const L=R*(.7+rand()*.4);rad.push(boltPath(o.x+Math.cos(a)*R*.06,o.y+Math.sin(a)*R*.055,o.x+Math.cos(a)*L,o.y+Math.sin(a)*L*.92,o.seed+rad.length*17,.07))}
   // 동심원 금: 이웃한 방사형 금 사이를 잇는 짧은 호. 안쪽일수록 촘촘
   for(const rr of[.17,.3]){for(let i=0;i<n;i++){if(rand()<(rr>.25?.55:.3))continue;const a=angs[i],b=angs[(i+1)%n]+(i===n-1?TAU:0),r1=R*rr*(.9+rand()*.2),r2=R*rr*(.9+rand()*.2);arcs.push({d:rr,p:boltPath(o.x+Math.cos(a)*r1,o.y+Math.sin(a)*r1*.92,o.x+Math.cos(b)*r2,o.y+Math.sin(b)*r2*.92,o.seed+arcs.length*13,.1)})}}
-  for(let i=0;i<n;i++){if(rand()<.35)continue;const p=rad[i],j=Math.floor(p.length*(.3+rand()*.4)),a=angs[i]+(rand()<.5?1:-1)*(.45+rand()*.5),l=R*(.14+rand()*.2);arcs.push({d:.3+j/p.length*.6,p:boltPath(p[j][0],p[j][1],p[j][0]+Math.cos(a)*l,p[j][1]+Math.sin(a)*l,o.seed+i*41,.14)})}
-  const lines=[];for(let i=0;i<N(o,[10,12,15,18]);i++)lines.push({a:rand()*TAU,l:R*(.9+rand()*1.1),w:.6+rand()*1.2});return o.geo={rad,arcs,lines}}
-function crackSet(c,o,g,reach){c.beginPath();for(const p of g.rad){const m=Math.max(2,Math.ceil(p.length*clamp(reach/1.05,0,1)));c.moveTo(p[0][0],p[0][1]);for(let i=1;i<m;i++)c.lineTo(p[i][0],p[i][1])}for(const k of g.arcs){if(k.d>reach)continue;c.moveTo(k.p[0][0],k.p[0][1]);for(let i=1;i<k.p.length;i++)c.lineTo(k.p[i][0],k.p[i][1])}c.stroke()}
+  for(let i=0;i<n;i++){if(rand()<.15)continue;const p=rad[i],j=Math.floor(p.length*(.3+rand()*.4)),a=angs[i]+(rand()<.5?1:-1)*(.45+rand()*.5),l=R*(.14+rand()*.2);const bp=boltPath(p[j][0],p[j][1],p[j][0]+Math.cos(a)*l,p[j][1]+Math.sin(a)*l,o.seed+i*41,.14);arcs.push({d:.3+j/p.length*.6,p:bp});if(rand()<.6){const q2=bp[16],a2=a+(rand()<.5?1:-1)*(.5+rand()*.4),l2=l*.55;arcs.push({d:.45+j/p.length*.6,p:boltPath(q2[0],q2[1],q2[0]+Math.cos(a2)*l2,q2[1]+Math.sin(a2)*l2,o.seed+i*43,.16)})}}
+  const emb=[];for(let i=0;i<N(o,[8,10,13,16]);i++){const p=rad[Math.floor(rand()*n)],j=Math.floor(p.length*rand()*.8);emb.push([p[j][0],p[j][1],rand()*TAU])}
+  const lines=[];for(let i=0;i<N(o,[16,19,23,28]);i++)lines.push({a:rand()*TAU,l:R*(1+rand()*1.6),w:.5+rand()*1.5});return o.geo={rad,arcs,lines,emb}}
+function crackSet(c,o,g,reach){const W=c.lineWidth;for(let seg=0;seg<3;seg++){c.lineWidth=W*[2.3,1.4,.75][seg];c.beginPath();for(const p of g.rad){const m=Math.max(2,Math.ceil(p.length*clamp(reach/1.05,0,1))),i0=Math.floor(p.length*seg/3),i1=Math.min(m,Math.floor(p.length*(seg+1)/3)+1);if(i0>=i1-1)continue;c.moveTo(p[i0][0],p[i0][1]);for(let i=i0+1;i<i1;i++)c.lineTo(p[i][0],p[i][1])}c.stroke()}c.lineWidth=W*.8;c.beginPath();for(const k of g.arcs){if(k.d>reach)continue;c.moveTo(k.p[0][0],k.p[0][1]);for(let i=1;i<k.p.length;i++)c.lineTo(k.p[i][0],k.p[i][1])}c.stroke();c.lineWidth=W}
 R0.crater=(c,o,q,age)=>{if(age<CRT)return;const g=craterGeo(o),t=age-CRT,f=q<.7?1:1-ease((q-.7)/.3),reach=1.1*ease(clamp(t/.12,0,1));
   soft(c,'#050308',o.x,o.y,o.r*.5,.6*f*clamp(t/.05,0,1));c.lineCap='round';c.lineJoin='round';c.globalAlpha=.3*f;c.strokeStyle='#050308';c.lineWidth=5;crackSet(c,o,g,reach);c.globalAlpha=.95*f;c.strokeStyle='#040206';c.lineWidth=1.6;crackSet(c,o,g,reach)};
 R.crater=(c,o,q,age)=>{const r=o.r,g=craterGeo(o),hot=mix(o.color,'#ff9a50',.6);c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
   if(age<CRT){const k=age/CRT,top=o.y-N(o,[220,240,260,280]),y=top+(o.y-top)*k*k,gr=c.createLinearGradient(0,y-120,0,y);gr.addColorStop(0,rgba(o.color,0));gr.addColorStop(1,rgba('#fff4e6',.95));c.globalAlpha=1;c.strokeStyle=gr;c.lineWidth=r*.18;c.beginPath();c.moveTo(o.x,y-120);c.lineTo(o.x,y);c.stroke();glow(c,'#ffffff',o.x,y,r*.25,.9);glow(c,o.color,o.x,o.y,r*(.6-.35*k),.2+.3*k);return}
   const t=age-CRT;if(!o.popped){o.popped=true;shake=Math.max(shake,N(o,[7,9,12,14]));hitStopFx(N(o,[0,30,44,58]));
     const nd=N(o,[10,13,16,20]);for(let i=0;i<nd;i++){const a=i/nd*TAU+rnd(-.15,.15),v=r*rnd(2.2,3.2);part({kind:'smoke',x:o.x+Math.cos(a)*r*.3,y:o.y+Math.sin(a)*r*.27,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.85-8,life:rnd(.5,.8),color:'#51465a',size:r*.1,grow:r*.36,drag:3.2,add:false})}
-    for(let i=0;i<N(o,[9,12,15,19]);i++){const a=rnd(0,TAU),v=r*rnd(.6,2);part({kind:'rock',x:o.x+Math.cos(a)*r*.2,y:o.y+Math.sin(a)*r*.18,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.5,.9),size:rnd(3,7.5),hmax:rnd(40,100)*N(o,[.8,.9,1,1.15]),drag:2,rot:rnd(0,TAU),vr:rnd(-12,12),shape:rockShape(),color:Math.random()<.5?'#6e6474':'#857a8a',add:false})}
+    for(let i=0;i<N(o,[13,17,21,26]);i++){const a=rnd(0,TAU),v=r*rnd(.5,2.2),big=Math.random()<.25;part({kind:'rock',x:o.x+Math.cos(a)*r*.2,y:o.y+Math.sin(a)*r*.18,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.55,1),size:big?rnd(7,10.5):rnd(2.5,6),hmax:rnd(45,125)*N(o,[.8,.9,1,1.15]),drag:2,rot:rnd(0,TAU),vr:rnd(-12,12),shape:rockShape(),color:Math.random()<.5?'#6e6474':'#857a8a',add:false})}
     for(let i=0;i<N(o,[4,5,7,9]);i++)part({kind:'smoke',x:o.x+rnd(-r,r)*.15,y:o.y,vx:rnd(-14,14),vy:rnd(-170,-80),life:rnd(.45,.75),color:'#4a4048',size:7,grow:24,drag:2.6,add:false});
     sparks(o.x,o.y,'#fff0e0',N(o,[10,13,16,20]),r*5.5,{life:.9,size:1.7})}
-  const heat=1-easeIn(clamp(t/.6,0,1)),fw=1-clamp(t/.14,0,1),reach=1.1*ease(clamp(t/.12,0,1));
+  const heat=1-easeIn(clamp(t/.85,0,1)),fw=1-clamp(t/.14,0,1),reach=1.1*ease(clamp(t/.12,0,1));
   // 충격선: 찍힌 순간 사방으로 뻗었다 바로 사라지는 가는 빛줄기
   if(t<.16){const k=t/.16;c.globalAlpha=1;for(const ln of g.lines){const r0=r*(.25+.9*k),r1=Math.min(ln.l,r0+ln.l*.55*(1-k));c.strokeStyle=rgba('#fff4e6',.85*(1-k));c.lineWidth=ln.w;c.beginPath();c.moveTo(o.x+Math.cos(ln.a)*r0,o.y+Math.sin(ln.a)*r0);c.lineTo(o.x+Math.cos(ln.a)*(r0+r1*.5),o.y+Math.sin(ln.a)*(r0+r1*.5));c.stroke()}}
   // 달아오른 금(넓고 옅은 선 위에 가늘고 밝은 선)
   if(heat>.01){c.globalAlpha=1;for(const[w,al]of[[14,.06],[7,.12],[3,.25],[1.2,.9]]){c.lineWidth=w;c.strokeStyle=rgba(w<2?mix(hot,'#ffffff',.3+.7*fw):hot,al*heat);crackSet(c,o,g,reach)}}
-  if(fw>0){glow(c,'#ffffff',o.x,o.y,r*.9,fw);glow(c,hot,o.x,o.y,r*1.6,fw*.5);const gr=c.createLinearGradient(0,o.y,0,o.y-r*2.8);gr.addColorStop(0,rgba('#fff4e6',.7*fw));gr.addColorStop(1,rgba(hot,0));c.globalAlpha=1;c.fillStyle=gr;c.beginPath();c.moveTo(o.x-r*.28,o.y);c.lineTo(o.x-r*.06,o.y-r*2.8);c.lineTo(o.x+r*.06,o.y-r*2.8);c.lineTo(o.x+r*.28,o.y);c.closePath();c.fill()}
+  if(heat>.05&&t>.12){for(const e of g.emb){const k=heat*(.5+.5*Math.sin(age*17+e[2]));glow(c,'#ffb070',e[0],e[1],5,.55*k);glow(c,'#fff0e0',e[0],e[1],1.8,.8*k)}if(Math.random()<.25*heat)part({kind:'spark',x:o.x+rnd(-r,r)*.4,y:o.y+rnd(-r,r)*.35,vx:rnd(-10,10),vy:rnd(-90,-40),life:rnd(.4,.7),color:'#ffb070',size:1.3,drag:.8});if(Math.random()<.12)part({kind:'smoke',x:o.x+rnd(-r,r)*.2,y:o.y+rnd(-r,r)*.15,vx:rnd(-5,5),vy:-26,life:rnd(.6,.9),color:'#3a3140',size:6,grow:16,drag:1,add:false})}
+  if(!o.ring2&&t>.09){o.ring2=true;const nd=N(o,[8,10,12,14]);for(let i=0;i<nd;i++){const a=i/nd*TAU+rnd(-.2,.2),v=r*rnd(1.2,1.8);part({kind:'smoke',x:o.x+Math.cos(a)*r*.5,y:o.y+Math.sin(a)*r*.45,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.85-6,life:rnd(.6,.9),color:'#3f3647',size:r*.08,grow:r*.3,drag:2.6,add:false})}}
+  if(fw>0){const fl=c.createLinearGradient(o.x-r*2.4,0,o.x+r*2.4,0);fl.addColorStop(0,rgba(hot,0));fl.addColorStop(.5,rgba('#ffffff',.85*fw));fl.addColorStop(1,rgba(hot,0));c.globalAlpha=1;c.fillStyle=fl;c.fillRect(o.x-r*2.4,o.y-r*.05*fw-1,r*4.8,r*.1*fw+2);
+    glow(c,'#ffffff',o.x,o.y,r*.9,fw);glow(c,hot,o.x,o.y,r*1.6,fw*.5);const gr=c.createLinearGradient(0,o.y,0,o.y-r*2.8);gr.addColorStop(0,rgba('#fff4e6',.7*fw));gr.addColorStop(1,rgba(hot,0));c.globalAlpha=1;c.fillStyle=gr;c.beginPath();c.moveTo(o.x-r*.28,o.y);c.lineTo(o.x-r*.06,o.y-r*2.8);c.lineTo(o.x+r*.06,o.y-r*2.8);c.lineTo(o.x+r*.28,o.y);c.closePath();c.fill()}
   glow(c,hot,o.x,o.y,r*.6,.4*heat);const bt=clamp(t/.28,0,1);if(bt<1)band(c,o.x,o.y,r*(.3+1.25*ease(bt)),r*.45,mix(o.color,'#ffffff',.3),.2*(1-bt),.05)};
 // 파편 사출(파쇄 강타 갈래): 내리찍은 자리에서 땅이 터지며 수많은 돌 부스러기가 한꺼번에 바깥으로 휩쓸려 나감(파편의 물결).
 // 낱개 조각을 하나씩 쏘는 게 아니라, 크고 작은 돌과 흙먼지가 고리 모양 전선을 이루어 퍼져 나가고 그 전선이 닿는 적이 차례로 맞음
 R.debris=(c,o,q,age)=>{c.globalCompositeOperation='lighter';const r=o.r;
-  if(!o.init){o.init=true;const n=N(o,[34,44,56,70]);for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-.12,.12),v=r*rnd(1.5,2.5)/o.dur*.62,big=Math.random()<.22;part({kind:'rock',x:o.x+Math.cos(a)*10,y:o.y+Math.sin(a)*9,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.92,life:o.dur*rnd(.75,1.15),size:big?rnd(5.5,8.5):rnd(2.5,4.5),hmax:rnd(8,26),drag:1.1,rot:rnd(0,TAU),vr:rnd(-14,14),shape:rockShape(),color:Math.random()<.5?'#6e6474':'#857a8a',add:false})}
+  if(!o.init){o.init=true;const n=N(o,[34,44,56,70]);for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-.12,.12),v=r*rnd(1.5,2.5)/o.dur*.62,big=Math.random()<.22;part({kind:'rock',x:o.x+Math.cos(a)*10,y:o.y+Math.sin(a)*9,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.92,life:o.dur*rnd(.75,1.2),size:big?rnd(6.5,10.5):rnd(2,4.5),hmax:rnd(8,26),drag:1.1,rot:rnd(0,TAU),vr:rnd(-14,14),shape:rockShape(),color:Math.random()<.5?'#6e6474':'#857a8a',add:false})}
     const nd=N(o,[12,15,18,22]);for(let i=0;i<nd;i++){const a=i/nd*TAU+rnd(-.2,.2),v=r*rnd(1.3,1.9)/o.dur*.6;part({kind:'smoke',x:o.x+Math.cos(a)*14,y:o.y+Math.sin(a)*12,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.9-6,life:o.dur*rnd(.9,1.3),color:'#51465a',size:r*.05,grow:r*.2,drag:1.3,add:false})}
     sparks(o.x,o.y,'#fff0e0',N(o,[8,10,13,16]),r*3,{life:.9,size:1.5})}
   // 전선을 따라 옅은 빛(돌이 땅을 긁으며 튀기는 불티)
   const e=1-Math.pow(1-q,1.6),R=r*(.1+.95*e),al=Math.pow(1-q,1.2);band(c,o.x,o.y,R,r*.22,mix(o.color,'#ffffff',.25),.16*al,.02);
+  if(!o.sc){const rand=srand(o.seed);o.sc=[];for(let i=0;i<N(o,[14,18,22,28]);i++)o.sc.push({a:rand()*TAU,l:14+rand()*26,w:.7+rand()*1.3,k:.85+rand()*.3})}
+  c.lineCap='round';for(const sc of o.sc){const rr=R*sc.k,x1=o.x+Math.cos(sc.a)*rr,y1=o.y+Math.sin(sc.a)*rr*.92,x0=o.x+Math.cos(sc.a)*(rr-sc.l),y0=o.y+Math.sin(sc.a)*(rr-sc.l)*.92,g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,rgba('#efe8f5',0));g.addColorStop(1,rgba('#fff4e6',.7*al));c.globalAlpha=1;c.strokeStyle=g;c.lineWidth=sc.w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()}
+  for(let i=0;i<2;i++)if(Math.random()<.7*al){const a=rnd(0,TAU);part({kind:'smoke',x:o.x+Math.cos(a)*R,y:o.y+Math.sin(a)*R*.92,vx:Math.cos(a)*40,vy:Math.sin(a)*36-10,life:rnd(.3,.5),color:'#51465a',size:5,grow:15,drag:2,add:false})}
+  if(q<.12){glow(c,'#ffffff',o.x,o.y,r*.3,(1-q/.12)*.8)}
   if(Math.random()<.8*al){const a=rnd(0,TAU);part({kind:'spark',x:o.x+Math.cos(a)*R,y:o.y+Math.sin(a)*R*.92,vx:Math.cos(a)*120,vy:Math.sin(a)*110-30,life:.22,color:'#fff0e0',size:1.2,drag:2})}};
 // 파편이 적을 뚫고 지나갈 때의 돌 부스러기
 R.chip=(c,o,q)=>{c.globalCompositeOperation='lighter';if(!o.init){o.init=true;rocks(o.x,o.y,8,'#857a8a',3,.6);sparks(o.x,o.y,'#fff0e0',3,200,{dir:o.a,spread:1.4,life:.7,size:1.4})}glow(c,'#ffffff',o.x,o.y,o.r*1.8,(1-q)*.7)};
