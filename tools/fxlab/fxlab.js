@@ -243,6 +243,13 @@ function drawWorld(){
       for(let t=0;t<2;t++){c.beginPath();for(let k=0;k<3;k++){const a=-Math.PI/2+t*Math.PI/3*1+k*Math.PI*2/3,X=Math.cos(a)*R*.8,Y=Math.sin(a)*R*.8;k?c.lineTo(X,Y):c.moveTo(X,Y)}c.closePath();if(H(60+t)>crack)c.stroke()}
       for(let k=0;k<12;k++){if(H(80+k)<crack)continue;const a=k/12*Math.PI*2;c.beginPath();c.moveTo(Math.cos(a)*R*.84,Math.sin(a)*R*.84);c.lineTo(Math.cos(a)*R*.96,Math.sin(a)*R*.96);c.stroke()}
       c.restore()}
+    else if(o.k==='tiles'){ // 격리실 바닥 격자: 터진 자리에서 칸들이 물결처럼 켜졌다가 하나씩 꺼짐(일부는 청록으로 깜빡)
+      const S=22,H=(i,j)=>{const x=Math.sin(o.seed+i*12.99+j*78.23)*43758.5;return x-Math.floor(x)},x0=Math.floor((o.x-o.r)/S),x1=Math.ceil((o.x+o.r)/S),y0=Math.floor((o.y-o.r)/S),y1=Math.ceil((o.y+o.r)/S),fade=q>.65?1-(q-.65)/.35:1;
+      c.save();for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const cx=i*S+S/2,cy=j*S+S/2,d=Math.hypot(cx-o.x,cy-o.y);if(d>o.r)continue;const lit=d/320,tt=dt-lit;if(tt<0)continue;
+        const h=H(i,j),life=.35+h*.9;if(tt>life)continue;let k=Math.exp(-tt*2.6)*(1-d/o.r*.55)*fade;const cyan=h<.12&&Math.floor(dt*16+h*9)%2===0;
+        c.globalAlpha=k*(cyan?.55:.38);c.fillStyle=cyan?'#3fe3ff':'#8f5cf0';c.fillRect(i*S+1.5,j*S+1.5,S-3,S-3);
+        c.globalAlpha=k*.8;c.strokeStyle=cyan?'#9ff4ff':'#cfa8ff';c.lineWidth=1;c.strokeRect(i*S+1.5,j*S+1.5,S-3,S-3)}
+      c.restore()}
     else if(o.k==='debris'){const k=1-Math.pow(1-q,2),x=o.x+o.vx*.35*k,y=o.y+o.vy*.35*k;c.globalAlpha=1-q*q;c.fillStyle=o.c;c.save();c.translate(x,y);c.rotate(o.rot+o.vr*dt);c.fillRect(-o.s/2,-o.s/2,o.s,o.s*.7);c.restore()}
     else if(o.k==='dust'){const k=ease(q),x=o.x+o.vx*.5*k,y=o.y+o.vy*.5*k,rr=o.s*(.8+q*1.4);const g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,'rgba(185,167,176,'+(.22*(1-q))+')');g.addColorStop(1,'rgba(185,167,176,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}
     else if(o.k==='telegraph'){const r=o.r*(1-ease(q)*.7);c.globalAlpha=.35+.35*Math.abs(Math.sin(dt*14));c.fillStyle='rgba(255,60,90,.22)';c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.fill();c.globalAlpha=1;c.strokeStyle='#ff526e';c.lineWidth=3;c.beginPath();c.arc(o.x,o.y,r,0,7);c.stroke();c.setLineDash([10,8]);c.lineWidth=2;c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.stroke();c.setLineDash([]);
@@ -443,7 +450,7 @@ function tickArtifactFx(){
           hitStop(90);
           add({k:'darkpop',x:c.x,y:c.y,dur:.4});
           add({k:'wave',x:c.x,y:c.y,r0:16,r1:250,dur:.75,c:'170,110,255'});add({k:'wave',x:c.x,y:c.y,r0:10,r1:150,dur:.55,c:'90,40,160',delay:.05});
-          add({k:'sigil',x:c.x,y:c.y,r:118,dur:1.6,seed:Math.random()*99});
+          add({k:'tiles',x:c.x,y:c.y,r:170,dur:1.7,seed:Math.random()*99});
           FX.overlay.push({k:'blackout',t0:now(),dur:950,x:c.x,y:c.y});
           add({k:'chestGlitch',x:c.x,y:c.y,dur:.55});
           for(let i=0;i<14;i++){const a=i/14*6.28+Math.random()*.3,sp=50+Math.random()*60;add({k:'smoke',x:c.x,y:c.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7-10,r:22+Math.random()*16,dur:1.2+Math.random()*.5,delay:.05})}
