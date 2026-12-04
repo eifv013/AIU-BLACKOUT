@@ -2587,7 +2587,8 @@ if(id==='rifle'){let dx=target.x-p.x,dy=target.y-p.y,len=Math.hypot(dx,dy)||1,ux
 // 파쇄 강타 갈래: 0 집중 파쇄(가까운 적 한 점에 강하게) / 1 지면 균열(금이 번지다 터짐, 감속) / 2 파편 사출(사방으로 돌 파편)
 if(id==='break'&&lv>=5&&p.traitsChosen?.break!==undefined){const bk=p.traitsChosen.break,Tk=evo?2:lv>=7?1:0,rad=125*r,base=60*power*(1+.4*m.extra),col=w.color;if(!attackNearby(rad*(bk===2?1.8:bk===1?1.15:1.6)))continue;
  const slam=(x,y,R,dmg,slow)=>{area(x,y,R,dmg,col,e=>{const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy)||1,k=35*m.push*(e.type==='boss'?.15:1);e.x+=dx/d*k;e.y+=dy/d*k;if(slow)applySlow(e,slow)});effect('ring',x,y,R,col)};
- if(bk===0)slam(target.x,target.y,rad*.62,base*[1.9,2.1,2.3][Tk]);
+ if(bk===0){// 집중 파쇄: 한 점을 깊게 내리찍음. 좁은 자리에 금이 빠르게 번졌다가 터짐(지면 균열과 같은 방식, 좁고 빠르게)
+  const x=target.x,y=target.y,R=rad*.62;window.AIU_SKILL_FX?.add?.({k:'plates',x,y,r:R,ts:2.4,dur:1,t:Tk+1,color:col});rifleQueue.push({t:.21,c:'break',f:()=>{area(x,y,R,base*[1.9,2.1,2.3][Tk],col,e=>{const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy)||1,k=35*m.push*(e.type==='boss'?.15:1);e.x+=dx/d*k;e.y+=dy/d*k});skillSound('break',evo)}})}
  else if(bk===1){// 지면 균열: 발밑에서 거미줄처럼 금이 사방으로 번지다가 0.5초 뒤 한꺼번에 달아올라 터짐. 피해와 감속은 터지는 순간
   const R=rad*[1,1.1,1.2][Tk],ox=p.x,oy=p.y;window.AIU_SKILL_FX?.add?.({k:'plates',x:ox,y:oy,r:R,dur:1.6,t:Tk+1,color:col});
   rifleQueue.push({t:.5,c:'break',f:()=>{for(const e of enemies){if(e.hp<=0||Math.hypot(e.x-ox,e.y-oy)>R+e.r)continue;damage(e,base*1.2,col);if(e.hp>0)applySlow(e,1.2+.3*Tk)}hitBreakableArea?.(ox,oy,R,base*1.2);skillSound('break',evo)}})}
@@ -2596,26 +2597,36 @@ if(id==='break'&&lv>=5&&p.traitsChosen?.break!==undefined){const bk=p.traitsChos
   for(let i=0;i<n;i++){const aim=near.length?near[i%near.length]:null,ang=aim?Math.atan2(aim.y-oy,aim.x-ox)+(i>=near.length?(Math.random()-.5)*.3:0):a0+i/n*6.283,ux=Math.cos(ang),uy=Math.sin(ang),hits=[];for(const e of enemies){if(e.hp<=0)continue;const dx=e.x-ox,dy=e.y-oy,al=dx*ux+dy*uy;if(al>0&&al<reach&&Math.abs(dx*uy-dy*ux)<wd+e.r)hits.push([al,e])}hits.sort((a,b)=>a[0]-b[0]);hits.length=Math.min(hits.length,pierce);
    const dist=hits.length>=pierce?hits[hits.length-1][0]:reach*(.85+Math.random()*.15),t=dist/spd;window.AIU_SKILL_FX?.add?.({k:'shrap',x:ox+ux*14,y:oy+uy*14,x2:ox+ux*dist,y2:oy+uy*dist,r:dist,dur:t,delay:.05,t:Tk+1,color:col,hit:hits.length>0});
    for(const[al,e]of hits)rifleQueue.push({t:al/spd+.05,c:'break',f:()=>{if(e.hp>0){damage(e,base*.5,col);const k=14*m.push*(e.type==='boss'?.15:1);e.x+=ux*k;e.y+=uy*k;window.AIU_SKILL_FX?.add?.({k:'chip',x:e.x,y:e.y,r:e.r||10,dur:.2,t:Tk+1,color:col,a:ang})}}})}}
- if(bk!==1)skillSound(id,evo);p.cooldowns[id]=skillCooldown(id);continue}
+ if(bk===2)skillSound(id,evo);p.cooldowns[id]=skillCooldown(id);continue}
 if(['shield','halo','scan','break','echo'].includes(id)){let rad=({shield:125,halo:150,scan:180,break:125,echo:155}[id])*r;if(!attackNearby(rad))continue;let base={shield:45,halo:36,scan:32,break:60,echo:42}[id];area(p.x,p.y,rad,base*power*(1+.4*m.extra),w.color,e=>{if(id==='scan'||id==='echo')applySlow(e,moduleDuration(1.4+m.duration,p.modules));if(id==='scan'&&evo)e.markUntil=Math.max(e.markUntil||0,time+2);if(id==='shield'||id==='break'){let dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1,k=35*m.push*(e.type==='boss'?.15:1);e.x+=dx/d*k;e.y+=dy/d*k}});if(id==='halo')skillHeal(1+.5*m.heal);if(id==='shield'&&evo)grantBarrier(6,1.5);effect('ring',p.x,p.y,rad,w.color);for(let k=0;k<m.extra+(id==='echo'?1:0);k++)effect('ring',p.x,p.y,rad*(.65+.1*k),'#ffffff')}
 if(id==='flame'){let rad=190*r;if(Math.hypot(target.x-p.x,target.y-p.y)>rad+target.r||p.flameStream)continue;p.flameStream={angle:Math.atan2(target.y-p.y,target.x-p.x),arc:Math.min(Math.PI,Math.PI/2+m.angle+(evo?Math.PI/6:0)),range:rad,left:moduleDuration(1+m.duration+(evo?.5:0)+(AGENTS[agentIndex].id==='inferno'?.4:0),p.modules),tick:0,damage:9*power}}
 if(id==='anchor'){let rad=135*r;if(!attackNearby(rad))continue;area(p.x,p.y,rad,52*power*(1+.4*m.extra),w.color,e=>{let dx=e.x-p.x,dy=e.y-p.y,d=Math.max(1,Math.hypot(dx,dy)),push=48*m.push*(AGENTS[agentIndex].id==='anchor'?1.25:1)*(e.type==='boss'?.15:1);e.x+=dx/d*push;e.y+=dy/d*push});effect('impact',p.x,p.y,rad,w.color);for(let k=0;k<m.extra;k++)effect('ring',p.x,p.y,rad*(.7+.1*k),'#fff0ce')}
 // ---- 진화 갈래(Lv5 전술 특성): 화염탄, 연쇄 번개. 갈래를 고르기 전(Lv1~4)은 아래 기본 동작 ----
 const br=lv>=5?p.traitsChosen?.[id]:undefined,T=evo?2:lv>=7?1:0;
 if(id==='fire'&&br!==undefined){const rad=80*r*(AGENTS[agentIndex].id==='blaze'?1.15:1),base=36*power,col=w.color;
- if(br===0){const R=rad*1.35,x=target.x,y=target.y,left=[2,2.6,3.2][T];area(x,y,R,base*1.5,col);effect('fire',x,y,R,col);skillZones.push({x,y,r:R*1.2,dmg:base*.18,tick:.3,acc:.3,left,c:'fire',col});window.AIU_SKILL_FX?.add?.({k:'burn',x,y,r:R*1.2,dur:left,t:T,color:col})}
- else if(br===1){const n=[3,4,6][T]+m.extra,pool=enemies.filter(e=>e.hp>0&&onScreen(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=p.range).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);if(!pool.length)pool.push(target);for(const e of pool){area(e.x,e.y,rad*.85,base*.62,col);effect('fire',e.x,e.y,rad*.85,col)}}
- else{const x=target.x,y=target.y,n=[3,4,6][T]+m.extra,a0=Math.random()*6.283;area(x,y,rad,base,col);effect('fire',x,y,rad,col);for(let i=0;i<n;i++){const a=a0+i/n*6.283,bx=x+Math.cos(a)*rad*1.15,by=y+Math.sin(a)*rad*1.15;rifleQueue.push({t:.24+i*.04,c:'fire',f:()=>{area(bx,by,rad*.6,base*.38,col);effect('ring',bx,by,rad*.6,col)}})}}
+ if(br===0){// 고폭 탄두: 큰 폭발 뒤, 불꽃이 가운데서 바깥으로 번져 붙어 불바다가 되고 바깥부터 사그라듦
+  const R=rad*1.35,x=target.x,y=target.y,left=[2,2.6,3.2][T];area(x,y,R,base*1.5,col);effect('fire',x,y,R,col);skillZones.push({x,y,r:R*1.2,dmg:base*.18,tick:.3,acc:.4,left,c:'fire',col});window.AIU_SKILL_FX?.add?.({k:'burn',x,y,r:R*1.2,dur:left+.3,delay:.12,t:T+1,color:col})}
+ else if(br===1){// 확산 폭발: 한 발이 올라가 공중에서 갈라져, 가까운 적들 자리에 차례로 떨어져 터짐
+  const n=[3,4,6][T]+m.extra,pool=enemies.filter(e=>e.hp>0&&onScreen(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=p.range).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);if(!pool.length)pool.push(target);
+  const UP=.16;let ax=0,ay=0;for(const e of pool){ax+=e.x;ay+=e.y}ax=(ax/pool.length+p.x)/2;ay=(ay/pool.length+p.y)/2-110;const pts=pool.map((e,i)=>[e.x,e.y,UP+.15+i*.05]);window.AIU_SKILL_FX?.add?.({k:'flare',x:p.x,y:p.y,ax,ay,up:UP,pts,r:rad,dur:pts[pts.length-1][2]+.02,t:T+1,color:col});
+  pts.forEach((pt,i)=>rifleQueue.push({t:pt[2],c:'fire',f:()=>{area(pt[0],pt[1],rad*.85,base*.62,col);effect('ring',pt[0],pt[1],rad*.95,col);if(i&&i%2===0)skillSound('fire',evo)}}))}
+ else{// 분열 폭탄: 본 폭발에서 작은 폭탄이 통통 튀어 나가 차례로 터짐
+  const x=target.x,y=target.y,n=[3,4,6][T]+m.extra,a0=Math.random()*6.283;area(x,y,rad,base,col);effect('fire',x,y,rad,col);
+  for(let i=0;i<n;i++){const a=a0+i/n*6.283+(Math.random()-.5)*.3,d=rad*(1.05+Math.random()*.3),bx=x+Math.cos(a)*d,by=y+Math.sin(a)*d,t0=.14+i*.035,fl=.24;window.AIU_SKILL_FX?.add?.({k:'bomblet',x,y,x2:bx,y2:by,r:d,dur:fl,delay:t0,t:T+1,color:col});rifleQueue.push({t:t0+fl,c:'fire',f:()=>{area(bx,by,rad*.6,base*.38,col);effect('ring',bx,by,rad*.7,col)}})}}
  skillSound(id,evo);p.cooldowns[id]=skillCooldown(id);continue}
 if(id==='bolt'&&br!==undefined){const col=w.color,base=32*power,thunder=AGENTS[agentIndex].id==='thunder'?1:0;
- if(br===0){const k=[2.4,2.8,3.2][T],rad=[50,60,75][T]*r;for(const o of[-7,0,7]){const nx=-(target.y-p.y),ny=target.x-p.x,l=Math.hypot(nx,ny)||1;effect('line',p.x+nx/l*o,p.y+ny/l*o,0,col,{x2:target.x,y2:target.y})}damage(target,base*k,col);for(const e of enemies)if(e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<rad+e.r)damage(e,base*.6,col);window.AIU_SKILL_FX?.add?.({k:'zap',x:target.x,y:target.y,r:rad,dur:.35,t:T,color:col});shake=Math.max(shake,4+T*2)}
- else if(br===1){const count=3+m.extra+(evo?4:0)+thunder,reach=180*r,splash=[45,55,70][T]*r;let a=target,seen=new Set(),px=p.x,py=p.y;for(let i=0;i<count&&a;i++){seen.add(a);effect('line',px,py,0,col,{x2:a.x,y2:a.y});damage(a,base,col);for(const e of enemies)if(e!==a&&e.hp>0&&Math.hypot(e.x-a.x,e.y-a.y)<splash+e.r)damage(e,base*.35,col);window.AIU_SKILL_FX?.add?.({k:'zap',x:a.x,y:a.y,r:splash,dur:.3,t:T,color:col});px=a.x;py=a.y;let next=null,best=reach;for(const e of enemies){const d=Math.hypot(e.x-px,e.y-py);if(onScreen(e)&&!seen.has(e)&&d<best){best=d;next=e}}a=next}}
+ if(br===0){// 고전압: 손끝에 전기를 모았다가 굵은 한 줄기로 내리꽂음. 피해는 번쩍이는 순간(0.2초)
+  const k=[2.4,2.8,3.2][T],rad=[50,60,75][T]*r,tg=target,ox=p.x,oy=p.y;window.AIU_SKILL_FX?.add?.({k:'surge',x:ox,y:oy,x2:tg.x,y2:tg.y,r:rad,dur:.6,t:T+1,color:col});
+  rifleQueue.push({t:.2,c:'bolt',f:()=>{damage(tg,base*k,col);for(const e of enemies)if(e!==tg&&e.hp>0&&Math.hypot(e.x-tg.x,e.y-tg.y)<rad+e.r)damage(e,base*.6,col);skillSound('bolt',evo)}})}
+ else if(br===1){// 전도 확장: 번개가 적에서 적으로 차례로 옮겨 가고, 맞은 적마다 작은 전류 고리가 퍼져 주변에 번짐
+  const count=3+m.extra+(evo?4:0)+thunder,reach=180*r,splash=[45,55,70][T]*r,chain=[];let a=target,seen=new Set(),px=p.x,py=p.y;for(let i=0;i<count&&a;i++){seen.add(a);chain.push(a);px=a.x;py=a.y;let next=null,best=reach;for(const e of enemies){const d=Math.hypot(e.x-px,e.y-py);if(onScreen(e)&&!seen.has(e)&&d<best){best=d;next=e}}a=next}
+  let lx=p.x,ly=p.y;chain.forEach((e0,i)=>rifleQueue.push({t:i*.06,c:'bolt',f:()=>{effect('line',lx,ly,0,col,{x2:e0.x,y2:e0.y});lx=e0.x;ly=e0.y;if(e0.hp>0)damage(e0,base,col);for(const e of enemies)if(e!==e0&&e.hp>0&&Math.hypot(e.x-lx,e.y-ly)<splash+e.r)damage(e,base*.35,col);window.AIU_SKILL_FX?.add?.({k:'ripple',x:lx,y:ly,r:splash,dur:.32,t:T+1,color:col})}}))}
  else{// 낙뢰 폭풍: 적이 가장 몰린 곳에 폭풍 구역을 잡고, 그 안으로 벼락이 연달아 쏟아진 뒤 마지막에 큰 벼락이 떨어져 전기가 한 번에 터짐
   const pool0=enemies.filter(e=>e.hp>0&&onScreen(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=p.range),Z=[95,110,130][T]*r,n=[2,3,4][T]+(m.extra+thunder>=2?1:0),gap=.13,kb=1+.12*(m.extra+thunder);let cx=target.x,cy=target.y,best=-1;for(const c of pool0.slice(0,30)){let cnt=0;for(const e of pool0)if(Math.hypot(e.x-c.x,e.y-c.y)<Z)cnt++;if(cnt>best){best=cnt;cx=c.x;cy=c.y}}
   const hitSet=new Set(),small=30*r;
   for(let i=0;i<n;i++)rifleQueue.push({t:i*gap,c:'bolt',f:()=>{const inZ=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-cx,e.y-cy)<Z+e.r);let fresh=inZ.filter(e=>!hitSet.has(e));if(!fresh.length)fresh=inZ;const a=fresh.length?fresh[Math.floor(Math.random()*fresh.length)]:null,ang=Math.random()*6.283,d=Z*Math.sqrt(Math.random())*.9,x=a?a.x:cx+Math.cos(ang)*d,y=a?a.y:cy+Math.sin(ang)*d;if(a){hitSet.add(a);damage(a,base*1.1*kb,col);for(const e of enemies)if(e!==a&&e.hp>0&&Math.hypot(e.x-x,e.y-y)<small+e.r)damage(e,base*.45*kb,col)}window.AIU_SKILL_FX?.add?.({k:'thunder',x,y,r:small*1.6,dur:.4,t:T+1,color:col,mini:true});if(i)skillSound('bolt',evo)}});
   rifleQueue.push({t:n*gap+.1,c:'bolt',f:()=>{area(cx,cy,Z,base*[1.1,1.3,1.5][T]*kb,col);window.AIU_SKILL_FX?.add?.({k:'thunder',x:cx,y:cy,r:Z,dur:[.6,.66,.72][T],t:T+1,color:col});skillSound('bolt',evo)}})}
- skillSound(id,evo);p.cooldowns[id]=skillCooldown(id);continue}
+ if(br!==0)skillSound(id,evo);p.cooldowns[id]=skillCooldown(id);continue}
 if(id==='fire'){let rad=80*r*(AGENTS[agentIndex].id==='blaze'?1.15:1);area(target.x,target.y,rad,36*power,w.color);effect('fire',target.x,target.y,rad,w.color);let extra=enemies.filter(e=>onScreen(e)&&e!==target&&Math.hypot(e.x-target.x,e.y-target.y)>rad*.6&&Math.hypot(e.x-p.x,e.y-p.y)<=p.range).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,m.extra+(evo?2:0));for(const e of extra){area(e.x,e.y,rad,36*power*.65,w.color);effect(evo?'fire':'ring',e.x,e.y,rad,w.color)}}
 if(id==='bolt'){let a=target,seen=new Set(),px=p.x,py=p.y;for(let i=0;i<3+m.extra+(evo?4:0)+(AGENTS[agentIndex].id==='thunder'?1:0)&&a;i++){seen.add(a);effect('line',px,py,0,w.color,{x2:a.x,y2:a.y});damage(a,32*power,w.color);px=a.x;py=a.y;let next=null,best=180*r;for(const e of enemies){let d=Math.hypot(e.x-px,e.y-py);if(onScreen(e)&&!seen.has(e)&&d<best){best=d;next=e}}a=next}}
 if(id==='ice'){let rad=145*r;area(p.x,p.y,rad,36*power,w.color,e=>applySlow(e,moduleDuration(2+m.duration+(evo?2:0)+(AGENTS[agentIndex].id==='frost'?.7:0),p.modules)));effect('ice',p.x,p.y,rad,w.color);if(evo){for(let k=0;k<6;k++){const a=k*Math.PI/3;effect('line',p.x,p.y,0,'#dffaff',{x2:p.x+Math.cos(a)*rad,y2:p.y+Math.sin(a)*rad})}}}
@@ -2798,6 +2809,8 @@ if(window.AIUTitleAudio?.update)bgmTick();
 unlockAudio();
 
 </script>
+
+
 
 
 
@@ -3241,13 +3254,31 @@ R.sound=(c,o,q,age)=>{const r=o.r,n=N(o,[1,2,3,4]),gap=.14,S=sRipple('#aab4ff');
 R.echo2=(c,o,q)=>{c.globalCompositeOperation='lighter';img(c,sRipple('#aab4ff'),o.x,o.y,o.r*(.4+.7*ease(q)),.35*(1-q),q*2)};
 
 // 불바다: 바닥에 남아 일렁이는 불길 (화염탄 고폭 탄두 갈래의 지속 구역)
-R0.burn=(c,o,q)=>{const f=q<.1?q/.1:1-easeIn(clamp((q-.75)/.25,0,1));soft(c,'#140806',o.x,o.y,o.r*1.05,.55*f)};
-R.burn=(c,o,q,age)=>{const r=o.r,f=q<.1?q/.1:1-easeIn(clamp((q-.75)/.25,0,1)),rand=srand(o.seed),n=N(o,[7,9,11,11]);c.globalCompositeOperation='lighter';
-  glow(c,'#ff6a24',o.x,o.y,r*1.1,.22*f);
-  for(let i=0;i<n;i++){const a=rand()*TAU,d=r*Math.sqrt(rand())*.85,ph=rand()*TAU,fl=.6+.4*Math.sin(age*(7+rand()*5)+ph),x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;glow(c,'#ff7a2a',x,y-4*fl,r*.26*fl,.5*f);glow(c,'#ffd27a',x,y-2,r*.11*fl,.6*f)}
-  if(Math.random()<.35*f){const a=rnd(0,TAU),d=r*Math.sqrt(Math.random())*.85;part({kind:'fire',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:rnd(-8,8),vy:rnd(-46,-22),life:rnd(.3,.5),size:4,grow:9,drag:1.5})}
-  if(Math.random()<.08*f)part({kind:'smoke',x:o.x+rnd(-r,r)*.6,y:o.y+rnd(-r,r)*.6,vx:0,vy:-18,life:.8,color:'#2e2422',size:8,grow:16,drag:1,add:false})};
-// 전기 번짐(연쇄 번개 전도 확장 갈래): 고리 없이 번쩍이는 전기 빛과 잔 불꽃
+R0.burn=(c,o,q,age)=>{const f=clamp(age/.25,0,1)*(1-easeIn(clamp((q-.7)/.3,0,1)));soft(c,'#120604',o.x,o.y,o.r*1.1,.6*f)};
+R.burn=(c,o,q,age)=>{const r=o.r;if(!o.fl){const rand=srand(o.seed);o.fl=[];for(let i=0;i<N(o,[11,14,17,21]);i++){const a=rand()*TAU,d=Math.sqrt(rand())*.92;o.fl.push({x:Math.cos(a)*d*r,y:Math.sin(a)*d*r*.92,d,h:r*(.34+rand()*.3)*(1.15-d*.45),ph:rand()*8|0,sw:rand()*TAU})}o.fl.sort((u,v)=>u.y-v.y)}
+  c.globalCompositeOperation='lighter';const fr=Math.floor(age*13),endT=1-clamp((q-.62)/.38,0,1);glow(c,'#ff6a24',o.x,o.y,r*1.15,.2*clamp(age/.3,0,1)*endT);
+  for(const f of o.fl){const up=clamp((age-f.d*.22)/.16,0,1),dn=clamp((endT-(1-f.d)*.5)/.5,0,1),k=(up<1?easeOutBack(up):1)*dn;if(k<=.03)continue;const L=f.h*k*(.88+.12*Math.sin(age*9+f.sw));c.save();c.translate(o.x+f.x+Math.sin(age*5+f.sw)*1.5,o.y+f.y-L*.92);c.rotate(Math.PI/2+Math.sin(age*4+f.sw)*.08);c.globalAlpha=.8;c.drawImage(sFire((fr+f.ph)&7,0),0,-L/2,L,L);c.restore();glow(c,'#ffb15a',o.x+f.x,o.y+f.y,L*.3,.35*k)}
+  if(endT>.2&&Math.random()<.3){const f=o.fl[Math.floor(Math.random()*o.fl.length)];part({kind:'spark',x:o.x+f.x,y:o.y+f.y-6,vx:rnd(-14,14),vy:rnd(-90,-40),life:rnd(.35,.6),color:'#ffc278',size:1.3,drag:.8})}
+  if(Math.random()<.07+(1-endT)*.2)part({kind:'smoke',x:o.x+rnd(-r,r)*.6,y:o.y+rnd(-r,r)*.5,vx:rnd(-6,6),vy:-22,life:rnd(.7,1),color:'#2e2422',size:8,grow:18,drag:1,add:false})};
+// 조명탄처럼 한 발이 올라가 공중에서 갈라져 여러 곳에 차례로 떨어짐(확산 폭발). o.pts=[[x,y,착탄 시각]]
+R.flare=(c,o,q,age)=>{c.globalCompositeOperation='lighter';const UP=o.up,ax=o.ax,ay=o.ay;
+  if(age<UP){const t=1-Math.pow(1-age/UP,2),x=o.x+(ax-o.x)*t,y=o.y+(ay-o.y)*t;glow(c,'#ff7a2a',x,y,11,.9);glow(c,'#fff4d6',x,y,4.5,1);if(Math.random()<.7)part({kind:'fire',x,y,vx:rnd(-8,8),vy:rnd(6,22),life:.2,size:2.5,grow:6,drag:2});return}
+  if(!o.split){o.split=true;sparks(ax,ay,'#ffc278',N(o,[6,8,10,12]),170,{life:.7,size:1.4});part({kind:'blob',x:ax,y:ay,vx:0,vy:0,life:.16,color:'#ffd27a',size:8,grow:22})}
+  for(const pt of o.pts){const t=clamp((age-UP)/(pt[2]-UP),0,1);if(t>=1)continue;const e=t*t,x=ax+(pt[0]-ax)*e,y=ay+(pt[1]-ay)*e,e0=Math.max(0,t-.14)**2,x0=ax+(pt[0]-ax)*e0,y0=ay+(pt[1]-ay)*e0,g=c.createLinearGradient(x0,y0,x,y);g.addColorStop(0,rgba('#ff7a2a',0));g.addColorStop(1,rgba('#ffd27a',.9));c.globalAlpha=1;c.strokeStyle=g;c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x,y);c.stroke();glow(c,'#ff7a2a',x,y,9,.9);glow(c,'#fff4d6',x,y,3.5,1)}};
+// 분열 폭탄의 작은 폭탄: 터진 자리에서 통통 튀어 나가 떨어짐
+R0.bomblet=(c,o,q)=>{const x=o.x+(o.x2-o.x)*q,y=o.y+(o.y2-o.y)*q;c.globalAlpha=.35;c.fillStyle='#000';c.beginPath();c.ellipse(x,y+2,5,2.5,0,0,TAU);c.fill()};
+R.bomblet=(c,o,q)=>{const x=o.x+(o.x2-o.x)*q,y=o.y+(o.y2-o.y)*q-Math.sin(q*Math.PI)*N(o,[20,24,28,32]);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#2a1c18';c.beginPath();c.arc(x,y,4.2,0,TAU);c.fill();c.globalCompositeOperation='lighter';glow(c,'#ff7a2a',x,y,9,.85);glow(c,'#fff4d6',x-1,y-2,3,.9*(.6+.4*Math.sin(q*40)));if(Math.random()<.5)part({kind:'fire',x,y,vx:rnd(-6,6),vy:rnd(-10,4),life:.16,size:2,grow:4,drag:2})};
+// 고전압: 손끝에 전기가 모이고(작게) → 가는 선행 방전 → 굵은 한 줄기가 번쩍(크게) → 맞은 자리에서 전류 고리가 퍼짐. 줄기는 남기지 않음
+R.surge=(c,o,q,age)=>{c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';const CH=.14,LD=.2,ST=.34,K=N(o,[1,1.1,1.25,1.45]),core='#fffbe6';
+  if(age<LD){const k=clamp(age/CH,0,1),rand=srand(o.seed+Math.floor(age/.035)*7);glow(c,o.color,o.x,o.y,(8+16*k)*K,.5+.3*k);glow(c,'#ffffff',o.x,o.y,(3+5*k)*K,.9);
+    for(let i=0;i<2+Math.round(3*k);i++){const a=rand()*TAU,d=(26-10*k)*K;c.globalAlpha=1;c.strokeStyle=rgba(core,.85);c.lineWidth=1;strokePath(c,boltPath(o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,o.x,o.y,o.seed+i*13+Math.floor(age/.035)*5,.35))}
+    if(age>=CH){c.strokeStyle=rgba(core,.55);c.lineWidth=1;strokePath(c,boltPath(o.x,o.y,o.x2,o.y2,o.seed+Math.floor(age/.03)*11,.2))}return}
+  if(!o.hit){o.hit=true;shake=Math.max(shake,N(o,[4,5,7,9]));hitStopFx(N(o,[0,16,26,34]));sparks(o.x2,o.y2,core,N(o,[8,10,13,16]),300,{life:.9,size:1.6})}
+  if(age<ST){const lin=1-Math.pow((age-LD)/(ST-LD),2),seed=o.seed+Math.floor(age/.03)*977;for(const[d,wk]of[[0,1],[-5,.6],[5,.6]]){const nx=-(o.y2-o.y),ny=o.x2-o.x,l=Math.hypot(nx,ny)||1,path=boltPath(o.x+nx/l*d,o.y+ny/l*d,o.x2,o.y2,seed+d*31,.13);c.globalAlpha=1;c.strokeStyle=rgba(o.color,.22*lin*wk);c.lineWidth=16*K;strokePath(c,path);c.strokeStyle=rgba(mix(o.color,'#ffffff',.4),.9*lin*wk);c.lineWidth=5*K*wk;strokePath(c,path);c.strokeStyle=rgba('#ffffff',lin*wk);c.lineWidth=2*K;strokePath(c,path)}
+    glow(c,'#ffffff',o.x2,o.y2,34*K,lin*.95);glow(c,o.color,o.x,o.y,20*K,lin*.6)}
+  const rt=(age-LD)/(o.dur-LD);if(rt>0&&rt<1){const e=1-Math.pow(1-rt,2),al=Math.pow(1-rt,1.3);c.globalAlpha=1;elecRing(c,{x:o.x2,y:o.y2},o.r*(.12+e),al,o.seed+Math.floor(age/.04)*31,K,o.color,core)}};
+// 전도 확장: 맞은 적에서 작은 전류 고리가 퍼져 주변으로 옮겨붙음
+R.ripple=(c,o,q,age)=>{c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';if(!o.init){o.init=true;sparks(o.x,o.y,'#fffbe6',3,170,{life:.6,size:1.3})}const e=1-Math.pow(1-q,2);c.globalAlpha=1;elecRing(c,o,o.r*(.15+.9*e),Math.pow(1-q,1.3),o.seed+Math.floor(age/.04)*31,N(o,[.7,.8,.9,1]),o.color,'#fffbe6');glow(c,'#ffffff',o.x,o.y,o.r*.3,(1-q)*.6)};
 R.zap=(c,o,q)=>{c.globalCompositeOperation='lighter';if(!o.init){o.init=true;sparks(o.x,o.y,'#fff6c8',4,o.r*5,{life:.7,size:1.2})}glow(c,o.color,o.x,o.y,o.r*(.7+.5*ease(q)),(1-q)*.4);glow(c,'#ffffff',o.x,o.y,o.r*.3,(1-q)*.5)};
 // 파편 사출(파쇄 강타 갈래): 강타 지점에서 큰 돌 파편이 낮게 날아가 맞은 자리에서 부서짐. o.x2,o.y2 = 도착점
 R0.shrap=(c,o,q)=>{const x=o.x+(o.x2-o.x)*q,y=o.y+(o.y2-o.y)*q;c.globalAlpha=.4;c.fillStyle='#000';c.beginPath();c.ellipse(x,y+3,o.s*.9,o.s*.45,0,0,TAU);c.fill()};
@@ -3261,10 +3292,10 @@ R.chip=(c,o,q)=>{c.globalCompositeOperation='lighter';if(!o.init){o.init=true;ro
 // 낙뢰 폭풍(사용자 참고 영상 기준): ① 푸른 벼락 두세 줄기가 안개 낀 빛기둥과 함께 내리꽂힘 → ② 착지점에서 물보라처럼 불티가 튀고
 // ③ 바닥을 따라 전류의 물결(지직거리는 고리)이 물에 돌 던진 것처럼 바깥으로 퍼져 나가며 옅어짐. 고리는 달려 나가고 사라질 뿐 남지 않음
 const STORM='#8fd4ff';
-function elecRing(c,o,R,al,seed,K){if(al<=.02||R<3)return;const n=Math.max(30,Math.round(R*.95)),rand=srand(seed),pts=[];let slow=0;for(let i=0;i<n;i++){if(i%5===0)slow=(rand()-.5)*.09;const a=i/n*TAU,rr=R*(1+slow+(rand()-.5)*.05);pts.push([o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr])}pts.push(pts[0]);c.globalAlpha=1;
-  c.strokeStyle=rgba(STORM,.2*al);c.lineWidth=9*K;strokePath(c,pts);c.strokeStyle=rgba('#dff3ff',.95*al);c.lineWidth=1.7*K;strokePath(c,pts);
+function elecRing(c,o,R,al,seed,K,col=STORM,core='#dff3ff'){if(al<=.02||R<3)return;const n=Math.max(30,Math.round(R*.95)),rand=srand(seed),pts=[];let slow=0;for(let i=0;i<n;i++){if(i%5===0)slow=(rand()-.5)*.09;const a=i/n*TAU,rr=R*(1+slow+(rand()-.5)*.05);pts.push([o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr])}pts.push(pts[0]);c.globalAlpha=1;
+  c.strokeStyle=rgba(col,.2*al);c.lineWidth=9*K;strokePath(c,pts);c.strokeStyle=rgba(core,.95*al);c.lineWidth=1.7*K;strokePath(c,pts);
   // 고리에서 앞뒤로 튀는 잔 전류
-  const m=Math.round(n*.22);for(let k=0;k<m;k++){const i=Math.floor(rand()*n),[x,y]=pts[i],a=Math.atan2(y-o.y,x-o.x)+(rand()-.5)*1.6,len=(8+rand()*16)*K*(rand()<.5?1:-1);c.strokeStyle=rgba('#dff3ff',.8*al);c.lineWidth=1*K;strokePath(c,boltPath(x,y,x+Math.cos(a)*len,y+Math.sin(a)*len,seed+k*17,.3))}}
+  const m=Math.round(n*.22);for(let k=0;k<m;k++){const i=Math.floor(rand()*n),[x,y]=pts[i],a=Math.atan2(y-o.y,x-o.x)+(rand()-.5)*1.6,len=(8+rand()*16)*K*(rand()<.5?1:-1);c.strokeStyle=rgba(core,.8*al);c.lineWidth=1*K;strokePath(c,boltPath(x,y,x+Math.cos(a)*len,y+Math.sin(a)*len,seed+k*17,.3))}}
 R.thunder=(c,o,q,age)=>{const r=o.r,K=N(o,[1,1.1,1.25,1.45])*(o.mini?.6:1);c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
   if(!o.init){o.init=true;o.top=o.y-N(o,[250,270,290,310]);o.ox=rnd(-30,30)*(o.mini?1.6:1);
     // 착지 물보라: 위로 튀는 불티와 낮게 깔리는 안개
@@ -3300,7 +3331,7 @@ function platesGeo(o){if(o.geo)return o.geo;const rand=srand(o.seed),R=o.r,seeds
 function platesReveal(age,steps=5){if(age<CK.P1)return .28*ease(age/CK.P1);const u=clamp((age-CK.P1)/(CK.P2-CK.P1),0,1)*steps,k=Math.floor(u),f=u-k;return .28+.9*clamp((k+Math.min(1,f/.35))/steps,0,1)}
 function cellPath(c,o,cl,shrink,ox,oy){c.beginPath();for(let i=0;i<cl.poly.length;i++){const v=cl.poly[i],x=o.x+cl.cx+(v[0]-cl.cx)*shrink+ox,y=o.y+cl.cy+(v[1]-cl.cy)*shrink+oy;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()}
 function cellEdges(c,o,cl,R){c.beginPath();const P=cl.poly;for(let i=0;i<P.length;i++){const v=P[i],w=P[(i+1)%P.length],mx=(v[0]+w[0])/2,my=(v[1]+w[1])/2,a=Math.atan2(my,mx),lim=R*(.74+.13*Math.sin(a*3+o.seed%7)+.08*Math.sin(a*7+o.seed%5));if(Math.hypot(mx,my)>lim)continue;c.moveTo(o.x+v[0],o.y+v[1]);c.lineTo(o.x+w[0],o.y+w[1])}}
-R0.plates=(c,o,q,age)=>{const g=platesGeo(o),R=g.R,rev=platesReveal(age),burst=age>=CK.TB,f=q<.7?1:1-easeIn((q-.7)/.3),settle=q<.55?1:1-.55*ease((q-.55)/.45),hot=mix(o.color,'#ff4a34',.8);
+R0.plates=(c,o,q,age)=>{age*=o.ts||1;const g=platesGeo(o),R=g.R,rev=platesReveal(age),burst=age>=CK.TB,f=q<.7?1:1-easeIn((q-.7)/.3),settle=q<.55?1:1-.55*ease((q-.55)/.45),hot=mix(o.color,'#ff4a34',.8);
   const heatPre=age<CK.P2?.3:age<CK.TB?.3+.7*ease((age-CK.P2)/(CK.TB-CK.P2)):0,heatPost=burst?1-easeIn(clamp((age-CK.TB-.1)/.75,0,1)):0;
   c.lineJoin='round';c.lineCap='round';
   if(burst){// 판 아래에서 올라오는 빛(틈으로 보임)
@@ -3317,7 +3348,7 @@ R0.plates=(c,o,q,age)=>{const g=platesGeo(o),R=g.R,rev=platesReveal(age),burst=a
   if(age<CK.P1&&(o.peb||0)<3&&age>(o.peb||0)*.05){o.peb=(o.peb||0)+1;const a=rnd(0,TAU);part({kind:'rock',x:o.x+Math.cos(a)*rnd(6,18),y:o.y+Math.sin(a)*rnd(6,18),vx:Math.cos(a)*20,vy:Math.sin(a)*20,life:.3,size:rnd(2,3.2),hmax:rnd(6,11),drag:2,rot:rnd(0,TAU),vr:rnd(-10,10),shape:rockShape(),color:'#857a8a',add:false});shake=Math.max(shake,1)}
   if(age>=CK.P1&&age<CK.TB){const st=Math.min(5,Math.floor(clamp((age-CK.P1)/(CK.P2-CK.P1),0,1)*5)+1);if((o.st||0)<st){o.st=st;const a=rnd(0,TAU),d=R*(.28+.14*st);sparks(o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,'#ffd9b0',2+Math.min(3,st),150+st*20,{life:.6,size:1.2});shake=Math.max(shake,1+st*.3)}}
   if(burst&&!o.popped){o.popped=true;shake=Math.max(shake,N(o,[5,6,8,10]));hitStopFx(N(o,[0,18,28,38]));dust(o.x,o.y,R*.4,N(o,[5,6,8,10]));rocks(o.x,o.y,R*.45,'#6e6474',N(o,[5,7,9,12]),.9);for(let i=0;i<N(o,[10,13,16,20]);i++)part({kind:'spark',x:o.x+rnd(-R,R)*.35,y:o.y+rnd(-R,R)*.25,vx:rnd(-10,10),vy:rnd(-420,-180),life:rnd(.3,.6),color:hot,size:1.5,drag:.6})}};
-R.plates=(c,o,q,age)=>{const g=platesGeo(o),R=g.R,rev=platesReveal(age),burst=age>=CK.TB,hot=mix(o.color,'#ff4a34',.8),fl=.86+.14*Math.sin(age*34+o.seed);c.globalCompositeOperation='lighter';c.lineJoin='round';c.lineCap='round';
+R.plates=(c,o,q,age)=>{age*=o.ts||1;const g=platesGeo(o),R=g.R,rev=platesReveal(age),burst=age>=CK.TB,hot=mix(o.color,'#ff4a34',.8),fl=.86+.14*Math.sin(age*34+o.seed);c.globalCompositeOperation='lighter';c.lineJoin='round';c.lineCap='round';
   const pre=age<CK.P2?.22:age<CK.TB?.22+.78*ease((age-CK.P2)/(CK.TB-CK.P2)):0,post=burst?1-easeIn(clamp((age-CK.TB-.08)/.7,0,1)):0,heat=Math.max(pre,post);if(heat<=.01)return;
   // 틈에서 번지는 빛: 넓고 옅은 선 위에 가늘고 밝은 선을 겹쳐 번짐(블룸)을 만듦. 가운데일수록 밝음
   for(const[w,al]of burst?[[18,.05],[9,.1],[4,.2],[1.3,.8]]:[[6,.1],[1.1,.7]]){c.lineWidth=w;for(const cl of g.cells){if(cl.d>rev)continue;const k=heat*fl*(1-.6*Math.min(1,cl.d));c.strokeStyle=rgba(w<2?mix(hot,'#fff0e0',.55*(1-cl.d)*heat):hot,al*k);c.globalAlpha=1;cellEdges(c,o,cl,R);c.stroke()}}
