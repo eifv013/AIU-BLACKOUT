@@ -1783,3 +1783,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R89
 - e3dac6b6e743db236e2eb449d4281458815482f3: guard combat XP grants against invalid multiplier/current XP and overflow; preserve ordinary XP, beacon and fixed reward rates. Verified strictly increasing existing XP thresholds through Lv.201. Eleven isolated checks and 6 script parses passed. Existing XP curve unchanged to preserve recovery snapshot compatibility; actual pace tuning requires playtest. No VFX, DB/LIVE changes, explicit deployment or APK build. Next R90 difficulty integration audit.
+## 2026-12-05 TEST: 빙창 낙하, 극저온 제어 품질 재작업, 지속 연소 다시 (Claude)
+- 사용자: 낙뢰 폭풍만큼의 품질을 요구. → 얼음을 그림 조각(sCrystal)이 아니라 낙뢰 폭풍과 같은 '빛' 방식으로 다시 그림. 공용 도구 추가: line3(빛무리, 밝은 띠, 흰 심지 세 겹), shard(속이 비치는 빛의 결정), cluster(얼음 무더기), iceRing(곧은 마디로 꺾이며 바늘이 돋는 서리 고리, 전류 고리의 얼음판), lightCol(빛기둥), star4.
+- 빙창 낙하: 빛기둥을 타고 창이 내리꽂힘 → 얼음 무더기와 서리 고리. 낙하 0.16초.
+- 극저온 제어: 금, 고리, 문양을 세 겹 빛으로. 바깥 고리 위를 달리는 빛, 서리 고리 물결 두 번, 빛의 결정 왕관, 가운데 높은 빛줄기와 고리, 찬바람 띠 강화. 주의: 바닥 층에서 R0가 먼저 o.geo를 만들므로 R 쪽 추가 초기화는 o.geo.cl 유무로 판단.
+- 지속 연소: 잔불과 옮겨붙는 불을 버림. 오래 뿜을수록 거세지는 불로 변경(0.5초마다 한 단, 세 단. 피해는 단마다 gain의 절반씩 증가: gain 1.2/1.4/1.6, 지속 +0.8/1.1/1.4초, 기본 피해 80%). afterburn, kindle, combust, fuse 연출은 코드에 남아 있으나 쓰지 않음.
