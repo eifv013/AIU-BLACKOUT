@@ -14,7 +14,7 @@ const vib=(p)=>{try{deviceVibrate(p)}catch(_){}};
 
 /* ---------- 화면 고정 오버레이 캔버스 ---------- */
 const ov=document.createElement('canvas');ov.id='fxOverlay';
-ov.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40';
+ov.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9000';
 document.body.append(ov);const oc=ov.getContext('2d');
 function sizeOv(){const d=Math.min(devicePixelRatio||1,2);ov.width=innerWidth*d;ov.height=innerHeight*d;oc.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',sizeOv);sizeOv();
@@ -132,7 +132,8 @@ end=function(win){
     setTimeout(()=>{shake=10;vib(win?[30,30,60]:[70,40,70]);safeSound(win?'reward':'error',1)},260);
   }else if(v==='C'){ // 신호 연출
     dur=win?2300:2400;FX.stopUntil=t+dur;
-    FX.overlay.push({k:win?'contain':'signal',t0:t,dur,stats});
+    // 제목이 나온 뒤에는 화면을 눌러야 결과 화면으로 넘어감 (정산은 연출이 끝나는 즉시 진행, 결과 화면은 제목 화면 아래에서 미리 준비)
+    var holdItem={k:win?'contain':'signal',t0:t,dur:1e9,anim:dur,stats,hold:true};FX.overlay.push(holdItem);
     if(win){
       // 격리 고리가 퍼지며 지나가는 적을 글리치로 지움 (보상 계산과 무관, 화면 정리용)
       const speed=.95; // 화면 px / ms
@@ -145,8 +146,17 @@ end=function(win){
   setTimeout(()=>{FX.ending=false;FX.stopUntil=0;FX.slowUntil=0;FX.cam=null;
     origEnd.call(this,win);
     if(v==='B')revealResults();
+    if(v==='C'&&holdItem)waitTap(holdItem);
   },dur);
 };
+// 제목 화면 유지 → 화면을 누르면 0.3초 동안 걷히며 결과 화면이 보임
+function waitTap(item){
+  item.tapReady=now();
+  const catcher=document.createElement('div');catcher.style.cssText='position:fixed;inset:0;z-index:9001;background:transparent;cursor:pointer;touch-action:manipulation';
+  const go=ev=>{ev.preventDefault();ev.stopPropagation();if(item.closeAt)return;item.closeAt=now();catcher.remove();setTimeout(()=>{item.dur=0},320)};
+  catcher.addEventListener('pointerdown',go);catcher.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation()});
+  document.body.append(catcher);
+}
 // 결과 화면: 항목이 차례로 나타나고 숫자가 올라감 (B 후보)
 function revealResults(){
   const root=document.querySelector('#panel .combatResult');if(!root)return;
@@ -276,7 +286,7 @@ function drawOverlay(){
     }else if(o.k==='signal'){
       // 신호 소실: 실제 게임 화면이 찢어지며 흔들림(색 번짐, 잡음, 주사선) → 옛 TV처럼 가로선, 점으로 꺼짐 → 검은 화면에 제목 정돈
       const cx=w/2,cy=h/2,step=Math.floor(e/60),R=(a,b)=>{const x=Math.sin(step*12.9898+a*78.233+b*3.1)*43758.5453;return x-Math.floor(x)};
-      const T1=950,T2=1350,out=clamp((e-o.dur+320)/320,0,1);
+      const T1=950,T2=1350,out=o.closeAt?clamp((t-o.closeAt)/300,0,1):0;oc.globalAlpha=1-out;
       if(!FX.noise){const n=document.createElement('canvas');n.width=n.height=96;const g=n.getContext('2d'),d=g.createImageData(96,96);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=Math.random()*70}g.putImageData(d,0,0);FX.noise=n}
       if(e<T1){
         // 차분하게 가라앉음: 붉은 톤 + 가장자리 어둡게. 찢김은 짧게 두 번만(어지럽지 않게)
@@ -310,8 +320,8 @@ function drawOverlay(){
       }
     }else if(o.k==='contain'){
       // 격리 완료: 플레이어에서 격리 고리가 퍼지고 육각 격자가 잠깐 드러난 뒤, 가는 선 사이로 제목이 정돈되어 들어옴
-      const D=Math.hypot(w,h),R=e*.95,cx=w/2,cy=h/2,out=clamp((e-o.dur+320)/320,0,1);
-      oc.fillStyle='rgba(6,6,12,'+(Math.min(.5,e/600)+out*.5)+')';oc.fillRect(0,0,w,h);
+      const D=Math.hypot(w,h),R=e*.95,cx=w/2,cy=h/2,out=o.closeAt?clamp((t-o.closeAt)/300,0,1):0;oc.globalAlpha=1-out;
+      oc.fillStyle='rgba(6,6,12,'+(Math.min(.5,e/600)+.48*clamp((e-o.anim+400)/400,0,1))+')';oc.fillRect(0,0,w,h);
       if(R<D+60){
         const gridA=.16*(1-clamp((e-500)/700,0,1));
         if(gridA>0){oc.save();oc.beginPath();oc.arc(cx,cy,Math.min(R,D),0,7);oc.clip();oc.strokeStyle='rgba(255,231,163,'+gridA+')';oc.lineWidth=1;oc.beginPath();
@@ -333,6 +343,7 @@ function drawOverlay(){
         oc.font='700 13px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';const pads=items.map(t=>oc.measureText(t).width+24),gap=8,total=pads.reduce((a,b)=>a+b,0)+gap;let x=cx-total/2;const y=ty+80+(1-sq)*6;
         items.forEach((t,i)=>{oc.fillStyle='rgba(255,231,163,.10)';oc.strokeStyle='rgba(255,231,163,.45)';oc.lineWidth=1;oc.beginPath();oc.roundRect?oc.roundRect(x,y-14,pads[i],28,14):oc.rect(x,y-14,pads[i],28);oc.fill();oc.stroke();txt(t,x+pads[i]/2,y,13,'#f4ead2','700');x+=pads[i]+gap})}
     }
+    if(o.hold&&o.tapReady){const a=clamp((t-o.tapReady)/400,0,1)*(o.closeAt?1-clamp((t-o.closeAt)/200,0,1):1);oc.setTransform(Math.min(devicePixelRatio||1,2),0,0,Math.min(devicePixelRatio||1,2),0,0);oc.globalCompositeOperation='source-over';oc.globalAlpha=a*(.55+.3*Math.sin((t-o.tapReady)/420));txt('화면을 눌러 계속',w/2,h*.31+150,13,'#cfc6d8','700','center',2)}
     oc.restore();
   }
 }
@@ -343,7 +354,7 @@ const NAMES={kill:{off:'현재',A:'A 파편 섬광',B:'B 글리치 소멸',C:'C 
 const LABEL={kill:'처치',boss:'보스',end:'종료'};
 const panelEl=document.createElement('div');panelEl.id='fxLab';
 panelEl.innerHTML=`<style>
-#fxLab{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:60;background:rgba(10,8,16,.93);border:1px solid #4b3a63;border-radius:14px;padding:8px;color:#efe7f7;font:600 12px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;box-shadow:0 6px 24px #0008}
+#fxLab{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9500;background:rgba(10,8,16,.93);border:1px solid #4b3a63;border-radius:14px;padding:8px;color:#efe7f7;font:600 12px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;box-shadow:0 6px 24px #0008}
 #fxLab .row{display:flex;align-items:center;gap:5px;margin:3px 0}
 #fxLab .lab{width:28px;color:#b9a6d6;flex:none;font-size:11px}
 #fxLab .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:1;min-width:0}
