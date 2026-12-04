@@ -1550,3 +1550,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 정밀 사격 규칙 변경(TEST만): Lv5 전술 특성에 따라 발사 방식이 갈림. 특성 0 도탄 사격(튕김 3/5/8회 + 관통 강화 수, 회당 10% 감쇠, 기본 피해 80%), 특성 1 조준 저격(보스 > 정예 > 체력 순으로 0.35초 조준 뒤 2.6배/3배, Lv7부터 주변 50% 폭발), 특성 2 연발 저격(3/4/6발 + 관통 강화 수, 발당 70%). 특성 이름과 설명, 진화 이름(페네트라 → 리코셰) 변경. Lv1~4는 기존 직선 관통. tickWeapons에 rifleQueue(게임 시간 기준 지연 발사) 추가. 발사마다 skillSound 호출로 소리와 화면을 맞춤. 피해 수치는 1차 값이라 균형 검증 필요.
 - 연출 손질: 중력구체를 위에서 본 평면 소용돌이로(눕힌 원반 제거), 방패 충격을 벌집 방호막이 펼쳐지는 방식으로. 화염탄 비행 0.17 → 0.1초, 강타 뜸 0.1 → 0.05초로 줄여 소리와 시점을 맞춤.
 - LIVE 미적용.
+
+
+## 2026-12-04 TEST ART-02 R64
+- 137d30d2f93ef0dfae5d62b2cfc0580b1a77a505: TEST rollback SQL execution 8/8 true (checkpoint, first checked resume, stale epoch, stale sequence, null epoch, unchanged rejected-request session, fresh retry, cross-account denial). TEST migration restrict_legacy_combat_resume_r64 revokes PUBLIC/anon/authenticated execution on legacy one-argument resume; four privilege checks true. Service-role/owner access retained. Client has no old single-argument RPC call matching the inspected pattern; five scripts parsed. Old clients must update to R63+ for resume. SQL fixture used simulated JWT, sequential requests, not actual concurrent HTTP/device testing. No LIVE change, explicit deployment or APK build. Next R65 check actual resume/status payload compatibility and client recovery regressions.
