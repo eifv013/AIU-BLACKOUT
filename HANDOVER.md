@@ -1464,3 +1464,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-04 TEST ART-02 R48
 - 8292e08: laboratory displays module unlock jobs in unused visual slots alongside basic/advanced jobs, includes them in occupancy and start-button gating, polls server status every 15 seconds while laboratory is open, shows countdown/completed claim state, and links to module management for claim/acceleration. Account/view guards on polling. Visual slot placement is derived, not persisted. Five inline scripts parsed; three isolated slot assignment checks passed. Main menu badge still excludes module jobs; actual browser/account tests and stale cache edge cases pending. No DB change, LIVE change, explicit deployment or APK build. Next R49 main menu occupancy and acceleration consistency, then transactional regression.
+
+
+## 2026-12-04 TEST ART-02 R49
+- cf18f6b: local basic research free acceleration 10/20/30 minutes per daily shared counter, no credit deduction; cloud UI matches free policy. Main/roster dock polls module jobs every 15 seconds, combines slot availability and completed claims with development alerts, invalidates module cache on cloud reload. Five inline scripts parsed, seven isolated helper checks passed. Growth management summary still needs shared slot detail; actual account/browser tests pending, no DB/LIVE changes, explicit deployment or APK build. Next R50 growth management summary and transactional regression.
