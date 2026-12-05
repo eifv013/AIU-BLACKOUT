@@ -31,7 +31,7 @@ function render(){body.innerHTML='';
   else if(PICK[cur]){mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('손질본',()=>{SK.v[cur]=PICK[cur][0]},SK.v[cur]===PICK[cur][0])}
   else{mk('기존',()=>{SK.v[cur]='off'},SK.v[cur]==='off');mk('손질본',()=>{SK.v[cur]='B'},SK.v[cur]!=='off')}
   mk('적 몰려오기',()=>{if(mode!=='play')return;for(let i=0;i<26;i++){try{addEnemy()}catch(_){}}for(const e of enemies.slice(-26)){const a=Math.random()*6.28,d=110+Math.random()*130;e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d}});
-  if(HAS.includes(cur)){body.append(r);r=document.createElement('div');r.className='row';mk('갈래 없음',()=>SK.trait(-1),trait<0);SKILL_TRAITS[cur].forEach((t,i)=>mk(t[0],()=>SK.trait(i),trait===i))}
+  if(HAS.includes(cur)){body.append(r);r=document.createElement('div');r.className='row';mk('갈래 없음',()=>SK.trait(-1),trait<0);SKILL_TRAITS[cur].forEach((t,i)=>mk(t[0],()=>SK.trait(i),trait===i));if(cur==='scan'){body.append(r);r=document.createElement('div');r.className='row';[['후보 A 전방 탐지',0],['후보 B 탐지 비콘',1],['후보 C 탐지 선회',2]].forEach(([n,v])=>mk(n,()=>{window.__scCand=v;SK.trait(0)},trait===0&&(window.__scCand|0)===v))}}
   body.append(r);r=document.createElement('div');r.className='row';for(const[t,l,e]of[['Lv1',1,false],['Lv5',5,false],['Lv8',8,false],['진화',8,true]])mk(t,()=>{lvl=l;evo=e;equip(cur)},lvl===l&&evo===e);body.append(r)}
 /* 진화 갈래(전술 특성) 고르기: Lv5부터 적용되는 실제 게임 규칙 */
 let trait=-1;const HAS=['rifle','fire','bolt','break','flame','anchor','ice','blade','gravity','shield','halo','scan','echo'];
