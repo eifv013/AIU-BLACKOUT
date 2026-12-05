@@ -2012,19 +2012,42 @@ R.sorbit=(c,o,q,age)=>{const K=N(o,[.9,1,1.1,1.25]),t=age-o.fl;c.globalComposite
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // ===== 몬스터 스킬 연출 시안 3종 (위험 구역 예고 + 터지는 순간). 선과 테두리는 쓰지 않고 빛과 안개, 먼지로만 그림 =====
 // SK.hzStyle: 0 차오르는 붉은 장판 / 1 끓어오르는 안개와 분출 / 2 떨어지는 불덩이
-SK.hzStyle=SK.hzStyle??1;
-const HZC={r:[255,34,62,'#ff2a4a','#ffbf8a'],b:[70,170,255,'#4aa8ff','#cfeaff']};
+SK.hzStyle=SK.hzStyle??-1; // -1이면 스테이지 표(HZ_STAGE)를 따름. 0~5는 시안 확인용 강제 모양
+const HZC={r:[255,34,62,'#ff2a4a','#ffbf8a'],o:[255,84,30,'#ff541e','#ffd9a0'],m:[255,61,176,'#ff3db0','#ffd0ee'],v:[255,61,176,'#ff3db0','#ffd0ee'],
+ g:[70,230,90,'#46e65a','#e0ffb0'],t:[40,210,180,'#28d2b4','#c8fff0'],l:[170,235,50,'#aaeb32','#f4ffc0'],b:[70,170,255,'#4aa8ff','#cfeaff'],x:[190,110,255,'#be6eff','#d8ffc0'],
+ p:[190,70,255,'#be46ff','#ecd0ff'],f:[255,122,30,'#ff7a1e','#ffe2a0'],y:[255,200,40,'#ffc828','#fff4c0'],w:[170,210,255,'#aad2ff','#ffffff'],
+ i:[110,200,255,'#6ec8ff','#e8f8ff'],n:[60,90,255,'#3c5aff','#c0d0ff'],z:[215,190,255,'#d7beff','#ffffff']};
+// 스테이지 20개의 몬스터 스킬: 챕터(5개씩)마다 계열을 정하고, 스테이지마다 모양(0~5)과 색을 달리함
+// CH.01 붉은 이상 에너지 / CH.02 침식(독 안개, 물) / CH.03 불과 낙하 / CH.04 공허와 수정
+const HZ_STAGE=[[0,'r'],[0,'o'],[1,'r'],[1,'o'],[1,'m'], [1,'g'],[1,'t'],[0,'l'],[0,'b'],[1,'x'], [5,'p'],[5,'f'],[2,'y'],[5,'w'],[2,'o'], [4,'i'],[3,'n'],[3,'m'],[4,'r'],[4,'z']];
 // 테두리 없이 가장자리로 갈수록 스르륵 옅어지는 판
 function sHzDisc(key){const C=HZC[key];return tex('hzD3_'+key,128,(u,w,o)=>{const x=u*2-1,y=w*2-1,d=Math.hypot(x,y);o[0]=C[0];o[1]=C[1];o[2]=C[2];const e=clamp((1-d)*3.4,0,1);o[3]=e*e*(3-2*e)*(.5+.22*d)*(.82+.36*(fbm(u*5,w*5,3)-.5))})}
 function sHzRing(key){const C=HZC[key];return tex('hzR3_'+key,160,(u,w,o)=>{const x=u*2-1,y=w*2-1,d=Math.hypot(x,y);o[0]=C[0];o[1]=C[1];o[2]=C[2];const e=clamp((1-d)*6,0,1)*clamp((d-.46)*6,0,1);o[3]=e*e*(3-2*e)*.62*(.82+.36*(fbm(u*6,w*6,3)-.5))})}
 function sHzLane(key){const C=HZC[key];return tex('hzL3_'+key,128,(u,w,o)=>{const y=Math.abs(w*2-1);o[0]=C[0];o[1]=C[1];o[2]=C[2];const e=clamp((1-y)*2.6,0,1),ends=clamp(u*8,0,1)*clamp((1-u)*8,0,1);o[3]=e*e*(3-2*e)*ends*.6*(.85+.3*(fbm(u*8,w*3,2)-.5))})}
 function sHzCloud(key,ring){const C=HZC[key];return tex('hzC3_'+key+(ring?'r':''),176,(u,w,o)=>{const x=u*2-1,y=w*2-1,d=Math.hypot(x,y),n=fbm(u*3.2+4,w*3.2+9,4),f=fbm(u*7+1,w*7+3,3);let m=clamp((1-d)*3.2,0,1);if(ring)m*=clamp((d-.44)*5,0,1);const a=clamp((n-.34)*2.7,0,1)*(.7+.6*f)*m;o[0]=C[0]*(.6+.4*f);o[1]=C[1]+(150-C[1])*f*f*.6;o[2]=C[2]*(.75+.25*f);o[3]=a})}
-function sHzPillar(key){const C=HZC[key];return tex('hzP4_'+key,128,(u,w,o)=>{const x=Math.abs(u*2-1),wob=(fbm(u*3+2,w*2.2,3)-.5)*.4,ax=x*(1+wob)/(.55+.45*w),core=Math.exp(-Math.pow(ax/.34,2)),halo=Math.exp(-Math.pow(ax/.8,2))*.55;o[0]=C[0]+(255-C[0])*core;o[1]=C[1]+(214-C[1])*core;o[2]=C[2]+(170-C[2])*core;o[3]=clamp((core+halo)*clamp(w*2.2,0,1)*clamp((1-w)*5,0,1),0,1)})}
-let ST_HZ=()=>sStreak('hzr3',255,60,78,.35),ST_HZB=()=>sStreak('hzb3',100,190,255,.35);
+function sHzPillar(key){const C=HZC[key];return tex('hzP5_'+key,128,(u,w,o)=>{const x=Math.abs(u*2-1),wob=(fbm(u*3+2,w*2.2,3)-.5)*.4,ax=x*(1+wob)/(.55+.45*w),core=Math.exp(-Math.pow(ax/.34,2)),halo=Math.exp(-Math.pow(ax/.8,2))*.55;const H=[parseInt(C[4].slice(1,3),16),parseInt(C[4].slice(3,5),16),parseInt(C[4].slice(5,7),16)];o[0]=C[0]+(H[0]-C[0])*core;o[1]=C[1]+(H[1]-C[1])*core;o[2]=C[2]+(H[2]-C[2])*core;o[3]=clamp((core+halo)*clamp(w*2.2,0,1)*clamp((1-w)*5,0,1),0,1)})}
+const ST_HZK=key=>{const C=HZC[key];return sStreak('hzk_'+key,C[0],C[1],C[2],.35)};
 function hzPts(o){if(o.pts)return o.pts;const P=[];if(o.hk==='line'){const dx=o.x2-o.x,dy=o.y2-o.y,L=Math.hypot(dx,dy)||1,n=Math.max(2,Math.ceil(L/(o.r*1.7)));for(let i=0;i<n;i++){const u=(i+.5)/n;P.push({x:o.x+dx*u,y:o.y+dy*u,r:o.r*1.2,dl:u*.1})}}else if(o.hk==='annulus'){const m=(o.r+o.inner)/2,w=(o.r-o.inner)/2;for(let i=0;i<8;i++){const a=i/8*TAU+.3;P.push({x:o.x+Math.cos(a)*m,y:o.y+Math.sin(a)*m,r:w*1.2,dl:0})}}else P.push({x:o.x,y:o.y,r:o.r,dl:0});return o.pts=P}
 // 떨어지는 불덩이: 머리는 굵고 뒤로 갈수록 옅어지는 짧은 빛줄기
-function hzOrb(c,x,y,r,k,key,sd){if(k<.28)return;const u=(k-.28)/.72,off=(1-u*u)*340,lean=.2*(sd%2?1:-1),ox=x+off*lean,oy=y-off,C=HZC[key],R=r*.4+7;c.globalCompositeOperation='lighter';const L=R*1.9,ang=Math.atan2(-1,lean),al=clamp(u*3,0,1);drawStreak(c,key==='b'?ST_HZB():ST_HZ(),ox+Math.cos(ang)*L*.75,oy+Math.sin(ang)*L*.75,ang,L,R*1.7,.7*al);glow(c,C[3],ox,oy,R*1.5,.85*al);glow(c,C[4],ox,oy,R*.75,.9*al)}
-SK.hazard=(c,h)=>{const k=clamp(1-h.t/h.max,0,1),st=SK.hzStyle|0,key=h.slowZone?'b':'r',C=HZC[key],col=C[3],hot=C[4],kind=h.kind||'circle',T=SK.clock,pul=.9+.1*Math.sin(T*9+h.x*.05),late=clamp((k-.8)/.2,0,1),sd=((h.x*7+h.y*13)|0)&255,mote=(x,y)=>part({kind:'mote',x,y,vx:rnd(-10,10),vy:rnd(-100,-45),life:rnd(.4,.75),color:Math.random()<.3?hot:col,size:rnd(1.3,2.2),drag:.6});
+function hzOrb(c,x,y,r,k,key,sd){if(k<.28)return;const u=(k-.28)/.72,off=(1-u*u)*340,lean=.2*(sd%2?1:-1),ox=x+off*lean,oy=y-off,C=HZC[key],R=r*.4+7;c.globalCompositeOperation='lighter';const L=R*1.9,ang=Math.atan2(-1,lean),al=clamp(u*3,0,1);drawStreak(c,ST_HZK(key),ox+Math.cos(ang)*L*.75,oy+Math.sin(ang)*L*.75,ang,L,R*1.7,.7*al);glow(c,C[3],ox,oy,R*1.5,.85*al);glow(c,C[4],ox,oy,R*.75,.9*al)}
+// 추가 3종: 3 공허 구체(검은 구체가 부풀다 터짐) / 4 수정 가시(붉은 수정이 땅에서 솟음) / 5 화염(불길이 일다 폭발)
+function sHzShard(key){const C=HZC[key];return tex('hzShard3_'+key,96,(u,w,o)=>{const x=u*2-1,hw=(.1+.9*Math.pow(w,.85))*.82,ax=Math.abs(x);o[3]=0;if(ax>=hw)return;const tip=1-w,sh=x<0?.72:1,ed=clamp((hw-ax)*18,0,1);const q=tip*tip*.75;o[0]=(C[0]*.78+(255-C[0]*.78)*q)*sh;o[1]=(C[1]*.6+(255-C[1]*.6)*q)*sh;o[2]=(C[2]*.78+(255-C[2]*.78)*q)*sh;o[3]=ed*clamp((1-w)*5,0,1)*clamp(w*14,0,1)})}
+function sHzFlame(key){const C=HZC[key];return tex('hzFlame3_'+key,96,(u,w,o)=>{const x=u*2-1+(fbm(u*2+3,w*3,2)-.5)*.5*(1-w),prof=Math.sin(Math.PI*Math.pow(w,.62))*.62*(.75+.5*fbm(u*4,w*4+2,2)),d=Math.abs(x)/Math.max(.001,prof);o[3]=0;if(d>=1)return;const core=Math.pow(1-d,1.4)*w;o[0]=C[0]+(255-C[0])*core;o[1]=C[1]+(250-C[1])*core;o[2]=C[2]+(225-C[2])*core*core;o[3]=clamp((1-d)*2.2,0,1)*clamp((1-w)*7,0,1)*clamp(w*5,0,1)})}
+function hzShard(c,key,x,y,hh,tilt,al){if(hh<2||al<=.02)return;c.save();c.translate(x,y);c.rotate(tilt);c.globalAlpha=clamp(al,0,1);c.drawImage(sHzShard(key),-hh*.2,-hh,hh*.4,hh);c.restore()}
+function hzFlame(c,key,x,y,hh,al){if(hh<2||al<=.02)return;c.globalAlpha=clamp(al,0,1);c.drawImage(sHzFlame(key),x-hh*.34,y-hh,hh*.68,hh)}
+function hzDecor(c,h,O,k,st,T,key){const P=hzPts(O),rand=srand(h.fxSeed),C=HZC[key];
+ for(const s of P){
+  if(st===3){const R=s.r*(.2+.5*ease(k))*(1+.04*Math.sin(T*12+s.x)),ly=s.y-s.r*.2;c.globalCompositeOperation='lighter';glow(c,C[3],s.x,ly,R*2.1,.4+.3*k);c.globalCompositeOperation='source-over';soft(c,'#020006',s.x,ly,R*1.3,1);soft(c,'#020006',s.x,ly,R*.95,1);if(Math.random()<.55*k){const a=rnd(0,TAU),d=s.r*1.1;part({kind:'mote',x:s.x+Math.cos(a)*d,y:ly+Math.sin(a)*d,vx:-Math.cos(a)*d*2.3,vy:-Math.sin(a)*d*2.3,life:.38,color:C[3],size:rnd(1.2,2.1),drag:.2})}}
+  else if(st===4){c.globalCompositeOperation='lighter';glow(c,C[3],s.x,s.y,s.r*.7,.2+.3*k);c.globalCompositeOperation='source-over';const A=[];for(let i=0;i<6;i++){const a=rand()*TAU,d=Math.sqrt(rand())*s.r*.72;A.push([s.x+Math.cos(a)*d,s.y+Math.sin(a)*d*.8,(rand()-.5)*.8,s.r*(.4+.5*rand())*(.3+.7*k)*(1+.05*Math.sin(T*15+i))])}A.sort((p,q)=>p[1]-q[1]);for(const a of A)hzShard(c,key,a[0],a[1],a[3],a[2],.9)}
+  else{c.globalCompositeOperation='lighter';glow(c,C[3],s.x,s.y,s.r*(.7+.3*k),.3+.3*k);for(let i=0;i<6;i++){const a=rand()*TAU,d=Math.sqrt(rand())*s.r*.75,ph=rand()*9,sz=.7+.6*rand();hzFlame(c,key,s.x+Math.cos(a)*d,s.y+Math.sin(a)*d*.8,s.r*(.4+.6*k)*sz*(.75+.25*Math.sin(T*11+ph)),.85)}if(Math.random()<.5*k){const a=rnd(0,TAU),d=Math.sqrt(Math.random())*s.r*.8;part({kind:'mote',x:s.x+Math.cos(a)*d,y:s.y+Math.sin(a)*d,vx:rnd(-12,12),vy:rnd(-130,-60),life:rnd(.4,.7),color:Math.random()<.5?C[4]:C[3],size:rnd(1.2,2),drag:.5})}}
+ }c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+function hzPick(h){if(h.fxSt!==undefined)return h.fxSt;let st,key;if(SK.hzStyle>=0){st=SK.hzStyle|0;key=SK.hzKey||['r','r','r','m','r','f'][st]}else{const si=SK.hzStage??(typeof stageIndex==='number'?stageIndex:0),e=HZ_STAGE[((si%HZ_STAGE.length)+HZ_STAGE.length)%HZ_STAGE.length];st=e[0];key=e[1]}if(h.slowZone){key=key==='i'?'i':'b';if(st>=3&&st!==4)st=0}h.fxSeed=(Math.random()*1e9)|0;h.fxKey=key;return h.fxSt=st}
+SK.hazard=(c,h)=>{const k=clamp(1-h.t/h.max,0,1),st=hzPick(h),key=h.fxKey,C=HZC[key],col=C[3],hot=C[4],kind=h.kind||'circle',T=SK.clock,pul=.9+.1*Math.sin(T*9+h.x*.05),late=clamp((k-.8)/.2,0,1),sd=((h.x*7+h.y*13)|0)&255,mote=(x,y)=>part({kind:'mote',x,y,vx:rnd(-10,10),vy:rnd(-100,-45),life:rnd(.4,.75),color:Math.random()<.3?hot:col,size:rnd(1.3,2.2),drag:.6});
+ if(st>=3){const O=h.fxO||(h.fxO={hk:kind,x:h.x,y:h.y,r:h.r,x2:h.x2,y2:h.y2,inner:h.inner});c.save();c.globalCompositeOperation='source-over';
+  if(kind==='line'){const dx=h.x2-h.x,dy=h.y2-h.y,L=Math.hypot(dx,dy)||1,W=L+2*h.r,HH=h.r*1.25,LN=sHzLane(key);c.translate(h.x,h.y);c.rotate(Math.atan2(dy,dx));c.globalAlpha=.42;c.drawImage(sSoft('#08020a'),-h.r*1.5,-HH*1.3,W+h.r,HH*2.6);c.globalAlpha=.55*pul;c.drawImage(LN,-h.r,-HH,W,HH*2);if(late>0){c.globalCompositeOperation='lighter';c.globalAlpha=.6*late;c.drawImage(LN,-h.r,-HH,W,HH*2)}}
+  else if(kind==='annulus'){const w=h.r-h.inner;band(c,h.x,h.y,h.r+w*.25,w*1.5,'#08020a',.5,.6);img(c,sHzRing(key),h.x,h.y,h.r,.6*pul);if(late>0){c.globalCompositeOperation='lighter';img(c,sHzRing(key),h.x,h.y,h.r,.6*late)}}
+  else{soft(c,'#08020a',h.x,h.y,h.r*1.3,.5);img(c,sHzDisc(key),h.x,h.y,h.r,.6*pul);if(late>0){c.globalCompositeOperation='lighter';img(c,sHzDisc(key),h.x,h.y,h.r,.5*late)}}
+  c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over';hzDecor(c,h,O,k,st,T,key);return}
  c.save();c.globalCompositeOperation='source-over';
  if(kind==='line'){const dx=h.x2-h.x,dy=h.y2-h.y,L=Math.hypot(dx,dy)||1,ang=Math.atan2(dy,dx),LN=sHzLane(key),W=L+2*h.r,HH=h.r*1.25;
   c.save();c.translate(h.x,h.y);c.rotate(ang);
@@ -2052,14 +2075,18 @@ SK.hazard=(c,h)=>{const k=clamp(1-h.t/h.max,0,1),st=SK.hzStyle|0,key=h.slowZone?
   if(late>0){c.globalCompositeOperation='lighter';img(c,D,h.x,h.y,h.r,.5*late);glow(c,hot,h.x,h.y,h.r*.9,.35*late)}
  }
  c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};
-SK.hzHit=h=>{add({k:'mhit',x:h.x,y:h.y,r:h.r,x2:h.x2,y2:h.y2,hk:h.kind||'circle',inner:h.inner,st:SK.hzStyle|0,key:h.slowZone?'b':'r',dur:.85})};
+SK.hzHit=h=>{const st=hzPick(h);add({k:'mhit',x:h.x,y:h.y,r:h.r,x2:h.x2,y2:h.y2,hk:h.kind||'circle',inner:h.inner,st,key:h.fxKey,dur:st>=3?1:.85})};
 R0.mhit=(c,o,q,age)=>{const P=hzPts(o),C=HZC[o.key];for(const s of P){const a=age-s.dl;if(a<0)continue;const u=clamp(a/(o.dur-s.dl),0,1),f=1-u;soft(c,'#07020a',s.x,s.y,s.r*1.35,.6*f);c.globalCompositeOperation='lighter';glow(c,C[3],s.x,s.y,s.r*.9,.45*f);glow(c,C[3],s.x,s.y,s.r*(1.1+1.1*ease(Math.min(1,u*1.6))),.32*f*f);c.globalCompositeOperation='source-over'}c.globalAlpha=1};
 R.mhit=(c,o,q,age)=>{const P=hzPts(o),C=HZC[o.key];
  if(!o.kit){const rand=srand(o.seed);o.kit=P.map(s=>({pf:mkPuffs(rand,o.st===2?11:8,s.r,{d0:.25,d1:1.2,r:.32}),on:0}))}
- if(o.hk==='line'){const dx=o.x2-o.x,dy=o.y2-o.y,L=Math.hypot(dx,dy)||1,f=clamp(1-age/.3,0,1);if(f>0)drawStreak(c,o.key==='b'?ST_HZB():ST_HZ(),(o.x+o.x2)/2,(o.y+o.y2)/2,Math.atan2(dy,dx),L*.62,o.r*1.7,.85*f,clamp(age/.08,0,1))}
+ if(o.hk==='line'){const dx=o.x2-o.x,dy=o.y2-o.y,L=Math.hypot(dx,dy)||1,f=clamp(1-age/.3,0,1);if(f>0)drawStreak(c,ST_HZK(o.key),(o.x+o.x2)/2,(o.y+o.y2)/2,Math.atan2(dy,dx),L*.62,o.r*1.7,.85*f,clamp(age/.08,0,1))}
  P.forEach((s,i)=>{const a=age-s.dl;if(a<0)return;const K=o.kit[i],u=clamp(a/(o.dur-s.dl),0,1);
   if(!K.on){K.on=1;sparks(s.x,s.y,C[3],o.st===2?16:10,s.r*4.6,{life:1.4,size:2});sparks(s.x,s.y,C[4],5,s.r*3,{life:1.1});for(let j=0;j<(o.st===1?9:5);j++)part({kind:'mote',x:s.x+rnd(-.6,.6)*s.r,y:s.y,vx:rnd(-30,30),vy:rnd(-280,-110),life:rnd(.45,.9),color:Math.random()<.4?C[4]:C[3],size:rnd(1.5,2.8),drag:1.2})}
-  snowDust(c,s.x,s.y,K.pf,u,1.6,12,.6,sDust,'source-over');c.globalCompositeOperation='lighter';
+  if(o.st===3){const g=1-u;for(let j=0;j<6;j++){const an=j/6*TAU+i,dd=s.r*(.3+1.1*ease(u));soft(c,'#040008',s.x+Math.cos(an)*dd,s.y+Math.sin(an)*dd*.8-s.r*.2,s.r*(.5+.5*u),.75*g)}if(a<.1){const R=s.r*.7*(1-a/.1);soft(c,'#020006',s.x,s.y-s.r*.2,R*1.3,1)}}
+  else snowDust(c,s.x,s.y,K.pf,u,1.6,12,o.st===5?.4:.6,sDust,'source-over');
+  if(o.st===4){const rd=srand(o.seed+i*31),A=[],grow=easeOutBack(Math.min(1,a/.13)),al=a<.5?1:clamp(1-(a-.5)/.35,0,1);for(let j=0;j<8;j++){const an=rd()*TAU,dd=Math.sqrt(rd())*s.r*.8;A.push([s.x+Math.cos(an)*dd,s.y+Math.sin(an)*dd*.8,(rd()-.5)*1.0,s.r*(.9+1.0*rd())*grow])}A.sort((p,q)=>p[1]-q[1]);for(const t of A)hzShard(c,o.key,t[0],t[1],t[3],t[2],al)}
+  c.globalCompositeOperation='lighter';
+  if(o.st===5){const rd=srand(o.seed+i*17),g=Math.pow(1-clamp(a/.6,0,1),1.4),up=ease(Math.min(1,a/.16));for(let j=0;j<9;j++){const an=rd()*TAU,dd=Math.sqrt(rd())*s.r*.9;hzFlame(c,o.key,s.x+Math.cos(an)*dd,s.y+Math.sin(an)*dd*.8,s.r*(1.3+1.3*rd())*up,.72*g)}c.globalAlpha=1}
   glow(c,C[3],s.x,s.y,s.r*1.5,.3*(1-u));
   glow(c,'#ffffff',s.x,s.y,s.r*1.0,.95*clamp(1-a/.12,0,1));glow(c,C[4],s.x,s.y,s.r*1.6,.9*clamp(1-a/.22,0,1));glow(c,C[3],s.x,s.y,s.r*2.3,.6*clamp(1-a/.4,0,1));
   if(o.st===0){const v=clamp(a/.3,0,1);img(c,sHzDisc(o.key),s.x,s.y,s.r*(1+.4*ease(v)),.9*(1-v))}
