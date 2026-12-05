@@ -1872,3 +1872,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R101
 - 2a7e7d11ee5fef641de4777ecee4f89f9e30a9da: validate nonnegative safe-integer balances and costs before local standard/advanced research and development debits; reject invalid research levels, missing slots and invalid durations before deduction. Existing valid costs, timers and server RPC paths unchanged. Fifteen isolated debit predicate checks and 6 script parses passed; device and server execution not tested. No VFX, DB/LIVE changes, explicit deployment or APK build. Next R102 acceleration and slot cost validation.
+## 2026-12-05 TEST: 얼음 두 스킬에서 같은 그림 반복 제거 (Claude)
+- 문제: 같은 얼음 무더기 그림을 적마다, 창마다 똑같이 찍어 화면이 스티커로 도배됨. 가시 그림은 밑동과 옆이 칼로 자른 듯 끊김. 시선이 모이는 곳이 없음.
+- 빙창 낙하: 작은 창은 꽂히고 0.34초 만에 작은 결정 조각만 튀기고 사라짐. 큰 얼음 무더기는 마지막 큰 창 한 번만. 창마다 크기를 다르게.
+- 극저온 제어: 적에게 무더기 그림을 붙이지 않고 서리 빛과 작은 결정 세 조각으로만 표시. 가시 왕관은 6~9개로 줄이고 크기와 좌우를 다르게. ice_spikes 그림의 밑동과 양옆을 흐리게 처리.
+- 창 꼬리의 네모난 빛 띠를 가는 빛줄 하나로 교체.
