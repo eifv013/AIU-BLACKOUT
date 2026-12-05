@@ -27,13 +27,13 @@ function hex(c){if(typeof c!=='string')return[255,255,255];let h=c.replace('#','
 const rgba=(c,a)=>{const[r,g,b]=hex(c);return`rgba(${r},${g},${b},${clamp(a,0,1)})`};
 const mix=(c1,c2,t)=>{const a=hex(c1),b=hex(c2);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const cache=new Map();
-function mk(key,size,fn){let s=cache.get(key);if(s)return s;if(cache.size>120)cache.clear();s=document.createElement('canvas');s.width=s.height=size;fn(s.getContext('2d'),size);cache.set(key,s);return s}
+function mk(key,size,fn){let s=cache.get(key);if(s)return s;if(cache.size>600)cache.clear();s=document.createElement('canvas');s.width=s.height=size;fn(s.getContext('2d'),size);cache.set(key,s);return s}
 // 빛 번짐(가운데 흰빛)
 const sGlow=c=>mk('g'+c,64,(g,S)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,rgba(mix(c,'#ffffff',.55),1));r.addColorStop(.25,rgba(c,.75));r.addColorStop(.6,rgba(c,.18));r.addColorStop(1,rgba(c,0));g.fillStyle=r;g.fillRect(0,0,S,S)});
 // 부드러운 덩이(연기, 그림자용, 흰 핵 없음)
 const sSoft=c=>mk('s'+c,64,(g,S)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,rgba(c,1));r.addColorStop(.5,rgba(c,.45));r.addColorStop(1,rgba(c,0));g.fillStyle=r;g.fillRect(0,0,S,S)});
-function glow(c,col,x,y,rad,a){if(a<=.01||rad<=0)return;c.globalAlpha=clamp(a,0,1);c.drawImage(sGlow(col),x-rad,y-rad,rad*2,rad*2)}
-function soft(c,col,x,y,rad,a){if(a<=.01||rad<=0)return;c.globalAlpha=clamp(a,0,1);c.drawImage(sSoft(col),x-rad,y-rad,rad*2,rad*2)}
+function glow(c,col,x,y,rad,a){if(a<=.03||rad<=0||(SK.lod&&rad>110&&a<.3))return;c.globalAlpha=clamp(a,0,1);c.drawImage(sGlow(col),x-rad,y-rad,rad*2,rad*2)}
+function soft(c,col,x,y,rad,a){if(a<=.03||rad<=0||(SK.lod&&rad>160&&a<.3))return;c.globalAlpha=clamp(a,0,1);c.drawImage(sSoft(col),x-rad,y-rad,rad*2,rad*2)}
 // 물결 띠: 선 없이 바깥쪽이 밝고 안쪽으로 흐려지는 고리 (R 반지름, w 두께)
 function band(c,x,y,R,w,col,a,inner=0){if(a<=.01||R<=1)return;const r0=Math.max(0,R-w);const g=c.createRadialGradient(x,y,r0,x,y,R+w*.25);g.addColorStop(0,rgba(col,inner*a));g.addColorStop(.72,rgba(col,a));g.addColorStop(1,rgba(col,0));c.globalAlpha=1;c.fillStyle=g;c.beginPath();c.arc(x,y,R+w*.25,0,TAU);c.fill()}
 
@@ -2010,6 +2010,9 @@ R.sorbit=(c,o,q,age)=>{const K=N(o,[.9,1,1.1,1.25]),t=age-o.fl;c.globalComposite
     if(b<.2){const g=1-b/.2;glow(c,'#ffffff',o.tx,o.ty-8,o.er*(.5+.5*(1-g)),g);glow(c,'#3fd6cc',o.tx,o.ty-8,o.er*1.3,g*.7)}
     if(b<.3)for(const e of enemies){if(!(e.hp>0)||Math.hypot(e.x-o.tx,e.y-o.ty)>o.er+(e.r||10))continue;glow(c,'#ffffff',e.x,e.y-(e.r||10)*.3,(e.r||10)*1.6,(1-b/.3)*.8)}}
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 그림 미리 굽기: 스킬을 처음 쓸 때 그림을 굽느라 화면이 멈칫하던 것(최대 0.05초)을 없애려고, 한가할 때 하나씩 미리 구워 둔다
+SK.lod=0;setTimeout(()=>{const L=[()=>ST_V(),()=>ST_W(),()=>ST_S(),()=>ST_G(),()=>ST_T(),()=>ST_E(),()=>SR_G(),()=>SR_T(),()=>SR_E(),()=>SR_TS(),()=>sPillarJ(),()=>sHaloR(),()=>sCrown(),()=>sVFlame(),()=>sHoly(),()=>sRift(),()=>sDust,()=>sSnow];let i=0;const step=()=>{if(i>=L.length)return;try{L[i++]()}catch(e){}setTimeout(step,140)};step()},3500);
+SK.R=R;SK.R0=R0;// 성능 측정용으로 그리기 함수 표를 내보냄
 // 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
 SK.add=add;
 R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
