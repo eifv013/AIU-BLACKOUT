@@ -3222,6 +3222,8 @@ unlockAudio();
 
 
 
+
+
 <script id="skillFxModule">
 /* AIU 스킬 연출 모듈 v4 (2단계 확정본)
    구조
@@ -4230,6 +4232,19 @@ R.cryo=(c,o,q,age)=>{if(SK.pass==='g')return;const r=o.r;o.marks=o.marks||[];if(
 // 얼음덩이 크기: 게임의 몬스터 몸 그림(종류별 실제 그림 범위, 반지름 단위)에 맞춤. [반폭, 반높이, 중심이 발 기준점보다 위로 올라간 정도, 발까지 내려간 정도]
 const ICEBOX={normal:[1.55,2.45],runner:[2.1,2.6],tank:[1.6,1.95],ward:[1.3,2.2],shade:[1.55,2.45],elite:[1.45,2.05],boss:[1.45,1.8],final:[1.3,1.65]};
 function iceBox(e){let ok=false;try{ok=typeof creatureAtlasReady==='function'&&creatureAtlasReady()}catch(_){ }if(!ok)return[1.45,1.45,0,.7];const b=ICEBOX[e.final&&e.type==='boss'?'final':e.type]||ICEBOX.normal;return[b[0],b[1],.85,.7]}
+// ---- 서리 확산(다시 구성): 발밑에서 성에가 바닥을 타고 번져 나감 → 번지는 앞머리를 따라 눈가루가 밀려 나감 → 범위 안에 눈보라(낮게 떠도는 눈가루 구름과 바람에 휩쓸리는 눈)가 휘돎 → 성에가 걷힘. 빛살 무늬 바닥과 곧은 흰 줄은 쓰지 않음
+R0.blizzard=(c,o,q,age)=>{const r=o.r,g=ease(clamp(age/.6,0,1)),fade=q>.85?1-(q-.85)/.15:1;soft(c,'#040c1c',o.x,o.y,r*1.2*g,.4*fade);c.globalCompositeOperation='lighter';img(c,sHoar(),o.x,o.y,r*1.15*(.15+.85*g),.55*fade,o.seed%6);img(c,sHoar(),o.x,o.y,r*.8*(.15+.85*g),.32*fade,o.seed%6+2.1);if(g<1)glow(c,'#9fd8ff',o.x,o.y,r*1.1*g,.18*(1-g));c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.blizzard=(c,o,q,age)=>{if(SK.pass==='g')return;const r=o.r,f=q<.1?q/.1:q>.82?1-(q-.82)/.18:1;
+  if(!o.kit){const rand=srand(o.seed),cl=[];for(let i=0;i<N(o,[7,8,9,11]);i++)cl.push({a:rand()*TAU,d:.25+rand()*.7,sp:(.35+rand()*.5),r:r*(.24+rand()*.18),ph:rand(),v:i%2,cy:.3+rand()*.25});const tw=[];for(let i=0;i<12;i++){const a=rand()*TAU,d=Math.sqrt(rand())*.95;tw.push([Math.cos(a)*d,Math.sin(a)*d,rand()*TAU,3+rand()*3])}o.kit={cl,tw,burst:mkPuffs(rand,N(o,[9,10,12,14]),r,{d0:.12,d1:.98,r:.15,dl:.12,sw:.5})}}const K=o.kit;
+  // 번지는 앞머리의 눈가루
+  if(age<1)snowDust(c,o.x,o.y,K.burst,age,1.6,6,.4);
+  // 낮게 떠도는 눈가루 구름: 한쪽으로 천천히 휘돌며 생겼다 흩어지기를 되풀이
+  c.globalCompositeOperation='source-over';for(const q2 of K.cl){const u=(age*q2.cy+q2.ph)%1,ang=q2.a+age*q2.sp,dd=q2.d*r*(.9+.1*Math.sin(age*1.3+q2.ph*6)),x=o.x+Math.cos(ang)*dd,y=o.y+Math.sin(ang)*dd,al=Math.sin(Math.PI*u)*.2*f,l=u<.4?0:u<.7?1:2;img(c,sSnow(q2.v,l),x,y,q2.r*(.8+.5*u),al,q2.ph*6+age*.25)}
+  // 바람에 휩쓸리는 눈: 둥근 알갱이가 소용돌이 방향으로 날림(곧은 줄 대신)
+  const rate=N(o,[2,3,3,4]);for(let i=0;i<rate;i++)if(Math.random()<f){const a=rnd(0,TAU),d=r*Math.sqrt(Math.random()),ta=a+Math.PI/2,sp=rnd(110,230);part({kind:'mote',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:Math.cos(ta)*sp+Math.cos(a)*30,vy:Math.sin(ta)*sp+Math.sin(a)*30-12,life:rnd(.35,.7),color:Math.random()<.6?'#ffffff':'#cfe9ff',size:rnd(.9,2.1),drag:.8})}
+  // 성에 위의 잔 반짝임
+  c.globalCompositeOperation='lighter';for(const w of K.tw){const k=Math.sin(age*4+w[2]);if(k>.75)glow(c,'#ffffff',o.x+w[0]*r,o.y+w[1]*r,w[3]*(k-.75)*4,(k-.75)*3*f)}
+  glow(c,'#8fdcff',o.x,o.y,r*1.05,.06*f);c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
 SK.add=add;
 R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
