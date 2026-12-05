@@ -1820,3 +1820,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R94
 - 5eece0283361deeb1b1c0a25d6db70e90f7b2536: auto-growth fusion material bonus now excludes incompatible trait routes and triple-fusion entries from ordinary material matching. Existing evolution/fusion/awakening priority and future quota preparation unchanged. Seven isolated checks and 6 script parses passed. Actual combat verification pending. No VFX, DB/LIVE changes, explicit deployment or APK build. Next R95 auto-growth regression review.
+
+
+## 2026-12-05 TEST ART-02 R95
+- abcfe0316c57ea2ec50195d5d143b4f6fd619c2b: reject non-finite auto-growth candidate scores, retain stable first-choice tie ordering, restrict automatic supplies to explicit heal/credit settings, fall back to manual draft when no valid candidate remains. Twelve isolated selection checks and 6 script parses passed. Auto-growth code review milestone complete; actual continuous level-up, touch movement, checkpoint and device regression pending. No VFX, DB/LIVE changes, explicit deployment or APK build. Next: economy and reward consistency audit R96.
