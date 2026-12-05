@@ -15,7 +15,14 @@ import javax.net.ssl.HttpsURLConnection;
 final class GamePatch {
     private static final String REPO="https://api.github.com/repos/eifv013/AIU-BLACKOUT";
     private static final String API=REPO+"/contents/docs?ref=main";
-    private static final int LIMIT=4*1024*1024;
+    // 게임 한 판(index.html)의 크기 한도. 그림을 파일 안에 품고 있어 4MB를 넘겼고(2026-12-05, 4.8MB), 그때 판 확인이 실패했다. 여유 있게 24MB.
+    private static final int LIMIT=24*1024*1024;
+    // GitHub API는 로그인 없는 요청을 같은 인터넷 주소당 한 시간에 60번만 받아 준다(통신사 공용 주소에서는 쉽게 넘침).
+    // API가 실패하면 횟수 한도가 없는 원본 파일 주소에서 직접 받아 판을 확인한다.
+    private static final String RAW="https://raw.githubusercontent.com/eifv013/AIU-BLACKOUT/main/"
+        +(API.contains("/contents/docs/test?")?"docs/test":"docs")+"/index.html";
+    private static volatile byte[] prefetched=null;
+    private static volatile String prefetchedSha="";
     private final Activity activity;
     private final Bridge bridge;
     private final SharedPreferences prefs;
@@ -176,6 +183,27 @@ final class GamePatch {
         },1000);
     }
     private static JSONObject latestGame()throws Exception{
+        Exception last=null;
+        for(int attempt=0;attempt<2;attempt++){
+            try{return latestGameApi();}
+            catch(Exception e){last=e;android.util.Log.w("AIU_PATCH","Version API failed (attempt "+(attempt+1)+")",e);}
+            try{Thread.sleep(700);}catch(InterruptedException ignored){}
+        }
+        for(int attempt=0;attempt<2;attempt++){
+            try{
+                byte[] html=download(RAW,"*/*",0,null);
+                if(html.length<1)throw new IOException("Empty game bundle");
+                String sha=blobHash(html);
+                prefetched=html;prefetchedSha=sha;
+                JSONObject entry=new JSONObject();
+                entry.put("name","index.html");entry.put("type","file");entry.put("sha",sha);entry.put("size",html.length);
+                return entry;
+            }catch(Exception e){last=e;android.util.Log.w("AIU_PATCH","Raw fallback failed (attempt "+(attempt+1)+")",e);}
+            try{Thread.sleep(700);}catch(InterruptedException ignored){}
+        }
+        throw last!=null?last:new IOException("Version check failed");
+    }
+    private static JSONObject latestGameApi()throws Exception{
         JSONArray entries=new JSONArray(new String(download(API,"application/vnd.github+json",0,null),StandardCharsets.UTF_8));
         for(int i=0;i<entries.length();i++){
             JSONObject entry=entries.getJSONObject(i);
@@ -190,7 +218,16 @@ final class GamePatch {
     private void install(JSONObject metadata,Progress progress)throws Exception{
         String sha=metadata.getString("sha");
         int size=metadata.getInt("size");
-        byte[] html=download(REPO+"/git/blobs/"+sha,"application/vnd.github.raw+json",size,progress);
+        byte[] html=null;
+        if(sha.equals(prefetchedSha)&&prefetched!=null){html=prefetched;if(progress!=null)progress.update(size,size);}
+        if(html==null){
+            try{html=download(REPO+"/git/blobs/"+sha,"application/vnd.github.raw+json",size,progress);}
+            catch(Exception e){
+                android.util.Log.w("AIU_PATCH","Blob download failed, trying raw file",e);
+                html=download(RAW,"*/*",size,progress);
+            }
+        }
+        prefetched=null;prefetchedSha="";
         if(html.length!=size||!sha.equals(blobHash(html)))throw new IOException("Patch integrity mismatch");
         String source=new String(html,StandardCharsets.UTF_8);
         if(!source.contains("AIU: BLACKOUT SURVIVORS")||!source.contains("window.aiuNativeBack")||!source.contains("bootCloud();requestAnimationFrame(frame);"))throw new IOException("Incompatible game bundle");
@@ -203,7 +240,7 @@ final class GamePatch {
     private interface Progress {void update(int bytes,int total);}
     private static byte[] download(String url,String accept,int size,Progress progress)throws Exception{
         HttpsURLConnection c=(HttpsURLConnection)new URL(url).openConnection();
-        c.setInstanceFollowRedirects(false);c.setConnectTimeout(5000);c.setReadTimeout(5000);
+        c.setInstanceFollowRedirects(false);c.setConnectTimeout(8000);c.setReadTimeout(8000);
         c.setRequestProperty("Accept",accept);
         c.setRequestProperty("User-Agent","AIU-Blackout-Android");
         try{

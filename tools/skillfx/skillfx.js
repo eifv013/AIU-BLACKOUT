@@ -1500,6 +1500,33 @@ R.guardjab=(c,o,q,age)=>{const S=sShieldE(),K=N(o,[.9,1,1.1,1.2]),tt=SK.clock,B=
   if(age>=GJ_T){const b=age-GJ_T;if(!o.pop){o.pop=true;shake=Math.max(shake,3.2);o.du=mkPuffs(srand(o.seed),4,26,{d0:.2,d1:1,r:.4});sparks(tx,ty,'#ffffff',6,300,{dir:a,spread:1.6,life:.6,size:1.3})}
     snowDust(c,tx,ty,o.du,clamp(b/.4,0,1),1.3,6,.4,sDust);c.globalCompositeOperation='lighter';if(b<.1){glow(c,'#ffffff',tx,ty,24*K,(1-b/.1)*.75);drawSlash(c,SQ_S(),tx-Math.cos(a)*16,ty-Math.sin(a)*16,32*K,a,1,(1-b/.1)*.8,0)}}
   const E=22*K*(1+.35*Math.sin(Math.PI*clamp(age/(GJ_T+.12),0,1)));c.globalCompositeOperation='source-over';img(c,S,x,y,E,1);c.globalCompositeOperation='lighter';img(c,S,x,y,E,.3);c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// ================= 구성 자체를 바꾼 세 갈래 (방패 그림을 띄우지 않음, 초승달을 둘레에 늘어놓지 않음) =================
+// ---- 검기 방출(잔영 검격을 대신함): 벨 때마다 보랏빛 검기가 앞으로 날아가 적을 꿰뚫고, 끝에서 흩어짐
+R0.swave=(c,o,q,age)=>{const u=clamp(age/o.tv,0,1),d=o.dist*(1-Math.pow(1-u,1.8)),ca=Math.cos(o.ang),sa=Math.sin(o.ang),f=1-easeIn(clamp((age-o.tv*.8)/(o.dur-o.tv*.8),0,1));c.globalCompositeOperation='lighter';glow(c,o.color,o.x+ca*d,o.y+sa*d+6,o.r*1.25,.17*f);if(d>8)drawStreak(c,ST_V(),o.x+ca*d*.5,o.y+sa*d*.5+5,o.ang,d*.5,o.r*.55,.13*f);c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.swave=(c,o,q,age)=>{const r=o.r,u=clamp(age/o.tv,0,1),d=o.dist*(1-Math.pow(1-u,1.8)),ca=Math.cos(o.ang),sa=Math.sin(o.ang),f=1-easeIn(clamp((age-o.tv*.8)/(o.dur-o.tv*.8),0,1)),R=r*(1+.3*u),cd=d-R*.8,fx=o.x+ca*d,fy=o.y+sa*d;
+  if(!o.init){o.init=true;shake=Math.max(shake,o.big?N(o,[6,7,9,11]):2.4);if(o.big)hitStopFx(N(o,[22,28,34,42]));sparks(o.x+ca*14,o.y+sa*14,'#e7d6ff',o.big?8:4,300,{dir:o.ang,spread:1.2,life:.6,size:1.3})}
+  for(let g=3;g>=1;g--){const dg=Math.max(0,d-g*r*.4*(1-u*.6))-R*.8;drawSlash(c,SQ_V(),o.x+ca*dg,o.y+sa*dg,R*(1-.06*g),o.ang,1,.24/g*f,0,o.dir)}
+  drawSlash(c,SQ_V(),o.x+ca*cd,o.y+sa*cd,R,o.ang,clamp(age/.05,0,1),f,1,o.dir);if(age<o.tv+.06)drawSlash(c,SQ_W(),o.x+ca*cd,o.y+sa*cd,R*.97,o.ang,clamp(age/.04,0,1),.85*f,0,o.dir);
+  if(u<1)for(let i=0;i<2;i++){const a=o.ang+rnd(-.8,.8);part({kind:'spark',x:o.x+ca*cd+Math.cos(a)*R*.86,y:o.y+sa*cd+Math.sin(a)*R*.86,vx:-ca*rnd(30,120)+rnd(-30,30),vy:-sa*rnd(30,120)+rnd(-30,30),life:rnd(.14,.3),color:Math.random()<.5?'#ffffff':'#c9a2ff',size:rnd(.9,1.5),drag:2})}
+  if(age>=o.tv){const t=age-o.tv;if(!o.end){o.end=true;o.pf=mkPuffs(srand(o.seed),4,r*.7,{d0:.2,d1:1,r:.4});sparks(fx,fy,'#e7d6ff',o.big?10:5,280,{dir:o.ang,spread:1.7,life:.6,size:1.3})}snowDust(c,fx,fy,o.pf,clamp(t/.4,0,1),.9,7,o.big?.3:.2,sFlameV,'lighter')}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// ---- 파쇄 강타(압살 방벽을 대신함): 앞쪽 한 점에 힘이 모임 → 쾅, 땅이 꺼지며 먼지와 돌이 솟고 적들이 튕겨 오름 → 떨어지며 한 번 더 부딪힘
+R0.uplift=(c,o,q,age)=>{const H=o.hold;if(age<H){const g=age/H;soft(c,'#020306',o.x,o.y,o.r*(.3+.5*g),.3+.3*g);c.globalAlpha=1;return}const t=age-H,f=1-easeIn(clamp(t/(o.dur-H),0,1));if(t<.07)soft(c,'#000000',o.x,o.y,o.r*1.7,.4);soft(c,'#020306',o.x,o.y,o.r*.95,.62*f);c.globalAlpha=1};
+R.uplift=(c,o,q,age)=>{const r=o.r,H=o.hold,K=N(o,[.9,1,1.1,1.25]);
+  if(age<H){const k=age/H;c.globalCompositeOperation='lighter';glow(c,'#e6f1fb',o.x,o.y,r*(.55-.35*k),.2+.45*k);for(let i=0;i<2;i++){const a=rnd(0,TAU),d=r*rnd(.5,.95);part({kind:'mote',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:-Math.cos(a)*d*6,vy:-Math.sin(a)*d*6,life:.14,color:'#e6f1fb',size:1.3,drag:.5})}c.globalCompositeOperation='source-over';c.globalAlpha=1;return}
+  const t=age-H;if(!o.pop){o.pop=true;shake=Math.max(shake,N(o,[9,11,13,16]));hitStopFx(N(o,[40,48,56,66]));const rand=srand(o.seed);o.du=mkPuffs(rand,N(o,[7,8,9,10]),r,{d0:.35,d1:1.1,r:.22,sw:.5});o.sk=mkPuffs(rand,N(o,[8,9,10,12]),r*1.25,{d0:.6,d1:1.1,r:.15,sw:.9});o.tr=mkTrails(rand,N(o,[10,12,14,18]),r*3.2,{up:true,life:.6,spread:3.8});rocks(o.x,o.y,r*.7,'#5d5a66',N(o,[6,8,11,14]),1.25);sparks(o.x,o.y,'#ffffff',N(o,[10,13,16,20]),r*3.4,{life:.9,size:1.7})}
+  snowDust(c,o.x,o.y,o.sk,clamp(t/.7,0,1),1.3,4,.4,sDust);snowDust(c,o.x,o.y,o.du,clamp(t/.6,0,1),1.35,12,.46,sDust);
+  c.globalCompositeOperation='lighter';if(t<.14){const g=1-t/.14;glow(c,'#ffffff',o.x,o.y,r*.4*(1+t*3),g*.75);glow(c,'#b1c6d7',o.x,o.y,r*1.15,g*.4)}drawTrails(c,o.x,o.y,o.tr,t,'#e6f1fb');
+  for(const h of o.marks||[]){const e=h.e,er=e.r||10;if(!(e.hp>0)){e.gLift=0;continue}if(!h.top){h.top=(44+26*hsh(h.i||0,o.seed%47))*K*(e.type==='boss'?.3:1);h.air=o.air*(.86+.14*hsh(h.i||0,5))}const u=clamp(t/h.air,0,1);
+    if(u<1)e.gLift=h.top*4*u*(1-u);else{e.gLift=0;if(!h.dn){h.dn=true;h.tl=t;h.x=e.x;h.y=e.y;h.pf=mkPuffs(srand(o.seed+(h.i||0)*7+1),4,er*2,{d0:.2,d1:1.1,r:.4});shake=Math.max(shake,2.5);sparks(e.x,e.y+er*.6,'#eaf2ff',3,180,{dir:-Math.PI/2,spread:2.4,life:.5})}}
+    if(h.dn&&t-h.tl<.45)snowDust(c,h.x,h.y+er*.5,h.pf,(t-h.tl)/.45,1.2,5,.45,sDust)}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// ---- 진압 태세(방호 진형을 대신함): 발을 구를 때마다 흙먼지 물결이 바닥을 타고 퍼져 나가고, 물결이 지나는 자리의 적들이 차례로 들썩이며 밀려남
+R0.tremor=(c,o,q,age)=>{const u=clamp(age/.5,0,1),g=1-Math.pow(1-u,2);soft(c,'#020306',o.x,o.y,o.r*(.35+.75*g),.45*(1-u));band(c,o.x,o.y,o.r*(.15+.95*g),o.r*.32,'#020306',.3*(1-u),0);c.globalCompositeOperation='lighter';band(c,o.x,o.y,o.r*(.2+.95*g),o.r*.24,'#b1c6d7',.1*(1-u),0);c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.tremor=(c,o,q,age)=>{const r=o.r;if(!o.init){o.init=true;shake=Math.max(shake,o.first?6.5:3.5);if(o.first)hitStopFx(N(o,[20,26,32,40]));const rand=srand(o.seed);o.du=mkPuffs(rand,N(o,[18,20,22,26]),r,{d0:.3,d1:1.05,r:.15,sw:.8});o.ct=mkPuffs(rand,3,r*.22,{d0:.1,d1:1,r:.45});rocks(o.x,o.y,r*.5,'#5d5a66',N(o,[2,3,4,5]),.8);sparks(o.x,o.y,'#eaf2ff',o.first?8:4,r*2.4,{life:.6,size:1.3})}
+  snowDust(c,o.x,o.y,o.du,clamp(age/.55,0,1),1.25,5,.4,sDust);snowDust(c,o.x,o.y,o.ct,clamp(age/.4,0,1),1,8,.22,sDust);
+  for(const e of enemies){if(!(e.hp>0))continue;const d=Math.hypot(e.x-o.x,e.y-o.y);if(d>r+(e.r||10))continue;const tw=age-d/r*.3;if(tw>0&&tw<.22)e.gLift=(e.type==='boss'?4:11)*Math.sin(Math.PI*tw/.22);else if(tw>=.22&&tw<.32)e.gLift=0}
+  c.globalCompositeOperation='lighter';if(age<.1)glow(c,'#ffffff',o.x,o.y,r*.2,(1-age/.1)*.5);c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
 SK.add=add;
 R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
