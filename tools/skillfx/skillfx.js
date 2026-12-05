@@ -1064,6 +1064,47 @@ R.fireblast=(c,o,q,age)=>{const r=o.r,big=o.big;if(!o.kit){const rand=srand(o.se
 R.bomblet=(c,o,q)=>{const hgt=N(o,[34,40,46,54]),x=o.x+(o.x2-o.x)*q,y=o.y+(o.y2-o.y)*q-Math.sin(q*Math.PI)*hgt;c.globalCompositeOperation='lighter';for(let i=1;i<=4;i++){const qq=Math.max(0,q-i*.05),tx=o.x+(o.x2-o.x)*qq,ty=o.y+(o.y2-o.y)*qq-Math.sin(qq*Math.PI)*hgt;glow(c,'#ff7a2a',tx,ty,8-i*1.2,.4/i)}
   c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#2a1c18';c.beginPath();c.arc(x,y,4.6,0,TAU);c.fill();c.globalCompositeOperation='lighter';glow(c,'#ff7a2a',x,y,14,.9);glow(c,'#fff4d6',x-1,y-2,5,.95*(.6+.4*Math.sin(q*50)));
   for(let i=0;i<2;i++)part({kind:i?'spark':'fire',x,y,vx:rnd(-20,20),vy:rnd(-20,20),life:rnd(.14,.26),color:'#ffb14a',size:i?1.1:2.4,grow:4,drag:2});c.globalCompositeOperation='source-over'};
+// ---- 전도 확장(다시 구성): 굵은 번개가 가지를 치며 적에게 꽂힘 → 꽂힌 자리에서 번쩍, 전류 고리가 퍼지고 주변 적들에게 잔 번개가 갈라져 닿음 → 자리에 잔 전기가 지직거림. 사슬이 끝나면 전체 사슬을 따라 전류가 한 번 되돌아 흐름(chainflash)
+function bolt3(c,pts,col,al,K){for(const[w,cl,a]of[[9*K,col,.22],[4*K,col,.6],[1.6*K,'#fffbe6',.95]]){c.globalAlpha=1;c.strokeStyle=rgba(cl,a*al);c.lineWidth=w;strokePath(c,pts)}}
+R0.conduct=(c,o,q,age)=>{soft(c,'#07060c',o.x2,o.y2,o.r*.75,.5*(1-easeIn(q)));c.globalCompositeOperation='lighter';glow(c,o.color,o.x2,o.y2,o.r*1.1,.22*Math.pow(1-q,2));c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.conduct=(c,o,q,age)=>{c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';const K=N(o,[.85,1,1.15,1.3]),tick=Math.floor(age/.03),x2=o.x2,y2=o.y2,r=o.r;
+  if(!o.init){o.init=true;shake=Math.max(shake,2.6);sparks(x2,y2,'#fffbe6',N(o,[6,8,10,12]),260,{life:.8,size:1.4});sparks(x2,y2,o.color,4,150,{life:1,size:1.2})}
+  // 꽂히는 굵은 번개와 곁가지
+  if(age<.17){const al=1-Math.pow(age/.17,2),pts=boltPath(o.x,o.y,x2,y2,o.seed+tick*13,.13);bolt3(c,pts,o.color,al,K);const rand=srand(o.seed+tick*7);for(let b=0;b<2;b++){const pi=pts[2+Math.floor(rand()*(pts.length-4))],a=Math.atan2(y2-o.y,x2-o.x)+(rand()<.5?1:-1)*(.5+rand()*.7),l=(26+rand()*34)*K;c.globalAlpha=1;c.strokeStyle=rgba('#fffbe6',.8*al);c.lineWidth=1.1*K;strokePath(c,boltPath(pi[0],pi[1],pi[0]+Math.cos(a)*l,pi[1]+Math.sin(a)*l,o.seed+b+tick*5,.22))}}
+  // 꽂힌 자리의 섬광과 퍼지는 전류 고리
+  if(age<.16){const k=age/.16;glow(c,'#ffffff',x2,y2,r*(.35+.4*k),(1-k)*.95);glow(c,o.color,x2,y2,r*(.9+.6*k),(1-k)*.55)}
+  const e=1-Math.pow(1-q,2.2);elecRing(c,{x:x2,y:y2},r*(.18+.95*e),Math.pow(1-q,1.2),o.seed+tick*31,K,o.color,'#fffbe6');if(q>.12)elecRing(c,{x:x2,y:y2},r*(.1+.6*e),Math.pow(1-q,1.6)*.7,o.seed+tick*17+5,K*.8,o.color,'#fffbe6');
+  // 주변 적에게 갈라져 닿는 잔 번개
+  if(o.tg&&age>.03&&age<.24){const al=1-(age-.03)/.21;for(let i=0;i<o.tg.length;i++){const g=o.tg[i];c.globalAlpha=1;c.strokeStyle=rgba(o.color,.5*al);c.lineWidth=3*K;const pts=boltPath(x2,y2,g[0],g[1],o.seed+i*9+tick*11,.2);strokePath(c,pts);c.strokeStyle=rgba('#fffbe6',.95*al);c.lineWidth=1.1*K;strokePath(c,pts);glow(c,'#ffffff',g[0],g[1],9*K,.8*al);glow(c,o.color,g[0],g[1],18*K,.4*al)}}
+  // 남은 전기가 지직거림
+  if(age>.12){const rand=srand(o.seed+tick*3),al=(1-q)*.9;for(let i=0;i<3;i++){const a=rand()*TAU,d=r*(.15+rand()*.5),a2=a+(rand()-.5)*2,l=10+rand()*16;c.globalAlpha=1;c.strokeStyle=rgba('#fffbe6',al);c.lineWidth=1;const sx=x2+Math.cos(a)*d,sy=y2+Math.sin(a)*d;strokePath(c,boltPath(sx,sy,sx+Math.cos(a2)*l,sy+Math.sin(a2)*l,o.seed+i+tick,.3))}}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.chainflash=(c,o,q,age)=>{const P=o.pts;if(!P||P.length<2)return;c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';const K=N(o,[.85,1,1.15,1.3]),tick=Math.floor(age/.03),al=Math.pow(1-q,1.4);let all=[];for(let i=0;i<P.length-1;i++){const seg=boltPath(P[i][0],P[i][1],P[i+1][0],P[i+1][1],o.seed+i*7+tick*13,.09);all=all.concat(i?seg.slice(1):seg)}bolt3(c,all,o.color,al*.9,K*1.15);
+  // 끝에서 처음으로 되돌아 흐르는 밝은 전류
+  const u=1-Math.min(1,age/(o.dur*.7)),fi=u*(all.length-1),i0=Math.floor(fi),fr=fi-i0,a=all[i0],b=all[Math.min(all.length-1,i0+1)],hx=a[0]+(b[0]-a[0])*fr,hy=a[1]+(b[1]-a[1])*fr;glow(c,'#ffffff',hx,hy,16*K,.95*al);glow(c,o.color,hx,hy,34*K,.6*al);
+  for(const pt of P.slice(1)){glow(c,'#ffffff',pt[0],pt[1],10*K,.6*al)}if(!o.init){o.init=true;shake=Math.max(shake,4);for(const pt of P.slice(1))sparks(pt[0],pt[1],'#fffbe6',3,200,{life:.7,size:1.3})}c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// ---- 정밀 사격의 한 발(shot): 총구 섬광 → 빠르게 날아가는 예광탄(머무는 광선이 아님) → 맞는 순간의 섬광, 사방으로 뻗는 짧은 빛살, 진행 방향으로 튀는 불티, 작은 충격 고리. kind: 'rapid'(연발), 'ric'(도탄: 튕길 때마다 노란 불티와 핑 소리 같은 고리), 'snipe'(저격: 굵은 탄, 지나간 자리에 공기 고리, 큰 착탄과 먼지, 화면 멈춤)
+R0.shot=(c,o,q,age)=>{if(o.kind!=='snipe')return;const tv=.05;if(age<tv)return;const u=(age-tv)/(o.dur-tv);soft(c,'#07060c',o.x2,o.y2,46,.5*(1-easeIn(u)))};
+R.shot=(c,o,q,age)=>{c.globalCompositeOperation='lighter';c.lineCap='round';const sn=o.kind==='snipe',ric=o.kind==='ric',dx=o.x2-o.x,dy=o.y2-o.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,ang=Math.atan2(dy,dx),tv=sn?.05:.06,K=sn?N(o,[1,1.1,1.25,1.4]):1,col=o.color,W=sn?4.6*K:2.3;
+  // 총구 섬광(도탄이 튕긴 뒤에는 없음)
+  if(o.muz!==false&&age<.075){const k=age/.075,a=1-k;c.save();c.translate(o.x+ux*13,o.y+uy*13);c.rotate(ang);c.save();c.scale(sn?3.4:2.6,.5);glow(c,'#fff6d8',sn?10:7,0,sn?20:13,a);c.restore();c.save();c.scale(.42,sn?2.2:1.7);glow(c,'#ffd27a',0,0,sn?16:11,a*.8);c.restore();glow(c,'#ffffff',0,0,sn?12:8,a);c.restore()}
+  // 예광탄
+  const hd=Math.min(1,age/tv)*l,tail=Math.max(0,hd-l*(sn?.85:.45));if(age<tv+.02){const g=c.createLinearGradient(o.x+ux*tail,o.y+uy*tail,o.x+ux*hd,o.y+uy*hd);g.addColorStop(0,rgba(col,0));g.addColorStop(1,rgba(col,.75));c.globalAlpha=1;c.strokeStyle=g;c.lineWidth=W*3.2;c.beginPath();c.moveTo(o.x+ux*tail,o.y+uy*tail);c.lineTo(o.x+ux*hd,o.y+uy*hd);c.stroke();const g2=c.createLinearGradient(o.x+ux*tail,o.y+uy*tail,o.x+ux*hd,o.y+uy*hd);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(1,'rgba(255,255,255,1)');c.strokeStyle=g2;c.lineWidth=W;c.stroke();glow(c,'#ffffff',o.x+ux*hd,o.y+uy*hd,W*3.2,1)}
+  // 지나간 자리의 옅은 빛줄기
+  {const la=sn?.26:.12,k=clamp((age-tv)/la,0,1);if(age>=tv*.5&&k<1){c.globalAlpha=1;c.strokeStyle=rgba(col,(sn?.5:.28)*(1-k));c.lineWidth=W*(sn?1.6:1.1)*(1-k*.6);c.beginPath();c.moveTo(o.x+ux*14,o.y+uy*14);c.lineTo(o.x2,o.y2);c.stroke()}}
+  // 저격: 탄이 지나간 자리의 공기 고리
+  if(sn)for(let i=1;i<=3;i++){const f=i/4,ts=age-tv*f;if(ts<=0||ts>.26)continue;const k=ts/.26,ry=(7+34*ease(k))*K;c.save();c.translate(o.x+dx*f,o.y+dy*f);c.rotate(ang);c.globalAlpha=1;c.strokeStyle=rgba('#ffffff',.7*(1-k));c.lineWidth=2*(1-k)+.5;c.beginPath();c.ellipse(0,0,ry*.28,ry,0,0,TAU);c.stroke();c.restore()}
+  if(age<tv){c.globalCompositeOperation='source-over';c.globalAlpha=1;return}
+  // 착탄
+  const t=age-tv,R=sn?34*K:ric?16:14;
+  if(!o.hit){o.hit=true;const sc=ric?'#ffe08a':mix(col,'#ffffff',.55);sparks(o.x2,o.y2,sc,sn?14:6,sn?420:300,{dir:ang,spread:1.15,life:sn?1:.75,size:sn?1.8:1.4,drag:3});sparks(o.x2,o.y2,'#ffffff',sn?6:3,sn?260:190,{dir:ang+Math.PI,spread:2.2,life:.6,size:1.2});
+    if(sn){hitStopFx(N(o,[40,48,56,66]));o.dust=mkPuffs(srand(o.seed),6,40*K,{d0:.1,d1:.95,r:.34})}else shake=Math.max(shake,ric?2.4:2);
+    o.rays=[];const rand=srand(o.seed+3);for(let i=0;i<(sn?9:6);i++)o.rays.push([rand()*TAU,.55+rand()*.7])}
+  if(o.dust)snowDust(c,o.x2,o.y2,o.dust,clamp(t/.5,0,1),1.5,8,.4,sSoot);c.globalCompositeOperation='lighter';
+  if(t<.13){const k=t/.13;glow(c,'#ffffff',o.x2,o.y2,R*(.7+.5*k),(1-k)*1);glow(c,ric?'#ffd27a':col,o.x2,o.y2,R*(1.5+.8*k),(1-k)*.6)}
+  if(t<.1&&o.rays){const k=t/.1;c.globalAlpha=1;c.strokeStyle=rgba('#ffffff',(1-k)*.95);c.lineWidth=sn?2:1.4;c.beginPath();for(const y of o.rays){const r0=R*(.35+.5*k),r1=R*(.9+1.5*k)*y[1];c.moveTo(o.x2+Math.cos(y[0])*r0,o.y2+Math.sin(y[0])*r0);c.lineTo(o.x2+Math.cos(y[0])*r1,o.y2+Math.sin(y[0])*r1)}c.stroke()}
+  {const la=sn?.3:.2;if(t<la){const k=t/la;band(c,o.x2,o.y2,R*(.5+(sn?2:1.5)*ease(k)),R*.3,ric?'#ffd27a':col,.4*(1-k),0)}}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
 SK.add=add;
 R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
