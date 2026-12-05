@@ -1920,3 +1920,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 바닥: 뾰족한 별 모양 얼룩과 끊긴 고리를 없애고 윤곽 없는 성에 얼룩(sHoar)으로 바꿈.
 - 극저온 제어: 연기 도달 범위를 반경의 약 절반으로, 덩어리 수 줄임(첫 물결 9~13, 둘째 6~9).
 - 빙창 낙하(게임 코드): 간격 0.13 → 0.17초, 재사용 대기를 최소 (발수×0.17+1.6)초로 해서 한 차례가 끝난 뒤 다음 차례가 시작됨. 피해량 균형은 아직 미검증.
+
+
+## 2026-12-05 TEST ART-02 R106
+- 5a7b625110398cd5c2f5a9de2b5ebb89ed2b0bca: local research recovery preserves unique valid slots, reallocates conflicting slots, removes duplicate IDs and excludes unknown or excess jobs. Seven isolated recovery checks passed. Full game and server checks pending. TEST source committed; public deployment not yet verified. LIVE/DB/APK unchanged. Next R107 audit recovery input validation and preservation of paid jobs.
