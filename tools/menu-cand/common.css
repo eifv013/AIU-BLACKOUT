@@ -1,0 +1,11 @@
+/* 공통: 짧은 화면이 가운데 뜨지 않게 위로 붙이고, "선택됨" 글자 대신 모양으로 선택을 보여 줌 */
+#panel{display:block!important;align-content:start!important;justify-content:normal!important;padding:12px 12px 24px!important}
+#panel .uiwrap:not(.hqRedesign){margin:0 auto!important;gap:12px!important;align-content:start}
+#panel .uiwrap:not(.hqRedesign) .selectedMark{display:none!important}
+#panel .uiwrap:not(.hqRedesign) section:has(>.sectionlist:empty){margin:-4px 0 -6px}
+#panel .uiwrap:not(.hqRedesign) section:has(>.sectionlist:empty) .sectionlist{display:none}
+#panel .uiwrap:not(.hqRedesign) section:has(>.sectionlist:empty) h3{display:inline-block;margin:0;padding:4px 10px;font-size:11px;font-weight:600;border-radius:99px;background:#221c33;color:#cdbfe6!important;border:1px solid #4a3d63}
+#panel .uiwrap:not(.hqRedesign) section:has(>.sectionlist:empty) h3::before,#panel .uiwrap:not(.hqRedesign) section:has(>.sectionlist:empty) h3::after{display:none!important}
+
+#panel .uiwrap:not(.hqRedesign) .resourceLine .resourceLineItem{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#panel .uiwrap:not(.hqRedesign) .missionReady .resourceLine .resourceLineItem{color:#1d1408!important;font-weight:800}

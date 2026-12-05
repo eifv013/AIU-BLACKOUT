@@ -1,0 +1,20 @@
+/* C 전술 단말형: 명일방주처럼 각지고 평평한 판, 금색 한 가지로만 강조 */
+.mnC #panel{background:#0c0d13!important}
+.mnC .uiwrap:not(.hqRedesign) .navTop{border:0!important;border-radius:0!important;background:#15161f!important;box-shadow:none!important;border-bottom:3px solid #e5c17d!important;margin:-12px -12px 0!important;padding:10px 12px!important}
+.mnC .uiwrap:not(.hqRedesign) .navTitle{text-align:left!important;justify-items:start}
+.mnC .uiwrap:not(.hqRedesign) .navTitle small{color:#8d8a99!important;letter-spacing:.2em;font-size:9px!important;text-align:left}
+.mnC .uiwrap:not(.hqRedesign) .navTitle b{font-size:22px!important;color:#fff!important;font-weight:900;text-align:left}
+.mnC .uiwrap:not(.hqRedesign) .navTop button{border-radius:0!important;background:#22232f!important;border:0!important}
+.mnC .uiwrap:not(.hqRedesign) .resourceMetrics{gap:2px!important}
+.mnC .uiwrap:not(.hqRedesign) .resourceMetrics .metric{border:0!important;border-radius:0!important;background:#181922!important;box-shadow:none!important}
+.mnC .uiwrap:not(.hqRedesign) section>h3{font-size:11px!important;color:#e5c17d!important;letter-spacing:.18em;margin:8px 0 6px!important;padding-left:8px;border-left:3px solid #e5c17d}
+.mnC .uiwrap:not(.hqRedesign) :is(.sectionlist>button,.sectionlist>div,.choicegrid>button,.premiumEntry,.card,section>button){border-radius:0!important;border:0!important;background:#191a24!important;box-shadow:inset 0 1px 0 #2b2c3a!important;margin-bottom:3px!important}
+.mnC .uiwrap:not(.hqRedesign) .choicegrid{gap:3px!important}
+.mnC .uiwrap:not(.hqRedesign) .choicegrid.three>:is(button.selected,button[aria-pressed="true"]){background:#e5c17d!important;color:#17130a!important}
+.mnC .uiwrap:not(.hqRedesign) .choicegrid.three>:is(button.selected,button[aria-pressed="true"]) *{color:#17130a!important}
+.mnC .uiwrap:not(.hqRedesign) :is(.choicegrid:not(.three)>button.selected,.sectionlist>button[aria-pressed="true"],section>button[aria-pressed="true"]){box-shadow:inset 5px 0 0 #e5c17d!important;background:#21202a!important}
+.mnC .uiwrap:not(.hqRedesign) :is(.choicegrid:not(.three)>button.selected,.sectionlist>button[aria-pressed="true"],section>button[aria-pressed="true"])>b{color:#f0d79c!important}
+.mnC .uiwrap:not(.hqRedesign) .missionReady{background:#262117!important;box-shadow:inset 4px 0 0 #e5c17d!important}
+.mnC .uiwrap:not(.hqRedesign) .resourceLine{border-radius:0!important;border:0!important;background:#2a2b39!important;padding:9px 12px!important}
+.mnC .uiwrap:not(.hqRedesign) .missionReady .resourceLine{background:#e5c17d!important;color:#17130a!important;font-weight:800}
+.mnC .uiwrap:not(.hqRedesign) .resourceIcon{border-radius:0!important}

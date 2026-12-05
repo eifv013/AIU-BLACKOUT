@@ -1,0 +1,35 @@
+/* B 타일형: 니케 상점처럼 그림 큰 칸 + 아래 가격 띠, 탕탕특공대처럼 띠 모양 제목 */
+.mnB #panel{background:linear-gradient(180deg,#1b1530 0,#0d0e18 46%)!important}
+.mnB .uiwrap:not(.hqRedesign) .navTop{border:0!important;border-radius:14px!important;background:linear-gradient(180deg,#3a2760,#221a3c)!important;box-shadow:0 3px 0 #120d20,inset 0 1px 0 #7d5fc0!important}
+.mnB .uiwrap:not(.hqRedesign) .navTitle b{font-size:19px!important;color:#fff!important}
+.mnB .uiwrap:not(.hqRedesign) .navTitle small{color:#bda7e6!important}
+.mnB .uiwrap:not(.hqRedesign) .navTop button{border-radius:12px!important;background:#16122a!important;border:0!important;box-shadow:inset 0 0 0 1px #57448a}
+.mnB .uiwrap:not(.hqRedesign) .resourceMetrics{gap:6px!important}
+.mnB .uiwrap:not(.hqRedesign) .resourceMetrics .metric{border-radius:99px!important;background:#120f20!important;border:1px solid #3d3160!important;padding:5px 10px!important;min-height:0!important}
+.mnB .uiwrap:not(.hqRedesign) section>h3{display:inline-block;font-size:13px!important;color:#fff!important;background:linear-gradient(90deg,#7a4fd0,#4a2f8a);padding:5px 22px 5px 12px;margin:6px 0 9px -12px!important;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.mnB .uiwrap:not(.hqRedesign) .choicegrid{background:#120f20;border-radius:14px;padding:4px;gap:4px!important;border:1px solid #33294f}
+.mnB .uiwrap:not(.hqRedesign) .choicegrid>button{border:0!important;border-radius:10px!important;background:transparent!important;text-align:center!important;justify-content:center;min-height:42px!important;box-shadow:none!important;color:#a99cc4!important}
+.mnB .uiwrap:not(.hqRedesign) .choicegrid>button :is(b,small){text-align:center;display:block}
+.mnB .uiwrap:not(.hqRedesign) :is(.choicegrid>button.selected,.choicegrid>button[aria-pressed="true"]){background:linear-gradient(180deg,#8a5ee0,#5b3aa6)!important;color:#fff!important;box-shadow:0 2px 0 #2c1a58!important}
+.mnB .uiwrap:not(.hqRedesign) :is(.sectionlist>button,.sectionlist>div,.premiumEntry,.card,section>button){border-radius:14px!important;border:1px solid #3b2f5a!important;background:linear-gradient(180deg,#221c38,#171526)!important;box-shadow:0 3px 0 #0b0913!important}
+.mnB .uiwrap:not(.hqRedesign) .sectionlist:has(>.shopGood){display:grid!important;grid-template-columns:1fr 1fr;gap:9px}
+.mnB .uiwrap:not(.hqRedesign) .shopGood{grid-template-columns:1fr!important;grid-template-areas:"icon" "name" "desc" "tags" "price"!important;justify-items:center;text-align:center!important;padding:12px 0 0!important;margin:0!important;overflow:hidden;gap:3px!important;border-left-width:1px!important}
+.mnB .uiwrap:not(.hqRedesign) .shopGood>.resourceIcon{width:58px!important;height:58px!important;border-radius:16px!important;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--resourceTone) 38%,#1a1630),#141224 75%)!important;border:1px solid color-mix(in srgb,var(--resourceTone) 60%,#000)!important;margin-bottom:4px}
+.mnB .uiwrap:not(.hqRedesign) .shopGood>.resourceIcon svg{width:32px!important;height:32px!important}
+.mnB .uiwrap:not(.hqRedesign) .shopGood>b{font-size:14px;padding:0 8px}
+.mnB .uiwrap:not(.hqRedesign) .shopGood>small{padding:0 8px;min-height:2.4em;display:flex;align-items:center}
+.mnB .uiwrap:not(.hqRedesign) .shopGood .resourceTags{justify-content:center;margin:2px 0 8px}
+.mnB .uiwrap:not(.hqRedesign) .shopGood .resourceLine{grid-area:price;width:100%;justify-content:center;border:0!important;border-radius:0!important;background:#3a3158!important;padding:9px 0!important;min-height:0;font-weight:800}
+.mnB .uiwrap:not(.hqRedesign) .shopGood:not(:disabled) .resourceLine{background:linear-gradient(180deg,#f1cf86,#c99a45)!important}
+.mnB .uiwrap:not(.hqRedesign) .shopGood:not(:disabled) .resourceLine *{color:#241707!important}
+.mnB .uiwrap:not(.hqRedesign) .shopGood.missionReady{border-color:#e5c17d!important;background:linear-gradient(180deg,#33291f,#1b1722)!important}
+.mnB .uiwrap:not(.hqRedesign) .shopGood.missionReady .resourceLine{color:#241707!important}
+
+.mnB .uiwrap:not(.hqRedesign) section:has(>.sectionlist:empty) h3{clip-path:none!important;background:#221c33!important;margin:0!important;padding:4px 10px!important}
+.mnB .uiwrap:not(.hqRedesign) .shopGood:only-child{grid-column:1/-1;grid-template-columns:58px minmax(0,1fr) auto!important;grid-template-areas:"icon name price" "icon desc price" "icon tags price"!important;justify-items:start;text-align:left!important;padding:10px 12px!important}
+.mnB .uiwrap:not(.hqRedesign) .shopGood:only-child>small{min-height:0;padding:0}
+.mnB .uiwrap:not(.hqRedesign) .shopGood:only-child>b{padding:0}
+.mnB .uiwrap:not(.hqRedesign) .shopGood:only-child .resourceTags{margin:2px 0 0}
+.mnB .uiwrap:not(.hqRedesign) .shopGood:only-child .resourceLine{width:auto;border-radius:10px!important;padding:10px 14px!important}
+.mnB .uiwrap:not(.hqRedesign) :is(.choicegrid:not(.three)>button.selected,.sectionlist>button[aria-pressed="true"]){border-color:#9a74ea!important;background:linear-gradient(180deg,#34275a,#1f1a36)!important}
+.mnB .uiwrap:not(.hqRedesign) .shopGood:not(:only-child) .resourceLine{justify-self:stretch!important;display:flex!important;justify-content:center!important;box-sizing:border-box;margin:0!important}
