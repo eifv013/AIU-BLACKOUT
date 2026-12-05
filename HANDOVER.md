@@ -2107,3 +2107,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
   - 클라이언트: fieldV2Offer와 validFieldVisitOffers가 번호 붙은 상품을 인정. 로컬 작전은 방문 수(v2LocalVisit)를 세어 저장.
   - TEST DB(biqeyjrcrushhbsndlnr): supabase/TEST_FIELD_SUPPLY_9_REPEAT_20261205.sql. 상품 표 검사식 확장, v2_med_2~99와 v2_drone_2~99 추가, aiu_field_supply_v2_visit이 유물 7종과 번호 붙은 고정 상품을 내려 줌.
 - LIVE DB와 LIVE 클라이언트는 그대로. LIVE로 올릴 때 이 SQL을 LIVE DB에도 적용해야 함(그 전에 LIVE 클라이언트가 먼저 새 판이어야 함: 예전 클라이언트는 6종 초과나 번호 붙은 상품을 거부).
+
+## 2026-12-05 TEST: 발열 줄이기 1차, TEST DB 적용 완료 (Claude)
+- 사용자 보고: 발열이 심함.
+- frame()에 그리기 간격 제한 추가: 전투 초당 60번(그래픽 낮음이면 30번), 메뉴와 일시정지 30번. 90~120Hz 화면의 폰에서 필요 이상으로 그리던 것을 막음. 게임 진행 속도는 경과 시간 기준이라 그대로.
+- 아직 하지 않은 것: 스킬 연출 부하 정리(부하 시험 초당 42~45장), 새 몬스터/요원 그림의 그리기 비용 측정. 실제 폰 온도는 확인하지 못함.
+- TEST DB에 test_field_supply_9_repeat_20261205 적용 완료(상품 196개 추가, 방문 함수 7종 유물 확인).
