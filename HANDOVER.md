@@ -1932,3 +1932,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R107
 - b8ebed2a9f762cc1d590eb20e107d9c459e71513: remove premature local-storage research queue truncation; validate known research IDs, level bounds and start/end timestamps before duplicate and slot recovery. Seven isolated recovery cases passed. Valid duplicate following a malformed entry is preserved. Full game script parse, cloud recovery and actual device verification not performed. TEST source committed; public deployment pending verification. LIVE/DB/APK unchanged. Next R108 audit research timer restoration and cloud save ingestion.
+
+
+## 2026-12-05 TEST ART-02 R108
+- 6069d126ac8c05d614eb46f49d5c82c3ef8cdec0: legacy research timers initialize only when all three modern timing fields are absent; malformed or partially populated timers retain their state and fail existing validation rather than silently resetting paid progress. Six isolated predicate cases passed. Full script, cloud ingestion and device verification pending. TEST source committed; public deployment not confirmed. LIVE/DB/APK unchanged. No actual screenshot. Next R109 inspect cloud save ingestion and legacy timer restoration.
