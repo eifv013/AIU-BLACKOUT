@@ -383,7 +383,8 @@ body:has(#panel:not([hidden])>.rosterV5) #aiuTestBadge{left:50%!important;right:
 #panel .rewardUnified button.shopGood>.resourceTags .tagBlocked{color:#a9a7b4;border-color:#4b485a}
 #panel .rewardUnified button.shopGood>.resourceLine{grid-area:price;margin:0;justify-content:flex-end;flex-wrap:nowrap;align-self:center}
 #panel .rewardUnified button.shopGood>.resourceLine .resourceLineItem{margin-inline-start:0!important;font-size:15px;gap:6px;padding:6px 10px;border:1px solid #514461;border-radius:8px;background:#242133;min-width:0}
-#panel .growthGuidePopup{position:fixed!important;inset:auto!important;top:max(8px,env(safe-area-inset-top))!important;bottom:max(8px,env(safe-area-inset-bottom))!important;left:50%!important;transform:translateX(-50%);width:min(calc(100vw - 16px),560px)!important;max-width:none;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;border-radius:10px}
+#panel.growthScreen{overflow-x:hidden}
+#panel .growthGuidePopup{position:fixed!important;inset:auto!important;top:max(8px,env(safe-area-inset-top))!important;bottom:max(8px,env(safe-area-inset-bottom))!important;left:max(8px,calc(50vw - 280px))!important;right:auto!important;margin:0!important;transform:none!important;animation:none!important;width:min(calc(100vw - 16px),560px)!important;max-width:none;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;border-radius:10px}
 #panel .growthGuidePopup header{position:sticky;top:-12px;margin:-12px -12px 6px;padding:10px 12px;background:#191b29;border-bottom:1px solid #3a3550;z-index:1}
 #panel .growthGuidePopup header b{font-size:16px}
 #panel .growthGuidePopup header button{width:auto;min-width:64px;margin:0 0 0 auto;padding:8px 14px}
