@@ -2068,7 +2068,7 @@ function hzDecor(c,h,O,k,st,T,key){const P=hzPts(O),rand=srand(h.fxSeed),C=HZC[k
 const HZ_DEFKEY=['r','r','r','m','r','f','r','g','g','f','m','g','r','o','x','l','f','w','r','z'];
 function hzPick(h){if(h.fxSt!==undefined)return h.fxSt;let st,key;if(SK.hzStyle>=0){st=SK.hzStyle|0;key=SK.hzKey||HZ_DEFKEY[st]||'r'}else{const si=SK.hzStage??(typeof stageIndex==='number'?stageIndex:0),e=HZ_STAGE[((si%HZ_STAGE.length)+HZ_STAGE.length)%HZ_STAGE.length],set=e[0];key=e[1];if(h.owner&&h.group!==undefined){h.owner.fxSeed??=(Math.random()*997)|0;st=hsh(h.group*3+1,h.owner.fxSeed)<.5?set[0]:set[Math.floor(hsh(h.group*7+5,h.owner.fxSeed)*set.length)%set.length]}else st=Math.random()<.5?set[0]:set[(Math.random()*set.length)|0];if(h.slowZone){if(key==='i')st=4;else{key='b';st=7}}}h.fxSeed=(Math.random()*1e9)|0;h.fxKey=key;return h.fxSt=st}
 SK.hazard=(c,h)=>{const k=clamp(1-h.t/h.max,0,1),st=hzPick(h),key=h.fxKey,C=HZC[key],col=C[3],hot=C[4],kind=h.kind||'circle',T=SK.clock,pul=.9+.1*Math.sin(T*9+h.x*.05),late=clamp((k-.8)/.2,0,1),sd=((h.x*7+h.y*13)|0)&255,mote=(x,y)=>part({kind:'mote',x,y,vx:rnd(-10,10),vy:rnd(-100,-45),life:rnd(.4,.75),color:Math.random()<.3?hot:col,size:rnd(1.3,2.2),drag:.6});
- if(st>=3){const O=h.fxO||(h.fxO={hk:kind,x:h.x,y:h.y,r:h.r,x2:h.x2,y2:h.y2,inner:h.inner});c.save();c.globalCompositeOperation='source-over';
+ if(st>=3){const O=(h.track||!h.fxO)?(h.fxO={hk:kind,x:h.x,y:h.y,r:h.r,x2:h.x2,y2:h.y2,inner:h.inner}):h.fxO;c.save();c.globalCompositeOperation='source-over';
   if(kind==='line'){const dx=h.x2-h.x,dy=h.y2-h.y,L=Math.hypot(dx,dy)||1,W=L+2*h.r,HH=h.r*1.25,LN=sHzLane(key);c.translate(h.x,h.y);c.rotate(Math.atan2(dy,dx));c.globalAlpha=.42;c.drawImage(sSoft('#08020a'),-h.r*1.5,-HH*1.3,W+h.r,HH*2.6);c.globalAlpha=.55*pul;c.drawImage(LN,-h.r,-HH,W,HH*2);if(late>0){c.globalCompositeOperation='lighter';c.globalAlpha=.6*late;c.drawImage(LN,-h.r,-HH,W,HH*2)}}
   else if(kind==='annulus'){const w=h.r-h.inner;band(c,h.x,h.y,h.r+w*.25,w*1.5,'#08020a',.5,.6);img(c,sHzRing(key),h.x,h.y,h.r,.6*pul);if(late>0){c.globalCompositeOperation='lighter';img(c,sHzRing(key),h.x,h.y,h.r,.6*late)}}
   else{soft(c,'#08020a',h.x,h.y,h.r*1.3,.5);img(c,sHzDisc(key),h.x,h.y,h.r,.6*pul);if(late>0){c.globalCompositeOperation='lighter';img(c,sHzDisc(key),h.x,h.y,h.r,.5*late)}}
@@ -2134,6 +2134,8 @@ R.mhit=(c,o,q,age)=>{const P=hzPts(o),C=HZC[o.key];
   if(o.st===2){const v=clamp(a/.35,0,1);c.globalAlpha=(1-v);const hh=s.r*1.5*ease(v);c.drawImage(sHzPillar(o.key),s.x-s.r*1.1,s.y-hh,s.r*2.2,hh);c.globalAlpha=1}
   c.globalCompositeOperation='source-over'});
  c.globalAlpha=1};
+// 시안 확인용: 고른 스테이지의 실제 보스 공격을 한 번 쏘게 함(n번째 공격, ph는 2페이즈)
+SK.labBoss=(si,n=1,ph=false)=>{try{const keep=stageIndex;stageIndex=si;SK.hzStage=si;SK.hzStyle=-1;const b={x:p.x-80,y:p.y-230,hp:1,maxHp:1,pattern:Math.min(4,si%5),attackCount:n-1,phase2:ph,final:false,r:30};hazards.length=0;try{bossPattern(b)}finally{stageIndex=keep}return b.attackLabel}catch(e){console.warn(e)}};
 // 시안 확인용: 보스 패턴 모양 그대로 위험 구역을 깔아 봄(피해 0)
 SK.labHazard=t=>{try{const x=p.x,y=p.y,H=(a,b,r,d,e)=>hazard(a,b,r,1.15+(d||0),0,e||{});
  if(t==='dash'){H(x-150,y-210,27,0,{kind:'line',x2:x+70,y2:y+150})}
