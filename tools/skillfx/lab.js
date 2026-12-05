@@ -34,7 +34,7 @@ function render(){body.innerHTML='';
   if(HAS.includes(cur)){body.append(r);r=document.createElement('div');r.className='row';mk('갈래 없음',()=>SK.trait(-1),trait<0);SKILL_TRAITS[cur].forEach((t,i)=>mk(t[0],()=>SK.trait(i),trait===i))}
   body.append(r);r=document.createElement('div');r.className='row';for(const[t,l,e]of[['Lv1',1,false],['Lv5',5,false],['Lv8',8,false],['진화',8,true]])mk(t,()=>{lvl=l;evo=e;equip(cur)},lvl===l&&evo===e);body.append(r)}
 /* 진화 갈래(전술 특성) 고르기: Lv5부터 적용되는 실제 게임 규칙 */
-let trait=-1;const HAS=['rifle','fire','bolt','break','flame','anchor','ice','blade','gravity','shield'];
+let trait=-1;const HAS=['rifle','fire','bolt','break','flame','anchor','ice','blade','gravity','shield','halo','scan','echo'];
 SK.trait=i=>{trait=i;if(i>=0&&lvl<5)lvl=5;equip(cur)};SK.rifleTrait=SK.trait;
 el.querySelector('.hide').onclick=ev=>{ev.stopPropagation();el.classList.toggle('min');ev.target.textContent=el.classList.contains('min')?'펼치기':'접기'};
 render();
