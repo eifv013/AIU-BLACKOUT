@@ -1883,3 +1883,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 빙결 0: 빙창 낙하 → 서릿발(진화 이름 글레이셔). 가장 가까운 적 쪽으로 얼음 가시가 한 줄로 달려 나감(길이 rad×1.7~2.1, 폭 30). 닿는 순서대로 150~190% 피해와 감속, 0.4초에 맨 끝에서 반경 60 폭발. 진화는 세 갈래(양옆 60%). 연출 frostline: 작은 가시부터 차례로 솟으며 갈수록 커지고, 끝에서 가장 큰 얼음, 처음 것부터 차례로 깨짐.
 - 빙결 2: 극저온 제어 → 한파 방출(진화 이름 크라이오 유지). 가장 가까운 적 쪽 부채꼴(각 1.1~1.35, 사거리 rad×1.5~1.75)로 냉기를 5~7번(0.2초 간격) 내뿜음. 맞을수록 감속이 길어지고 마지막에 오래 얼림. 연출 frostbreath: 냉기 구름, 바람결, 얼음 알갱이, 냉기 속 적에게 서리가 쌓이다 얼어붙음(0.5초 노출).
 - 쓰지 않게 된 연출: lance, lancefield, cryo(코드는 남아 있음). sFrost 결의 모서리가 네모로 보이던 문제 수정.
+
+
+## 2026-12-05 TEST ART-02 R102
+- a4a26968773c4b3df8c93f39b2b5102adadbaf23: validate local research slot debits, acceleration credit/ticket/prism costs and integer daily usage counters; retain existing 20/50/100 prism costs and daily limits. 16 isolated predicate checks and 6 script parses passed. Server transactions and device execution not tested; no VFX or monster changes, DB/LIVE changes, explicit deployment or APK build. R101 already present. Next R103 audit local growth acceleration time/state consistency.
