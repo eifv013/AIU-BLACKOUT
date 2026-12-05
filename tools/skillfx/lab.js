@@ -46,6 +46,8 @@ async function boot(){try{
   if(p){p.hp=p.maxHp=999999;p.damage*=2.2;p.xp=0;p.next=1e9}
   equip(cur);
 }catch(err){console.warn('boot',err)}}
+/* 몬스터 스킬 시안: 모양 3종 고르고 보스 패턴을 깔아 봄 */
+{const box=document.createElement('div');box.style.cssText='margin-top:6px;padding-top:6px;border-top:1px solid #4a3d63';box.innerHTML='<div style="font-size:11px;color:#e5c17d;margin-bottom:4px">몬스터 스킬 시안</div>';const row=()=>{const r=document.createElement('div');r.className='row';box.append(r);return r};const r1=row(),r2=row();const sty=['A 붉은 장판','B 안개와 분출','C 불덩이 낙하'];const paint=()=>[...r1.children].forEach((b,i)=>b.classList.toggle('on',i===(SK.hzStyle|0)));sty.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=ev=>{ev.stopPropagation();SK.hzStyle=i;paint()};r1.append(b)});for(const[t,k]of[['원형 폭발','circle'],['십자 폭발','cross'],['직선 돌진','dash'],['철갑 충격파','armor'],['이중 파동','ring'],['빙결 지대','ice']]){const b=document.createElement('button');b.textContent=t;b.onclick=ev=>{ev.stopPropagation();SK.labHazard(k)};r2.append(b)}paint();el.append(box)}
 SK.boot=boot;SK.labEquip=(id,e,l)=>{if(e!==undefined)evo=!!e;if(l)lvl=l;equip(id)};
 // 레벨업 선택창이 무기를 바꾸지 않게 매 순간 고른 무기로 고정
 setInterval(()=>{try{if(SK.labFree)return;if(mode==='play'&&p&&(Object.keys(p.weapons).join()!==cur||p.weapons[cur]!==lvl||Object.keys(p.fusions||{}).length)){p.fusions={};equip(cur)}if(p&&p.next<1e9){p.next=1e9}}catch(_){}},400);
