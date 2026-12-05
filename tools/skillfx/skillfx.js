@@ -1380,15 +1380,16 @@ R.rift=(c,o,q,age)=>{const r=o.r,W=N(o,[.5,.6,.72,.9]);if(!o.a0)o.a0=rnd(0,TAU);
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // ---- 섬멸 검격: 차원은 나오지 않음. 보랏빛 베기가 슉슉슉슈슉 다섯 번 쏟아지고, 마지막에 크게 한 번 가름
 const SV_T=[0,.07,.14,.2,.25],SV_END=.34;
-R0.sever=(c,o,q,age)=>{const f=1-easeIn(q),ca=Math.cos(o.ang),sa=Math.sin(o.ang);soft(c,'#050308',o.x+ca*o.r*.55,o.y+sa*o.r*.55,o.r*.8,.4*f*Math.min(1,age*6));c.globalAlpha=1};
+R0.sever=(c,o,q,age)=>{const f=1-easeIn(q),ca=Math.cos(o.ang),sa=Math.sin(o.ang);soft(c,'#050308',o.x+ca*o.r*.55,o.y+sa*o.r*.55,o.r*.8,.4*f*Math.min(1,age*6));if(o.kit){for(const k of o.kit.cu){const tt=age-k.t0;if(tt<0||tt>.5)continue;drawStreak(c,ST_V(),o.x+k.x,o.y+k.y+5,k.a,k.L*1.1,30,.22*(1-tt/.5),clamp(tt/.035,0,1))}if(age>=SV_END){const t=age-SV_END;if(t<.5)drawSlash(c,SQ_V(),o.x,o.y+6,o.r*1.1,o.ang,1,.3*(1-t/.5),0,1)}}c.globalCompositeOperation='source-over';c.globalAlpha=1};
 R.sever=(c,o,q,age)=>{const r=o.r,ca=Math.cos(o.ang),sa=Math.sin(o.ang),K=N(o,[.9,1,1.1,1.25]);
-  if(!o.kit){const rand=srand(o.seed),cu=[];for(let i=0;i<5;i++){const sg=i%2?1:-1,a=o.ang+Math.PI/2+sg*(.25+rand()*.55),d=r*(.3+rand()*.42),w=(rand()-.5)*r*.5;cu.push({a,x:ca*d-sa*w,y:sa*d+ca*w,L:r*(.5+rand()*.28),t0:SV_T[i]})}o.kit={cu,du:mkPuffs(rand,N(o,[6,7,8,10]),r*.55,{d0:.2,d1:1.1,r:.3}),tr:mkTrails(rand,N(o,[8,10,12,14]),r*2.6,{up:true,life:.5,spread:3.4})}}
+  if(!o.kit){const rand=srand(o.seed),cu=[];for(let i=0;i<5;i++){const sg=i%2?1:-1,a=o.ang+Math.PI/2+sg*(.25+rand()*.55),d=r*(.3+rand()*.42),w=(rand()-.5)*r*.5;const L=r*(.5+rand()*.28);cu.push({a,x:ca*d-sa*w,y:sa*d+ca*w,L,t0:SV_T[i],pf:mkPuffs(rand,3,L*.7,{d0:.1,d1:1,r:.5})})}o.kit={cu,fl:mkPuffs(rand,N(o,[5,6,7,8]),r*.6,{d0:.3,d1:1,r:.3}),du:mkPuffs(rand,N(o,[6,7,8,10]),r*.55,{d0:.2,d1:1.1,r:.3}),tr:mkTrails(rand,N(o,[8,10,12,14]),r*2.6,{up:true,life:.5,spread:3.4})}}
   c.globalCompositeOperation='lighter';if(age<.08)glow(c,'#ffffff',o.x+ca*14,o.y+sa*14,12*K,1-age/.08);
-  for(const k of o.kit.cu){const tt=age-k.t0;if(tt<0)continue;const x=o.x+k.x,y=o.y+k.y;if(!k.on){k.on=true;shake=Math.max(shake,2.6);sparks(x+Math.cos(k.a)*k.L,y+Math.sin(k.a)*k.L,'#e7d6ff',4,300,{dir:k.a,spread:.9,life:.7,size:1.3})}
+  for(const k of o.kit.cu){const tt=age-k.t0;if(tt<0)continue;const x=o.x+k.x,y=o.y+k.y;if(!k.on){k.on=true;shake=Math.max(shake,2.6);sparks(x+Math.cos(k.a)*k.L,y+Math.sin(k.a)*k.L,'#e7d6ff',4,300,{dir:k.a,spread:.9,life:.7,size:1.3});sparks(x,y,'#c9a2ff',3,200,{dir:k.a+Math.PI,spread:1.4,life:.6,size:1.2})}
+    if(tt<.45)snowDust(c,x,y,k.pf,tt/.45,.7,7,.16,sFlameV,'lighter');c.globalCompositeOperation='lighter';if(tt<.6)drawStreak(c,ST_V(),x,y,k.a,k.L*1.02,3,.6*(1-tt/.6),clamp(tt/.035,0,1));
     const dr=clamp(tt/.035,0,1);if(tt<.4)drawStreak(c,ST_V(),x,y,k.a,k.L*1.08,14*K,.8*(1-tt/.4),dr);if(tt<.2)drawStreak(c,ST_V(),x,y,k.a,k.L,7*K,.8*(1-tt/.2),dr);if(tt<.06)drawStreak(c,ST_W(),x,y,k.a,k.L,2.2*K,.7*(1-tt/.06),dr)}
   // 마지막 한 번: 크게 가름
   if(age>=SV_END){const t=age-SV_END,cx=o.x+ca*r*.5,cy=o.y+sa*r*.5;if(!o.fin){o.fin=true;shake=Math.max(shake,N(o,[7,9,11,13]));hitStopFx(N(o,[36,44,52,62]));hitMarks(o.x,o.y,r,o.color,8);for(let i=0;i<N(o,[12,14,18,22]);i++){const a=o.ang+rnd(-1.2,1.2),v=rnd(160,440);part({kind:'spark',x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.22,.48),color:Math.random()<.5?'#ffffff':'#d9b8ff',size:rnd(1,1.8),drag:2.6})}}
-    snowDust(c,cx,cy,o.kit.du,clamp(t/.6,0,1),1.5,8,.42,sDust);drawSlash(c,SQ_V(),o.x,o.y,r*1.04,o.ang,clamp(t/.07,0,1),1-easeIn(clamp((t-.08)/.26,0,1)),2);if(t<.18)drawSlash(c,SQ_W(),o.x,o.y,r*1.0,o.ang,clamp(t/.05,0,1),(1-t/.18)*.9,0);
+    snowDust(c,cx,cy,o.kit.du,clamp(t/.6,0,1),1.5,8,.42,sDust);snowDust(c,cx,cy,o.kit.fl,clamp(t/.55,0,1),1.1,10,.26,sFlameV,'lighter');if(t<.3)drawSlash(c,SQ_V(),o.x+ca*18*t/.3,o.y+sa*18*t/.3,r*(1.06+.22*t/.3),o.ang,1,.4*(1-t/.3),0);drawSlash(c,SQ_V(),o.x,o.y,r*1.04,o.ang,clamp(t/.07,0,1),1-easeIn(clamp((t-.08)/.38,0,1)),2);if(t<.18)drawSlash(c,SQ_W(),o.x,o.y,r*1.0,o.ang,clamp(t/.05,0,1),(1-t/.18)*.9,0);
     c.globalCompositeOperation='lighter';if(t<.16){const g=1-t/.16;glow(c,'#ffffff',cx,cy,r*.45,g*.6);glow(c,o.color,cx,cy,r*.95,g*.4)}drawTrails(c,cx,cy,o.kit.tr,t,'#c9a2ff')}
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // ---- 차원 검격 갈래: 차원이 스르륵 열림 → 틈이 주변의 빛과 먼지를 빨아들임 → 촹, 그 틈을 한 번에 벰 → 베인 틈이 닫히며 보랏빛 기운이 터져 나옴
@@ -1397,24 +1398,25 @@ R.raze=(c,o,q,age)=>{const r=o.r,K=N(o,[.9,1,1.1,1.25]),H=o.hold,ca=Math.cos(o.a
   if(!o.kit){const rand=srand(o.seed);o.kit={fl:[-.6,-.2,.2,.6].map(u=>[o.x+ca*r*u,o.y+sa*r*u,mkPuffs(rand,4,r*.26,{d0:.1,d1:1,r:.5})]),tr:mkTrails(rand,N(o,[10,12,14,18]),r*3,{up:true,life:.55,spread:3.6}),du:mkPuffs(rand,N(o,[7,8,9,11]),r*.8,{d0:.15,d1:1.1,r:.28,sw:.5}),gl:mkShards(rand,N(o,[6,7,8,10]),r*2.6,9*K)}}const Kt=o.kit;
   // 스르륵 열림: 가는 금에서 천천히 벌어짐
   const k0=clamp(age/.45,0,1),sm=k0*k0*(3-2*k0),open=age<H?(.03+.97*sm)*(1+.04*Math.sin(age*9)):Math.max(0,1-easeIn((age-H)/.14)),grow=ease(clamp(age/.2,0,1));
-  if(age<H+.14){drawRift(c,o.x,o.y,o.ang,r*1.05*(.35+.65*grow),open*.3,1);c.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const u=(hsh(i,o.seed%61)-.5)*1.7,tw=Math.max(0,Math.sin(age*5+i*2.2));if(tw>.5)glow(c,'#ffffff',o.x+ca*r*u-sa*r*.3*open*(hsh(i,4)-.5),o.y+sa*r*u+ca*r*.3*open*(hsh(i,4)-.5),3+3*hsh(i,7),(tw-.5)*1.6*sm)}
+  if(age<H+.14){const off=age>=H?r*.2*ease((age-H)/.14):0;if(off>0){drawRift(c,o.x+ca2*off,o.y+sa2*off,o.ang,r*1.05,open*.3,.85);drawRift(c,o.x-ca2*off,o.y-sa2*off,o.ang,r*1.05,open*.3,.85)}else drawRift(c,o.x,o.y,o.ang,r*1.05*(.35+.65*grow),open*.3,1);c.globalCompositeOperation='lighter';glow(c,o.color,o.x,o.y,r*.9,.13*sm*(1+.3*Math.sin(age*11)));
+    if(age<H)for(let i=0;i<9;i++){const u=((age*2.4+hsh(i,o.seed%53))%1),sd=i%2?1:-1,al=(hsh(i,o.seed%29)-.5)*1.6*r,D=(30+70*hsh(i,9))*K*(1-u)+r*.3*open*.5,px=o.x+ca*al-sa*D*sd,py=o.y+sa*al+ca*D*sd;drawStreak(c,ST_V(),px,py,o.ang+Math.PI/2,7+9*u,1.6,.7*Math.sin(Math.PI*u)*sm)}for(let i=0;i<7;i++){const u=(hsh(i,o.seed%61)-.5)*1.7,tw=Math.max(0,Math.sin(age*5+i*2.2));if(tw>.5)glow(c,'#ffffff',o.x+ca*r*u-sa*r*.3*open*(hsh(i,4)-.5),o.y+sa*r*u+ca*r*.3*open*(hsh(i,4)-.5),3+3*hsh(i,7),(tw-.5)*1.6*sm)}
     if(age>.2&&age<H)for(let i=0;i<2;i++){const u=rnd(-1,1)*r*.8,sd=Math.random()<.5?1:-1,d=rnd(40,95)*K,px=o.x+ca*u-sa*d*sd,py=o.y+sa*u+ca*d*sd;part({kind:'mote',x:px,y:py,vx:sa*sd*d*4,vy:-ca*sd*d*4,life:.22,color:Math.random()<.5?'#e7d6ff':'#b48cff',size:rnd(1,1.7),drag:.6})}}
   // 촹: 틈을 가로질러 한 번에 벰
   if(age>=H){const t=age-H;if(!o.pop){o.pop=true;shake=Math.max(shake,N(o,[8,10,12,15]));hitStopFx(N(o,[36,44,52,64]));for(let i=0;i<N(o,[12,14,18,22]);i++){const sg=Math.random()<.5?1:-1,a=o.ang+.55+(sg>0?0:Math.PI)+rnd(-.5,.5),v=rnd(160,460);part({kind:'spark',x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.22,.5),color:Math.random()<.5?'#ffffff':'#d9b8ff',size:rnd(1,1.8),drag:2.5})}}
-    for(const f of Kt.fl)snowDust(c,f[0],f[1],f[2],clamp(t/.5,0,1),1.5,10,.7,sFlameV,'lighter');snowDust(c,o.x,o.y,Kt.du,clamp(t/.65,0,1),1.5,9,.45,sDust);drawShards(c,o.x,o.y,Kt.gl,t-.04,sGlass());
-    const dr=clamp(t/.04,0,1);if(t<.5)drawStreak(c,ST_V(),o.x,o.y,o.ang+.55,r*1.75,20*K,.7*(1-t/.5),dr);if(t<.26)drawStreak(c,ST_V(),o.x,o.y,o.ang+.55,r*1.7,9*K,1-t/.26,dr);if(t<.14)drawStreak(c,ST_W(),o.x,o.y,o.ang+.55,r*1.7,6*K,1-t/.14,dr);
+    for(const f of Kt.fl)snowDust(c,f[0],f[1],f[2],clamp(t/.5,0,1),1.3,10,.32,sFlameV,'lighter');snowDust(c,o.x,o.y,Kt.du,clamp(t/.65,0,1),1.5,9,.45,sDust);drawShards(c,o.x,o.y,Kt.gl,t-.04,sGlass());
+    const dr=clamp(t/.04,0,1);if(t<.85)drawStreak(c,ST_V(),o.x,o.y,o.ang+.55,r*1.7,3.5*K,.65*(1-t/.85),dr);if(t<.5)drawStreak(c,ST_V(),o.x,o.y,o.ang+.55,r*1.75,22*K,.75*(1-t/.5),dr);if(t<.26)drawStreak(c,ST_V(),o.x,o.y,o.ang+.55,r*1.7,9*K,1-t/.26,dr);if(t<.14)drawStreak(c,ST_W(),o.x,o.y,o.ang+.55,r*1.7,6*K,1-t/.14,dr);
     if(t<.22)drawSlash(c,SQ_W(),o.x-ca2*r*.5,o.y-sa2*r*.5,r*1.25,o.ang+.55,clamp(t/.05,0,1),(1-t/.22)*.8,1);
-    c.globalCompositeOperation='lighter';if(t<.18){const g=1-t/.18;glow(c,'#ffffff',o.x,o.y,r*.5,g*.8);glow(c,o.color,o.x,o.y,r*1.2,g*.45)}drawTrails(c,o.x,o.y,Kt.tr,t,'#c9a2ff')}
+    c.globalCompositeOperation='lighter';if(t<.18){const g=1-t/.18;glow(c,'#ffffff',o.x,o.y,r*.3,g*.6);glow(c,o.color,o.x,o.y,r*1.3,g*.65)}drawTrails(c,o.x,o.y,Kt.tr,t,'#c9a2ff')}
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // ---- 잔영 검격: 한 번 벨 때마다, 방금 벤 궤적이 식은 빛의 잔영으로 남아 한 박자 뒤 같은 자리를 다시 벰. 마지막은 두 궤적이 엇갈리는 큰 베기
 R.echoslash=(c,o,q,age)=>{const r=o.r,K=N(o,[.9,1,1.1,1.25]),ca=Math.cos(o.ang),sa=Math.sin(o.ang),bx=o.x+ca*r*.4,by=o.y+sa*r*.4,G=.2,r0=r;
   if(!o.init){o.init=true;shake=Math.max(shake,o.last?N(o,[6,7,9,11]):2.4);if(o.last)hitStopFx(N(o,[24,30,38,46]));sparks(o.x+ca*r*.8,o.y+sa*r*.8,'#e7d6ff',o.last?9:4,280,{dir:o.ang+o.dir*1.2,spread:1.3,life:.7,size:1.3});if(o.last)o.du=mkPuffs(srand(o.seed),N(o,[6,7,8,10]),r*.7,{d0:.2,d1:1.1,r:.28,sw:.6})}
   // 실제 베기
-  if(age<.3){drawSlash(c,SQ_V(),bx,by,r*.64,o.ang,clamp(age/.07,0,1),1-easeIn(clamp((age-.06)/.24,0,1)),2,o.dir);if(age<.14)drawSlash(c,SQ_W(),bx,by,r*.62,o.ang,clamp(age/.05,0,1),(1-age/.14)*.9,0,o.dir)}
+  if(age<.3){const u=age/.3;for(let j=3;j>=1;j--)drawSlash(c,SQ_V(),bx+ca*j*7*u,by+sa*j*7*u,r*(.64+.05*j*u),o.ang,clamp(age/.07,0,1),.3/j*(1-u),0,o.dir);if(age<.07){c.globalCompositeOperation='lighter';glow(c,'#ffffff',bx+Math.cos(o.ang-o.dir*.8)*r*.55,by+Math.sin(o.ang-o.dir*.8)*r*.55,10*K,1-age/.07)}drawSlash(c,SQ_V(),bx,by,r*.64,o.ang,clamp(age/.07,0,1),1-easeIn(clamp((age-.06)/.24,0,1)),2,o.dir);if(age<.14)drawSlash(c,SQ_W(),bx,by,r*.62,o.ang,clamp(age/.05,0,1),(1-age/.14)*.9,0,o.dir)}
   // 잔영: 그 사이 옅게 남아 있다가(식은 빛), 한 박자 뒤 다시 벰
   if(age>.08&&age<G)drawSlash(c,SQ_B(),bx,by,r*.65,o.ang,1,.16,0,o.dir);
-  if(age>=G){const t=age-G;if(!o.g2){o.g2=true;sparks(o.x+ca*r*.85,o.y+sa*r*.85,'#b9c6ff',o.last?6:3,220,{dir:o.ang+o.dir*1.2,spread:1.3,life:.6,size:1.2})}drawSlash(c,SQ_B(),bx+ca*5,by+sa*5,r*(.66+.06*t),o.ang-.06*o.dir,clamp(t/.07,0,1),.75*(1-easeIn(clamp((t-.05)/(o.dur-G-.05),0,1))),2,o.dir)}
-  if(o.last){if(age<.32){const a2=o.ang+Math.PI*.7,x2=o.x+Math.cos(a2)*r*.4,y2=o.y+Math.sin(a2)*r*.4;drawSlash(c,SQ_V(),x2,y2,r*.66,a2,clamp(age/.07,0,1),1-easeIn(clamp((age-.06)/.26,0,1)),2,-o.dir);if(age>=G)drawSlash(c,SQ_B(),x2,y2,r*.7,a2,clamp((age-G)/.07,0,1),.6*(1-clamp((age-G)/.12,0,1)),1,-o.dir)}
+  if(age>=G){const t=age-G;if(!o.g2){o.g2=true;sparks(o.x+ca*r*.85,o.y+sa*r*.85,'#b9c6ff',o.last?6:3,220,{dir:o.ang+o.dir*1.2,spread:1.3,life:.6,size:1.2})}const fz=1-easeIn(clamp((t-.05)/(o.dur-G-.05),0,1));drawSlash(c,SQ_B(),bx+ca*(12+30*t),by+sa*(12+30*t),r*(.7+.1*t),o.ang-.06*o.dir,clamp(t/.07,0,1),.85*fz,2,o.dir);if(t<.1)drawSlash(c,SQ_W(),bx+ca*12,by+sa*12,r*.68,o.ang-.06*o.dir,clamp(t/.05,0,1),(1-t/.1)*.6,0,o.dir);if(!o.pf2)o.pf2=mkPuffs(srand(o.seed+7),3,r*.3,{d0:.1,d1:1,r:.5});snowDust(c,o.x+ca*r*.95,o.y+sa*r*.95,o.pf2,clamp(t/.4,0,1),.8,7,.18,sFlameV,'lighter')}
+  if(o.last){if(age<.32){const a2=o.ang-.7*o.dir,x2=o.x+Math.cos(a2)*r*.4,y2=o.y+Math.sin(a2)*r*.4;drawSlash(c,SQ_V(),x2,y2,r*.66,a2,clamp(age/.07,0,1),1-easeIn(clamp((age-.06)/.26,0,1)),2,-o.dir);if(age>=G)drawSlash(c,SQ_B(),x2,y2,r*.7,a2,clamp((age-G)/.07,0,1),.6*(1-clamp((age-G)/.12,0,1)),1,-o.dir)}
     snowDust(c,o.x,o.y,o.du,clamp(age/.6,0,1),1.5,7,.42,sDust);c.globalCompositeOperation='lighter';if(age<.16){const g=1-age/.16;glow(c,'#ffffff',o.x,o.y,r*.4,g*.5);glow(c,o.color,o.x,o.y,r*1.05,g*.3)}}
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // ---- 중력 구속(스킬을 쓰는 것이 보이게): 범위 한가운데 위에 작은 중력구체가 떠오름 → 바닥에서 그쪽으로 빛과 돌이 끌려 올라가고, 적들도 떠오름 → 구체가 바닥으로 떨어지며 전부 내리꽂힘
@@ -1465,6 +1467,39 @@ function orbShield(c,o,age,q,front){const n=o.n,S=sShield(o.t>=3?1:0),E0=21+2*(o
   c.globalCompositeOperation='source-over';c.globalAlpha=1}
 R0.orbit=(c,o,q,age)=>{o.x=p.x;o.y=p.y;const f=q<.08?q/.08:q>.9?1-(q-.9)/.1:1;c.save();c.translate(o.x,o.y);c.scale(1,OB_Y);soft(c,'#050608',0,0,o.R*1.3,.32*f);c.restore();c.globalAlpha=1;orbShield(c,o,age,q,false)};
 R.orbit=(c,o,q,age)=>{o.x=p.x;o.y=p.y;orbShield(c,o,age,q,true)};
+// ================= 방패 갈래 다시: 빛으로 된 방패(부드럽게 번지는 가장자리) =================
+function sShieldE(){return tex('shieldE3',192,(u,w,o)=>{const x=u*2-1,y=w*2-1,ax=Math.abs(x);o[0]=150;o[1]=195;o[2]=240;o[3]=0;const yy=(y+.02)/.9,wd=yy<0?.7*(1-.07*yy*yy):.7*Math.pow(Math.max(0,1-Math.pow(yy,2.2)),.62),ytop=-.8-.05*(1-Math.pow(ax/.7,2)),d=Math.max(ax-wd,ytop-y);
+  if(d<0){const e=-d,rim=Math.exp(-e*15),body=.2+.3*fbm(u*5,w*5+3,3),ridge=Math.exp(-Math.pow(x*7,2))*.22,cy=-.12+ax*.6,ch=ax<.44?Math.exp(-Math.pow((y-cy)*13,2))*.4:0,gr=.7+.3*(1-w),m=clamp(rim+ch*.8+ridge*.5,0,1);o[0]=95+160*m;o[1]=150+105*m;o[2]=228+27*m;o[3]=clamp(rim*.95+(body+ridge+ch)*gr,0,1)}
+  else{o[3]=Math.exp(-d*11)*.5}
+  o[3]*=clamp((1-Math.max(ax,Math.abs(y)))*10,0,1)})}
+const ST_S=()=>sStreak('s2',150,195,240,.6);
+function vsPane(c,S,x,y,E,al){if(al<=.02)return;c.save();c.translate(x,y);c.scale(.5,1);c.globalAlpha=clamp(al,0,1);c.drawImage(S,-E,-E,2*E,2*E);c.restore();c.globalAlpha=1}
+// ---- 압살 방벽(방패 돌격을 버리고 새로): 표적 무리 양옆에 빛의 방벽 두 장이 맺힘 → 서로를 향해 닫히며 사이의 적을 가운데로 몰아넣음 → 쾅, 맞부딪힘 → 먼지와 불티
+const VS_A=.14;
+R0.vise=(c,o,q,age)=>{const f=1-easeIn(q);c.save();c.translate(o.x,o.y+o.H*.5);c.scale(1.6,.5);soft(c,'#04060a',0,0,o.R*.7,.55*f*Math.min(1,age*8));c.restore();c.globalAlpha=1};
+R.vise=(c,o,q,age)=>{const S=sShieldE(),E=o.H*1.15,K=N(o,[.9,1,1.1,1.25]),T=VS_A+o.tv,tm=age-VS_A,k=clamp(tm/o.tv,0,1),gap=E*.2,d=gap+(o.R-gap)*(1-Math.pow(k,2.4));
+  if(age<T){const ap=clamp(age/VS_A,0,1),sc=age<VS_A?easeOutBack(ap):1;for(const sd of[-1,1]){const x=o.x+sd*d;c.globalCompositeOperation='lighter';if(tm>0)for(let g=3;g>=1;g--)vsPane(c,S,o.x+sd*Math.min(o.R,d+g*o.R*.1*k),o.y,E,.18/g);glow(c,'#cfe4f8',x,o.y,E*.8,.22*ap);c.globalCompositeOperation='source-over';vsPane(c,S,x,o.y,E*sc,ap);c.globalCompositeOperation='lighter';vsPane(c,S,x,o.y,E*sc,.3*ap);
+      if(tm>0){part({kind:'smoke',add:false,x:x+sd*8,y:o.y+E*.7+rnd(-4,4),vx:sd*rnd(20,70),vy:rnd(-25,5),life:rnd(.35,.6),color:'#6a6a78',size:4,grow:14,drag:1.6});if(Math.random()<.5)part({kind:'spark',x,y:o.y+rnd(-1,1)*E*.7,vx:sd*rnd(60,200),vy:rnd(-60,60),life:rnd(.15,.3),color:'#ffffff',size:1.2,drag:3})}}}
+  else{const b=age-T;if(!o.pop){o.pop=true;shake=Math.max(shake,N(o,[9,11,13,15]));hitStopFx(N(o,[40,48,56,66]));const rand=srand(o.seed);o.du=mkPuffs(rand,N(o,[9,10,12,14]),o.H*1.1,{d0:.15,d1:1.1,r:.3,sw:.4});o.tr=mkTrails(rand,N(o,[8,10,12,14]),o.H*3,{up:true,life:.5,spread:3.4});for(const dr of[-1,1])sparks(o.x,o.y,'#ffffff',N(o,[8,10,12,15]),460,{dir:dr*Math.PI/2,spread:1.3,life:.8,size:1.6});rocks(o.x,o.y+E*.5,o.H*.5,'#5d5a66',N(o,[3,4,5,7]),1)}
+    snowDust(c,o.x,o.y+E*.25,o.du,clamp(b/.65,0,1),1.6,9,.55,sDust);c.globalCompositeOperation='lighter';
+    if(b<.26){const al=1-easeIn(b/.26),u=b/.26;for(const sd of[-1,1]){c.globalCompositeOperation='source-over';vsPane(c,S,o.x+sd*gap*(1+2.2*ease(u)),o.y,E*(1+.1*u),al*.9);c.globalCompositeOperation='lighter';vsPane(c,S,o.x+sd*gap*(1+2.2*ease(u)),o.y,E*(1+.3*u),al*.5)}}
+    c.globalCompositeOperation='lighter';if(b<.4)drawStreak(c,ST_S(),o.x,o.y,Math.PI/2,E*1.5,24*K,.6*(1-b/.4));if(b<.12)drawStreak(c,ST_W(),o.x,o.y,Math.PI/2,E*.95,7*K,(1-b/.12)*.9);
+    if(b<.16){const g=1-b/.16;glow(c,'#b1c6d7',o.x,o.y,E*1.2,g*.35)}drawTrails(c,o.x,o.y,o.tr,b,'#e6f1fb')}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// ---- 방호 진형(다시): 방패가 요원 곁에 떠서 지키다가, 다가오는 적에게 쏜살같이 날아가 들이받고 제자리로 돌아옴
+function gdSlot(i,n,tt){const a=i*TAU/n+.6+.35*Math.sin(tt*.9+i*1.7);return[Math.cos(a)*50,Math.sin(a)*50*.62-8+2.5*Math.sin(tt*3+i*2.1),Math.sin(a)]}
+function gdDraw(c,o,age,q,front){const S=sShieldE(),n=o.n,K=N(o,[.9,1,1.1,1.2]),ap=easeOutBack(clamp(age/.22,0,1)),f=1-clamp((q-.93)/.07,0,1),tt=SK.clock,B=SK.gbusy||(SK.gbusy={});
+  for(let i=0;i<n;i++){if((B[i]||0)>tt)continue;const s=gdSlot(i,n,tt);if((s[2]>=0)!==front)continue;const dp=.84+.16*(s[2]*.5+.5),x=p.x+s[0],y=p.y+s[1],E=22*K*dp*ap;c.globalCompositeOperation='lighter';glow(c,'#cfe4f8',x,y,E*1.1,.14*f);c.globalCompositeOperation='source-over';img(c,S,x,y,E,f*(front?1:.75));c.globalCompositeOperation='lighter';img(c,S,x,y,E,.2*f*(.6+.4*Math.sin(tt*5+i)))}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1}
+R0.guard=(c,o,q,age)=>{o.x=p.x;o.y=p.y;c.globalCompositeOperation='lighter';glow(c,o.color,p.x,p.y+8,54,.1*Math.min(1,age*4)*(1-clamp((q-.9)/.1,0,1)));gdDraw(c,o,age,q,false)};
+R.guard=(c,o,q,age)=>{gdDraw(c,o,age,q,true)};
+const GJ_T=.11;
+R.guardjab=(c,o,q,age)=>{const S=sShieldE(),K=N(o,[.9,1,1.1,1.2]),tt=SK.clock,B=SK.gbusy||(SK.gbusy={});B[o.i]=tt+.06;const s=gdSlot(o.i,o.n,tt),sx=p.x+s[0],sy=p.y+s[1],e=o.ref;if(age<GJ_T&&e&&e.hp>0){o.tx=e.x;o.ty=e.y-(e.r||10)*.4}
+  const tx=o.tx,ty=o.ty,k=age<GJ_T?Math.pow(age/GJ_T,2):1-ease(clamp((age-GJ_T-.05)/(o.dur-GJ_T-.05),0,1)),x=sx+(tx-sx)*k,y=sy+(ty-sy)*k,a=Math.atan2(ty-sy,tx-sx),L=Math.hypot(x-sx,y-sy)/2;
+  if(age<GJ_T+.14&&L>4)drawStreak(c,ST_S(),(sx+x)/2,(sy+y)/2,a,L,10*K,.65*(1-clamp((age-GJ_T)/.14,0,1)));
+  if(age>=GJ_T){const b=age-GJ_T;if(!o.pop){o.pop=true;shake=Math.max(shake,3.2);o.du=mkPuffs(srand(o.seed),4,26,{d0:.2,d1:1,r:.4});sparks(tx,ty,'#ffffff',6,300,{dir:a,spread:1.6,life:.6,size:1.3})}
+    snowDust(c,tx,ty,o.du,clamp(b/.4,0,1),1.3,6,.4,sDust);c.globalCompositeOperation='lighter';if(b<.1){glow(c,'#ffffff',tx,ty,24*K,(1-b/.1)*.75);drawSlash(c,SQ_S(),tx-Math.cos(a)*16,ty-Math.sin(a)*16,32*K,a,1,(1-b/.1)*.8,0)}}
+  const E=22*K*(1+.35*Math.sin(Math.PI*clamp(age/(GJ_T+.12),0,1)));c.globalCompositeOperation='source-over';img(c,S,x,y,E,1);c.globalCompositeOperation='lighter';img(c,S,x,y,E,.3);c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
 SK.add=add;
 R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
