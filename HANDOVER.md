@@ -1896,3 +1896,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R103
 - f9e7da5aeaf68a44c5c0d1f1b119c3571afb0bd1: validate local development timer end, clock and active boost rate/timestamps; invalid timers return Infinity to prevent claim or acceleration debit. Acceleration uses one sampled clock for validation and accrual. Seven isolated predicate cases passed; full script parsing, device execution and server tests not run. Existing valid acceleration rates and costs preserved. Research timer review remains pending. No VFX, monster, DB/LIVE changes, explicit deployment or APK build. Next R104 local research timer validation.
+## 2026-12-05 TEST: 얼음 두 스킬을 '부품을 이어 붙이는' 양식화 이펙트로 재구성 (Claude)
+- 사용자 참고(핀터레스트의 양식화 폭발: 밝은 심지, 납작하게 칠한 연기 덩어리, 머리가 빛나는 불티 줄기)와 지시: 폭발과 얼음 이펙트를 찾아보고, 부품을 이어 붙여 스킬을 완성할 것.
+- 찾아본 실무 규칙(realtimevfx, 80.lv 등): 층을 나눔(충격 고리, 연기, 순간 섬광, 심지, 불티). 섬광은 1~3장만. 심지는 줄어들지 않고 부풂. 연기는 투명해지지 않고 파먹히며 사라지고 섬광보다 1.5~2배 오래 감. 불티는 몇 픽셀로 작게. 둥근 덩어리는 뾰족한 모양으로 깸. 예고 → 짧은 폭발 → 느린 흩어짐. 얼음은 눈 결정 같은 글자 그대로의 장식을 피함.
+- skillfx에 폭발 부품 모음 추가: toonBegin/toonEnd(따로 그린 뒤 얹는 층), toonSmoke(두 색 연기, 파먹힘), toonCore, starFlash, mkTrails/drawTrails(포물선 불티 줄기와 네모 머리), mkChips/drawChips(얼음 조각), mkSpikes/drawSpikes(두 색 얼음 가시), mkBlast/blastGround/blastDraw(한 번의 얼음 폭발로 묶음).
+- 빙창 낙하: 표식 → 창이 맺힘 → 내리꽂힘 → 얼음 폭발(대비, 섬광, 심지, 가시 다발, 서리 연기, 불티 줄기, 얼음 조각) → 박힌 창이 깨짐. 고리, 문양, 눈 결정 장식 없음.
+- 극저온 제어: 숨을 들이켬 → 발밑 섬광과 끊긴 충격 고리 → 서리 연기가 밀려 나감 → 닿는 적마다 얼음 가시가 돋아 얼어붙음 → 두 번째 냉기 → 가까운 적부터 차례로 깨짐.
+- 그림 파일(docs/test/fx)은 전부 삭제. 두 스킬 모두 코드로만 그림.
