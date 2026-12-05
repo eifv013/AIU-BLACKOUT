@@ -3289,6 +3289,7 @@ unlockAudio();
 
 
 
+
 <script id="skillFxModule">
 /* AIU 스킬 연출 모듈 v4 (2단계 확정본)
    구조
@@ -4377,22 +4378,22 @@ R.chainflash=(c,o,q,age)=>{const P=o.pts;if(!P||P.length<2)return;c.globalCompos
   for(const pt of P.slice(1)){glow(c,'#ffffff',pt[0],pt[1],10*K,.6*al)}if(!o.init){o.init=true;shake=Math.max(shake,4);for(const pt of P.slice(1))sparks(pt[0],pt[1],'#fffbe6',3,200,{life:.7,size:1.3})}c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // ---- 정밀 사격의 한 발(shot): 총구 섬광 → 빠르게 날아가는 예광탄(머무는 광선이 아님) → 맞는 순간의 섬광, 사방으로 뻗는 짧은 빛살, 진행 방향으로 튀는 불티, 작은 충격 고리. kind: 'rapid'(연발), 'ric'(도탄: 튕길 때마다 노란 불티와 핑 소리 같은 고리), 'snipe'(저격: 굵은 탄, 지나간 자리에 공기 고리, 큰 착탄과 먼지, 화면 멈춤)
 R0.shot=(c,o,q,age)=>{if(o.kind!=='snipe')return;const tv=.05;if(age<tv)return;const u=(age-tv)/(o.dur-tv);soft(c,'#07060c',o.x2,o.y2,46,.5*(1-easeIn(u)))};
-R.shot=(c,o,q,age)=>{c.globalCompositeOperation='lighter';c.lineCap='round';const sn=o.kind==='snipe',ric=o.kind==='ric',dx=o.x2-o.x,dy=o.y2-o.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,ang=Math.atan2(dy,dx),tv=sn?.05:.06,K=sn?N(o,[1,1.1,1.25,1.4]):1,col=o.color,W=sn?4.6*K:2.3;
+R.shot=(c,o,q,age)=>{c.globalCompositeOperation='lighter';c.lineCap='round';const sn=o.kind==='snipe',ric=o.kind==='ric',dx=o.x2-o.x,dy=o.y2-o.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,ang=Math.atan2(dy,dx),tv=sn?.05:.06,K=sn?N(o,[1,1.1,1.25,1.4]):1,col=o.color,W=sn?2.8*K:2.3;
   // 총구 섬광(도탄이 튕긴 뒤에는 없음)
   if(o.muz!==false&&age<.075){const k=age/.075,a=1-k;c.save();c.translate(o.x+ux*13,o.y+uy*13);c.rotate(ang);c.save();c.scale(sn?3.4:2.6,.5);glow(c,'#fff6d8',sn?10:7,0,sn?20:13,a);c.restore();c.save();c.scale(.42,sn?2.2:1.7);glow(c,'#ffd27a',0,0,sn?16:11,a*.8);c.restore();glow(c,'#ffffff',0,0,sn?12:8,a);c.restore()}
   // 예광탄
   const hd=Math.min(1,age/tv)*l,tail=Math.max(0,hd-l*(sn?.85:.45));if(age<tv+.02){const g=c.createLinearGradient(o.x+ux*tail,o.y+uy*tail,o.x+ux*hd,o.y+uy*hd);g.addColorStop(0,rgba(col,0));g.addColorStop(1,rgba(col,.75));c.globalAlpha=1;c.strokeStyle=g;c.lineWidth=W*3.2;c.beginPath();c.moveTo(o.x+ux*tail,o.y+uy*tail);c.lineTo(o.x+ux*hd,o.y+uy*hd);c.stroke();const g2=c.createLinearGradient(o.x+ux*tail,o.y+uy*tail,o.x+ux*hd,o.y+uy*hd);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(1,'rgba(255,255,255,1)');c.strokeStyle=g2;c.lineWidth=W;c.stroke();glow(c,'#ffffff',o.x+ux*hd,o.y+uy*hd,W*3.2,1)}
   // 지나간 자리의 옅은 빛줄기
-  {const la=sn?.26:.12,k=clamp((age-tv)/la,0,1);if(age>=tv*.5&&k<1){c.globalAlpha=1;c.strokeStyle=rgba(col,(sn?.5:.28)*(1-k));c.lineWidth=W*(sn?1.6:1.1)*(1-k*.6);c.beginPath();c.moveTo(o.x+ux*14,o.y+uy*14);c.lineTo(o.x2,o.y2);c.stroke()}}
-  // 저격: 탄이 지나간 자리의 공기 고리
-  if(sn)for(let i=1;i<=3;i++){const f=i/4,ts=age-tv*f;if(ts<=0||ts>.26)continue;const k=ts/.26,ry=(7+34*ease(k))*K;c.save();c.translate(o.x+dx*f,o.y+dy*f);c.rotate(ang);c.globalAlpha=1;c.strokeStyle=rgba('#ffffff',.7*(1-k));c.lineWidth=2*(1-k)+.5;c.beginPath();c.ellipse(0,0,ry*.28,ry,0,0,TAU);c.stroke();c.restore()}
+  {const la=sn?.14:.12,k=clamp((age-tv)/la,0,1);if(age>=tv*.5&&k<1){c.globalAlpha=1;c.strokeStyle=rgba(sn?'#ffffff':col,(sn?.45:.28)*(1-k));c.lineWidth=(sn?1.3:W*1.1)*(1-k*.6);c.beginPath();c.moveTo(o.x+ux*14,o.y+uy*14);c.lineTo(o.x2,o.y2);c.stroke()}}
   if(age<tv){c.globalCompositeOperation='source-over';c.globalAlpha=1;return}
   // 착탄
   const t=age-tv,R=sn?34*K:ric?16:14;
   if(!o.hit){o.hit=true;const sc=ric?'#ffe08a':mix(col,'#ffffff',.55);sparks(o.x2,o.y2,sc,sn?14:6,sn?420:300,{dir:ang,spread:1.15,life:sn?1:.75,size:sn?1.8:1.4,drag:3});sparks(o.x2,o.y2,'#ffffff',sn?6:3,sn?260:190,{dir:ang+Math.PI,spread:2.2,life:.6,size:1.2});
-    if(sn){hitStopFx(N(o,[40,48,56,66]));o.dust=mkPuffs(srand(o.seed),6,40*K,{d0:.1,d1:.95,r:.34})}else shake=Math.max(shake,ric?2.4:2);
+    if(sn){hitStopFx(N(o,[40,48,56,66]));o.dust=mkPuffs(srand(o.seed),6,40*K,{d0:.1,d1:.95,r:.34});sparks(o.x2+ux*18,o.y2+uy*18,'#ffffff',10,520,{dir:ang,spread:.5,life:.9,size:1.6,drag:3.4});for(let i=0;i<4;i++){const f=.2+.2*i;part({kind:'smoke',add:false,x:o.x+dx*f,y:o.y+dy*f,vx:rnd(-8,8),vy:rnd(-16,-4),life:rnd(.3,.5),color:'#8f9aa8',size:2.5,grow:7,drag:1.2})}}else shake=Math.max(shake,ric?2.4:2);
     o.rays=[];const rand=srand(o.seed+3);for(let i=0;i<(sn?9:6);i++)o.rays.push([rand()*TAU,.55+rand()*.7])}
   if(o.dust)snowDust(c,o.x2,o.y2,o.dust,clamp(t/.5,0,1),1.5,8,.4,sSoot);c.globalCompositeOperation='lighter';
+  // 저격: 과녁을 꿰뚫고 뒤로 빠져나가는 짧은 빛살
+  if(sn&&t<.12){const k=t/.12,l0=20*K,l1=(60+70*ease(k))*K,g=c.createLinearGradient(o.x2+ux*l0,o.y2+uy*l0,o.x2+ux*l1,o.y2+uy*l1);g.addColorStop(0,rgba('#ffffff',.95*(1-k)));g.addColorStop(1,rgba(col,0));c.globalAlpha=1;c.strokeStyle=g;c.lineWidth=3*(1-k)+.8;c.beginPath();c.moveTo(o.x2+ux*l0,o.y2+uy*l0);c.lineTo(o.x2+ux*l1,o.y2+uy*l1);c.stroke()}
   if(t<.13){const k=t/.13;glow(c,'#ffffff',o.x2,o.y2,R*(.7+.5*k),(1-k)*1);glow(c,ric?'#ffd27a':col,o.x2,o.y2,R*(1.5+.8*k),(1-k)*.6)}
   if(t<.1&&o.rays){const k=t/.1;c.globalAlpha=1;c.strokeStyle=rgba('#ffffff',(1-k)*.95);c.lineWidth=sn?2:1.4;c.beginPath();for(const y of o.rays){const r0=R*(.35+.5*k),r1=R*(.9+1.5*k)*y[1];c.moveTo(o.x2+Math.cos(y[0])*r0,o.y2+Math.sin(y[0])*r0);c.lineTo(o.x2+Math.cos(y[0])*r1,o.y2+Math.sin(y[0])*r1)}c.stroke()}
   {const la=sn?.3:.2;if(t<la){const k=t/la;band(c,o.x2,o.y2,R*(.5+(sn?2:1.5)*ease(k)),R*.3,ric?'#ffd27a':col,.4*(1-k),0)}}
