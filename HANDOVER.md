@@ -1842,3 +1842,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R97
 - 97c853d8fd10a0c68c2f5821263909de62d7b2a9: field supply balance now fails closed for invalid integer wallet values, negative spending, or spending above earnings; valid balances and prices unchanged. Nine isolated checks and 6 script parses passed. No server purchase protocol changes; end-to-end purchase and recovery tests pending. No VFX, DB/LIVE changes, explicit deployment or APK build. Next R98 settlement reward validation.
+## 2026-12-05 TEST: 얼음 두 스킬의 박자 조정(움직임을 연속 화면으로 검수) (Claude)
+- 검수 방법 변경: 지금까지 정지 화면 4장만 보고 올렸음. 이번부터 16장 연속 화면(0.13~0.17초 간격)으로 움직임을 확인한 뒤 올림.
+- 빙창 낙하: 창 사이 간격 0.07 → 0.13초(마지막 큰 창은 0.2초 더 늦게), 창 크기 1.3배, 박혀 있는 시간 0.46 → 0.8초(큰 창 1.05초). 한 발씩 꽂히는 것이 읽히게 함.
+- 극저온 제어: 결정이 자라는 시간 0.42 → 0.7초, 고리를 도는 시차 확대, 왕관 크기 축소(화면 밖으로 잘리던 것), 유지 시간 연장(dur 2.1 → 2.9), 사라질 때 무더기마다 차례로 깨짐. 얼어붙은 적의 얼음을 키움.
