@@ -1868,3 +1868,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R100
 - 230569acc133acef4564956eaa0144de75205296: validate local alloy, tactical data and residual core settlement counters; reject malformed inputs without altering normal reward coefficients. 5189 isolated regression combinations and 6 script parses passed. Economy code review milestone only; server settlement, actual device, long-run economy balance and persistence remain unverified. No VFX, DB/LIVE changes, explicit deployment or APK build. Next R101 research/development economy consistency.
+
+
+## 2026-12-05 TEST ART-02 R101
+- 2a7e7d11ee5fef641de4777ecee4f89f9e30a9da: validate nonnegative safe-integer balances and costs before local standard/advanced research and development debits; reject invalid research levels, missing slots and invalid durations before deduction. Existing valid costs, timers and server RPC paths unchanged. Fifteen isolated debit predicate checks and 6 script parses passed; device and server execution not tested. No VFX, DB/LIVE changes, explicit deployment or APK build. Next R102 acceleration and slot cost validation.
