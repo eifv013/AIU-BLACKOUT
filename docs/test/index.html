@@ -3219,6 +3219,9 @@ unlockAudio();
 
 
 
+
+
+
 <script id="skillFxModule">
 /* AIU 스킬 연출 모듈 v4 (2단계 확정본)
    구조
@@ -4178,7 +4181,7 @@ R.lance=(c,o,q,age)=>{const B=o.big?1.6:(.6+.85*((o.seed%13)/12)),r=o.r*B,K=N(o,
   // 땅에 닿은 창은 멈추지 않고 끝부터 부서져 들어감(0.09초). 그동안 조각, 눈가루, 불티가 터져 나옴
   if(t<.09){const k=t/.09,d=-SL*.9*k;c.save();c.beginPath();c.rect(o.x-300,o.y-700,600,700);c.clip();toonSpear(c,o.x+sx*d,o.y-cy*d,SL,SW,o.lean,1);c.restore()}
   blastDraw(c,o.x,o.y,o.bl,t)};
-let SHELL=null;function sIceShell(){if(SHELL)return SHELL;const S=128,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d'),rand=srand(53),n=11,P=[];for(let i=0;i<n;i++){const a=i/n*TAU+(rand()-.5)*.3,rr=S*.5*(i%2?.6+rand()*.14:.84+rand()*.15);P.push([S/2+Math.cos(a)*rr,S/2+Math.sin(a)*rr])}
+const SHELL=[];function sIceShell(v=0){if(SHELL[v])return SHELL[v];const S=128,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d'),rand=srand(53+v*19),n=10+v,P=[];for(let i=0;i<n;i++){const a=i/n*TAU+(rand()-.5)*.3,rr=S*.5*(.8+rand()*.18);P.push([S/2+Math.cos(a)*rr,S/2+Math.sin(a)*rr])}
   const path=()=>{g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()};g.lineJoin='round';
   const rg=g.createRadialGradient(S*.46,S*.44,S*.08,S/2,S/2,S*.5);rg.addColorStop(0,'rgba(150,200,255,.08)');rg.addColorStop(.5,'rgba(110,170,245,.28)');rg.addColorStop(.85,'rgba(170,215,255,.62)');rg.addColorStop(1,'rgba(235,248,255,.92)');path();g.fillStyle=rg;g.fill();
   g.save();path();g.clip();
@@ -4187,7 +4190,7 @@ let SHELL=null;function sIceShell(){if(SHELL)return SHELL;const S=128,cv=documen
   const fr=tex('icefrost',128,(u,w,o)=>{const nn=fbm(u*5+2,w*11+5,4),m=fbm(u*14,w*20,2);o[0]=o[1]=o[2]=255;o[3]=clamp((nn-.47)*3,0,1)*.55+clamp((m-.62)*5,0,1)*.35});g.globalAlpha=.32;g.drawImage(fr,0,0,S,S);g.globalAlpha=1;
   g.shadowColor='#e8f8ff';g.shadowBlur=9;g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=3;path();g.stroke();g.shadowBlur=0;
   // 왼쪽 위의 매끈한 빛 반사
-  g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(S*.26,S*.34);g.lineTo(S*.4,S*.2);g.lineTo(S*.46,S*.23);g.lineTo(S*.31,S*.4);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.moveTo(S*.24,S*.46);g.lineTo(S*.28,S*.42);g.lineTo(S*.3,S*.5);g.closePath();g.fill();g.restore();return SHELL=cv}
+  g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(S*.26,S*.34);g.lineTo(S*.4,S*.2);g.lineTo(S*.46,S*.23);g.lineTo(S*.31,S*.4);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.moveTo(S*.24,S*.46);g.lineTo(S*.28,S*.42);g.lineTo(S*.3,S*.5);g.closePath();g.fill();g.restore();return SHELL[v]=cv}
 SK._shell=sIceShell;
 // ---- 극저온 제어(다시 구성): 숨을 들이켬 → 발밑에서 냉기가 터짐(섬광, 끊긴 충격 고리) → 서리 연기가 사방으로 밀려 나감 → 연기가 닿는 적마다 얼음 가시가 돋으며 얼어붙음 → 두 번째 냉기 → 얼음이 차례로 깨짐
 R0.cryo=(c,o,q,age)=>{const r=o.r,g=ease(clamp(age/(o.span+.2),0,1)),fade=1-easeIn(clamp((age-(o.dur-.7))/.7,0,1));if(age<.08)soft(c,'#000000',o.x,o.y,r*.7,.45);soft(c,'#040c1c',o.x,o.y,r*1.15*g,.4*fade);c.globalCompositeOperation='lighter';img(c,sHoar(),o.x,o.y,r*1.15*(.25+.75*g),.42*fade,o.seed%6);c.globalCompositeOperation='source-over';c.globalAlpha=1};
@@ -4201,15 +4204,32 @@ R.cryo=(c,o,q,age)=>{if(SK.pass==='g')return;const r=o.r;o.marks=o.marks||[];if(
   for(const t0 of[0,o.gap]){const k=(t-t0)/(o.span+.1);if(k<=0||k>=1)continue;glow(c,'#9fd8ff',o.x,o.y,r*(.2+.9*ease(k)),(1-k)*.16)}
   drawTrails(c,o.x,o.y,K.tr,t);drawChips(c,o.x,o.y,K.ch,t);
   // 냉기가 닿은 적: 얼음 가시가 돋아 얼어붙고, 끝날 때 가까운 적부터 차례로 깨짐
-  for(const h of o.marks){const e=h.e;if(e.hp<=0)continue;const tt=t-h.d*o.span;if(tt<=0)continue;const er=e.r||10;if(h.out==null){h.out=o.dur-T0-.75+h.d*.35;h.r0=((h.x*.37)%TAU+TAU)%TAU}
-    const outT=t-h.out;if(outT>.7)continue;if(outT>0&&!h.ch){const rd=srand(o.seed+7+(h.x|0));h.ch=mkChips(rd,7,140);h.shd=mkShards(rd,6,170,er*1.2);sparks(e.x,e.y,'#e9fbff',2,140,{life:.4,size:1.1})}
-    const k=tt<.14?easeOutBack(tt/.14):1,al=outT>0?1-clamp(outT/.05,0,1):1,R2=er*1.85*k;
-    // 얼어붙는 순간: 눈가루가 한 번 피어오르고, 얼음덩이가 부풀며 적을 가둠
-    if(tt<.45){c.globalCompositeOperation='source-over';img(c,sSnow((h.x|0)%2,1),e.x,e.y,er*(1.5+2.2*tt/.45),(1-tt/.45)*.55,h.r0)}
-    if(al>0){c.globalCompositeOperation='lighter';glow(c,'#5fb0ff',e.x,e.y,er*2.3,.28*al);if(tt<.18)glow(c,'#ffffff',e.x,e.y,er*1.7,(1-tt/.18)*.7);c.globalCompositeOperation='source-over';img(c,sIceShell(),e.x,e.y,R2,al,h.r0);c.globalCompositeOperation='lighter';img(c,sIceShell(),e.x,e.y,R2,al*(.12+.1*Math.sin(age*5+h.x)),h.r0)}
+  for(const h of o.marks){const e=h.e;if(e.hp<=0)continue;const tt=t-h.d*o.span;if(tt<=0)continue;const er=e.r||10;
+    if(h.out==null){h.out=o.dur-T0-.75+h.d*.35;h.v=Math.abs(h.x|0)%3;h.sx=.95+.1*hsh(h.x|0,3);const rd=srand(o.seed+3+(h.x|0));h.cr=[];for(let i=0;i<3;i++){let a=rd()*TAU,px=(rd()-.5)*.4,py=(rd()-.5)*.4;const L=[[px,py]];for(let k=0;k<3;k++){a+=(rd()-.5)*1.3;px+=Math.cos(a)*.34;py+=Math.sin(a)*.34;L.push([px,py])}h.cr.push(L)}}
+    const outT=t-h.out;if(outT>.7)continue;
+    // 몬스터 몸 그림의 실제 크기에 맞춤(몸 전체가 얼음 속에 들어가게). 몸 그림이 없으면 원 크기
+    const bx=iceBox(e),Rw=er*bx[0]*1.08*h.sx,Rh=er*bx[1]*1.08*(2-h.sx),cy=e.y-er*bx[2],feet=e.y+er*bx[3];
+    if(outT>0&&!h.ch){const rd=srand(o.seed+7+(h.x|0));h.ch=mkChips(rd,8,150);h.shd=mkShards(rd,7,190,Rw*.75);sparks(e.x,cy,'#e9fbff',2,140,{life:.4,size:1.1})}
+    const gk=clamp(tt/.36,0,1),ge=ease(gk),al=outT>0?1-clamp(outT/.05,0,1):1,im=sIceShell(h.v);
+    // 얼어붙는 순간 발치에서 눈가루가 한 번 피어오름
+    if(tt<.42){c.globalCompositeOperation='source-over';img(c,sSnow(h.v%2,1),e.x,feet-er*.3,Rw*(.7+.9*tt/.42),(1-tt/.42)*.42,h.v)}
+    if(al>0){
+      // 발밑에 성에가 번지고, 몸이 희푸르게 질림
+      c.globalCompositeOperation='lighter';img(c,sHoar(),e.x,feet,Rw*1.5*ge,.4*al,h.v*2,.6);glow(c,'#5fb0ff',e.x,cy,Rh*1.3,.16*al*ge);
+      // 얼음이 발치에서 위로 차오름(한꺼번에 튀어나오지 않음)
+      const top=cy+Rh-2*Rh*ge;c.save();c.beginPath();c.rect(e.x-Rw*1.3,top,Rw*2.6,2*Rh*ge+2);c.clip();c.globalCompositeOperation='source-over';img(c,sSoft('#cfe6ff'),e.x,cy,Math.max(Rw,Rh)*.85,.2*al);c.globalAlpha=al*.74;c.drawImage(im,e.x-Rw,cy-Rh,Rw*2,Rh*2);c.restore();c.globalAlpha=1;
+      c.globalCompositeOperation='lighter';if(gk<1){glow(c,'#ffffff',e.x,top,Rw*.9,.7*(1-gk));glow(c,'#9fd8ff',e.x,top,Rw*1.5,.4*(1-gk))}
+      // 다 얼고 나면 빛이 한 번 훑고 지나감
+      const sw=(tt-.38)/.34;if(sw>0&&sw<1){c.save();c.beginPath();c.ellipse(e.x,cy,Rw*.8,Rh*.82,0,0,TAU);c.clip();const b0=e.x-Rw*1.6+Rw*3.2*sw;c.globalAlpha=.42*Math.sin(Math.PI*sw)*al;c.fillStyle='#ffffff';c.beginPath();c.moveTo(b0-Rw*.2,cy+Rh);c.lineTo(b0+Rw*.5,cy-Rh);c.lineTo(b0+Rw*.82,cy-Rh);c.lineTo(b0+Rw*.12,cy+Rh);c.closePath();c.fill();c.restore();c.globalAlpha=1}
+      // 깨지기 직전 실금이 번짐
+      const ck=clamp((outT+.24)/.2,0,1);if(ck>0){c.globalCompositeOperation='source-over';c.strokeStyle=rgba('#ffffff',.9*al);c.lineWidth=1.2;c.lineCap='round';c.lineJoin='round';c.beginPath();const nn=Math.min(3,1+Math.floor(ck*3));for(const L of h.cr){c.moveTo(e.x+L[0][0]*Rw,cy+L[0][1]*Rh);for(let i=1;i<=nn;i++)c.lineTo(e.x+L[i][0]*Rw,cy+L[i][1]*Rh)}c.stroke()}
+      if(gk>=1&&Math.random()<.04)part({kind:'mist',x:e.x+rnd(-Rw,Rw)*.6,y:cy-Rh*.5,vx:rnd(-8,8),vy:rnd(-22,-8),life:rnd(.5,.9),color:'#cfe6ff',size:rnd(4,7),grow:8,drag:1})}
     // 풀릴 때: 얼음덩이가 조각으로 깨지며 눈가루가 흩어짐
-    if(h.ch){c.globalCompositeOperation='source-over';if(outT<.5)img(c,sSnow((h.x|0)%2,1),e.x,e.y,er*(1.6+2*outT/.5),(1-outT/.5)*.5,h.r0+1);drawShards(c,e.x,e.y,h.shd,outT);drawChips(c,e.x,e.y,h.ch,outT)}}
+    if(h.ch){c.globalCompositeOperation='source-over';if(outT<.5)img(c,sSnow(h.v%2,1),e.x,cy,Rw*(1+1.2*outT/.5),(1-outT/.5)*.5,h.v+1);drawShards(c,e.x,cy,h.shd,outT);drawChips(c,e.x,cy,h.ch,outT)}}
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 얼음덩이 크기: 게임의 몬스터 몸 그림(종류별 실제 그림 범위, 반지름 단위)에 맞춤. [반폭, 반높이, 중심이 발 기준점보다 위로 올라간 정도, 발까지 내려간 정도]
+const ICEBOX={normal:[1.55,2.45],runner:[2.1,2.6],tank:[1.6,1.95],ward:[1.3,2.2],shade:[1.55,2.45],elite:[1.45,2.05],boss:[1.45,1.8],final:[1.3,1.65]};
+function iceBox(e){let ok=false;try{ok=typeof creatureAtlasReady==='function'&&creatureAtlasReady()}catch(_){ }if(!ok)return[1.45,1.45,0,.7];const b=ICEBOX[e.final&&e.type==='boss'?'final':e.type]||ICEBOX.normal;return[b[0],b[1],.85,.7]}
 // 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
 SK.add=add;
 R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
