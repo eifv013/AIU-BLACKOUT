@@ -1913,3 +1913,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R105
 - 01540c8f04b4ead2c50abcfc0f6d336877de385e: local research completion rejects malformed current levels and skipped target levels, and removes already-applied jobs without granting another level. Valid one-level progression unchanged. Nine isolated completion cases passed. Full script parsing, device/server verification and TEST deployment confirmation pending. No VFX, LIVE, DB or APK changes. Next R106 review research recovery slot allocation and duplicate jobs.
+## 2026-12-05 TEST: 얼음 두 스킬 다듬기 (Claude)
+- 사용자 평가: 방향은 맞음. 극저온 제어 연기 범위가 너무 큼, 발아래 마법진 같은 것 자연스럽게, 빙창 얼음 모양 자연스럽게, 쉴 새 없이 떨어지는 것 고칠 것, 폭발 그림 자연스럽게.
+- 연기: 원을 겹친 모양 대신 울퉁불퉁한 곡선 덩어리(lump). 안쪽 면이 밝고 안쪽부터 파먹혀 바깥 초승달이 남았다 사라짐.
+- 얼음: 창은 세 면과 깨진 뒤끝이 있는 결정, 가시는 어깨가 있는 결정(뿌리에서 끝으로 밝아짐).
+- 바닥: 뾰족한 별 모양 얼룩과 끊긴 고리를 없애고 윤곽 없는 성에 얼룩(sHoar)으로 바꿈.
+- 극저온 제어: 연기 도달 범위를 반경의 약 절반으로, 덩어리 수 줄임(첫 물결 9~13, 둘째 6~9).
+- 빙창 낙하(게임 코드): 간격 0.13 → 0.17초, 재사용 대기를 최소 (발수×0.17+1.6)초로 해서 한 차례가 끝난 뒤 다음 차례가 시작됨. 피해량 균형은 아직 미검증.
