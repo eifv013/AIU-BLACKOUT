@@ -1838,3 +1838,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 빙창 낙하: ① 허공에서 창이 맺혀 자람(0.19초, 조준선) → ② 살짝 뒤로 당겼다가 한순간에 내리꽂힘(창이 늘어나고 잔상, 빛줄) → ③ 땅에 박힌 채 부르르 떨다 멎음(아랫부분은 땅에 묻힘) → ④ 박힌 창 둘레로 얼음이 하나씩 돋음 → ⑤ 창째 깨짐. 꽂히는 시점 0.3초(LNT), 게임 피해 시점도 0.2 → 0.3초.
 - 극저온 제어: 고리 둘레 자리마다 찬 기운이 모여들고 씨앗이 반짝임(응결) → 고리를 한 바퀴 돌며 차례로 결정이 돋아남. 결정은 한 번에 튀어나오지 않고 계단식(growK: 42% → 멈춤 → 75% → 멈춤 → 끝이 뻗음)으로 자라며 마디마다 끝이 반짝임. 얼어붙는 적의 얼음도 같은 방식.
 - cluster에 성장 옵션 {t, dur, stag} 추가(가운데 결정부터 바깥으로 하나씩).
+
+
+## 2026-12-05 TEST ART-02 R97
+- 97c853d8fd10a0c68c2f5821263909de62d7b2a9: field supply balance now fails closed for invalid integer wallet values, negative spending, or spending above earnings; valid balances and prices unchanged. Nine isolated checks and 6 script parses passed. No server purchase protocol changes; end-to-end purchase and recovery tests pending. No VFX, DB/LIVE changes, explicit deployment or APK build. Next R98 settlement reward validation.
