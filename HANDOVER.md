@@ -1864,3 +1864,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 전투 본체에 일반, 질주, 중장, 보호막, 그림자, 정예, 중간 보스, 최종 근원체의 생물형 스프라이트를 적용. 자기 완결형 WebP 시트 한 장에 형태별 이동 8프레임과 피격 1프레임을 수록. 게임 시간과 실제 이동 거리에 맞춰 걸음, 좌우 방향, 부유와 질주 자세를 표시하고, 글리치 처치는 해당 몸체를 분해한다.
 - 기존 전투의 접촉 반경, 능력치, 보상, 보호막과 보스 단계 표시는 유지. 보스 착지 예고 중 몸체 표시를 대기하며 그림을 읽지 못한 기기에서는 기존 도형을 사용한다. 시각 상태는 WeakMap에 보관하여 체크포인트 형식에 영향을 주지 않는다.
 - 로컬 WebKit에서 출격 후 8종 생성, 이동, 피격, 처치, 저사양 표시 및 복구 형태의 개체를 검수. 전투 캔버스 198프레임 확인. Android 실기 부하 측정은 미실시.
+
+
+## 2026-12-05 TEST ART-02 R100
+- 230569acc133acef4564956eaa0144de75205296: validate local alloy, tactical data and residual core settlement counters; reject malformed inputs without altering normal reward coefficients. 5189 isolated regression combinations and 6 script parses passed. Economy code review milestone only; server settlement, actual device, long-run economy balance and persistence remain unverified. No VFX, DB/LIVE changes, explicit deployment or APK build. Next R101 research/development economy consistency.
