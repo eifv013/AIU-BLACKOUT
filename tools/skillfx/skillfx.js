@@ -1728,7 +1728,7 @@ R0.sweep=(c,o,q,age)=>{const L=o.L,t=age-SW_H,end=SW_H+o.tv;if(age<end+.2){const
     // 빛이 떨어진 바닥: 방패에서 멀어질수록 넓게 번지는 빛 띠
     c.save();c.translate(o.x+Math.cos(a)*L*.62,o.y+Math.sin(a)*L*.62+4);c.rotate(a);c.scale(1,.24);glow(c,'#e6f1fb',0,0,L*.5,.5*fl);glow(c,'#ffffff',L*.1,0,L*.3,.3*fl);c.restore()}
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
-R.sweep=(c,o,q,age)=>{const K=N(o,[.9,1,1.1,1.25]),S=sShieldV(),L=o.L,UP=SW_UP*K;
+R.sweep=(c,o,q,age)=>{const K=N(o,[.9,1,1.1,1.25]),S=sShield(o.t>=3?1:0),L=o.L,UP=SW_UP*K;
   if(age<SW_H){const k=age/SW_H,up=easeOutBack(clamp(k/.75,0,1)),sx=o.x,sy=o.y-8-UP*up,g=clamp((k-.25)/.75,0,1);c.globalCompositeOperation='lighter';
     drawStreak(c,ST_W(),sx,sy-80*K,Math.PI/2,80*K,(4+10*g)*K,.5*g);drawStreak(c,ST_S(),sx,sy-80*K,Math.PI/2,80*K,30*K,.35*g);glow(c,'#e6f1fb',sx,sy,(26+16*g)*K,.25+.6*g);
     for(let i=0;i<2;i++){const dx=rnd(-26,26)*K;part({kind:'mote',x:sx+dx,y:sy-rnd(60,150)*K,vx:-dx*5,vy:rnd(500,800),life:.12,color:'#e6f1fb',size:1.4,drag:.4})}
@@ -1777,7 +1777,7 @@ function sShieldQ(){return tex('shieldQ2',320,(u,w,o)=>{const x=u*2-1,y=w*2-1,ax
 function sHoly(){return tex('holy4',256,(u,w,o)=>{const x=u*2-1,y=w*2-1,r=Math.hypot(x,y);o[0]=205;o[1]=228;o[2]=250;o[3]=0;if(r>=1)return;const n=fbm(x*3.2+3,y*3.2+5,3),n2=fbm(x*7+9,y*7+1,3),vein=Math.pow(clamp(1-Math.abs(n-.5)*9,0,1),2)*.7+Math.pow(clamp(1-Math.abs(n2-.5)*10,0,1),2)*.35,cl=fbm(x*2.2+1,y*2.2+7,3),ed=Math.pow(clamp((1-r)*(1.8+3*cl),0,1),1.4);o[3]=clamp((.14+.26*cl+vein*.55)*ed,0,1);const wt=clamp(vein,0,1);o[0]=205+50*wt;o[1]=228+27*wt;o[2]=250+5*wt})}
 const hoA=(o,age)=>clamp(age/.25,0,1)*(age<o.T?1:Math.max(0,1-(age-o.T)/(o.dur-o.T)));
 R0.sanct=(c,o,q,age)=>{const al=hoA(o,age),R=o.r*(.3+.7*ease(clamp(age/.3,0,1)));soft(c,'#010205',o.x,o.y,R*1.3,.4*al);c.globalCompositeOperation='lighter';glow(c,'#b1c6d7',o.x,o.y,R*1.05,.3*al);img(c,sHoly(),o.x,o.y,R,al*(.75+.15*Math.sin(age*6)));img(c,sHoly(),o.x,o.y,R*.96,al*.45*(.5+.5*Math.sin(age*3.3)),2.1);if(age<.25)glow(c,'#ffffff',o.x,o.y,R*1.1,.6*(1-age/.25));c.globalCompositeOperation='source-over';c.globalAlpha=1};
-R.sanct=(c,o,q,age)=>{const K=N(o,[.9,1,1.1,1.25]),S=sShieldV(),al=hoA(o,age),R=o.r;if(!o.init){o.init=true;shake=Math.max(shake,N(o,[3,3.5,4,5]));hitStopFx(N(o,[24,28,32,38]));sparks(o.x,o.y,'#e6f1fb',14,300,{life:.5,size:1.4})}
+R.sanct=(c,o,q,age)=>{const K=N(o,[.9,1,1.1,1.25]),S=sShield(o.t>=3?1:0),al=hoA(o,age),R=o.r;if(!o.init){o.init=true;shake=Math.max(shake,N(o,[3,3.5,4,5]));hitStopFx(N(o,[24,28,32,38]));sparks(o.x,o.y,'#e6f1fb',14,300,{life:.5,size:1.4})}
   c.globalCompositeOperation='lighter';if(al>.2){for(let i=0;i<3;i++){if(Math.random()>al)continue;const a=rnd(0,TAU),d=Math.sqrt(Math.random())*R;part({kind:'mote',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:rnd(-8,8),vy:rnd(-110,-50),life:rnd(.4,.8),color:Math.random()<.6?'#ffffff':'#cfe4f8',size:rnd(1,1.7),drag:.4})}
     for(const e of enemies){if(!(e.hp>0)||Math.hypot(e.x-o.x,e.y-o.y)>R+(e.r||10))continue;const fl=.5+.5*Math.sin(age*18+e.x);glow(c,'#ffffff',e.x,e.y,(e.r||10)*1.5,.3*al*fl);drawStreak(c,ST_S(),e.x,e.y-(e.r||10)*1.2,Math.PI/2,(e.r||10)*1.6,(e.r||10)*.9,.3*al)}}
   // 내리찍은 방패(잠깐 서 있다 사라짐)
@@ -1802,7 +1802,7 @@ let SHV=null;function sShieldV(){if(SHV)return SHV;const S=256,cv=document.creat
 // ---- 심판의 빛: 방패를 머리 위로 들어 올림 → 하늘에서 빛 벼락이 후두두둑 쏟아짐 → 떨어진 자리마다 터짐 → 방패를 내림
 R0.judge=(c,o,q,age)=>{const end=o.pts[o.pts.length-1].t+.3;if(age<end+.3)soft(c,'#010205',o.x,o.y,o.r*1.4,.55*Math.min(1,age/.14)*clamp((end+.3-age)/.4,0,1));c.globalCompositeOperation='lighter';if(age<end)glow(c,'#e6f1fb',o.x,o.y+4,70,.35*Math.min(1,age/o.hold));
   for(const P of o.pts){const b=age-P.t;if(b<0||b>=.5)continue;const px=P.e&&P.e.hp>0?P.e.x:P.hx??P.x,py=P.e&&P.e.hp>0?P.e.y:P.hy??P.y;c.save();c.translate(px,py+4);c.scale(1,.6);glow(c,'#e6f1fb',0,0,o.br*(.8+.6*ease(b/.5)),.6*(1-b/.5));c.restore()}c.globalCompositeOperation='source-over';c.globalAlpha=1};
-R.judge=(c,o,q,age)=>{const K=N(o,[.9,1,1.1,1.25]),S=sShieldV(),UP=SW_UP*K,H=o.hold,end=o.pts[o.pts.length-1].t+.12;
+R.judge=(c,o,q,age)=>{const K=N(o,[.9,1,1.1,1.25]),S=sShield(o.t>=3?1:0),UP=SW_UP*K,H=o.hold,end=o.pts[o.pts.length-1].t+.12;
   if(age<H){const k=age/H,up=easeOutBack(clamp(k/.75,0,1)),sx=o.x,sy=o.y-8-UP*up,g=clamp((k-.25)/.75,0,1);c.globalCompositeOperation='lighter';drawStreak(c,ST_W(),sx,sy-80*K,Math.PI/2,80*K,(4+10*g)*K,.5*g);drawStreak(c,ST_S(),sx,sy-80*K,Math.PI/2,80*K,30*K,.35*g);glow(c,'#e6f1fb',sx,sy,(26+16*g)*K,.25+.6*g);
     for(let i=0;i<2;i++){const dx=rnd(-26,26)*K;part({kind:'mote',x:sx+dx,y:sy-rnd(60,150)*K,vx:-dx*5,vy:rnd(500,800),life:.12,color:'#e6f1fb',size:1.4,drag:.4})}
     c.globalCompositeOperation='source-over';img(c,S,sx,sy,30*K*(.75+.3*up),Math.min(1,k*4));c.globalCompositeOperation='lighter';img(c,S,sx,sy,30*K*(.75+.3*up),.5*g);c.globalCompositeOperation='source-over';c.globalAlpha=1;return}
