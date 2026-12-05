@@ -3864,6 +3864,7 @@ unlockAudio();
 
 
 
+
 <script id="skillFxModule">
 /* AIU 스킬 연출 모듈 v4 (2단계 확정본)
    구조
@@ -4184,7 +4185,7 @@ const sRing=()=>tex('ring',128,(u,v,o)=>{const r=Math.hypot(u-.5,v-.5)*2,I=Math.
 // 한가할 때 차례로 미리 만들기
 (()=>{const jobs=[()=>sDome(0),()=>sDome(1),()=>sCrystal(),()=>sRime(),()=>sCold(),sDisk,sRays,sPillar,sRing,()=>sRipple('#aab4ff'),()=>sRipple('#7bdfd9')];for(let f=0;f<8;f++){jobs.push(()=>sFire(f,0))}for(let f=0;f<8;f+=2)jobs.push(()=>sFire(f,1));let i=0;const run=()=>{if(i>=jobs.length)return;try{jobs[i++]()}catch(_){}setTimeout(run,60)};setTimeout(run,1800)})();
 function star(c,x,y,s,col,a){c.globalAlpha=1;c.fillStyle=rgba(col,a);c.beginPath();c.moveTo(x,y-s);c.lineTo(x+s*.18,y-s*.18);c.lineTo(x+s,y);c.lineTo(x+s*.18,y+s*.18);c.lineTo(x,y+s);c.lineTo(x-s*.18,y+s*.18);c.lineTo(x-s,y);c.lineTo(x-s*.18,y-s*.18);c.closePath();c.fill()}
-function img(c,s,x,y,rad,a,rot=0,sy=1){if(a<=.01)return;c.save();c.translate(x,y);if(sy!==1)c.scale(1,sy);if(rot)c.rotate(rot);c.globalAlpha=clamp(a,0,1);c.drawImage(s,-rad,-rad,rad*2,rad*2);c.restore()}
+function img(c,s,x,y,rad,a,rot=0,sy=1){if(a<=.03)return;c.save();c.translate(x,y);if(sy!==1)c.scale(1,sy);if(rot)c.rotate(rot);c.globalAlpha=clamp(a,0,1);c.drawImage(s,-rad,-rad,rad*2,rad*2);c.restore()}
 
 // 정밀 사격: 관통한 적마다 뒤로 터지는 파편, 탄피, 연기 꼬리. 0 가는 예광탄 / 1 총구 화염과 탄피 / 2 굵은 탄도와 연기 / 진화 쌍줄 섬광과 끝 폭발
 R.beam=(c,o,q)=>{const dx=o.x2-o.x,dy=o.y2-o.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,a=Math.atan2(dy,dx);
@@ -5172,7 +5173,7 @@ R.singular=(c,o,q,age)=>{const r=o.r,K=N(o,[.85,.95,1.05,1.2]),D=sDisk();if(!o.k
   for(let w=0;w<2;w++){const v=(t-w*.09)/.42;if(v>0&&v<1)band(c,o.x,o.y,r*(.2+1.35*(1-Math.pow(1-v,2.4))),r*.3,w?o.color:'#e9e2ff',.2*Math.pow(1-v,1.4),0)}
   drawTrails(c,o.x,o.y,o.kit.tr,t,'#b9a8ff');c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // ---- 중력 확장(다시): 바닥의 먼지 소용돌이 위로 넓고 옅은 원반이 천천히 돌고, 가운데 작은 검은 구로 빛 알갱이와 돌이 감겨 듦
-R0.maelstrom=(c,o,q,age)=>{const r=o.r,g=ease(clamp(age/.5,0,1)),f=q>.86?1-(q-.86)/.14:1;soft(c,'#030207',o.x,o.y,r*1.15*g,.42*f);c.globalCompositeOperation='source-over';img(c,sSpiral(),o.x,o.y,r*1.08*(.3+.7*g),.5*f,-age*.9);c.globalAlpha=1};
+R0.maelstrom=(c,o,q,age)=>{const r=o.r,g=ease(clamp(age/.5,0,1)),f=q>.86?1-(q-.86)/.14:1;/* 소용돌이가 겹치면 바닥 어둠은 새것 하나만 칠한다(두 번 어두워지는 것과 칠하는 양을 함께 줄임) */if(!SK.list.some(z=>z!==o&&z.k==='maelstrom'&&z.t0>o.t0&&SK.clock-z.t0>.5&&SK.clock-z.t0<z.dur*.86&&Math.hypot(z.x-o.x,z.y-o.y)<r*.5))soft(c,'#030207',o.x,o.y,r*1.15*g,.42*f);c.globalCompositeOperation='source-over';img(c,sSpiral(),o.x,o.y,r*1.08*(.3+.7*g),.5*f,-age*.9);c.globalAlpha=1};
 R.maelstrom=(c,o,q,age)=>{const r=o.r,f=q<.08?q/.08:q>.86?1-(q-.86)/.14:1,g=ease(clamp(age/.5,0,1));if(!o.kit){const rand=srand(o.seed),ob=[];for(let i=0;i<N(o,[14,16,20,24]);i++)ob.push({a:rand()*TAU,ph:rand(),sp:.25+rand()*.2,s:1+rand()*1.8,w:rand()<.4});o.kit={ob,burst:mkPuffs(rand,N(o,[8,9,10,12]),r,{d0:.2,d1:1,r:.16,sw:.8})}}
   if(age<.9)snowDust(c,o.x,o.y,o.kit.burst,age/.9,1.6,4,.4,sDust);
   c.globalCompositeOperation='lighter';img(c,sDisk(),o.x,o.y,r*.8*g,.2*f,-age*1.3);img(c,sDisk(),o.x,o.y,r*.42*g,.3*f,age*2.4+1);
