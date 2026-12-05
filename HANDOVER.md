@@ -1816,3 +1816,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
   - lance_ground(바닥, 바닥 층), lance_rain(떨어지는 창 줄, 위에서 내려옴), lance_spear(창 하나), lance_cluster(얼음 무더기. 꽂힌 자리와 얼어붙은 적에 씀)
 - skillfx: pic(name)로 fx/이름.webp를 불러오고 drawPic으로 그림. 직접 그리던 고리, 문양, 결정(sGem, cluster, spear), 서리 결(sFrost)은 코드에 남아 있으나 두 스킬에서는 쓰지 않음.
 - LIVE에 올릴 때는 docs/fx/에도 같은 그림 6장이 있어야 함.
+
+
+## 2026-12-05 TEST ART-02 R94
+- 5eece0283361deeb1b1c0a25d6db70e90f7b2536: auto-growth fusion material bonus now excludes incompatible trait routes and triple-fusion entries from ordinary material matching. Existing evolution/fusion/awakening priority and future quota preparation unchanged. Seven isolated checks and 6 script parses passed. Actual combat verification pending. No VFX, DB/LIVE changes, explicit deployment or APK build. Next R95 auto-growth regression review.
