@@ -1854,3 +1854,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R99
 - 47d94b3f46f962c8e5c78ed30221c6f15ab3859a: local credit preview and actual settlement share a formula, including local module bonus and fractional combat time; preview explicitly excludes victory bonus. Server preview formula unchanged pending authoritative server comparison. 1944 formula regression combinations and 6 script parses passed; actual device and server settlement not exercised. Existing reward coefficients and concurrent VFX preserved. No DB/LIVE changes, explicit deployment or APK build. Next R100 economy consistency review.
+## 2026-12-05 TEST: 얼음 부품 그림을 직접 생성해 적용 (Claude)
+- 사용자: 그림은 Claude가 직접 만들어 올 것. → 그림 생성 도구로 검은 바탕의 얼음 부품 3종을 만들어 docs/test/fx/에 넣음: ice_spear(창 하나), ice_cluster(꽃처럼 벌어진 얼음 무더기), ice_spikes(가시 무더기). 완성 장면을 붙인 것이 아니라 부품이며, 맺힘, 내리꽂힘, 박힘, 자라남, 깨짐은 전부 코드(skillfx의 spear, cluster, growK).
+- 한계: 도구에서 내려받을 수 있는 크기가 최대 200픽셀이라 2배로 키워 씀(원본 1440×2880 등은 사용자의 Canva 보관함에 있음: MAHc0C0xKy0, MAHc0K3mjgU, MAHc0E_A4y4). 원본을 받으면 같은 파일 이름으로 바꿔 넣기만 하면 됨. 생성 한도가 다 차서 바닥 문양 그림은 못 만들었고 바닥은 코드로 그린 고리와 서리 그대로.
+- LIVE에 올릴 때는 docs/fx/에도 같은 그림이 있어야 함.
