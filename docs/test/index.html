@@ -2921,8 +2921,8 @@ if(id==='fire'&&br!==undefined){const rad=80*r*(AGENTS[agentIndex].id==='blaze'?
   const UP=.16;let ax=0,ay=0;for(const e of pool){ax+=e.x;ay+=e.y}ax=(ax/pool.length+p.x)/2;ay=(ay/pool.length+p.y)/2-110;const pts=pool.map((e,i)=>[e.x,e.y,UP+.15+i*.05]);window.AIU_SKILL_FX?.add?.({k:'flare',x:p.x,y:p.y,ax,ay,up:UP,pts,r:rad,dur:pts[pts.length-1][2]+.02,t:T+1,color:col});
   pts.forEach((pt,i)=>rifleQueue.push({t:pt[2],c:'fire',f:()=>{area(pt[0],pt[1],rad*.85,base*.62,col);effect('ring',pt[0],pt[1],rad*.95,col);if(i&&i%2===0)skillSound('fire',evo)}}))}
  else{// 분열 폭탄: 본 폭발에서 작은 폭탄이 통통 튀어 나가 차례로 터짐
-  const x=target.x,y=target.y,n=[3,4,6][T]+m.extra,a0=Math.random()*6.283;area(x,y,rad,base,col);effect('fire',x,y,rad,col);
-  for(let i=0;i<n;i++){const a=a0+i/n*6.283+(Math.random()-.5)*.3,d=rad*(1.05+Math.random()*.3),bx=x+Math.cos(a)*d,by=y+Math.sin(a)*d,t0=.14+i*.035,fl=.24;window.AIU_SKILL_FX?.add?.({k:'bomblet',x,y,x2:bx,y2:by,r:d,dur:fl,delay:t0,t:T+1,color:col});rifleQueue.push({t:t0+fl,c:'fire',f:()=>{area(bx,by,rad*.6,base*.38,col);effect('ring',bx,by,rad*.7,col)}})}}
+  const x=target.x,y=target.y,n=[3,4,6][T]+m.extra,a0=Math.random()*6.283;area(x,y,rad,base,col);effect('fire',x,y,rad,col);window.AIU_SKILL_FX?.add?.({k:'fireblast',x,y,r:rad,big:true,dur:1.25,t:T+1,color:col});
+  for(let i=0;i<n;i++){const a=a0+i/n*6.283+(Math.random()-.5)*.3,d=rad*(1.05+Math.random()*.3),bx=x+Math.cos(a)*d,by=y+Math.sin(a)*d,t0=.14+i*.05,fl=.3;window.AIU_SKILL_FX?.add?.({k:'bomblet',x,y,x2:bx,y2:by,r:d,dur:fl,delay:t0,t:T+1,color:col});rifleQueue.push({t:t0+fl,c:'fire',f:()=>{area(bx,by,rad*.6,base*.38,col);if(window.AIU_SKILL_FX?.add)window.AIU_SKILL_FX.add({k:'fireblast',x:bx,y:by,r:rad*.62,dur:.95,t:T+1,color:col});else effect('ring',bx,by,rad*.7,col);if(i%2===0)skillSound('fire',evo)}})}}
  skillSound(id,evo);p.cooldowns[id]=skillCooldown(id);continue}
 if(id==='bolt'&&br!==undefined){const col=w.color,base=32*power,thunder=AGENTS[agentIndex].id==='thunder'?1:0;
  if(br===0){// 고전압: 손끝에 전기를 모았다가 굵은 한 줄기로 내리꽂음. 피해는 번쩍이는 순간(0.2초)
@@ -3224,6 +3224,11 @@ unlockAudio();
 
 
 
+
+
+
+
+
 <script id="skillFxModule">
 /* AIU 스킬 연출 모듈 v4 (2단계 확정본)
    구조
@@ -3350,9 +3355,11 @@ draw=function(){
 // 바닥 층: 장판과 땅의 금은 적과 요원 '아래'에 깔려야 하므로, 게임이 격자 바로 다음(모든 개체보다 먼저)에 부르는 drawEnvironmentAccent 뒤에 그림
 // GROUND_LIT: 빛(R)까지 통째로 바닥에 그릴 것. GROUND_SPLIT: 빛 가운데 바닥에 붙은 부분만 아래에(R 안에서 SK.pass로 구분: 'g' 바닥 차례, 't' 위 차례)
 const GROUND_LIT={burn:1,tide:1,fuse:1},GROUND_SPLIT={plates:1,crater:1,cryo:1,blizzard:1};
-if(typeof drawEnvironmentAccent==='function'){const origEnv=drawEnvironmentAccent;drawEnvironmentAccent=function(){origEnv.apply(this,arguments);try{if(!p||!SK.list.length)return;const c=ctx,vw=W/cameraZoom/2+80,vh=H/cameraZoom/2+80;SK.pass='g';
+// 게임이 바닥 그리는 함수 이름을 바꾸면 이 고리가 풀려 바닥 연출이 전부 몬스터 위로 올라가므로, 아는 이름을 차례로 찾아 붙임(drawSectorGround: 2026-12-05 지형 개편 뒤의 이름)
+const GROUND_HOOK=typeof drawSectorGround==='function'?'drawSectorGround':typeof drawEnvironmentAccent==='function'?'drawEnvironmentAccent':null;
+if(GROUND_HOOK){const origEnv=window[GROUND_HOOK]||eval(GROUND_HOOK);const hooked=function(){origEnv.apply(this,arguments);try{if(!p||!SK.list.length)return;const c=ctx,vw=W/cameraZoom/2+80,vh=H/cameraZoom/2+80;SK.pass='g';
     for(const o of SK.list){if(!R0[o.k]&&!GROUND_LIT[o.k]&&!GROUND_SPLIT[o.k])continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;c.save();try{R0[o.k]&&R0[o.k](c,o,age/o.dur,age);if(GROUND_LIT[o.k]||GROUND_SPLIT[o.k]){c.globalAlpha=1;c.globalCompositeOperation='source-over';R[o.k](c,o,age/o.dur,age)}}catch(err){console.warn(err)}c.restore()}
-    c.globalAlpha=1;c.globalCompositeOperation='source-over'}catch(err){console.warn('skillfx ground',err)}finally{SK.pass='t'}};SK.groundLayer=true}
+    c.globalAlpha=1;c.globalCompositeOperation='source-over'}catch(err){console.warn('skillfx ground',err)}finally{SK.pass='t'}};if(GROUND_HOOK==='drawSectorGround')drawSectorGround=hooked;else drawEnvironmentAccent=hooked;SK.groundLayer=true}else console.warn('skillfx: 바닥 층을 붙일 함수를 찾지 못함. 바닥 연출이 개체 위에 그려짐')
 function drawWorld(){SK.pass=SK.groundLayer?'t':'';
   const c=ctx;c.save();c.translate(W/2,H/2);c.scale(cameraZoom,cameraZoom);c.translate(-p.x,-p.y);
   const vw=W/cameraZoom/2+80,vh=H/cameraZoom/2+80;
@@ -4135,7 +4142,7 @@ let HOAR=null;function sHoar(){if(HOAR)return HOAR;const S=256,cv=document.creat
   return HOAR=cv}
 // 눈가루 연기: 만화처럼 칠한 덩어리 대신, 잡음으로 가장자리가 흩어지는 부드러운 가루 뭉치. 사라질 때는 점점 성기게(세 단계) 바뀌며 흩어짐
 function sSnow(v,l){const thr=[.1,.3,.5][l];return tex('snowdust_'+v+'_'+l,128,(u,w,o)=>{const x=u*2-1,y=w*2-1,wx=x+(fbm(u*2.2+v*5.1,w*2.2+3.7,2)-.5)*.5,wy=y+(fbm(u*2.2+9.3,w*2.2+v*4.2,2)-.5)*.5,d=Math.hypot(wx,wy),n=fbm(u*3.2+v*7.3,w*3.2+v*3.1,4),f=fbm(u*9+v*2.7,w*9+1.3,3);let a=clamp(((1-d)*1.25+(n-.5)*1.25+(f-.5)*.45-thr)*2.1,0,1);a=a*a*(3-2*a)*clamp((1-d)*4,0,1);const lit=clamp(.55+(n-.5)*1.1+(f-.5)*.5-(x+y)*.16,0,1);o[0]=150+lit*98;o[1]=186+lit*66;o[2]=232+lit*23;o[3]=a*.92})}
-function snowDust(c,x,y,puffs,u,sz=1.6,lift=8,al0=.8){c.globalCompositeOperation='source-over';for(const q of puffs){const uu=clamp((u-q.dl)/(1-q.dl),0,1);if(uu<=0||uu>=1)continue;const e=1-Math.pow(1-uu,3),d=q.d0+(q.d1-q.d0)*e,a=q.a+q.sw*e*.5,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*q.fy-lift*uu,r=q.r*(.9+1.3*e)*sz,al=(uu<.08?uu/.08:1)*Math.pow(1-uu,1.25)*al0,f=Math.min(1.999,uu*2.4),l=f|0,fr=f-l,v=q.seed%2,rot=q.seed%6+uu*q.sw*1.5;img(c,sSnow(v,l),px,py,r,al*(1-fr),rot);if(l<2)img(c,sSnow(v,l+1),px,py,r,al*fr,rot)}c.globalAlpha=1}
+function snowDust(c,x,y,puffs,u,sz=1.6,lift=8,al0=.8,spr=sSnow,comp='source-over'){c.globalCompositeOperation=comp;for(const q of puffs){const uu=clamp((u-q.dl)/(1-q.dl),0,1);if(uu<=0||uu>=1)continue;const e=1-Math.pow(1-uu,3),d=q.d0+(q.d1-q.d0)*e,a=q.a+q.sw*e*.5,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*q.fy-lift*uu,r=q.r*(.9+1.3*e)*sz,al=(uu<.08?uu/.08:1)*Math.pow(1-uu,1.25)*al0,f=Math.min(1.999,uu*2.4),l=f|0,fr=f-l,v=q.seed%2,rot=q.seed%6+uu*q.sw*1.5;img(c,spr(v,l),px,py,r,al*(1-fr),rot);if(l<2)img(c,spr(v,l+1),px,py,r,al*fr,rot)}c.globalAlpha=1}
 // 얼음 결정 그림: 육각 기둥 결정 여럿이 붙은 덩어리. 면마다 밝기가 다르고, 속에 서리 얼룩과 실금, 가장자리에 밝은 테두리빛, 끝으로 갈수록 맑고 희게
 const ICE={};function sIce(kind){if(ICE[kind])return ICE[kind];const big=kind===0,W=big?150:64,H=big?440:200,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),rand=srand(31+kind*7);
   const PR=big?[{cx:44,top:70,bot:300,w:34,rot:-.13,tip:80,cap:26},{cx:108,top:120,bot:322,w:28,rot:.15,tip:70,cap:22},{cx:56,top:190,bot:345,w:18,rot:-.28,tip:50,cap:14},{cx:98,top:215,bot:352,w:15,rot:.3,tip:44,cap:12},{cx:75,top:14,bot:430,w:62,rot:0,tip:190,cap:42}]:[{cx:32,top:5,bot:196,w:44,rot:0,tip:120,cap:26}];
@@ -4245,6 +4252,50 @@ R.blizzard=(c,o,q,age)=>{if(SK.pass==='g')return;const r=o.r,f=q<.1?q/.1:q>.82?1
   // 성에 위의 잔 반짝임
   c.globalCompositeOperation='lighter';for(const w of K.tw){const k=Math.sin(age*4+w[2]);if(k>.75)glow(c,'#ffffff',o.x+w[0]*r,o.y+w[1]*r,w[3]*(k-.75)*4,(k-.75)*3*f)}
   glow(c,'#8fdcff',o.x,o.y,r*1.05,.06*f);c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 물보라: 눈가루보다 결이 잘고 푸른 기가 도는 흰 물안개. 성긴 정도 3단계
+function sSpray(v,l){const thr=[.12,.32,.52][l];return tex('spray_'+v+'_'+l,128,(u,w,o)=>{const x=u*2-1,y=w*2-1,wx=x+(fbm(u*2.6+v*4.1,w*2.6+1.7,2)-.5)*.6,wy=y+(fbm(u*2.6+7.3,w*2.6+v*3.2,2)-.5)*.6,d=Math.hypot(wx,wy),n=fbm(u*4.2+v*6.3,w*4.2+v*2.1,4),f=fbm(u*13+v*1.7,w*13+2.3,3);let a=clamp(((1-d)*1.2+(n-.5)*1.4+(f-.5)*.7-thr)*2.2,0,1);a=a*a*(3-2*a)*clamp((1-d)*4,0,1);const lit=clamp(.5+(n-.5)*1.2+(f-.5)*.7-(x+y)*.14,0,1);o[0]=120+lit*130;o[1]=190+lit*62;o[2]=236+lit*19;o[3]=a*.9})}
+// ---- 수압 붕괴(다시 구성): 바닥이 깊은 물빛으로 물듦 → 물안개와 물방울이 소용돌이치며 한 점으로 빨려 듦 → 눌린 점이 번쩍 → 물기둥이 물보라 덩어리로 솟구침, 물방울이 포물선으로 튀고 바닥으로 물보라가 번짐 → 기둥이 주저앉으며 흩어지고 잔물결. 유리구슬 같은 구와 곧은 줄 다발은 쓰지 않음
+function implodeKit(o){if(o.kit)return o.kit;const rand=srand(o.seed),r=o.r,sw=[];for(let i=0;i<N(o,[9,10,12,14]);i++)sw.push({a:rand()*TAU,d:.55+rand()*.75,r:r*(.2+rand()*.14),v:i%2,sp:5+rand()*3});const col=[];for(let i=0;i<N(o,[9,10,12,14]);i++)col.push({h:(i+1)/12,x:(rand()-.5)*.16,r:.3+rand()*.12,v:i%2,dl:rand()*.03,rot:rand()*TAU});return o.kit={sw,col,ring:mkPuffs(rand,N(o,[10,12,14,16]),r,{d0:.2,d1:1.3,r:.2,dl:.08,sw:.3}),tr:mkTrails(rand,N(o,[12,14,17,20]),r*3.1,{up:true,life:.75,spread:2.5,g:560}),tr2:mkTrails(rand,N(o,[6,7,9,11]),r*4.3,{up:true,life:.9,spread:1.1,g:560})}}
+R0.implode=(c,o,q,age)=>{const r=o.r,K=implodeKit(o);if(age<IMT){const k=age/IMT;soft(c,'#03101c',o.x,o.y,r*(.8+.6*k),.6*k);c.globalCompositeOperation='lighter';glow(c,'#2f7fb8',o.x,o.y,r*(1.1-.5*k),.16*k);c.globalCompositeOperation='source-over';return}
+  const t=age-IMT,u=t/(o.dur-IMT);if(t<.2)soft(c,'#02070d',o.x,o.y,r*1.9,.45*(1-t/.2));soft(c,'#04121e',o.x,o.y,r*(.8+.5*ease(Math.min(1,u*3))),.6*(1-easeIn(u)));
+  // 바닥으로 번지는 물보라와 잔물결
+  snowDust(c,o.x,o.y,K.ring,clamp(t/.8,0,1),1.5,0,.6,sSpray);c.globalCompositeOperation='lighter';for(let w=0;w<3;w++){const v=(t-w*.13)/.7;if(v>0&&v<1)band(c,o.x,o.y,r*(.3+1.4*(1-Math.pow(1-v,2))),r*.3,'#4aa6d8',.15*Math.pow(1-v,1.5),0)}c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.implode=(c,o,q,age)=>{const r=o.r,K=implodeKit(o);
+  if(age<IMT){const k=age/IMT,al=Math.min(1,k*3);
+    // 물안개가 소용돌이치며 오므라듦
+    c.globalCompositeOperation='source-over';for(const w of K.sw){const d=r*w.d*(1.15-1.05*easeIn(k)),a=w.a+age*w.sp*(.6+k);img(c,sSpray(w.v,k>.7?0:1),o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,w.r*(1.15-.6*k),.5*al,a)}
+    for(let i=0;i<2;i++){const a=rnd(0,TAU),d=r*rnd(.9,1.6),ta=a+Math.PI/2;part({kind:'mote',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:-Math.cos(a)*d*3+Math.cos(ta)*90,vy:-Math.sin(a)*d*3+Math.sin(ta)*90,life:.24,color:'#cfeaff',size:rnd(1,1.8),drag:.5})}
+    c.globalCompositeOperation='lighter';glow(c,'#4aa6d8',o.x,o.y,r*(.9-.6*k),.3*k);if(k>.75)glow(c,'#ffffff',o.x,o.y,r*.3*(k-.75)/.25+4,.95*(k-.75)/.25);c.globalCompositeOperation='source-over';c.globalAlpha=1;return}
+  const t=age-IMT,H=N(o,[120,140,160,185]);
+  if(!o.pop){o.pop=true;shake=Math.max(shake,N(o,[9,12,15,18]));hitStopFx(N(o,[30,45,60,75]));hitMarks(o.x,o.y,r,o.color);for(let i=0;i<N(o,[10,12,16,20]);i++){const a=rnd(0,TAU),v=rnd(40,170);part({kind:'drop',x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6-rnd(20,90),life:rnd(.4,.8),color:'#dff3ff',size:rnd(1,2),drag:1.6})}}
+  // 물기둥: 물보라 덩어리들이 솟구쳤다가 주저앉으며 성기게 흩어짐
+  const rise=t<.16?1-Math.pow(1-t/.16,3):1-.3*clamp((t-.3)/.5,0,1),fall=clamp((t-.32)/.5,0,1),al=1-fall;
+  c.globalCompositeOperation='lighter';if(al>0)img(c,sGlow('#4aa6d8'),o.x,o.y-H*.45*rise,r*.5,.35*al,0,2.6*rise+.2);
+  c.globalCompositeOperation='source-over';if(al>0)for(const b of K.col){const tt=t-b.dl;if(tt<=0)continue;const y=o.y-H*b.h*rise+fall*fall*30*b.h,x=o.x+b.x*r*(1+fall*2.5*b.h),rr=r*b.r*(1.25-.55*b.h)*(1+.5*fall),l=fall<.3?0:fall<.65?1:2;img(c,sSpray(b.v,l),x,y,rr,.85*al,b.rot+t*.6,1.35)}
+  // 번쩍임과 튀는 물방울
+  c.globalCompositeOperation='lighter';if(t<.2){const k=t/.2;glow(c,'#ffffff',o.x,o.y,r*(.5+.5*k),(1-k)*.95);glow(c,'#4aa6d8',o.x,o.y,r*(1.3+.7*k),(1-k)*.5)}
+  drawTrails(c,o.x,o.y,K.tr,t,'#8fd0ff');drawTrails(c,o.x,o.y-H*.5*rise,K.tr2,t-.05,'#bfe6ff');
+  // 무너진 기둥이 비처럼 떨어짐
+  if(t>.3&&t<.8&&Math.random()<.7)part({kind:'drop',x:o.x+rnd(-r,r)*.6,y:o.y-rnd(.2,.9)*H,vx:rnd(-20,20),vy:rnd(120,220),life:rnd(.25,.45),color:'#cfeaff',size:rnd(1,1.7),drag:.3});
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 불덩이와 그을음 연기 그림(눈가루와 같은 방식으로 구움). 불덩이는 짙을수록 희고 노랗고 가장자리는 붉음, 연기는 어둡게
+function sFlameP(v,l){const thr=[.08,.3,.52][l];return tex('flamep2_'+v+'_'+l,128,(u,w,o)=>{const x=u*2-1,y=w*2-1,wx=x+(fbm(u*2.4+v*4.7,w*2.4+2.9,2)-.5)*.6,wy=y+(fbm(u*2.4+8.1,w*2.4+v*3.6,2)-.5)*.6,d=Math.hypot(wx,wy),n=fbm(u*3.6+v*6.9,w*3.6+v*2.7,4),f=fbm(u*10+v*1.9,w*10+3.1,3);let a=clamp(((1-d)*1.3+(n-.5)*1.3+(f-.5)*.5-thr)*1.9,0,1);a*=clamp((1-d)*4,0,1);const h=a*a*a;o[0]=255;o[1]=60+h*170;o[2]=14+h*h*150;o[3]=a*(l?.8:.95)})}
+function sSoot(v,l){const thr=[.1,.3,.5][l];return tex('soot_'+v+'_'+l,128,(u,w,o)=>{const x=u*2-1,y=w*2-1,wx=x+(fbm(u*2.2+v*5.1,w*2.2+3.7,2)-.5)*.5,wy=y+(fbm(u*2.2+9.3,w*2.2+v*4.2,2)-.5)*.5,d=Math.hypot(wx,wy),n=fbm(u*3.2+v*7.3,w*3.2+v*3.1,4),f=fbm(u*9+v*2.7,w*9+1.3,3);let a=clamp(((1-d)*1.25+(n-.5)*1.25+(f-.5)*.45-thr)*2.1,0,1);a=a*a*(3-2*a)*clamp((1-d)*4,0,1);const lit=clamp(.5+(n-.5)*1.1+(f-.5)*.5-(x+y)*.16,0,1);o[0]=34+lit*70;o[1]=28+lit*58;o[2]=30+lit*54;o[3]=a*.85})}
+// ---- 불 폭발 한 번(부품을 이어 붙임): 흰 섬광 → 불덩이가 부풀며 붉어짐 → 충격의 띠 → 불티가 포물선으로 튐 → 그을음 연기가 위로 피어오르며 흩어짐 → 바닥의 그을음
+R0.fireblast=(c,o,q,age)=>{const r=o.r,f=1-easeIn(q);soft(c,'#0c0605',o.x,o.y,r*(.8+.5*ease(Math.min(1,q*4))),.6*f);c.globalCompositeOperation='lighter';glow(c,'#ff5a1a',o.x,o.y,r*1.3,.3*Math.pow(1-q,3));c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.fireblast=(c,o,q,age)=>{const r=o.r,big=o.big;if(!o.kit){const rand=srand(o.seed);o.kit={fire:mkPuffs(rand,big?10:6,r,{d0:.08,d1:.78,r:.3,dl:.06,sw:.3}),smoke:mkPuffs(rand,big?9:5,r,{d0:.15,d1:1.05,r:.32,dl:.15,sw:.4}),tr:mkTrails(rand,big?14:6,r*(big?4.4:3.8),{up:true,life:big?.65:.5,spread:3,g:480})};
+    if(big){shake=Math.max(shake,N(o,[7,9,11,13]));hitStopFx(N(o,[24,32,40,50]))}else shake=Math.max(shake,3.5);
+    for(let i=0;i<(big?14:6);i++){const a=rnd(0,TAU),v=r*rnd(1.5,4);part({kind:'spark',x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,life:rnd(.25,.5),color:Math.random()<.5?'#ffd27a':'#ff8a3a',size:rnd(1,1.8),drag:1.6})}}
+  const K=o.kit,t=age;
+  snowDust(c,o.x,o.y,K.smoke,clamp((t-.06)/(o.dur-.06),0,1),1.75,big?34:22,.6,sSoot);
+  snowDust(c,o.x,o.y,K.fire,clamp(t/(big?.5:.4),0,1),1.7,big?14:8,1,sFlameP,'lighter');
+  c.globalCompositeOperation='lighter';if(t<.22){const k=t/.22;glow(c,'#ffffff',o.x,o.y,r*(.55+.5*k),(1-k)*.95);glow(c,'#ffb14a',o.x,o.y,r*(1.2+.6*k),(1-k)*.7);glow(c,'#ff5a1a',o.x,o.y,r*(1.9+.8*k),(1-k)*.4)}
+  if(t<.3){const k=t/.3;band(c,o.x,o.y,r*(.3+1.25*ease(k)),r*.22,'#ffb14a',.35*(1-k),0)}
+  drawTrails(c,o.x,o.y,K.tr,t,'#ffa23a');c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 분열 폭탄의 작은 폭탄: 불꼬리를 끌고 높이 튀어 올랐다 떨어짐
+R.bomblet=(c,o,q)=>{const hgt=N(o,[34,40,46,54]),x=o.x+(o.x2-o.x)*q,y=o.y+(o.y2-o.y)*q-Math.sin(q*Math.PI)*hgt;c.globalCompositeOperation='lighter';for(let i=1;i<=4;i++){const qq=Math.max(0,q-i*.05),tx=o.x+(o.x2-o.x)*qq,ty=o.y+(o.y2-o.y)*qq-Math.sin(qq*Math.PI)*hgt;glow(c,'#ff7a2a',tx,ty,8-i*1.2,.4/i)}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#2a1c18';c.beginPath();c.arc(x,y,4.6,0,TAU);c.fill();c.globalCompositeOperation='lighter';glow(c,'#ff7a2a',x,y,14,.9);glow(c,'#fff4d6',x-1,y-2,5,.95*(.6+.4*Math.sin(q*50)));
+  for(let i=0;i<2;i++)part({kind:i?'spark':'fire',x,y,vx:rnd(-20,20),vy:rnd(-20,20),life:rnd(.14,.26),color:'#ffb14a',size:i?1.1:2.4,grow:4,drag:2});c.globalCompositeOperation='source-over'};
 // 조준선(정밀 사격 조준 저격 시안용): 가늘게 깜빡이는 선과 표적 위 조준 표식
 SK.add=add;
 R.sight=(c,o,q)=>{const e=o.ref,x2=e&&e.hp>0?e.x:o.x2,y2=e&&e.hp>0?e.y:o.y2;c.globalCompositeOperation='lighter';c.globalAlpha=1;const g=c.createLinearGradient(p.x,p.y,x2,y2);g.addColorStop(0,'rgba(255,90,90,0)');g.addColorStop(1,`rgba(255,90,90,${.35+.4*q})`);c.strokeStyle=g;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x2,y2);c.stroke();
@@ -4258,18 +4309,26 @@ const BLUEF=['#ffffff','#eaf6ff','#cfe6ff','#a8d2ff','#86b8ff','#6d98ff','#6478f
 function hsh(i,j){let h=Math.imul(i|0,374761393)+Math.imul(j|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
 function puffs(c,t,L,arc,o){const pal=o.pal,pn=pal.length;for(let i=0;i<o.n;i++){const u=t*o.sp*(.8+.4*hsh(i,7))+hsh(i,3)*7,ci=Math.floor(u),ph=u-ci;if(ph<o.cut0||ph>o.cut1)continue;const a=(hsh(i,ci)-.5)*arc,d=L*(o.d0+(1-o.d0)*Math.pow(ph,.8))*(.88+.24*hsh(ci,i+11)),sz=o.s0+(o.s1-o.s0)*ph,al=(ph<.08?ph/.08:1)*Math.pow(1-ph,1.15)*o.al;glow(c,pal[Math.min(pn-1,ph*pn|0)],Math.cos(a)*d,Math.sin(a)*d,sz,al)}}
 // 화염방사 진화 갈래. 0 고열 방사: 압력으로 뿜는 좁고 푸른 불줄기 / 1 확산 화염: 넓은 부채꼴로 불 물결이 훅훅 밀려 나감 / 2 지속 연소: 불붙은 기름 방울을 뿌려 적에게 불이 옮겨붙음
+// 불길 줄기: 네모난 불 그림을 겹치는 대신, 불덩이들이 주둥이에서 끝으로 흘러가며 커지고 붉어지다 흩어짐(진짜 화염방사기처럼). 주둥이 쪽은 짙고 희고, 끝은 성기고 붉음
+function sFlameB(v,l){const thr=[.08,.3,.52][l];return tex('flameb_'+v+'_'+l,128,(u,w,o)=>{const x=u*2-1,y=w*2-1,wx=x+(fbm(u*2.4+v*4.7,w*2.4+2.9,2)-.5)*.6,wy=y+(fbm(u*2.4+8.1,w*2.4+v*3.6,2)-.5)*.6,d=Math.hypot(wx,wy),n=fbm(u*3.6+v*6.9,w*3.6+v*2.7,4),f=fbm(u*10+v*1.9,w*10+3.1,3);let a=clamp(((1-d)*1.3+(n-.5)*1.3+(f-.5)*.5-thr)*1.9,0,1);a*=clamp((1-d)*4,0,1);const h=a*a;o[0]=60+h*195;o[1]=120+h*135;o[2]=255;o[3]=a*(l?.8:.95)})}
+function flameStream(c,t,L,arc,o){if(L<6)return;c.globalCompositeOperation='lighter';const cut=o.cut||0;for(let i=0;i<o.n;i++){const u=(t*o.sp*(.8+.4*hsh(i,o.seed+3))+hsh(i,o.seed))%1;if(u<cut)continue;const a=(hsh(i,o.seed+5)-.5)*arc*(.2+.8*u)+Math.sin(t*6+i)*.03,d=L*(.03+.97*u),sz=o.s0+(o.s1-o.s0)*Math.pow(u,.8),l=o.hot?(u<.7?0:1):(u<.4?0:u<.72?1:2),al=o.al*(u<.07?u/.07:1)*(1-.9*u*u);img(c,o.spr(i%2,l),Math.cos(a)*d,Math.sin(a)*d,sz,al,i*1.7+u*2.5)}c.globalAlpha=1}
 function drawFlameBranch(c,f){const t=SK.clock,T=f.T||0;if(f!==SK.flameObj){SK.flameObj=f;SK.flameT0=t;f._wk=-1}
   const el=t-SK.flameT0,st=clamp(el/.16,0,1),cut0=clamp(1-f.left/.14,0,1),R1=f.range,ca=Math.cos(f.angle),sa=Math.sin(f.angle),play=mode==='play';
   c.save();c.translate(p.x,p.y);c.rotate(f.angle);c.globalCompositeOperation='lighter';c.lineCap='round';
   if(f.br===0){// 고열 방사: 더 뜨거워 푸르게 타는 불길. 줄기가 아니라 불길 몸통이 통째로 푸르고, 가운데로 흰 고압 심지가 지나가며 가장자리와 끝은 식어서 주황으로 갈라짐
     const fr=Math.floor(t*16),n=Math.max(2,Math.ceil(f.arc/(HALF*.62))),L0=R1*st;if(el<.1)glow(c,'#ffffff',10,0,8+30*(el/.1),(1-el/.1)*.9);
     puffs(c,t+5,R1*1.08,f.arc*.95,{n:[12,14,16][T],sp:2.5,pal:FIRE.slice(2,9),d0:.45,s0:14,s1:32,al:.26,cut0:0,cut1:st>=1&&cut0<=0?1:0});
-    for(let i=0;i<n;i++){const a=((i+.5)/n-.5)*Math.max(0,f.arc-HALF*.9)+Math.sin(t*5+i*2.1)*.035,L=L0*(1+.07*Math.sin(t*7+i*1.9))*(1-.12*Math.abs((i+.5)/n-.5)*2);c.save();c.rotate(a);c.globalAlpha=.4*(1-cut0);c.drawImage(sFireBlue((fr+i*3)&7),0,-L/2,L,L);c.restore()}
+    flameStream(c,t+3,L0*1.1,f.arc*1.3,{n:[10,12,14][T],sp:1.9,s0:8,s1:R1*.17,al:.2,seed:9,spr:sFlameP,cut:cut0});flameStream(c,t,L0*1.02,f.arc*.9,{n:[26,30,36][T],sp:2.6,s0:9,s1:R1*.2,al:.3,seed:3,spr:sFlameB,cut:cut0});
+    // 줄기를 타고 밀려 나가는 열의 고리
+    for(let k=0;k<3;k++){const u=(t*2.2+k/3)%1;if(u<cut0||u>st)continue;const x=L0*u,ry=(6+R1*.17*u)*(1+.15*Math.sin(t*20+k));c.globalAlpha=1;c.strokeStyle=rgba('#cfe6ff',.75*(1-u));c.lineWidth=2.4*(1-u)+.6;c.beginPath();c.ellipse(x,0,ry*.3,ry,0,0,TAU);c.stroke()}
     puffs(c,t,R1,.07,{n:[22,26,30][T],sp:3.4,pal:BLUEF,d0:.03,s0:[10,11,12][T],s1:[21,23,26][T],al:.5,cut0,cut1:st});
     const x0=8+R1*.9*cut0,fl=1+.03*Math.sin(t*47);
     if(L0*.9*fl>x0+2){for(const[k,w,col,al]of[[.6,12,'#6d98ff',.3],[.8,5,'#cfe6ff',.6],[.9,2,'#ffffff',.95]]){const x1=Math.max(x0+1,L0*k*fl),g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,rgba(col,al));g.addColorStop(.7,rgba(col,al*.8));g.addColorStop(1,rgba(col,0));c.globalAlpha=1;c.strokeStyle=g;c.lineWidth=w;c.beginPath();c.moveTo(x0,0);c.lineTo(x1,0);c.stroke()}
       for(let k=0;k<[3,4,5][T];k++){const x=R1*(.1+.115*k);if(x<x0||x>L0)continue;c.save();c.translate(x,0);c.scale(1.9,.75);glow(c,'#ffffff',0,0,(9-k)*(.85+.15*Math.sin(t*38+k*2)),.7-.1*k);c.restore()}}
     c.restore();c.globalCompositeOperation='lighter';glow(c,'#cfe6ff',p.x+ca*10,p.y+sa*10,[17,19,23][T],.85*(1-cut0));glow(c,'#6d98ff',p.x+ca*R1*.3,p.y+sa*R1*.3,R1*.4*st,.22*(1-cut0));
+    // 줄기 끝에서 터지는 불꽃과 주둥이의 십자 섬광
+    if(st>=1&&cut0<=0){const ex=p.x+ca*R1*.96,ey=p.y+sa*R1*.96,pl=.8+.2*Math.sin(t*26);glow(c,'#ffffff',ex,ey,R1*.1*pl,.85);glow(c,'#6d98ff',ex,ey,R1*.26*pl,.42);glow(c,'#ffb45a',ex,ey,R1*.36,.18);if(play&&Math.random()<.7){const a=f.angle+rnd(-1.2,1.2),v=rnd(120,300);part({kind:'spark',x:ex,y:ey,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,life:rnd(.2,.45),color:Math.random()<.5?'#cfe6ff':'#ffc278',size:rnd(1,1.8),drag:2})}}
+    {const mx=p.x+ca*12,my=p.y+sa*12,pl=.7+.3*Math.sin(t*31);c.save();c.translate(mx,my);c.rotate(f.angle);for(const[sx,sy]of[[3.2,.28],[.28,2.2]]){c.save();c.scale(sx,sy);glow(c,'#cfe6ff',0,0,[13,15,18][T]*pl,.7*(1-cut0));c.restore()}c.restore()}
     if(play){for(const e of enemies){if(!(e.hp>0))continue;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),er=e.r||10,da=Math.atan2(dy,dx)-f.angle;if(d>R1*st+er||Math.abs(Math.atan2(Math.sin(da),Math.cos(da)))>f.arc/2)continue;glow(c,'#ffd9a0',e.x,e.y,er*1.6,.4+.15*Math.sin(t*30+e.x));glow(c,'#ffffff',e.x-dx/d*er*.6,e.y-dy/d*er*.6,er*.7,.65);if(Math.random()<.25){const a=Math.atan2(dy,dx)+Math.PI+rnd(-1.3,1.3),v=rnd(120,260);part({kind:'spark',x:e.x-dx/d*er*.6,y:e.y-dy/d*er*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.18,.34),color:'#cfe6ff',size:1.3,drag:3})}}
       if(st>=1&&Math.random()<.5){const a=f.angle+rnd(-.5,.5)*f.arc,d=R1*rnd(.85,1.05);part({kind:'spark',x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,vx:Math.cos(a)*rnd(60,180),vy:Math.sin(a)*rnd(60,180)-20,life:rnd(.2,.4),color:'#ffc278',size:1.2,drag:2})}}
     return}
@@ -4287,8 +4346,8 @@ function drawFlameBranch(c,f){const t=SK.clock,T=f.T||0;if(f!==SK.flameObj){SK.f
     c.restore();c.restore();c.globalCompositeOperation='lighter';glow(c,'#ffe2a8',p.x+ca*10,p.y+sa*10,[15,17,20][T],.8*(1-cut0));return}
   // 지속 연소: 오래 뿜을수록 불이 거세짐. 처음엔 보통 불길(1단) → 숨을 들이켜듯 한 번 움찔한 뒤 더 길고 넓게(2단) → 한 번 더 솟구쳐 흰빛이 도는 불기둥(3단). 단이 오를 때마다 주둥이에서 불이 훅 터져 나가고 불티가 쏟아짐
   {const ramp=1.5,hr=clamp(el/ramp,0,1),stg=Math.min(2,Math.floor(hr*3+.001)),sinceUp=el-stg*ramp/3,pulse=stg>0?clamp(1-sinceUp/.3,0,1):0,H=Math.min(1,(stg+ease(clamp(sinceUp/.25,0,1))*(stg<2?0:0))/2+0)*1,Hs=stg/2,surge=1+.16*pulse,fr=Math.floor(t*(14+4*Hs)),arcV=f.arc*(1+.18*Hs),n=Math.max(2,Math.ceil(arcV/(HALF*(1.1-.25*Hs)))),LB=R1*st*(1.1+.22*Hs)*surge;
-    for(let i=0;i<n;i++){const a=((i+.5)/n-.5)*(arcV-HALF*.9)+Math.sin(t*3+i*2)*.04,L=LB*(.92+.1*Math.sin(t*(6+3*Hs)+i*1.7));c.save();c.rotate(a);c.globalAlpha=(.55+.2*Hs)*(1-cut0);c.drawImage(sFire((fr+i*3)&7,0),0,-L/2,L,L);c.restore()}
-    if(stg>=1){const m=stg>=2?3:2;for(let i=0;i<m;i++){const a=((i+.5)/m-.5)*arcV*.5+Math.sin(t*5+i*2.4)*.05,L=LB*(.72+.08*stg)*(.95+.08*Math.sin(t*9+i));c.save();c.rotate(a);c.globalAlpha=(.3+.3*Hs)*(1-cut0);c.drawImage(sFire(((fr>>0)+i*2)&6,1),0,-L/2,L,L);c.restore()}}
+    flameStream(c,t,LB,arcV*.95,{n:[24,30,38][stg],sp:1.9+.5*Hs,s0:9+3*Hs,s1:R1*(.2+.05*Hs),al:.24+.05*Hs,seed:5,spr:sFlameP,cut:cut0});
+    if(stg>=1)flameStream(c,t+7,LB*(.7+.08*stg),arcV*.45,{n:stg>=2?16:10,sp:2.6+.5*Hs,s0:8,s1:R1*.13,al:.16+.08*Hs,seed:11,spr:sFlameP,cut:cut0,hot:1});
     if(stg>=2)puffs(c,t,LB*.8,arcV*.3,{n:14,sp:3,pal:['#ffffff','#fff8dc','#ffeaa8','#ffd36e','#ffb24a'],d0:.04,s0:12,s1:30,al:.34,cut0,cut1:st});
     if(pulse>0){const k=1-pulse;glow(c,'#fff4cf',LB*.25*k,0,R1*(.2+.5*k),pulse*.8);c.save();c.scale(1,.6);glow(c,'#ffb45a',LB*.5*k,0,R1*(.3+.6*k),pulse*.5);c.restore()}
     c.restore();c.globalCompositeOperation='lighter';glow(c,stg>=2?'#fff4cf':'#ffb15a',p.x+ca*10,p.y+sa*10,[13,15,18][T]*(1+.5*Hs),.8*(1-cut0));glow(c,'#ff7a2a',p.x+ca*R1*.4,p.y+sa*R1*.4,R1*.5*st,.12+.14*Hs);
