@@ -2100,3 +2100,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 게스트/로컬 작전: 고정 2종(응급 처치, 회수 비콘) + 유물 7종 = 9종(fieldArtifactOffers 칸 4 → 7).
 - 서버 관리 작전(로그인): 상품 목록은 서버 함수 aiu_field_supply_v2_visit이 정함. 클라이언트는 9종까지 받도록만 풀어 둠(validFieldVisitOffers 상한 6 → 9). **서버 함수는 아직 6종을 내려 줌. DB 변경은 사용자 확인 뒤에 진행.**
 - 화면: 3열 배치, 이름 2줄까지, 가격은 오른쪽 아래. 396x858에서 9종이 한 화면에 들어오는 것 확인.
+
+## 2026-12-05 TEST: 전투 보급관 "한 번 사면 다음 방문에 못 삼" 수정, 서버 9종 (Claude)
+- 원인: 응급 처치(v2_med)와 회수 비콘(v2_drone)은 상품 번호가 방문마다 같고, 구매 기록은 작전당 상품 하나씩만 허용(기본키 run_id + offer_id, "already purchased"). 그래서 한 번 사면 그 작전 내내 "구매 완료"로 남음.
+- 수정: 2번째 방문부터 방문 번호가 붙은 상품(v2_med_2, v2_drone_2 ...)으로 내놓음. 구매 기록의 중복 금지와 복구 검증 로직은 그대로.
+  - 클라이언트: fieldV2Offer와 validFieldVisitOffers가 번호 붙은 상품을 인정. 로컬 작전은 방문 수(v2LocalVisit)를 세어 저장.
+  - TEST DB(biqeyjrcrushhbsndlnr): supabase/TEST_FIELD_SUPPLY_9_REPEAT_20261205.sql. 상품 표 검사식 확장, v2_med_2~99와 v2_drone_2~99 추가, aiu_field_supply_v2_visit이 유물 7종과 번호 붙은 고정 상품을 내려 줌.
+- LIVE DB와 LIVE 클라이언트는 그대로. LIVE로 올릴 때 이 SQL을 LIVE DB에도 적용해야 함(그 전에 LIVE 클라이언트가 먼저 새 판이어야 함: 예전 클라이언트는 6종 초과나 번호 붙은 상품을 거부).
