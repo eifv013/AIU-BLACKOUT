@@ -1928,3 +1928,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 사용자 평가: 바닥은 좋아짐. 연기를 더 자연스럽게, 빙창 낙하의 얼음이 아직 부자연스러우니 이펙트를 더해서라도 자연스럽게.
 - 연기(toonSmoke): 세 겹(어두운 테두리, 가운데 색, 심지 쪽 작은 밝은 면)으로 칠하고 덩어리마다 작은 덩어리 둘을 붙여 뭉게뭉게한 윤곽으로. 크기 편차를 키우고 아래에 옅은 냉기 빛을 깖.
 - 빙창(toonSpear): 곁가지 결정 넷, 마디 선, 속에서 비치는 빛 추가. 내리꽂히는 동안 얼음 가루가 흩날리고, 박힌 뒤에는 뿌리의 냉기 빛, 흘러내리는 찬 김, 면에서 반짝이는 빛. 깨질 때 찬 김과 불티.
+
+
+## 2026-12-05 TEST ART-02 R107
+- b8ebed2a9f762cc1d590eb20e107d9c459e71513: remove premature local-storage research queue truncation; validate known research IDs, level bounds and start/end timestamps before duplicate and slot recovery. Seven isolated recovery cases passed. Valid duplicate following a malformed entry is preserved. Full game script parse, cloud recovery and actual device verification not performed. TEST source committed; public deployment pending verification. LIVE/DB/APK unchanged. Next R108 audit research timer restoration and cloud save ingestion.
