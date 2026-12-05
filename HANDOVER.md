@@ -1903,3 +1903,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 빙창 낙하: 표식 → 창이 맺힘 → 내리꽂힘 → 얼음 폭발(대비, 섬광, 심지, 가시 다발, 서리 연기, 불티 줄기, 얼음 조각) → 박힌 창이 깨짐. 고리, 문양, 눈 결정 장식 없음.
 - 극저온 제어: 숨을 들이켬 → 발밑 섬광과 끊긴 충격 고리 → 서리 연기가 밀려 나감 → 닿는 적마다 얼음 가시가 돋아 얼어붙음 → 두 번째 냉기 → 가까운 적부터 차례로 깨짐.
 - 그림 파일(docs/test/fx)은 전부 삭제. 두 스킬 모두 코드로만 그림.
+
+
+## 2026-12-05 TEST ART-02 R104
+- 1d2e8ec372dc0147c1042b724143322f23208e25: validate research timer state and clock, require exactly zero accrued remaining and valid target level for local completion, block invalid timer acceleration debits and show invalid time status. Ten isolated predicate checks passed; full script parse and device/server execution not performed. Existing valid costs and rates retained. No LIVE, DB or APK changes. Next R105 research completion and recovery regression audit.
+- 최신 배포 정책 (사용자 확정): 매 패치 후 TEST 배포 및 반영 확인 필수. LIVE 배포, 운영 DB 변경, APK 빌드는 별도 승인 필요. Work 모드 전환 금지. 기존 기록의 TEST 배포 금지 지시보다 이 정책 우선. TEST 실제 배포 여부는 별도로 검증하여 기록한다.
