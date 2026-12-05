@@ -2067,3 +2067,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - **방호 진형 → 진압 태세**(tremor): 0.42초 간격으로 3/4/5번 땅을 울림. 흙먼지 물결이 퍼지며 적을 밀어내고 0.9초 늦춤(0.5/0.55/0.6배, 첫 번째만 1.4배). 물결이 지나는 자리의 적이 차례로 들썩임.
 - recordOperativeCast(id,target) 호출은 GPT가 넣은 자리 그대로 유지.
 - 미사용으로 남은 그림: echoslash, vise, guard, guardjab, ram, orbit.
+
+## 2026-12-05 TEST APK "앱이 설치되지 않음" 원인과 수정 (Claude) — GPT 꼭 읽을 것
+- 원인: 고정 서명이 실제로는 적용되지 않고 있었음. 성공한 빌드 6개의 apksigner 출력을 비교하니 인증서 SHA-256이 빌드마다 전부 달랐음(CN=Android Debug, 매번 새로 만들어진 열쇠). 그래서 새 APK를 기존 앱 위에 덮어 설치할 수 없었음.
+- 수정(android-test.yml): app/build.gradle에 debug 서명 설정을 직접 써넣어 비밀값으로 받은 열쇠 파일을 지정. 빌드 뒤 APK 인증서가 그 열쇠의 인증서와 같지 않으면 빌드를 실패시킴.
+- 사용자 안내: 지금 깔린 TEST 앱은 임의 열쇠로 서명돼 있어 한 번 지우고 새로 깔아야 함. 그 뒤부터는 덮어 설치됨.
+- LIVE(android.yml)는 건드리지 않음. 같은 문제가 있는지는 확인하지 않았음(LIVE는 assembleRelease 뒤 apksigner로 따로 서명하는 구조라 다를 가능성이 큼).

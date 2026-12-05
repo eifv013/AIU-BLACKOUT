@@ -248,8 +248,26 @@ jobs:
           code=100000+int(os.environ['GITHUB_RUN_NUMBER'])
           s,n=re.subn(r'(?m)^([ \t]*versionCode[ \t]+)\d+[ \t]*$',lambda m:m[1]+str(code),s)
           assert n==1, 'Expected one versionCode'
+          # 고정 서명을 기본 위치에만 맡기면 빌드마다 새 열쇠가 만들어져(2026-12-05 확인: 빌드마다 인증서가 달랐음) 덮어 설치가 안 됨.
+          # 서명 설정에 열쇠 파일을 직접 지정한다.
+          ks=os.path.join(os.environ['HOME'],'.android','debug.keystore').replace('\\','/')
+          s+="""
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file('%s')
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+              buildTypes { debug { signingConfig signingConfigs.debug } }
+          }
+          """ % ks
           p.write_text(s)
           PY
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | grep -o 'SHA256: [0-9A-F:]*' | head -1 | sed 's/SHA256: //' | tr -d ':' | tr 'A-F' 'a-f' > "$RUNNER_TEMP/expected_cert.txt"
+          test -s "$RUNNER_TEMP/expected_cert.txt"
       - name: Build debug APK
         working-directory: mobile/android
         run: |
@@ -263,6 +281,10 @@ jobs:
       - name: Verify APK signing
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs dist/AIU-BLACKOUT-TEST.apk
+          actual=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs dist/AIU-BLACKOUT-TEST.apk | grep 'Signer #1 certificate SHA-256 digest' | awk '{print $NF}')
+          expected=$(cat "$RUNNER_TEMP/expected_cert.txt")
+          echo "expected=$expected actual=$actual"
+          test "$actual" = "$expected" || { echo "::error::APK is not signed with the persistent TEST key"; exit 1; }
       - uses: actions/upload-artifact@v5
         with:
           name: AIU-BLACKOUT-TEST
