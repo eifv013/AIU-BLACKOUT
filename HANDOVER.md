@@ -1892,3 +1892,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 얼음 부품: 생성 그림 3장을 버리고, 사용자가 준 참고 그림에서 밝은 얼음만 따서 부품으로 씀. docs/test/fx/: ice_spear(가운데 창), ice_cluster(가운데 큰 무더기), ice_cluster2, ice_cluster3(작은 무더기). 완성 장면을 붙이는 것이 아니라 부품이며 맺힘, 내리꽂힘, 박힘, 자라남은 코드.
 - 빙창 낙하: 작은 창은 꽂힌 자리에 작은 무더기가 잠깐 솟고, 큰 무더기는 마지막 창 한 번. 극저온 제어: 가시 왕관을 무더기 3종으로 섞어 씀.
 - 알려진 문제: 무더기 그림을 타원으로 잘라 내서 크게 그리면 잘린 가장자리가 보임. 극저온 제어 왕관에서 특히 보임.
+
+
+## 2026-12-05 TEST ART-02 R103
+- f9e7da5aeaf68a44c5c0d1f1b119c3571afb0bd1: validate local development timer end, clock and active boost rate/timestamps; invalid timers return Infinity to prevent claim or acceleration debit. Acceleration uses one sampled clock for validation and accrual. Seven isolated predicate cases passed; full script parsing, device execution and server tests not run. Existing valid acceleration rates and costs preserved. Research timer review remains pending. No VFX, monster, DB/LIVE changes, explicit deployment or APK build. Next R104 local research timer validation.
