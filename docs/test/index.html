@@ -3030,6 +3030,7 @@ unlockAudio();
 
 
 
+
 <script id="skillFxModule">
 /* AIU 스킬 연출 모듈 v4 (2단계 확정본)
    구조
@@ -3911,7 +3912,7 @@ function blob(g,x,y,r,col,seed,n=5){g.fillStyle=col;g.beginPath();for(let i=0;i<
 // 울퉁불퉁한 덩어리 윤곽(원을 겹친 비눗방울 모양 대신 부드럽게 이어진 불규칙한 곡선)
 function lump(g,x,y,r,seed,rot=0){const n=11;let px=[],py=[];for(let i=0;i<n;i++){const a=rot+i/n*TAU,rr=r*(.76+.36*hsh(seed,i));px.push(x+Math.cos(a)*rr);py.push(y+Math.sin(a)*rr)}g.beginPath();g.moveTo((px[n-1]+px[0])/2,(py[n-1]+py[0])/2);for(let i=0;i<n;i++){const k=(i+1)%n;g.quadraticCurveTo(px[i],py[i],(px[i]+px[k])/2,(py[i]+py[k])/2)}g.closePath();g.fill()}
 // 연기 덩어리들: 어두운 몸통 위에 심지 쪽(안쪽) 면이 밝게 물들고, 퍼지다가 안쪽부터 파먹혀 바깥 테두리가 초승달로 남았다 사라짐
-function toonSmoke(g,puffs,u,dark,lite){for(const q of puffs){const uu=clamp((u-q.dl)/(1-q.dl),0,1);if(uu<=0||uu>=1)continue;const e=1-Math.pow(1-uu,2.4),d=q.d0+(q.d1-q.d0)*e,a=q.a+q.sw*e,ca=Math.cos(a),sa=Math.sin(a),x=ca*d,y=sa*d*q.fy,r=q.r*(.5+.65*e),rot=q.seed%7+e*q.sw*2;g.globalCompositeOperation='source-over';g.fillStyle=dark;lump(g,x,y,r,q.seed,rot);g.fillStyle=lite;lump(g,x-ca*r*.24,y-sa*r*.24,r*.66,q.seed+11,rot);
+function toonSmoke(g,puffs,u,dark,lite){for(const q of puffs){const uu=clamp((u-q.dl)/(1-q.dl),0,1);if(uu<=0||uu>=1)continue;const e=1-Math.pow(1-uu,2.4),d=q.d0+(q.d1-q.d0)*e,a=q.a+q.sw*e,ca=Math.cos(a),sa=Math.sin(a),x=ca*d,y=sa*d*q.fy,r=q.r*(.5+.65*e),rot=q.seed%7+e*q.sw*2;g.globalCompositeOperation='source-over';g.fillStyle=dark;lump(g,x,y,r,q.seed,rot);g.fillStyle=lite;lump(g,x-ca*r*.3,y-sa*r*.3,r*.5,q.seed+11,rot);
     if(uu>.32){const b=(uu-.32)/.68;g.globalCompositeOperation='destination-out';g.fillStyle='#000';lump(g,x-ca*r*(1.05-.95*b),y-sa*r*(1.05-.95*b),r*(.45+1.05*b),q.seed+23,rot);const ha=hsh(q.seed,40)*TAU;lump(g,x+Math.cos(ha)*r*.55,y+Math.sin(ha)*r*.55,r*.5*b,q.seed+31,rot)}}g.globalCompositeOperation='source-over'}
 function mkPuffs(rand,n,R,o={}){const a0=rand()*TAU,P=[];for(let i=0;i<n;i++)P.push({a:a0+i/n*TAU+(rand()-.5)*.5,d0:R*(o.d0??.12),d1:R*(o.d1??.8)*(.75+rand()*.4),r:R*(o.r??.2)*(.7+rand()*.6),sw:(rand()-.5)*.5+(o.sw??.25),fy:o.fy??1,dl:rand()*(o.dl??.12),seed:(rand()*1e5)|0});return P}
 // 섬광: 뾰족한 별 모양이 1~2장 동안 번쩍. 그 뒤 흰 심지가 부풀며(줄어들지 않음) 파먹혀 사라짐
@@ -3941,7 +3942,7 @@ let HOAR=null;function sHoar(){if(HOAR)return HOAR;const S=256,cv=document.creat
 function mkBlast(seed,R,big){const rand=srand(seed);return{seed,R,big,rot:rand()*TAU,puffs:mkPuffs(rand,big?9:6,R,{d1:big?1.05:.9,r:big?.26:.24}),trails:mkTrails(rand,big?12:6,R*(big?4.2:3.4),{up:true,life:big?.6:.45}),chips:mkChips(rand,big?14:7,R*3),spikes:mkSpikes(rand,big?11:7,R*(big?.95:.8))}}
 function blastGround(c,x,y,B,t){const R=B.R;if(t<.07)soft(c,'#000000',x,y,R*2.2,.55);const u=clamp(t/1.2,0,1),g=ease(clamp(t/.14,0,1));soft(c,'#040c1c',x,y,R*1.5*g,.35*(1-easeIn(u)));c.globalCompositeOperation='lighter';img(c,sHoar(),x,y,R*1.55*(.6+.4*g),.7*(1-easeIn(u)),B.rot);c.globalCompositeOperation='source-over';c.globalAlpha=1}
 function blastDraw(c,x,y,B,t,hold=.4){const R=B.R,sm=clamp(t/(B.big?.95:.7),0,1);
-  if(sm<1){const g=toonBegin(R*1.6);toonSmoke(g,B.puffs,sm,'#1c2f6e','#5f9ae8');toonCore(g,R*.5,clamp(t/.22,0,1),B.seed,'#7fd0ff');toonEnd(c,x,y,R*1.6)}
+  if(sm<1){const g=toonBegin(R*1.6);toonSmoke(g,B.puffs,sm,'#1c2f6e','#4a7fd8');toonCore(g,R*.36,clamp(t/.2,0,1),B.seed,'#7fd0ff');toonEnd(c,x,y,R*1.6)}
   const sk=t<.09?easeOutBack(t/.09):1,sa=1-easeIn(clamp((t-hold)/.12,0,1));drawSpikes(c,x,y,B.spikes,sk,sa);
   if(t<.07)starFlash(c,x,y,R*(B.big?2:1.6),t/.07,B.rot,B.big?8:6);
   c.globalCompositeOperation='lighter';if(t<.25){const k=t/.25;glow(c,'#ffffff',x,y,R*(.7+.5*k),(1-k)*.9);glow(c,'#5fb0ff',x,y,R*(1.6+.8*k),(1-k)*.55)}
@@ -3975,7 +3976,7 @@ R.cryo=(c,o,q,age)=>{if(SK.pass==='g')return;const r=o.r;o.marks=o.marks||[];if(
   if(age<T0){const k=age/T0;c.globalCompositeOperation='lighter';for(let i=0;i<2;i++){const a=rnd(0,TAU),d=r*rnd(.3,.6);part({kind:'mote',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:-Math.cos(a)*d*7,vy:-Math.sin(a)*d*7,life:.12,color:'#dff6ff',size:1.2,drag:.5})}glow(c,'#e9fbff',o.x,o.y,r*(.3-.16*k),.3+.6*k);return}
   if(!o.boom){o.boom=true;shake=Math.max(shake,N(o,[6,7,9,11]));hitStopFx(N(o,[20,30,40,50]))}
   // 서리 연기 두 물결(첫 물결, 그리고 gap 뒤의 두 번째)
-  for(const[P,t0,al]of[[K.p1,0,1],[K.p2,o.gap,.85]]){const u=(t-t0)/(o.span*1.7);if(u<=0||u>=1)continue;const g=toonBegin(r*.72);toonSmoke(g,P,u,'#1c2f6e','#6fa8f0');if(t0===0)toonCore(g,r*.11,clamp(t/.2,0,1),o.seed,'#7fd0ff');toonEnd(c,o.x,o.y,r*.72,al)}
+  for(const[P,t0,al]of[[K.p1,0,1],[K.p2,o.gap,.85]]){const u=(t-t0)/(o.span*1.7);if(u<=0||u>=1)continue;const g=toonBegin(r*.72);toonSmoke(g,P,u,'#1c2f6e','#4a7fd8');if(t0===0)toonCore(g,r*.11,clamp(t/.2,0,1),o.seed,'#7fd0ff');toonEnd(c,o.x,o.y,r*.72,al)}
   if(t<.06)starFlash(c,o.x,o.y,r*.42,t/.06,K.rot,7);c.globalCompositeOperation='lighter';
   if(t<.25){const k=t/.25;glow(c,'#ffffff',o.x,o.y,r*(.2+.15*k),(1-k)*.8);glow(c,'#5fb0ff',o.x,o.y,r*(.5+.35*k),(1-k)*.45)}
   for(const t0 of[0,o.gap]){const k=(t-t0)/(o.span+.1);if(k<=0||k>=1)continue;glow(c,'#9fd8ff',o.x,o.y,r*(.2+.9*ease(k)),(1-k)*.16)}
