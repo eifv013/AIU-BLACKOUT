@@ -1824,3 +1824,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R95
 - abcfe0316c57ea2ec50195d5d143b4f6fd619c2b: reject non-finite auto-growth candidate scores, retain stable first-choice tie ordering, restrict automatic supplies to explicit heal/credit settings, fall back to manual draft when no valid candidate remains. Twelve isolated selection checks and 6 script parses passed. Auto-growth code review milestone complete; actual continuous level-up, touch movement, checkpoint and device regression pending. No VFX, DB/LIVE changes, explicit deployment or APK build. Next: economy and reward consistency audit R96.
+## 2026-12-05 TEST: 얼음 두 스킬에서 그림 붙이기 철회, 직접 그린 수정 결정으로 (Claude)
+- 사용자: 그림은 참고용이다. 그림을 붙이지 말고 그 수준으로 직접 만들 것. → docs/test/fx/의 그림 6장과 pic, drawPic 코드를 모두 삭제.
+- 얼음 모양을 세모 한 개에서 여러 면으로 깎인 수정(sGem: 밝은 면, 푸른 면, 짙은 면, 면 안의 잔 깎임, 빛나는 모서리. 여섯 모양)으로 바꿈. gem, cluster(가운데 큰 결정 둘레로 눕고 작아지는 결정들이 겹쳐 꽃처럼 벌어짐), spear(위아래가 뾰족한 창과 빛 꼬리)가 이를 씀.
+- 극저온 제어: 서리 바닥(sFrost), 고리와 문양, 수정 가시 왕관(무더기 8~13개, 무더기당 7~9개), 빛기둥, 찬바람 띠. 빙창 낙하: 세 겹 고리와 마름모, 수정 창, 꽃처럼 벌어지는 무더기, 머리 위 찬바람 고리.
+- 규칙 정리: 사용자가 주는 그림은 '이 정도 완성도와 구성'의 기준. 그림 파일을 연출에 넣지 말 것. 얼음 바닥에 판 쪼개기와 금을 쓰지 말 것.
