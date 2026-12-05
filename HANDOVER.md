@@ -1909,3 +1909,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 1d2e8ec372dc0147c1042b724143322f23208e25: validate research timer state and clock, require exactly zero accrued remaining and valid target level for local completion, block invalid timer acceleration debits and show invalid time status. Ten isolated predicate checks passed; full script parse and device/server execution not performed. Existing valid costs and rates retained. No LIVE, DB or APK changes. Next R105 research completion and recovery regression audit.
 - 최신 배포 정책 (사용자 확정): 매 패치 후 TEST 배포 및 반영 확인 필수. LIVE 배포, 운영 DB 변경, APK 빌드는 별도 승인 필요. Work 모드 전환 금지. 기존 기록의 TEST 배포 금지 지시보다 이 정책 우선. TEST 실제 배포 여부는 별도로 검증하여 기록한다.
 - 추가: 극저온 제어 바닥의 뾰족한 얼룩이 끝까지 남던 것을 1.1초 안에 사라지게 함(남는 바닥 모양 금지 원칙).
+
+
+## 2026-12-05 TEST ART-02 R105
+- 01540c8f04b4ead2c50abcfc0f6d336877de385e: local research completion rejects malformed current levels and skipped target levels, and removes already-applied jobs without granting another level. Valid one-level progression unchanged. Nine isolated completion cases passed. Full script parsing, device/server verification and TEST deployment confirmation pending. No VFX, LIVE, DB or APK changes. Next R106 review research recovery slot allocation and duplicate jobs.
