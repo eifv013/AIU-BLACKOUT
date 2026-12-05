@@ -113,6 +113,20 @@ function bossIntro(b){
   }
 }
 
+// 결과 연출 소리: 통신이 끊기는 듯한 지지직(잡음)만. 타격음이나 효과음 묶음은 쓰지 않음
+function staticSound(seconds,level){
+  try{
+    if(typeof audio==='undefined'||!audio||audio.state!=='running'||visual.sound===false||!volumeValue(visual.sfxVolume)||document.hidden)return;
+    const sr=audio.sampleRate,n=Math.floor(sr*seconds),buf=audio.createBuffer(1,n,sr),d=buf.getChannelData(0);
+    let gate=0,hold=0;
+    for(let i=0;i<n;i++){if(hold<=0){gate=Math.random()<.62?(.35+.65*Math.random()):0;hold=Math.floor(sr*(.004+.03*Math.random()))}hold--;const env=Math.min(1,i/(sr*.01))*Math.min(1,(n-i)/(sr*.12));d[i]=(Math.random()*2-1)*gate*env}
+    const src=audio.createBufferSource();src.buffer=buf;
+    const hp=audio.createBiquadFilter();hp.type='highpass';hp.frequency.value=1400;
+    const bp=audio.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3200;bp.Q.value=.6;
+    const g=audio.createGain();g.gain.value=.16*level;
+    src.connect(hp);hp.connect(bp);bp.connect(g);g.connect(typeof sfxBus!=='undefined'&&sfxBus?sfxBus:audio.destination);src.start();
+  }catch(_){}
+}
 /* ---------- 게임 종료 연출 ---------- */
 const origEnd=end;
 end=function(win){
@@ -142,8 +156,8 @@ end=function(win){
       for(const e of enemies){if(!(e.hp>0)||e.type==='boss'||!visible(e.x,e.y,40))continue;
         const d=Math.hypot(e.x-p.x,e.y-p.y)*cameraZoom;
         setTimeout(()=>{if(!FX.ending)return;killFx({...e,elite:false},'B');const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1)},d/speed)}
-      safeSound('level',1);setTimeout(()=>safeSound('reward',.9),560);vib([20,40,20,40,60]);
-    }else{safeSound('hurt',1);vib([90,30,90]);setTimeout(()=>safeSound('error',.8),1150)}
+      staticSound(.45,.8);vib([20,40,20,40,60]);
+    }else{staticSound(.9,1);vib([90,30,90])}
   }
   setTimeout(()=>{FX.ending=false;FX.stopUntil=0;FX.slowUntil=0;FX.cam=null;
     origEnd.call(this,win);
