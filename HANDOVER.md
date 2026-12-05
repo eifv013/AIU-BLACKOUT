@@ -1850,3 +1850,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R98
 - 6232794aab466c7c681e65752ae3ffed61ad2752: validate local settlement module reward base, rate, cap and random roll; cap arithmetic overflow at safe integer maximum. Normal credit/mastery/core module bonuses and rounding unchanged. Twelve isolated checks and 6 script parses passed. Server settlement and end-to-end persistence not tested or modified. R97 already present on main; preserved concurrent VFX edits. No VFX, DB/LIVE changes, explicit deployment or APK build. Next R99 settlement preview consistency.
+
+
+## 2026-12-05 TEST ART-02 R99
+- 47d94b3f46f962c8e5c78ed30221c6f15ab3859a: local credit preview and actual settlement share a formula, including local module bonus and fractional combat time; preview explicitly excludes victory bonus. Server preview formula unchanged pending authoritative server comparison. 1944 formula regression combinations and 6 script parses passed; actual device and server settlement not exercised. Existing reward coefficients and concurrent VFX preserved. No DB/LIVE changes, explicit deployment or APK build. Next R100 economy consistency review.
