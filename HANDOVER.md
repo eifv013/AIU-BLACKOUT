@@ -1936,3 +1936,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R108
 - 6069d126ac8c05d614eb46f49d5c82c3ef8cdec0: legacy research timers initialize only when all three modern timing fields are absent; malformed or partially populated timers retain their state and fail existing validation rather than silently resetting paid progress. Six isolated predicate cases passed. Full script, cloud ingestion and device verification pending. TEST source committed; public deployment not confirmed. LIVE/DB/APK unchanged. No actual screenshot. Next R109 inspect cloud save ingestion and legacy timer restoration.
+## 2026-12-05 TEST: 얼음 연기를 눈가루로, 얼음을 구운 결정 그림으로 (Claude)
+- 사용자 평가: 연기가 만화 같음. 다른 게임처럼 눈먼지 같은 자연스러운 연기로. 빙창 낙하의 얼음을 자연스럽게.
+- 찾아본 것: 눈 충격 이펙트는 침식되는 부드러운 스프라이트와 더 투명한 '가벼운 눈'을 겹쳐 씀(realtimevfx Vil55). 얼음은 가장자리 테두리빛(프레넬), 두께에 따른 파랑, 속의 실금과 공기 방울, 서리 낀 가장자리(80.lv 얼음 셰이더 분해들).
+- 연기: toonSmoke(납작 칠) 사용 중단. sSnow(잡음으로 가장자리가 흩어지는 가루 뭉치, 성긴 정도 3단계 × 2종)와 snowDust(퍼지며 단계가 넘어가 흩어짐). 터질 때 잔 눈가루 입자 추가. 만화풍 흰 심지(toonCore)도 뺌.
+- 얼음: sIce(0)=육각 기둥 결정 다섯이 붙은 창, sIce(1)=결정 하나(가시용). 면별 밝기, 안쪽으로 번지는 테두리빛, 두께 색, 서리 얼룩, 실금, 공기 방울, 빛줄기를 한 번 구워서 씀. toonSpear와 drawSpikes가 이 그림을 그림.
+- 극저온 제어: 눈가루가 발밑을 덮지 않게 고리 모양으로 퍼지게 하고 농도를 낮춤.
