@@ -1887,3 +1887,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-05 TEST ART-02 R102
 - a4a26968773c4b3df8c93f39b2b5102adadbaf23: validate local research slot debits, acceleration credit/ticket/prism costs and integer daily usage counters; retain existing 20/50/100 prism costs and daily limits. 16 isolated predicate checks and 6 script parses passed. Server transactions and device execution not tested; no VFX or monster changes, DB/LIVE changes, explicit deployment or APK build. R101 already present. Next R103 audit local growth acceleration time/state consistency.
+## 2026-12-05 TEST: 빙창 낙하, 극저온 제어 복구. 얼음 부품을 사용자 참고 그림에서 잘라 씀 (Claude)
+- 사용자: 스킬을 바꾸라는 뜻이 아니었음(빙창 낙하, 극저온 제어를 제대로 만들 것). 직접 생성한 얼음 그림은 품질이 나쁘니 쓰지 말 것. → 서릿발, 한파 방출을 게임에서 빼고(연출 코드 frostline, frostbreath는 남아 있으나 쓰지 않음) 빙창 낙하, 극저온 제어의 동작과 이름을 1a70423 시점으로 복구.
+- 얼음 부품: 생성 그림 3장을 버리고, 사용자가 준 참고 그림에서 밝은 얼음만 따서 부품으로 씀. docs/test/fx/: ice_spear(가운데 창), ice_cluster(가운데 큰 무더기), ice_cluster2, ice_cluster3(작은 무더기). 완성 장면을 붙이는 것이 아니라 부품이며 맺힘, 내리꽂힘, 박힘, 자라남은 코드.
+- 빙창 낙하: 작은 창은 꽂힌 자리에 작은 무더기가 잠깐 솟고, 큰 무더기는 마지막 창 한 번. 극저온 제어: 가시 왕관을 무더기 3종으로 섞어 씀.
+- 알려진 문제: 무더기 그림을 타원으로 잘라 내서 크게 그리면 잘린 가장자리가 보임. 극저온 제어 왕관에서 특히 보임.
