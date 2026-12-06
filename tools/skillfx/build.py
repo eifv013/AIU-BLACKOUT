@@ -9,7 +9,7 @@ a=t.index('<script id="combatFxModule">')
 test_html=t[:a]+'<script id="skillFxModule">\n'+mod+'</script>\n'+t[a:]
 # 실험실에는 융합 2차 시안(fu2.js)을 모듈 안쪽 끝에 붙임. TEST에는 넣지 않음(사용자 허락 전)
 k=mod.rindex('})();')
-labmod=mod  # 2차 시안(fu2.js)은 사용자 판단으로 폐기(1차가 낫다): 실험실에도 붙이지 않음
+labmod=mod[:k]+open('/home/claude/cand_sk/fuext.js').read()+'\n'+mod[k:]  # 갈래 융합 시안(실험실 전용). 2차 시안(fu2.js)은 사용자 판단으로 폐기(1차가 낫다): 실험실에도 붙이지 않음
 lab_html=t[:a]+'<script id="skillFxModule">\n'+labmod+'</script>\n'+t[a:]
 open('/home/claude/cand_sk/index.html','w').write(lab_html.replace('<title>','<title>스킬 연출 시안 / ',1)+'\n<script>\n'+lab+'\n</script>\n')
 if len(sys.argv)>1 and sys.argv[1]=='apply':
