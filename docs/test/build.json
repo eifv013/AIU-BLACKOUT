@@ -1,8 +1,10 @@
 {
   "channel": "TEST",
-  "source_commit": "cfc79b291c337e86b94e2aece1d3630bc04151f2",
-  "game_blob": "7e42a2949b601b60fce34fbec02ff7ff30a0af32",
-  "patch": "operative-gait",
+  "source_commit": "990619f2ce636ce442e1891db1cc3dee96545c3f",
+  "game_blob": "bd06fec16f602a1a8507c8b465ac4fb5e9002a84",
+  "patch": "operative-gait-ankle-cloth",
   "numerical_cases_passed": 86400,
+  "real_canvas_frames_verified": 648,
+  "real_canvas_run": 47676104697,
   "visual_verified": false
 }
