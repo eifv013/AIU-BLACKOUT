@@ -3210,6 +3210,7 @@ function drawXpCrystal(g){
   ctx.drawImage(crystalFrames(),frame*40,i*40,40,40,g.x-size/2,cy-size/2,size,size);ctx.restore();
 }
 function drawSourceWarnings(e){
+  return; /* 제작자 요청(2026-12-06): 보스 스킬 범위에 동그란 선, 직선 테두리 그리지 않음. 범위는 스킬 연출 자체로 보임 */
   if(!hazards.length || !e || e.type!=='boss')return;
   const reach=e.r*fieldBodyScale(e),cy=e.y+e.r*.92-reach*.5;
   ctx.save();ctx.lineWidth=1.6/cameraZoom;ctx.strokeStyle='#ff8292';ctx.globalAlpha=.88;
@@ -3390,7 +3391,7 @@ function drawFallenCreature(c,o,q,jitter) {
 
 function drawFinalSource(e,hasBody=false){const phase=Math.min(3,e.phaseGate||0),r=e.r,col=['#a98bdc','#c88aff','#e58ba8','#ff536d'][phase],t=time;ctx.save();ctx.translate(e.x,e.y);const glow=ctx.createRadialGradient(0,0,r*.4,0,0,r*(1.5+phase*.18));glow.addColorStop(0,col+'66');glow.addColorStop(1,col+'00');ctx.fillStyle=glow;ctx.fillRect(-r*2.1,-r*2.1,r*4.2,r*4.2);if(hasBody){ctx.restore();return}if(!hasBody){ctx.fillStyle=e.flash>0?'#ffffff':['#30243f','#482650','#55243d','#241522'][phase];ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill()}ctx.strokeStyle=col;ctx.lineWidth=2;for(let i=0;i<4+phase*2;i++){const a=i*Math.PI*2/(4+phase*2)+t*(.25+phase*.12);ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.25,Math.sin(a)*r*.25);ctx.lineTo(Math.cos(a+.18)*r*.62,Math.sin(a+.18)*r*.62);ctx.lineTo(Math.cos(a)*r*(1+phase*.09),Math.sin(a)*r*(1+phase*.09));ctx.stroke()}ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,0,r*(.15+phase*.045)*(1+.12*Math.sin(t*5)),0,Math.PI*2);ctx.fill();for(let i=0;i<phase;i++){ctx.globalAlpha=.65-i*.12;ctx.beginPath();ctx.arc(0,0,r+12+i*8,t*(i%2?-1:1),t*(i%2?-1:1)+Math.PI*1.45);ctx.stroke()}const age=t-(e.phaseChangedAt??-100);if(age>=0&&age<.8){ctx.globalAlpha=(1-age/.8)*.8;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r*(1+age*2.5),0,Math.PI*2);ctx.stroke()}ctx.restore()}
 function softGroundGlow(x,y,r,col,a){const g=ctx.createRadialGradient(x,y,r*.15,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.fillStyle=g;ctx.translate(x,y);ctx.scale(1,.55);ctx.translate(-x,-y);ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore()}
-function drawBossAccent(e,hasBody=false){if(e.type!=='boss'&&!e.elite)return;if(hasBody){/* 몸 그림이 있는 개체는 둘레 원을 그리지 않음. 시전 준비만 발밑 빛으로 표시 */if(e.type==='boss'&&time<e.castUntil)softGroundGlow(e.x,e.y+e.r*.5,e.r*2.2,'#ffad8b',.3+.12*Math.sin(time*12));return}const r=e.r+8,phase=time*2;ctx.save();ctx.translate(e.x,e.y);ctx.strokeStyle=e.type==='boss'?(e.phase2?'#ff536d':'#c79aff'):'#e7b1ca';ctx.globalAlpha=.65;ctx.lineWidth=2;const n=e.type==='boss'?4:3;for(let i=0;i<n;i++){const a=i*Math.PI*2/n+phase*.3;ctx.beginPath();ctx.arc(0,0,r,a,a+.6);ctx.stroke()}if(e.type==='boss'&&time<e.castUntil){ctx.globalAlpha=.8;ctx.strokeStyle='#ffad8b';ctx.beginPath();ctx.arc(0,0,r+5,0,Math.PI*2);ctx.stroke()}ctx.restore()}
+function drawBossAccent(e,hasBody=false){if(e.type!=='boss'&&!e.elite)return;hasBody=true;/* 그림이 없을 때도 둘레 선 대신 발밑 빛만(2026-12-06) */if(hasBody){/* 몸 그림이 있는 개체는 둘레 원을 그리지 않음. 시전 준비만 발밑 빛으로 표시 */if(e.type==='boss'&&time<e.castUntil)softGroundGlow(e.x,e.y+e.r*.5,e.r*2.2,'#ffad8b',.3+.12*Math.sin(time*12));return}const r=e.r+8,phase=time*2;ctx.save();ctx.translate(e.x,e.y);ctx.strokeStyle=e.type==='boss'?(e.phase2?'#ff536d':'#c79aff'):'#e7b1ca';ctx.globalAlpha=.65;ctx.lineWidth=2;const n=e.type==='boss'?4:3;for(let i=0;i<n;i++){const a=i*Math.PI*2/n+phase*.3;ctx.beginPath();ctx.arc(0,0,r,a,a+.6);ctx.stroke()}if(e.type==='boss'&&time<e.castUntil){ctx.globalAlpha=.8;ctx.strokeStyle='#ffad8b';ctx.beginPath();ctx.arc(0,0,r+5,0,Math.PI*2);ctx.stroke()}ctx.restore()}
 function drawLootAccent(x,y,color,rank){if(!Number.isFinite(rank)||rank<=0)return;ctx.save();ctx.translate(x,y);ctx.strokeStyle=color;ctx.fillStyle=color;const pulse=.8+.2*Math.sin(time*4+x*.02);ctx.globalAlpha=.22*pulse;ctx.fillRect(-3,-(24+rank*9),6,24+rank*9);ctx.globalAlpha=.7;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,9,13+rank*3,5+rank,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
 function drawFlameAccent(f){if(!f||!Number.isFinite(f.range)||f.range<=0||!Number.isFinite(f.angle)||!Number.isFinite(f.arc))return;const high=visual.quality==='high'&&frameRate>=40,count=high?7:3;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(f.angle);ctx.lineCap='round';for(let i=0;i<count;i++){const t=(i+.5)/count-.5,a=t*f.arc*.86,wave=.76+.16*Math.sin(time*19+i*2.1),rr=f.range*wave;ctx.strokeStyle=i%2?'#ffce84':'#ff743d';ctx.globalAlpha=.22+.14*Math.cos(time*13+i);ctx.lineWidth=high?7:4;ctx.beginPath();ctx.moveTo(10*Math.cos(a),10*Math.sin(a));ctx.quadraticCurveTo(rr*.5*Math.cos(a+.08),rr*.5*Math.sin(a+.08),rr*Math.cos(a),rr*Math.sin(a));ctx.stroke()}ctx.restore()}
 // World art stays inline so the standalone TEST client can use the same assets offline.
@@ -6610,7 +6611,7 @@ function bossDeathFx(e){
   if(FX.v.kill==='off')return;
   hitStop(160);shake=Math.max(shake,14);vib([40,30,80]);
   add({k:'flash',x:e.x,y:e.y,r:(e.r||40)*2.4,dur:.18});
-  for(let i=0;i<3;i++)add({k:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r*(4+i*2),dur:.45+i*.15,c:i===1?'#ffd27a':'#ff6d8f',w:4-i});
+  for(let i=0;i<3;i++)
   for(let i=0;i<22;i++){const a=Math.random()*6.28,sp=200+Math.random()*260;add({k:'shard',x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,rot:0,vr:(Math.random()-.5)*14,s:7+Math.random()*6,c:i%2?'#ed496d':'#ffe3ea',dur:.7})}
 }
 
@@ -6625,32 +6626,32 @@ function bossIntro(b){
   if(v==='A'){ // WARNING 경보
     b.moveLockUntil=Math.max(b.moveLockUntil||0,time+1.6);
     FX.overlay.push({k:'warning',t0:t,dur:2000,info});
-    safeSound('error',.9);setTimeout(()=>safeSound('error',.9),520);setTimeout(()=>safeSound('error',.9),1040);
-    setTimeout(()=>{add({k:'ring',x:b.x,y:b.y,r0:b.r,r1:b.r*5,dur:.5,c:'#ff526e',w:5});add({k:'flash',x:b.x,y:b.y,r:b.r*1.8,dur:.12});shake=Math.max(shake,10);vib([30,40,70]);safeSound('crush',1)},1550);
+    
+    setTimeout(()=>{add({k:'flash',x:b.x,y:b.y,r:b.r*1.8,dur:.12});shake=Math.max(shake,10);vib([30,40,70]);},1550);
   }else if(v==='B'){ // 착지 예고: 조준 원 + 낙하 그림자 → 착지 충격파, 파편, 균열 → 하단 이름표
     {const a=Math.random()*6.28,d=210;b.x=p.x+Math.cos(a)*d;b.y=p.y+Math.sin(a)*d*.8}
     b.moveLockUntil=Math.max(b.moveLockUntil||0,time+1.6);b.introHide={until:FX.clock+1.2};
-    add({k:'reticle',x:b.x,y:b.y,r:b.r*3.2,dur:1.2,b});
-    safeSound('error',.7);
+    /* 조준 원(선) 없음: 제작자 요청 */
+    
     setTimeout(()=>{const R=b.r;
       add({k:'flash',x:b.x,y:b.y,r:R*2.2,dur:.12});
-      add({k:'wave',x:b.x,y:b.y,r0:R,r1:R*9,dur:.62,c:'255,140,90'});
-      add({k:'wave',x:b.x,y:b.y,r0:R*.8,r1:R*6,dur:.5,c:'255,236,210',delay:.07});
-      add({k:'crater',x:b.x,y:b.y,r:R*2.4,dur:2.6});
+      
+      
+      
       for(let i=0;i<22;i++)add({k:'streak',x:b.x,y:b.y,a:Math.random()*6.28,r0:R*.9,len:R*(1.8+Math.random()*2.6),wd:4+Math.random()*6,dur:.26+Math.random()*.12});
       for(let i=0;i<8;i++){const a=Math.random()*6.28;add({k:'ember',x:b.x+Math.cos(a)*R*1.6,y:b.y+Math.sin(a)*R*1.6,vx:Math.cos(a)*14,vy:-30-Math.random()*40,s:2+Math.random()*2,c:i%2?'#ffb36b':'#ff6d5c',dur:1+Math.random()*.6,delay:.1+Math.random()*.3})}
       for(let i=0;i<18;i++){const a=Math.random()*6.28,sp=180+Math.random()*320;add({k:'debris',x:b.x+Math.cos(a)*R*.6,y:b.y+Math.sin(a)*R*.6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,s:3+Math.random()*5,rot:Math.random()*6,vr:(Math.random()-.5)*16,c:i%3?'#5b4652':'#ff7a5c',dur:.55+Math.random()*.35})}
       for(let i=0;i<14;i++){const a=i/14*6.28;add({k:'dust',x:b.x+Math.cos(a)*R,y:b.y+Math.sin(a)*R,vx:Math.cos(a)*120,vy:Math.sin(a)*120,s:R*.5,dur:.7})}
       FX.overlay.push({k:'tint',t0:now(),dur:200});
       FX.cam={from:cameraZoom,to:cameraZoom*1.07,t0:now(),dur:380};
-      hitStop(90);shake=Math.max(shake,16);vib([40,30,90]);safeSound('crush',1)},1200);
+      hitStop(90);shake=Math.max(shake,16);vib([40,30,90]);},1200);
     FX.overlay.push({k:'plate2',t0:t+1380,dur:2800,info});
   }else if(v==='C'){ // 시네마틱 컷
     b.moveLockUntil=Math.max(b.moveLockUntil||0,time+1);
     slowMo(1700,.25);
     FX.cam={from:cameraZoom,to:Math.max(.62,cameraZoom*.72),t0:t,dur:2000,b};
     FX.overlay.push({k:'cine',t0:t,dur:2200,info,b});
-    safeSound('crush',.8);vib([20,60,20]);
+    vib([20,60,20]);
   }
 }
 
