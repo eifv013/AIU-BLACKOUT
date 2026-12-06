@@ -51,7 +51,8 @@ function enabled(id){if(!id)return false;if(WEAPONS[id])return SK.v[id]!=='off';
 const SECONDARY=['#ffffff','#fff0ce','#e7c8ff','#d8b4fe','#f1e6ff','#e8dbff','#dffaff'];
 
 /* ---------- 타격감 ---------- */
-function hitStopFx(ms){const F=window.AIU_COMBAT_FX;if(!F)return;const t=performance.now();if(t-SK.lastStop<450)return;SK.lastStop=t;F.stopUntil=Math.max(F.stopUntil||0,t+ms)}
+// 스킬 6개가 동시에 돌아도 게임이 뚝뚝 끊기지 않게: 멈칫은 1.5초에 한 번, 최대 30ms (2026-12-06)
+function hitStopFx(ms){const F=window.AIU_COMBAT_FX;if(!F)return;const t=performance.now();if(t-SK.lastStop<1500)return;SK.lastStop=t;F.stopUntil=Math.max(F.stopUntil||0,t+Math.min(ms,30))}
 function hitOne(e,col){add({k:'hit',x:e.x,y:e.y,r:e.r||10,color:col,dur:.16,ref:e});if(high())sparks(e.x,e.y,mix(col,'#ffffff',.45),2,160,{life:.7,size:1.3})}
 function hitMarks(x,y,r,col,max=10){let n=0;for(const e of enemies){if(n>=max)break;if(!(e.hp>0))continue;if(Math.hypot(e.x-x,e.y-y)<r+(e.r||10)){n++;hitOne(e,col)}}}
 function lineMarks(x1,y1,x2,y2,col,w=18,max=8){const dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy||1;let n=0;for(const e of enemies){if(n>=max)break;if(!(e.hp>0))continue;const t=clamp(((e.x-x1)*dx+(e.y-y1)*dy)/L2,0,1);if(Math.hypot(e.x-(x1+dx*t),e.y-(y1+dy*t))<w+(e.r||10)){n++;hitOne(e,col)}}}
