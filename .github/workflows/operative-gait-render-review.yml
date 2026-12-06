@@ -1,0 +1,44 @@
+name: TEST operative gait real canvas review
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/operative-gait-render-review.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/operative-gait-render-review.cjs --apply
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: operative-gait-real-canvas
+          path: gait-review-results/
+          if-no-files-found: warn
+      - name: Commit verified TEST game and handover only
+        run: |
+          git diff --check
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('HANDOVER.md')
+          s=p.read_text()
+          anchor='## 2026-12-07 GPT 보행 TEST 배포 검증'
+          assert s.count(anchor)==1
+          note='## 2026-12-07 GPT 실제 보행 렌더링 자동 검증\n- 27명 실제 Canvas 렌더러, 4방향 648프레임 비어 있지 않음 및 메시 좌표 유한성 확인. 발 회전 경계 미분 연속화 및 순간이동 시 모발/의상 잔류 변형 초기화 검증 통과.\n- TEST 소스만 수정. 캡처는 Actions 아티팩트 operative-gait-real-canvas. 실제 화면의 사람 눈 기준 품질 평가 및 기기 검증, 공개 TEST 재배포 확인은 별도 필요. LIVE 미변경.\n\n'
+          p.write_text(s.replace(anchor,note+anchor,1))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/test/index.html HANDOVER.md
+          git commit -m "TEST: smooth ankle transitions and reset cloth on teleport"
+          git push origin HEAD:main
