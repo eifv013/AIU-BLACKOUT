@@ -101,26 +101,34 @@ FU.sanctum3=(q,s)=>s.awake?chainEternal(q,s):chainSanctum3(q,s);
    참고: 던파 소울브링어 냉기 계열, 검귀 각성기의 회오리 검기, 블랙홀 흡인 뒤 동결.
    하지 말 것 대조: 둥근 선 없음 / 점선 없음 / 화면 어둡게 없음 / 흔들림 1 / 밝기는 방패 충격 계열 기준. */
 function f7shard(c,x,y,len,dir,al){if(al<=.02)return;const im=sIce(0),k=len/im.bodyLen;c.save();c.translate(x,y);c.rotate(dir-Math.PI/2);c.globalAlpha=al;c.drawImage(im,-im.tipX*k,-im.tipY*k,im.width*k,im.height*k);c.globalCompositeOperation='lighter';c.globalAlpha=al*.18;c.drawImage(im,-im.tipX*k,-im.tipY*k,im.width*k,im.height*k);c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+function f7h(i,sd){const v=Math.sin(i*12.9898+sd*78.233)*43758.5453;return v-Math.floor(v)}  // 자연스럽게: 조각마다 고정된 난수(크기, 각도, 늦음)
 function f7cut(o,R){o.cut=o.cut||new Set();for(const en of enemies){if(!(en.hp>0)||o.cut.has(en))continue;if(Math.hypot(en.x-o.x,(en.y-o.y)/.82)<R){o.cut.add(en);sparks(en.x,en.y,'#dff6ff',4,200,{life:.6,size:1.4})}}}
 // 얼음 나선팔: 바깥으로 퍼짐(크라이오스) 또는 거꾸로 빨려 듦(엔트로피, inward)
-R.f7arms=(c,o,q,age)=>{const T=o.T,k=clamp(age/T,0,1),e=o.inward?Math.pow(k,1.8):1-Math.pow(1-k,2.2),al=age<T?Math.min(1,age/.08):clamp(1-(age-T)/.2,0,1);if(al<=0)return;
-  const rf=o.inward?o.r1+(o.r0-o.r1)*e:o.r0+(o.r1-o.r0)*e;
-  for(let a=0;a<o.arms;a++)for(let j=0;j<o.per;j++){const u=j/(o.per-1),rr=o.R*rf*(.35+.65*u),th=o.a0+a*TAU/o.arms+o.spin*e+u*1.1,x=o.x+Math.cos(th)*rr,y=o.y+Math.sin(th)*rr*.82,dir=o.inward?th+Math.PI-.5:th+Math.PI/2+.35;
-    f7shard(c,x,y,o.len*(.7+.5*u),dir,al*(.55+.45*u))}
-  if(!o.inward)f7cut(o,o.R*rf)};
+R.f7arms=(c,o,q,age)=>{const T=o.T,sd=o.sd??(o.sd=Math.random()*99);const rfAt=e=>o.inward?o.r1+(o.r0-o.r1)*e:o.r0+(o.r1-o.r0)*e;let rmax=0;
+  for(let a=0;a<o.arms;a++)for(let j=0;j<o.per;j++){const id=a*31+j,h1=f7h(id,sd),h2=f7h(id+.5,sd),h3=f7h(id+.25,sd),dl=(j/(o.per-1))*.06+h1*.03,tt=age-dl;if(tt<0)continue;
+    const k=clamp(tt/T,0,1),e=o.inward?Math.pow(k,1.8):1-Math.pow(1-k,2.2),u=j/(o.per-1),rf=rfAt(e)*(1+(h2-.5)*.07),rr=o.R*rf*(.35+.65*u),th=o.a0+a*TAU/o.arms+o.spin*e+u*1.1+(h3-.5)*.08,
+      x=o.x+Math.cos(th)*rr,y=o.y+Math.sin(th)*rr*.82,wob=Math.sin(tt*9+id)*.12,dir=(o.inward?th+Math.PI-.5:th+Math.PI/2+.35)+wob,
+      bi=Math.min(1,tt/.1),out=tt<T?1:clamp(1-(tt-T)/(.15+h2*.2),0,1),al=bi*out*(.55+.45*u),ln=o.len*(.65+.55*u)*(.8+.4*h1)*(.6+.4*bi);
+    if(al<=.02)continue;f7shard(c,x,y,ln,dir,al);if(tt<T&&Math.random()<.08)part({kind:'mote',x,y,vx:-Math.cos(dir)*40,vy:-Math.sin(dir)*40,life:.35,color:'#dff6ff',size:1.1,drag:.8});if(rf>rmax)rmax=rf}
+  if(!o.inward)f7cut(o,o.R*rmax)};
 // 동결: 적 위에 각진 얼음 결정이 돋고, 정해진 때에 깨짐
-R.f7freeze=(c,o,q,age)=>{for(const P of o.pts){const b=age-P.t;if(b<0)continue;const x=P.e&&P.e.hp>0?P.e.x:P.x,y=P.e&&P.e.hp>0?P.e.y:P.y;if(age<P.brk){const g=Math.min(1,b/.12),s=(P.s||16);
-      for(let i=0;i<3;i++){const tl=(i-1)*.42,L=s*(i===1?2.3:1.7)*g;f7shard(c,x+(i-1)*s*.45+Math.cos(-Math.PI/2+tl)*L*.6,y+8+Math.sin(-Math.PI/2+tl)*L*.6,L*.6,-Math.PI/2+tl,.95*g)}
-      c.globalCompositeOperation='lighter';glow(c,'#bfefff',x,y,s*1.1,.2*g);c.globalCompositeOperation='source-over'}
-    else if(!P.done){P.done=1;sparks(x,y,'#e6fbff',9,260,{life:.8,size:1.6});for(let i=0;i<5;i++)part({kind:'mote',x,y,vx:rnd(-140,140),vy:rnd(-180,-40),life:.5,color:'#cfeeff',size:1.6,drag:1.2})}}};
+R.f7freeze=(c,o,q,age)=>{const sd=o.sd??(o.sd=Math.random()*99);for(const [n,P] of o.pts.entries()){const b=age-P.t;if(b<0)continue;const x=P.e&&P.e.hp>0?P.e.x:P.x,y=P.e&&P.e.hp>0?P.e.y:P.y;
+    if(age<P.brk){const g0=Math.min(1,b/.16),g=g0<1?easeOutBack(g0):1,s=(P.s||16),cnt=2+Math.floor(f7h(n,sd)*3),tilt=(f7h(n+.3,sd)-.5)*.5;
+      for(let i=0;i<cnt;i++){const m=cnt>1?i/(cnt-1)-.5:0,tl=tilt+m*.9+(f7h(n*7+i,sd)-.5)*.2,L=s*(1.5+1.1*f7h(n*5+i,sd))*(1-Math.abs(m)*.4)*g;f7shard(c,x+m*s*.9+Math.cos(-Math.PI/2+tl)*L*.6,y+8+Math.sin(-Math.PI/2+tl)*L*.6,L*.6,-Math.PI/2+tl,.95*Math.min(1,g0*1.5))}
+      c.globalCompositeOperation='lighter';glow(c,'#bfefff',x,y,s*1.1,.2*g0);c.globalCompositeOperation='source-over'}
+    else if(!P.done){P.done=1;const s=(P.s||16);sparks(x,y,'#e6fbff',8,240,{life:.8,size:1.5});
+      for(let i=0;i<6;i++){const a=-Math.PI/2+(Math.random()-.5)*2.6,v=rnd(120,260);add({k:'f7chip',x,y:y-s*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,rot:rnd(0,TAU),vr:rnd(-12,12),len:s*rnd(.5,.9),dur:rnd(.35,.55),t:3})}}}};
+// 깨진 얼음 조각: 튀어 올랐다 떨어지며 돌다가 사라짐(자연스러운 파쇄)
+R.f7chip=(c,o,q,age)=>{const x=o.x+o.vx*age,y=o.y+o.vy*age+260*age*age,al=1-q;f7shard(c,x,y,o.len*(1-q*.4),o.rot+o.vr*age,al*.9)};
 // 거대한 얼음 별: 창들이 가운데에서 바깥을 향해 돋아 커짐(엔트로피)
-R.f7star=(c,o,q,age)=>{const g=1-Math.pow(1-clamp(age/.3,0,1),3),al=age<o.dur-.06?1:0,n=o.n;if(al<=0)return;c.globalCompositeOperation='lighter';glow(c,'#bfefff',o.x,o.y,o.L*1.2*g,.28);c.globalCompositeOperation='source-over';
-  for(let i=0;i<n;i++){const a=o.a0+i*TAU/n+age*.6,L=o.L*g*(i%2?.7:1),tx=o.x+Math.cos(a)*L,ty=o.y+Math.sin(a)*L*.82;f7shard(c,tx,ty,L*.9,a,.95)}};
+R.f7star=(c,o,q,age)=>{const sd=o.sd??(o.sd=Math.random()*99),n=o.n,al=age<o.dur-.06?1:0;if(al<=0)return;c.globalCompositeOperation='lighter';glow(c,'#bfefff',o.x,o.y,o.L*1.1*Math.min(1,age/.3),.26);c.globalCompositeOperation='source-over';
+  for(let i=0;i<n;i++){const h=f7h(i,sd),g0=clamp((age-h*.12)/.26,0,1),g=g0<1?easeOutBack(g0):1;if(g0<=0)continue;const a=o.a0+i*TAU/n+(f7h(i+.4,sd)-.5)*.35+age*.5,L=o.L*g*(.55+.5*f7h(i+.7,sd)),tx=o.x+Math.cos(a)*L,ty=o.y+Math.sin(a)*L*.82;f7shard(c,tx,ty,L*.9,a,.95*Math.min(1,g0*2))}};
 // 별이 터짐: 창들이 사방으로 곧게 날아감
-R.f7burst=(c,o,q,age)=>{const k=clamp(age/o.T,0,1),d=o.R*(.1+o.r1*(1-Math.pow(1-k,1.6))),al=k<.8?1:1-(k-.8)/.2;
-  for(let i=0;i<o.n;i++){const a=o.a0+i*TAU/o.n,dd=d*(i%3===0?1:i%3===1?.86:.72),x=o.x+Math.cos(a)*dd,y=o.y+Math.sin(a)*dd*.82;f7shard(c,x,y,o.len,a,al)}
-  if(age<.12){c.globalCompositeOperation='lighter';glow(c,'#dcefff',o.x,o.y,o.R*.5,Math.sin(Math.PI*age/.12)*.3);c.globalCompositeOperation='source-over'}
-  f7cut(o,d)};
+R.f7burst=(c,o,q,age)=>{const sd=o.sd??(o.sd=Math.random()*99);let dmax=0;
+  for(let i=0;i<o.n;i++){const h1=f7h(i,sd),h2=f7h(i+.5,sd),sp=.65+.5*h1,k=clamp(age*sp/o.T,0,1),d=o.R*(.1+o.r1*(1-Math.pow(1-k,1.7))),a=o.a0+i*TAU/o.n+(h2-.5)*.3,x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d*.82,al=k<.75?1:1-(k-.75)/.25;
+    if(al<=.02)continue;f7shard(c,x,y,o.len*(.7+.5*h2),a+Math.sin(age*7+i)*.06,al);if(Math.random()<.1)part({kind:'mote',x,y,vx:-Math.cos(a)*50,vy:-Math.sin(a)*50,life:.3,color:'#dff6ff',size:1.1,drag:.8});if(d>dmax)dmax=d}
+  if(age<.14){c.globalCompositeOperation='lighter';glow(c,'#dcefff',o.x,o.y,o.R*.5,Math.sin(Math.PI*age/.14)*.28);c.globalCompositeOperation='source-over'}
+  f7cut(o,dmax)};
 const FU_zero0=FU.zero;
 function chainZero(q,s){const c=q[0],R=c.r||170;FU_zero0(q,s);
   // 끌려온 적이 얼음 결정에 갇혔다가, 구체가 꺼지는 순간(약 1초) 한꺼번에 깨짐
