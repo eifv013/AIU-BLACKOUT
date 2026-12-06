@@ -15,23 +15,25 @@ function chainRail(q,s){const b=q.find(c=>c.kind==='beam')||q[0],x=b.x,y=b.y,x2=
   const side=enemies.filter(e=>{if(!(e.hp>0))return false;const t=(e.x-x)*ux+(e.y-y)*uy,d=Math.abs((e.x-x)*uy-(e.y-y)*ux);return t>40&&t<L&&d>30&&d<170}).slice(0,9);
   side.forEach((e,i)=>{const t=(e.x-x)*ux+(e.y-y)*uy;add({k:'chainflash',x:x+ux*t,y:y+uy*t,pts:[[x+ux*t*.92,y+uy*t*.92],[e.x,e.y]],r:300,dur:.36,delay:.2+i*.04,t:3,color:'#e9f6ff'});add({k:'thunder',x:e.x,y:e.y,r:30,dur:.4,mini:true,delay:.22+i*.04,t:3,color:'#e9f6ff'})});
   add({k:'thunder',x:x2,y:y2,r:44,dur:.45,mini:true,delay:.18,t:3,color:'#e9f6ff'});hitStopFx(38);shake=Math.max(shake,5)}
-// 퀘이사: 요원 둘레 세 곳에서 전류 포격이 한 점으로 모이고, 그 점에 중력 특이점이 열려 적을 빨아들인 뒤 사방으로 번개가 터져 나감
-function chainQuasar(q,s){const b=q.find(c=>c.kind==='beam')||q[0];const pool=enemies.filter(e=>e.hp>0&&onScreen(e));let best=null,bn=-1;for(const e of pool){const n=pool.filter(o=>Math.hypot(o.x-e.x,o.y-e.y)<120).length;if(n>bn){bn=n;best=e}}
-  const X=best?best.x:(b.x2??b.x),Y=best?best.y:(b.y2??b.y),a0=Math.atan2(Y-p.y,X-p.x);
-  [-1,0,1].forEach((k,i)=>{const a=a0+Math.PI/2*k,sx=p.x+Math.cos(a)*(k?60:18),sy=p.y+Math.sin(a)*(k?60:18);add({k:'surge',x:sx,y:sy,x2:X,y2:Y,r:46,dur:1.05,delay:i*.07,t:3,color:'#8fc8ff'})});
-  const ring=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-X,e.y-Y)<260).slice(0,8);
-  // 검은 별(다른 융합이 쓰는 것) 대신 중력 구속: 포격이 모인 점으로 둘레 적을 붙잡아 끌어모았다가 내리꽂음
-  add({k:'implode',x:X,y:Y,r:115,dur:1.3,delay:.3,t:3,color:'#9fd8ff'});
-  add({k:'chainflash',x:X,y:Y,pts:[[X,Y],...ring.map(e=>[e.x,e.y])],r:400,dur:.4,delay:.95,t:3,color:'#e9e2ff'});
-  ring.forEach((e,i)=>add({k:'thunder',x:e.x,y:e.y,r:34,dur:.42,mini:true,delay:.98+i*.03,t:3,color:'#e9e2ff'}));
-  setTimeout(()=>{shake=Math.max(shake,7);hitStopFx(46)},950)}
-// 라그나로크(각성): 화면이 어두워지고, 하늘에서 벼락 포격이 적들 위로 차례로 내리꽂힘 → 가장 몰린 곳에 하늘에서 굵은 전류 포격 두 줄기 → 맞은 자리들을 번개가 한꺼번에 잇고 터짐
-function chainRagnarok(q,s){const pool=enemies.filter(e=>e.hp>0&&onScreen(e)).sort(()=>Math.random()-.5);let best=null,bn=-1;for(const e of pool){const n=pool.filter(o=>Math.hypot(o.x-e.x,o.y-e.y)<120).length;if(n>bn){bn=n;best=e}}
-  const X=best?best.x:p.x,Y=best?best.y:p.y-200;add({k:'f3dark',x:p.x,y:p.y,r:900,dur:1.9,t:3});
-  const hits=pool.slice(0,8);hits.forEach((e,i)=>add({k:'thunder',x:e.x,y:e.y,r:80,dur:.7,delay:.15+i*.09,t:3,color:'#e9f6ff'}));
-  [-1,1].forEach((k,i)=>add({k:'surge',x:X+k*60,y:Y-560,x2:X+k*12,y2:Y,r:62,dur:.9,delay:.95+i*.06,t:3,color:'#7fc8ff'}));
-  add({k:'chainflash',x:X,y:Y,pts:[[X,Y],...hits.map(e=>[e.x,e.y])],r:600,dur:.45,delay:1.25,t:3,color:'#e9f6ff'});
-  add({k:'thunder',x:X,y:Y,r:95,dur:.8,delay:1.15,t:3,color:'#9fd8ff'});
-  setTimeout(()=>{shake=Math.max(shake,6);hitStopFx(40)},200);setTimeout(()=>{shake=Math.max(shake,9);hitStopFx(60)},1150)}
+// 레일건 한 발(레일건 설계 그대로): 겹친 전류 포격 셋 + 줄기에서 옆 적들로 갈라지는 번개 + 끝점 작은 벼락 + 푸른 잔광. K=크기, dl=지연
+function railShot(x,y,x2,y2,K=1,dl=0,side=6){const dx=x2-x,dy=y2-y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+  add({k:'surge',x,y,x2,y2,r:56*K,dur:.95,delay:dl,t:3,color:'#bfe6ff'});
+  add({k:'surge',x:x-uy*12*K,y:y+ux*12*K,x2:x2+uy*18*K,y2:y2-ux*18*K,r:38*K,dur:1,delay:dl+.16,t:3,color:'#5fb4f0'});
+  add({k:'surge',x:x+uy*12*K,y:y-ux*12*K,x2:x2-uy*18*K,y2:y2+ux*18*K,r:38*K,dur:1,delay:dl+.3,t:3,color:'#5fb4f0'});
+  add({k:'f3trail',x,y,x2,y2,r:30*K,dur:.9,delay:dl+.32,t:3});
+  const sd=enemies.filter(e=>{if(!(e.hp>0))return false;const t=(e.x-x)*ux+(e.y-y)*uy,d=Math.abs((e.x-x)*uy-(e.y-y)*ux);return t>40&&t<L&&d>30&&d<170*K}).slice(0,side);
+  sd.forEach((e,i)=>{const t=(e.x-x)*ux+(e.y-y)*uy;add({k:'chainflash',x:x+ux*t,y:y+uy*t,pts:[[x+ux*t*.92,y+uy*t*.92],[e.x,e.y]],r:300,dur:.36,delay:dl+.2+i*.04,t:3,color:'#e9f6ff'});add({k:'thunder',x:e.x,y:e.y,r:30*K,dur:.4,mini:true,delay:dl+.22+i*.04,t:3,color:'#e9f6ff'})});
+  add({k:'thunder',x:x2,y:y2,r:44*K,dur:.45,mini:true,delay:dl+.18,t:3,color:'#e9f6ff'})}
+const crowd=()=>{const pool=enemies.filter(e=>e.hp>0&&onScreen(e));let best=null,bn=-1;for(const e of pool){const n=pool.filter(o=>Math.hypot(o.x-e.x,o.y-e.y)<120).length;if(n>bn){bn=n;best=e}}return best};
+// 퀘이사(삼중 융합): 레일건 설계를 셋으로 키움. 부채꼴로 레일건 세 발(중력에 휘듯 가운데로 모이는 각도)이 나간 뒤, 가운데로 한 번 더 두 배 굵기 레일건
+function chainQuasar(q,s){const b=q.find(c=>c.kind==='beam')||q[0],c0=crowd(),X=c0?c0.x:(b.x2??b.x),Y=c0?c0.y:(b.y2??b.y),a0=Math.atan2(Y-p.y,X-p.x),L=Math.max(520,Math.hypot(X-p.x,Y-p.y)*1.6);
+  [-.32,.32,0].forEach((d,i)=>{const a=a0+d,x2=p.x+Math.cos(a)*L,y2=p.y+Math.sin(a)*L;railShot(p.x,p.y,x2,y2,1,i*.12,4)});
+  railShot(p.x,p.y,p.x+Math.cos(a0)*L*1.1,p.y+Math.sin(a0)*L*1.1,1.9,.62,8);
+  setTimeout(()=>{shake=Math.max(shake,5);hitStopFx(36)},40);setTimeout(()=>{shake=Math.max(shake,8);hitStopFx(52)},620)}
+// 라그나로크(각성): 레일건 설계를 화면 전체로. 화면이 어두워지고 화면 가장자리 여섯 곳에서 레일건이 몰린 적 쪽으로 차례로 교차 사격 → 하늘에서 세 배 굵기 레일건이 내리꽂힘
+function chainRagnarok(q,s){const c0=crowd(),X=c0?c0.x:p.x,Y=c0?c0.y:p.y-200;add({k:'f3dark',x:p.x,y:p.y,r:900,dur:2.2,t:3});
+  for(let i=0;i<6;i++){const a=-Math.PI/2+(i-2.5)*.55+(i%2?Math.PI:0),sx=X+Math.cos(a)*560,sy=Y+Math.sin(a)*560;{const ox=(i-2.5)*26;railShot(sx+ox,sy,X+ox-Math.cos(a)*420,Y-Math.sin(a)*420,.85,.12+i*.13,3)}}
+  railShot(X,Y-760,X,Y+40,2.1,1.05,10);
+  setTimeout(()=>{shake=Math.max(shake,5);hitStopFx(34)},150);setTimeout(()=>{shake=Math.max(shake,10);hitStopFx(64)},1060)}
 FU.rail=(q,s)=>s.awake?chainRagnarok(q,s):chainRail(q,s);
 FU.quasar=(q,s)=>s.awake?chainRagnarok(q,s):chainQuasar(q,s);
