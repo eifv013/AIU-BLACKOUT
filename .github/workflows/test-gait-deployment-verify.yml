@@ -1,0 +1,32 @@
+name: Verify TEST ankle and cloth deployment
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-gait-deployment-verify.yml', 'docs/test/build.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify published game matches TEST receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=$(python3 -c 'import json; print(json.load(open("docs/test/build.json"))["game_blob"])')
+          test "$(git hash-object docs/test/index.html)" = "$expected"
+          for attempt in $(seq 1 30); do
+            if curl -fsSL --max-time 10 -H 'Cache-Control: no-cache' "https://eifv013.github.io/AIU-BLACKOUT/test/?verify=$GITHUB_RUN_ID-$attempt" -o /tmp/test.html; then
+              actual=$(git hash-object /tmp/test.html)
+              echo "TEST served blob: $actual; expected: $expected"
+              if [ "$actual" = "$expected" ]; then
+                echo "Exact public TEST game verified"
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          exit 1
