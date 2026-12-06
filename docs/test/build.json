@@ -1,0 +1,8 @@
+{
+  "channel": "TEST",
+  "source_commit": "cfc79b291c337e86b94e2aece1d3630bc04151f2",
+  "game_blob": "7e42a2949b601b60fce34fbec02ff7ff30a0af32",
+  "patch": "operative-gait",
+  "numerical_cases_passed": 86400,
+  "visual_verified": false
+}
