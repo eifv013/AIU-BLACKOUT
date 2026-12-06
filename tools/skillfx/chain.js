@@ -594,3 +594,34 @@ function hNear(c){const P=p||c,ne=fuNear(P.x,P.y,400,1)[0];if(!ne)return{x:P.x,y
 {const near=(fn)=>(q,s)=>{const sv=crowd;try{crowd=()=>hNear(p);return fn(q,s)}finally{crowd=sv}};
  const n1=near(hellR2),n2=near(hellR2b),n3=near(hellR3);
  const pI=FU.infernalblade,pT=FU.thermite;FU.infernalblade=(q,s)=>window.HELLV==='R'?(s.awake?n3:n1)(q,s):pI(q,s);FU.thermite=(q,s)=>window.HELLV==='R'?(s.awake?n3:n2)(q,s):pT(q,s)}
+
+/* ---------- 화염방사 대체 후보 3종(2026-12-07, 사용자 "화염방사 스킬 자체 구성을 바꿔야 할 듯") ----------
+   지금 무기와 겹치지 않게 고름: 화염탄(표적 폭발, 불바다), 빙결 파동(주변 파동), 중력구체(끌어모음)와 다른 방식.
+   참고: 탕탕특공대(Survivor.io)의 가디언(요원 주위를 도는 무기), 화염병, 뱀파이어 서바이버즈류의 따라다니는 장판.
+   A 불꽃 정령: 요원 주위를 불꽃 정령 셋이 돌며 닿는 적을 태움.
+   B 화염 뱀: 불꽃 뱀 셋이 땅을 타고 꿈틀거리며 가까운 적에게 달려가 물고 터짐, 지나간 자리에 불길이 남음.
+   C 불 회오리: 적 무리 쪽에 불 회오리가 생겨 천천히 휩쓸고 다니며 주변을 태움. */
+const FLC={core:'#fff1d0',hot:'#ffd27a',mid:'#ff8a3a',deep:'#c43a12'};
+R.flOrbit=(c,o,q,age)=>{const ap=ease(clamp(age/.25,0,1)),dn=clamp((o.dur-age)/.35,0,1),k=ap*dn;if(k<=.02)return;const P=p||o,t=SK.clock,rr=o.r*(.6+.4*ap);SK.am=.75;c.globalCompositeOperation='lighter';
+  for(let i=0;i<o.n;i++){const a0=age*o.sp+i*TAU/o.n;
+    for(let j=24;j>=0;j--){const a=a0-j*.04,x=P.x+Math.cos(a)*rr,y=P.y+Math.sin(a)*rr*.62,f=1-j/24;glow(c,FLC.deep,x,y,16*f+4,.2*k*f);glow(c,FLC.mid,x,y,9*f+3,.24*k*f)}
+    const x=P.x+Math.cos(a0)*rr,y=P.y+Math.sin(a0)*rr*.62,fr=(Math.floor(t*14)+i*3)&7;c.save();c.translate(x,y);c.rotate(-Math.PI/2+Math.sin(t*8+i)*.15);c.globalAlpha=clamp(.85*k,0,1);c.drawImage(sFire(fr,0),0,-22,44,44);c.restore();
+    glow(c,FLC.mid,x,y,26,.5*k);glow(c,FLC.hot,x,y,12,.7*k);glow(c,FLC.core,x,y,5,.8*k);
+    if(!o.hit)o.hit={};for(const e of enemies){if(!(e.hp>0))continue;if(Math.hypot(e.x-x,e.y-y)<26){const key=(e.id||enemies.indexOf(e))+'_'+i;if(!o.hit[key]||t-o.hit[key]>.5){o.hit[key]=t;add({t:3,k:'f9burst',x:e.x,y:e.y,r:22,dur:.6,am:.5})}}}}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function flCastA(){add({k:'flOrbit',x:p.x,y:p.y,r:92,n:3,sp:2.8,dur:3.2,t:3})}
+R.flSnake=(c,o,q,age)=>{const T=o.T,u=clamp(age/T,0,1),t=SK.clock;if(age>T+.05)return;const dx=o.x2-o.x,dy=o.y2-o.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,P=v=>{const w=Math.sin(v*TAU*1.5+o.ph)*o.amp*Math.sin(v*Math.PI);return[o.x+dx*v+nx*w,o.y+dy*v+ny*w]};
+  SK.am=.75;c.globalCompositeOperation='lighter';for(let j=40;j>=0;j--){const v=u-j*.012;if(v<0)continue;const[x,y]=P(v),f=1-j/40;glow(c,FLC.deep,x,y,16*f+4,.22*f);glow(c,FLC.mid,x,y,9*f+3,.28*f)}
+  const[hx,hy]=P(u);glow(c,FLC.mid,hx,hy,26,.55);glow(c,FLC.hot,hx,hy,13,.7);glow(c,FLC.core,hx,hy,5,.8);{const fr=Math.floor(t*14)&7,[bx,by]=P(Math.max(0,u-.03)),an=Math.atan2(hy-by,hx-bx);c.save();c.translate(hx,hy);c.rotate(an+Math.PI);c.globalAlpha=.8;c.drawImage(sFire(fr,0),-6,-16,40,32);c.restore()}
+  if(!o.lt||u-o.lt>.07){o.lt=u;add({k:'f9tongue',x:hx,y:hy+2,h:38+Math.random()*14,dur:.9,seed:(Math.random()*9)|0,t:3})}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function flCastB(){const es=fuNear(p.x,p.y,320,3);const ts=es.length?es.map(e=>({x:e.x,y:e.y})):[0,1,2].map(i=>{const a=i*TAU/3;return{x:p.x+Math.cos(a)*150,y:p.y+Math.sin(a)*120}});
+  ts.forEach((g,i)=>{const T=.8+Math.hypot(g.x-p.x,g.y-p.y)/600;add({k:'flSnake',x:p.x,y:p.y,x2:g.x,y2:g.y,T,amp:34,ph:i*2,dur:T+.1,delay:i*.08,t:3});add({t:3,k:'f9burst',x:g.x,y:g.y,r:34,dur:.8,delay:i*.08+T,am:.6})})}
+R.flTwister=(c,o,q,age)=>{const ap=ease(clamp(age/.3,0,1)),dn=clamp((o.dur-age)/.45,0,1),k=ap*dn;if(k<=.02)return;const t=SK.clock,u=clamp(age/o.dur,0,1),x0=o.x+(o.x2-o.x)*u,y0=o.y+(o.y2-o.y)*u,H=o.h*ap,n=16;
+  c.globalCompositeOperation='source-over';soft(c,'#1a0804',x0,y0,o.w*2.4,.35*k);c.globalCompositeOperation='lighter';SK.am=.7;glow(c,FLC.deep,x0,y0,o.w*2.6,.35*k);{const R0=60,S=R0*2.6,tx=hCache('fwh',S,S,g=>{g.globalCompositeOperation='lighter';SK.am=.8;for(let arm=0;arm<3;arm++)for(let i=0;i<=60;i++){const u=i/60,an=arm*TAU/3+u*3.2,d=R0*(.15+.85*u),x=S/2+Math.cos(an)*d,y=S/2+Math.sin(an)*d,w=R0*(.2-.1*u);glow(g,FLC.deep,x,y,w*1.6,.16);glow(g,FLC.mid,x,y,w*.7,.14*(1-u*.5))}});c.save();c.translate(x0,y0);c.scale(1,.5);c.rotate(-t*4);const sc=o.w*3/R0;c.scale(sc,sc);c.globalAlpha=clamp(k,0,1);c.drawImage(tx,-S/2,-S/2);c.restore();SK.am=.7}
+  for(let i=0;i<n;i++){const v=i/(n-1),y=y0-H*v,w=o.w*(.35+v*1.15),sway=Math.sin(t*4+v*5)*o.w*.4*v,x=x0+sway;for(let j=0;j<2;j++){const a=t*10+v*8+j*Math.PI;img(c,sFlameP((i+j*3)%6,0),x+Math.cos(a)*w*.55,y,w*.7,.55*k,0,1)}glow(c,FLC.hot,x,y,w*.35,.25*k)}
+  if(!o.em||t-o.em>.04){o.em=t;const a=rnd(0,TAU),v=rnd(.1,.9);part({kind:'mote',x:x0+Math.cos(a)*o.w*(.5+v),y:y0-H*v,vx:-Math.sin(a)*120,vy:rnd(-60,-20),life:rnd(.35,.6),color:Math.random()<.5?'#ffb066':'#ffd9a0',size:rnd(1.1,1.8),drag:1.5})}
+  if(!o.bt||t-o.bt>.35){o.bt=t;for(const e of enemies){if(e.hp>0&&Math.hypot(e.x-x0,e.y-y0)<o.w*2.2){add({t:3,k:'f9tongue',x:e.x,y:e.y+4,h:34,dur:.6,seed:(Math.random()*9)|0});break}}}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function flCastC(){const cw=fuNear(p.x,p.y,300,1)[0],g=cw?{x:cw.x,y:cw.y}:{x:p.x+90,y:p.y-60},a=Math.atan2(g.y-p.y,g.x-p.x);add({k:'flTwister',x:p.x+Math.cos(a)*40,y:p.y+Math.sin(a)*40,x2:g.x+Math.cos(a)*60,y2:g.y+Math.sin(a)*60,h:140,w:20,dur:2.6,t:3})}
+window.__flCast={A:flCastA,B:flCastB,C:flCastC};
