@@ -13,5 +13,5 @@ labmod=mod[:k]+open('/home/claude/cand_sk/chain.js').read()+'\n'+mod[k:]  # chai
 lab_html=t[:a]+'<script id="skillFxModule">\n'+labmod+'</script>\n'+t[a:]
 open('/home/claude/cand_sk/index.html','w').write(lab_html.replace('<title>','<title>스킬 연출 시안 / ',1)+'\n<script>\n'+lab+'\n</script>\n')
 if len(sys.argv)>1 and sys.argv[1]=='apply':
-    open('/home/claude/aiu-main/docs/test/index.html','w').write(test_html)
+    open('/home/claude/aiu-main/docs/test/index.html','w').write(lab_html)  # TEST에도 chain.js(정밀 사격 계열 견본) 포함: 제작자가 TEST에서 확인 요청
 print('ok')
