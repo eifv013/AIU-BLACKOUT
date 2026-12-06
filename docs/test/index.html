@@ -2803,6 +2803,8 @@ function settleOperativeStep(){
   const dx=p.x-s.x,dy=p.y-s.y,dist=Math.hypot(dx,dy),row=agentSpriteRows.get(AGENTS[agentIndex].id);
   const teleported=dist>Math.max(54,dt*650);
   const speed=teleported?0:dist/dt;
+  // Discontinuous position changes must not drag the limbs or loose fabric across the screen.
+  if(teleported){s.walk=0;for(const d of [s.hairDrag,s.hemDrag]){d.x=d.y=d.vx=d.vy=0;}}
   s.walk+=(motionClamp(speed/155)-s.walk)*(-Math.expm1(-dt*(speed>10?15:10)));
   s.turn*=Math.exp(-dt*13);
   const targetLook=time<s.engagedUntil?Math.atan2(Math.sin(s.angle),Math.cos(s.angle)*s.face):s.dirY*.19;
@@ -2873,7 +2875,7 @@ function fieldFootTarget(s,row,pose,side){
     x=X+dx*reach/d;y=Y+dy*reach/d+4;
   }
   return {x,y,
-    roll:walk*amplitude*(phase<stance?-.11*Math.sin(phase/stance*Math.PI*2):.28*Math.sin(swing*Math.PI*2)),
+    roll:walk*amplitude*(phase<stance?-.11*Math.sin(motionEase(phase/stance)*Math.PI*2):.28*Math.sin(motionEase(swing)*Math.PI*2)),
     swing};
 }
 function fieldKnee(hx,hy,ax,ay,len,side){
