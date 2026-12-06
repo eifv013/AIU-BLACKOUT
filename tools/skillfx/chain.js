@@ -528,8 +528,8 @@ R.hraze=(c,o,q,age)=>{const r=o.r,H=o.hold,ca=Math.cos(o.ang),sa=Math.sin(o.ang)
 // 틈을 따라 흐르는 붉은 번개(전격: 테르미트의 세 번째 갈래)
 function hBoltAlong(x,y,ang,r,t0,n){const ca=Math.cos(ang),sa=Math.sin(ang)*.82;for(let i=0;i<n;i++){const pts=[];for(let j=0;j<=6;j++){const u=j/6*2-1;pts.push([x+ca*r*1.05*u+rnd(-6,6),y+sa*r*1.05*u+rnd(-6,6)])}add({k:'chainflash',x,y,pts,r:400,dur:.22,delay:t0+i*.12,t:3,color:'#ff6a5a',am:.55})}}
 function hBoltOut(x,y,r,t0,n){enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<r*1.6&&Math.hypot(e.x-x,e.y-y)>r*.3).slice(0,n).forEach((e,i)=>add({k:'chainflash',x,y,pts:[[x+rnd(-r*.5,r*.5)*.6,y+rnd(-8,8)],[e.x,e.y]],r:400,dur:.25,delay:t0+i*.05,t:3,color:'#ff7a6a',am:.5}))}
-function hellR1(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(140,c.r||160),ne=crowd(),g=ne&&Math.hypot(ne.x-c.x,ne.y-c.y)<R*2?ne:f9tg(c,R),a=rnd(0,Math.PI),H=.5;
-  add({k:'hraze',x:g.x,y:g.y,ang:a,r:R*.62,hold:H,fh:78,seed:(Math.random()*999)|0,dur:H+1.1,t:3});
+function hellR1(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(140,c.r||160),ne=crowd(),g=ne&&Math.hypot(ne.x-c.x,ne.y-c.y)<R*2?ne:f9tg(c,R),a=rnd(0,Math.PI),H=.62;
+  add({k:'hraze',x:g.x,y:g.y,ang:a,r:R*.95,hold:H,fh:84,wm:.7,nt:10,seed:(Math.random()*999)|0,dur:H+1.1,t:3});
   add({k:'hWhirl',x:g.x,y:g.y,r:60,dur:1.1,delay:H+.05,t:3});add({k:'hTwister',x:g.x,y:g.y,h:150,w:18,dur:.95,delay:H+.1,t:3});add({k:'xSea',x:g.x,y:g.y,r:R*.5,dur:1.6,delay:H,t:3});hSmoke(g.x,g.y,4,12);shake=Math.max(shake,1)}
 function hellR2(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(160,c.r||180),ne=crowd(),g=ne&&Math.hypot(ne.x-c.x,ne.y-c.y)<R*2?ne:f9tg(c,R),a=rnd(0,Math.PI),H=.62,rr=R*.82;
   add({k:'hraze',x:g.x,y:g.y,ang:a,r:rr,hold:H,fh:92,wm:.8,seed:(Math.random()*999)|0,dur:H+1.2,t:3});
