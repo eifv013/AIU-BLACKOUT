@@ -138,10 +138,12 @@ function drawWorld(inWorld){SK.pass=SK.groundLayer?'t':'';
   // 바닥에 깔리는 것(장판, 연기, 그림자, 바위) 먼저 일반 합성
   const sm=stackMul();
   for(const o of SK.list){if(!R0[o.k]||SK.groundLayer)continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;SK.am=STACK[o.k]?sm:1;c.save();try{R0[o.k](c,o,age/o.dur,age)}catch(err){console.warn(err)}c.restore()}
-  for(const q of SK.parts)if(!q.add)drawPart(c,q);
+  // 2026-12-07 발열: 화면 밖 입자는 그리기만 건너뜀(움직임과 수명 계산은 그대로라 화면에 들어오면 제자리에 보임). 여유는 시야(자동 시야 확장 배율 포함)보다 80px + 입자 크기만큼 넓게
+  const offP=q=>{const r=((q.size||2)+(q.grow||0))*3.5+20;return Math.abs(q.x-p.x)>vw+r||Math.abs(q.y-p.y)>vh+r};
+  for(const q of SK.parts)if(!q.add&&!offP(q))drawPart(c,q);
   if(flameOn())drawFlame(c,p.flameStream);
   c.globalCompositeOperation='lighter';
-  for(const q of SK.parts)if(q.add)drawPart(c,q);
+  for(const q of SK.parts)if(q.add&&!offP(q))drawPart(c,q);
   c.globalCompositeOperation='source-over';
   for(const o of SK.list){if(!R[o.k]||(SK.groundLayer&&GROUND_LIT[o.k]))continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;SK.am=STACK[o.k]?sm:1;c.save();try{R[o.k](c,o,age/o.dur,age)}catch(err){console.warn(err)}c.restore()}
   SK.am=1;c.globalAlpha=1;c.globalCompositeOperation='source-over';c.restore();
