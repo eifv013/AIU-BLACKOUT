@@ -55,7 +55,8 @@ function killFx(e,force){
     if(big){hitStop(45);shake=Math.max(shake,6)}
   }else if(v==='B'){ // 글리치 소멸: 흰 실루엣 → 색 분리 + 가로 조각 어긋남 → 픽셀 조각 흩어짐 → 가로선으로 꺼짐
     const low=typeof visual!=='undefined'&&visual.quality==='low';
-    add({k:'glitch',x:e.x,y:e.y,r,c,dur:big?.55:.38,seed:Math.random()*999,big});
+    const motion=creatureMotion.get(e);
+    add({k:'glitch',x:e.x,y:e.y,r,c,dur:big?.55:.38,seed:Math.random()*999,big,species:e.species,sourceRow:e.type==='boss'?stageIndex:-1,drawScale:fieldBodyScale(e),creature:e.final && e.type==='boss'?'final':e.type,face:motion?.face??(p&&p.x<e.x?-1:1),frame:Math.floor((motion?.phase||0)*8)});
     const n=low?(big?6:3):(big?18:10),cols=[c,c,'#ff4d6d','#5ff2ff','#ffffff'];
     for(let i=0;i<n;i++){const side=Math.random()<.5?-1:1;add({k:'block',x:e.x+(Math.random()-.5)*r*1.4,y:e.y+(Math.random()-.5)*r*1.4,vx:side*(40+Math.random()*150),vy:-15-Math.random()*55,s:Math.random()<.3?4:3,c:cols[i%cols.length],dur:.32+Math.random()*.3,flick:Math.random()*10})}
     if(big){add({k:'ring',x:e.x,y:e.y,r0:r,r1:r*3,dur:.32,c:'#ff4d6d',w:2});add({k:'ring',x:e.x+2,y:e.y,r0:r,r1:r*2.6,dur:.32,c:'#5ff2ff',w:1.5});shake=Math.max(shake,4)}
@@ -71,7 +72,7 @@ function bossDeathFx(e){
   if(FX.v.kill==='off')return;
   hitStop(160);shake=Math.max(shake,14);vib([40,30,80]);
   add({k:'flash',x:e.x,y:e.y,r:(e.r||40)*2.4,dur:.18});
-  for(let i=0;i<3;i++)
+  for(let i=0;i<3;i++)add({k:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r*(4+i*2),dur:.45+i*.15,c:i===1?'#ffd27a':'#ff6d8f',w:4-i});
   for(let i=0;i<22;i++){const a=Math.random()*6.28,sp=200+Math.random()*260;add({k:'shard',x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,rot:0,vr:(Math.random()-.5)*14,s:7+Math.random()*6,c:i%2?'#ed496d':'#ffe3ea',dur:.7})}
 }
 
@@ -86,18 +87,18 @@ function bossIntro(b){
   if(v==='A'){ // WARNING 경보
     b.moveLockUntil=Math.max(b.moveLockUntil||0,time+1.6);
     FX.overlay.push({k:'warning',t0:t,dur:2000,info});
-    
-    setTimeout(()=>{add({k:'flash',x:b.x,y:b.y,r:b.r*1.8,dur:.12});shake=Math.max(shake,10);vib([30,40,70]);},1550);
+    safeSound('error',.9);setTimeout(()=>safeSound('error',.9),520);setTimeout(()=>safeSound('error',.9),1040);
+    setTimeout(()=>{add({k:'ring',x:b.x,y:b.y,r0:b.r,r1:b.r*5,dur:.5,c:'#ff526e',w:5});add({k:'flash',x:b.x,y:b.y,r:b.r*1.8,dur:.12});shake=Math.max(shake,10);vib([30,40,70]);},1550);
   }else if(v==='B'){ // 착지 예고: 조준 원 + 낙하 그림자 → 착지 충격파, 파편, 균열 → 하단 이름표
     {const a=Math.random()*6.28,d=210;b.x=p.x+Math.cos(a)*d;b.y=p.y+Math.sin(a)*d*.8}
     b.moveLockUntil=Math.max(b.moveLockUntil||0,time+1.6);b.introHide={until:FX.clock+1.2};
-    /* 조준 원(선) 없음: 제작자 요청 */
-    
+    add({k:'reticle',x:b.x,y:b.y,r:b.r*3.2,dur:1.2,b});
+    safeSound('error',.7);
     setTimeout(()=>{const R=b.r;
       add({k:'flash',x:b.x,y:b.y,r:R*2.2,dur:.12});
-      
-      
-      
+      add({k:'wave',x:b.x,y:b.y,r0:R,r1:R*9,dur:.62,c:'255,140,90'});
+      add({k:'wave',x:b.x,y:b.y,r0:R*.8,r1:R*6,dur:.5,c:'255,236,210',delay:.07});
+      add({k:'crater',x:b.x,y:b.y,r:R*2.4,dur:2.6});
       for(let i=0;i<22;i++)add({k:'streak',x:b.x,y:b.y,a:Math.random()*6.28,r0:R*.9,len:R*(1.8+Math.random()*2.6),wd:4+Math.random()*6,dur:.26+Math.random()*.12});
       for(let i=0;i<8;i++){const a=Math.random()*6.28;add({k:'ember',x:b.x+Math.cos(a)*R*1.6,y:b.y+Math.sin(a)*R*1.6,vx:Math.cos(a)*14,vy:-30-Math.random()*40,s:2+Math.random()*2,c:i%2?'#ffb36b':'#ff6d5c',dur:1+Math.random()*.6,delay:.1+Math.random()*.3})}
       for(let i=0;i<18;i++){const a=Math.random()*6.28,sp=180+Math.random()*320;add({k:'debris',x:b.x+Math.cos(a)*R*.6,y:b.y+Math.sin(a)*R*.6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,s:3+Math.random()*5,rot:Math.random()*6,vr:(Math.random()-.5)*16,c:i%3?'#5b4652':'#ff7a5c',dur:.55+Math.random()*.35})}
@@ -115,6 +116,20 @@ function bossIntro(b){
   }
 }
 
+// 결과 연출 소리: 통신이 끊기는 듯한 지지직(잡음)만. 타격음이나 효과음 묶음은 쓰지 않음
+function staticSound(seconds,level){
+  try{
+    if(typeof audio==='undefined'||!audio||audio.state!=='running'||visual.sound===false||!volumeValue(visual.sfxVolume)||document.hidden)return;
+    const sr=audio.sampleRate,n=Math.floor(sr*seconds),buf=audio.createBuffer(1,n,sr),d=buf.getChannelData(0);
+    let gate=0,hold=0;
+    for(let i=0;i<n;i++){if(hold<=0){gate=Math.random()<.62?(.35+.65*Math.random()):0;hold=Math.floor(sr*(.004+.03*Math.random()))}hold--;const env=Math.min(1,i/(sr*.01))*Math.min(1,(n-i)/(sr*.12));d[i]=(Math.random()*2-1)*gate*env}
+    const src=audio.createBufferSource();src.buffer=buf;
+    const hp=audio.createBiquadFilter();hp.type='highpass';hp.frequency.value=1400;
+    const bp=audio.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3200;bp.Q.value=.6;
+    const g=audio.createGain();g.gain.value=.16*level;
+    src.connect(hp);hp.connect(bp);bp.connect(g);g.connect(typeof sfxBus!=='undefined'&&sfxBus?sfxBus:audio.destination);src.start();
+  }catch(_){}
+}
 /* ---------- 게임 종료 연출 ---------- */
 const origEnd=end;
 end=function(win){
@@ -144,8 +159,8 @@ end=function(win){
       for(const e of enemies){if(!(e.hp>0)||e.type==='boss'||!visible(e.x,e.y,40))continue;
         const d=Math.hypot(e.x-p.x,e.y-p.y)*cameraZoom;
         setTimeout(()=>{if(!FX.ending)return;killFx({...e,elite:false},'B');const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1)},d/speed)}
-      safeSound('level',1);setTimeout(()=>safeSound('reward',.9),560);vib([20,40,20,40,60]);
-    }else{safeSound('hurt',1);vib([90,30,90]);setTimeout(()=>,1150)}
+      staticSound(.45,.8);vib([20,40,20,40,60]);
+    }else{staticSound(.9,1);vib([90,30,90])}
   }
   setTimeout(()=>{FX.ending=false;FX.stopUntil=0;FX.slowUntil=0;FX.cam=null;
     origEnd.call(this,win);
@@ -197,6 +212,7 @@ function drawWorld(){
     else if(o.k==='ember'){c.globalAlpha=1-q;c.fillStyle=o.c;c.fillRect(o.x+o.vx*dt-o.s/2,o.y+o.vy*dt-o.s/2,o.s,o.s)}
     else if(o.k==='core'){const g=c.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);g.addColorStop(0,'rgba(255,255,255,'+(1-q)+')');g.addColorStop(.5,'rgba(255,190,215,'+(.6*(1-q))+')');g.addColorStop(1,'rgba(255,120,160,0)');c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.fill()}
     else if(o.k==='glitch'){const H=(i,j)=>{const x=Math.sin(o.seed*12.9898+i*78.233+j*37.719)*43758.5453;return x-Math.floor(x)},step=Math.floor(dt*28),r=o.r;
+      if(q<.7&&drawFallenCreature(c,o,q,H))continue;
       if(q<.14){c.globalAlpha=1;c.fillStyle='#ffffff';c.beginPath();c.arc(o.x,o.y,r*(1+q*1.2),0,7);c.fill()}
       if(q<.7){const off=r*(.25+.6*q)*(H(step,1)>.5?1:-1);c.globalCompositeOperation='lighter';c.globalAlpha=.55*(1-q);c.fillStyle='#ff2d55';c.beginPath();c.arc(o.x-off,o.y,r,0,7);c.fill();c.fillStyle='#22e4ff';c.beginPath();c.arc(o.x+off,o.y,r,0,7);c.fill();c.globalCompositeOperation='source-over';
         const n=7,band=2*r/n;for(let i=0;i<n;i++){const y0=o.y-r+i*band,sh=(H(i,step)-.5)*r*2.6*q,hh=band*(1-q*.7);c.save();c.beginPath();c.rect(o.x-r*3,y0+(band-hh)/2,r*6,hh);c.clip();c.globalAlpha=1-q*.8;c.fillStyle=H(i,step+7)>.8?'#ffffff':o.c;c.beginPath();c.arc(o.x+sh,o.y,r,0,7);c.fill();c.restore()}}
@@ -512,22 +528,25 @@ function drawArtifactWorld(c2){
 /* ---------- 전투 기록: 스킬별 피해와 DPS ---------- */
 // damage()를 감싸 실제로 깎인 체력(+보호막)을 그 순간 발동 중인 스킬(vfxWeaponContext) 기준으로 누적한다.
 // 화면 표시용 기록일 뿐 보상, 판정, 서버 보고에는 쓰지 않는다.
-const DMG={run:null,src:{},buckets:[],total:0};
-function dmgRun(){if(DMG.run!==p){DMG.run=p;DMG.src={};DMG.buckets=[];DMG.total=0}return DMG}
+function effectiveDamageDelta(before,after){return Number.isFinite(before)&&Number.isFinite(after)?Math.max(0,Math.min(Math.max(0,before),before-after)):0}
+function hasCurrentDamageRecord(record,player){return !!player&&record.run===player&&Number.isFinite(record.total)&&record.total>0}
+function damageRecordWindow(epoch,start,end){const partial=Number.isSafeInteger(epoch)&&epoch>0;const from=partial&&Number.isFinite(start)?Math.max(0,Math.min(start,end)):0;return {partial,from,duration:Math.max(1,end-from)}}
+const DMG={run:null,src:Object.create(null),buckets:[],total:0,from:0,partial:false};
+function dmgRun(){if(DMG.run!==p){DMG.run=p;DMG.src=Object.create(null);DMG.buckets=[];DMG.total=0;const w=damageRecordWindow(runAudit?.checkpoint?.epoch,p?.damageRecordResumeAt,time);DMG.from=w.from;DMG.partial=w.partial}return DMG}
 if(typeof damage==='function'){
   const origDamage=damage;
   damage=function(e,n,color,opts){
     const hp0=e&&e.hp,sh0=(e&&e.shield)||0,isBreak=!!(p&&(p.breakables||[]).includes(e)),src=(typeof vfxWeaponContext!=='undefined'&&vfxWeaponContext)||'_other';
     const r=origDamage.apply(this,arguments);
-    try{if(!isBreak&&hp0>0&&p){const dealt=Math.max(0,Math.min(hp0,hp0-e.hp))+Math.max(0,sh0-((e&&e.shield)||0));
-      if(dealt>0){const d=dmgRun(),a=d.src[src]||(d.src[src]={total:0,hits:0,kills:0,first:time});a.total+=dealt;a.hits++;a.last=time;if(e.hp<=0)a.kills++;d.total+=dealt;const b=Math.floor(time/5);d.buckets[b]=(d.buckets[b]||0)+dealt}}}catch(_){}
+    try{if(!isBreak&&hp0>0&&p){const dealt=effectiveDamageDelta(hp0,e.hp)+effectiveDamageDelta(sh0,(e&&e.shield)||0);
+      if(dealt>0){const d=dmgRun(),a=d.src[src]||(d.src[src]={total:0,hits:0,kills:0,first:time});a.total+=dealt;a.hits++;a.last=time;if(e.hp<=0)a.kills++;d.total+=dealt;const b=Math.max(0,Math.floor((time-d.from)/5));d.buckets[b]=(d.buckets[b]||0)+dealt}}}catch(_){}
     return r};
 }
 function dmgName(id){try{if(id==='_other')return '기타 (아이템, 장비, 환경)';if(WEAPONS[id])return weaponName(id);if(FUSIONS[id])return (p.awakened&&p.awakened[id]&&typeof AWAKENINGS!=='undefined'&&AWAKENINGS[id])?AWAKENINGS[id]:FUSIONS[id].name}catch(_){}return id}
 const nfmt=v=>Math.round(v||0).toLocaleString('ko-KR');
 function openDpsPopup(){
-  if(document.querySelector('.dpsPop'))return;
-  const d=DMG,dur=Math.max(1,time||1),rows=Object.entries(d.src).sort((a,b)=>b[1].total-a[1].total),peak=Math.max(0,...d.buckets.map(x=>x||0))/5;
+  if(document.querySelector('.dpsPop')||!hasCurrentDamageRecord(DMG,p))return;
+  const d=DMG,dur=Math.max(1,time-d.from),rows=Object.entries(d.src).sort((a,b)=>b[1].total-a[1].total),peak=Math.max(0,...d.buckets.map(x=>x||0))/5;
   const wrap=document.createElement('div');wrap.className='dpsPop';
   wrap.innerHTML=`<style>
 .dpsPop{position:fixed;inset:0;z-index:9600;background:rgba(4,3,8,.72);display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;animation:dpsFade .2s ease}
@@ -549,16 +568,16 @@ function openDpsPopup(){
 .dpsPop .row .bar{height:6px;border-radius:3px;background:#251e34;margin:6px 0 5px;overflow:hidden}.dpsPop .row .bar i{display:block;height:100%;background:linear-gradient(90deg,#8d6bd8,#c7a0ff)}
 .dpsPop .row .m{display:flex;gap:12px;font-size:11px;color:#a99bb6;font-weight:700}.dpsPop .row .m b{color:#efe7f7}
 .dpsPop .empty{padding:24px 0;text-align:center;color:#a99bb6;font-size:13px}
-</style><div class="sheet"><div class="hd"><div><small>COMBAT RECORD</small><b>전투 기록</b></div><button class="x" type="button">닫기</button></div>
+</style><div class="sheet"><div class="hd"><div><small>COMBAT RECORD</small><b>전투 기록</b>${d.partial?'<small>복귀 이후 기록 / 이전 피해 미포함</small>':''}</div><button class="x" type="button">닫기</button></div>
 <div class="sum"><div><small>총 피해</small><strong>${nfmt(d.total)}</strong></div><div><small>평균 DPS</small><strong>${nfmt(d.total/dur)}</strong></div><div><small>최고 DPS</small><strong>${nfmt(peak)}</strong></div></div>
-<div class="chart"></div><div class="cap"><span>00:00</span><span>시간별 피해</span><span>${fmt(Math.floor(dur))}</span></div><div class="list"></div></div>`;
+<div class="chart"></div><div class="cap"><span>${fmt(Math.floor(d.from))}</span><span>시간별 피해</span><span>${fmt(Math.floor(time))}</span></div><div class="list"></div></div>`;
   const chart=wrap.querySelector('.chart'),list=wrap.querySelector('.list');
   const n=Math.max(1,Math.ceil(dur/5)),step=Math.max(1,Math.ceil(n/60)),vals=[];for(let i=0;i<n;i+=step){let v=0;for(let k=i;k<Math.min(n,i+step);k++)v+=d.buckets[k]||0;vals.push(v)}
   const mx=Math.max(1,...vals);vals.forEach(v=>{const b=document.createElement('i');b.style.height=Math.max(2,v/mx*100)+'%';chart.append(b)});
   if(!rows.length)list.innerHTML='<div class="empty">기록된 피해가 없습니다</div>';
   const top=rows.length?rows[0][1].total:1;
   for(const [id,a] of rows){const row=document.createElement('div');row.className='row';const g=document.createElement('div');g.className='g';try{if(id!=='_other')g.append(skillGlyph(id))}catch(_){}
-    const active=Math.max(1,dur-(a.first||0)),pct=d.total?a.total/d.total*100:0;
+    const active=Math.max(1,time-Math.max(d.from,a.first||0)),pct=d.total?a.total/d.total*100:0;
     const body=document.createElement('div');body.innerHTML=`<div class="t"><span></span><span>${nfmt(a.total)}  ${pct.toFixed(1)}%</span></div><div class="bar"><i style="width:${a.total/top*100}%"></i></div><div class="m"><span>DPS <b>${nfmt(a.total/active)}</b></span><span>처치 <b>${nfmt(a.kills)}</b></span><span>타격 <b>${nfmt(a.hits)}</b></span></div>`;
     body.querySelector('.t span').textContent=dmgName(id);row.append(g,body);list.append(row)}
   const close=()=>wrap.remove();wrap.querySelector('.x').onclick=close;wrap.addEventListener('click',ev=>{if(ev.target===wrap)close()});
@@ -635,11 +654,11 @@ function rebuildResult(root){
     frag.push([gr,[rcHead('요원 성장'),box]])}
   // 04 전투 분석: 2열 목록 + 전투 기록 버튼
   const an=byNo['04'];{const btn=document.createElement('button');btn.type='button';btn.className='rcDps';btn.textContent='전투 기록 보기';btn.onclick=()=>openDpsPopup();
-    if(an){const box=document.createElement('div');box.className='rcStats';for(const [label,value] of an.cells){const r=document.createElement('div');r.innerHTML='<span></span><strong></strong>';r.querySelector('span').textContent=label;r.querySelector('strong').textContent=value;box.append(r)}frag.push([an,[rcHead('전투 분석',btn),box]])}
+    if(an){btn.disabled=!hasCurrentDamageRecord(DMG,p);const box=document.createElement('div');box.className='rcStats';for(const [label,value] of an.cells){const r=document.createElement('div');r.innerHTML='<span></span><strong></strong>';r.querySelector('span').textContent=label;r.querySelector('strong').textContent=value;box.append(r)}frag.push([an,[rcHead('전투 분석',btn),box]])}
     else if(gr){gr._dps=btn}}
   for(const [sec,nodes] of frag){sec.h.replaceWith(...nodes);sec.g.remove()}
   // 서버 결과처럼 전투 분석이 없으면 요원 성장 제목 옆에 버튼
-  if(!an&&gr&&gr._dps&&DMG.run){const head=[...root.querySelectorAll('.rcHead')].find(h=>h.textContent.includes('요원 성장'));if(head)head.append(gr._dps)}
+  if(!an&&gr&&gr._dps&&hasCurrentDamageRecord(DMG,p)){const head=[...root.querySelectorAll('.rcHead')].find(h=>h.textContent.includes('요원 성장'));if(head)head.append(gr._dps)}
   root.querySelector('.dpsOpen')?.remove();
   // 하단 버튼: 세로 큰 칸 2개 → 한 줄 두 버튼(본부 복귀 작게, 재도전 크게), 화면 아래에 붙음
   const btns=[...root.querySelectorAll(':scope > button')];
@@ -652,7 +671,7 @@ function rebuildResult(root){
 }
 
 // 결과 화면이 그려지면 바로 개편 (로컬, 서버 정산 모두). 개편이 안 되는 화면이면 첫 버튼 앞에 '전투 기록' 버튼만 넣는다
-function rcTick(){try{const root=document.querySelector('#panel .combatResult');if(!root)return;rebuildResult(root);if(!DMG.run||root.querySelector('.rcDps,.dpsOpen'))return;const first=root.querySelector(':scope > button');const box=document.createElement('div');box.className='dpsOpen';box.style.display='contents';if(first)root.insertBefore(box,first);else root.append(box);uiButton(box,'전투 기록','스킬별 피해와 DPS 보기',openDpsPopup)}catch(err){console.warn(err)}}
+function rcTick(){try{const root=document.querySelector('#panel .combatResult');if(!root)return;rebuildResult(root);if(!hasCurrentDamageRecord(DMG,p)||root.querySelector('.rcDps,.dpsOpen'))return;const first=root.querySelector(':scope > button');const box=document.createElement('div');box.className='dpsOpen';box.style.display='contents';if(first)root.insertBefore(box,first);else root.append(box);uiButton(box,'전투 기록','스킬별 피해와 DPS 보기',openDpsPopup)}catch(err){console.warn(err)}}
 {const pn=document.querySelector('#panel');if(pn&&window.MutationObserver)new MutationObserver(()=>rcTick()).observe(pn,{childList:true,subtree:false});setInterval(rcTick,500)}
 
 })();
