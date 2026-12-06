@@ -1,0 +1,39 @@
+name: Apply operative gait TEST patch (one-time)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/apply-operative-gait-20261207.yml'
+permissions:
+  contents: write
+jobs:
+  apply-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply guarded TEST patch and run numerical checks
+        run: |
+          node patches/apply-operative-gait-20261207.cjs
+          test "$(git diff --name-only)" = "docs/test/index.html"
+          git diff --check
+      - name: Commit only the TEST game and handover
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('HANDOVER.md')
+          s = p.read_text()
+          anchor = '## 2026-12-07 01:41 GPT 보행 패치 작업 기록'
+          assert s.count(anchor) == 1
+          note = '## 2026-12-07 GPT 보행 TEST 본체 반영\n- 보존 스크립트 실행 및 86,400건 수치 검증 통과, TEST 본체 반영. LIVE 게임 변경 없음.\n- TEST Pages 배포/접속 및 실제 화면 보행 검증은 별도 확인 필요. 사용자 검수 전 LIVE 금지.\n\n'
+          p.write_text(s.replace(anchor, note + anchor, 1))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/test/index.html HANDOVER.md
+          git commit -m "Apply guarded 27-operative gait patch to TEST"
+          git push origin HEAD:main
