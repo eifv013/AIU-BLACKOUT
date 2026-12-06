@@ -2788,3 +2788,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 사용자: A(지옥 아가리), B(검붉은 참격)처럼 신박한 개념을 더 찾아 후보를 늘릴 것.
 - C 지옥의 손아귀(hellCgrasp: hPit + hFinger 7개가 오므림, 디아블로4 폭군의 손아귀), D 검은 불꽃(hellDblack: sFireK 검은 불, 적에서 적으로 옮겨 붙음, 아마테라스/검은 불꽃), E 악마 숨결(hellEbreath: 뿔 달린 악마 머리 hHead가 불을 뿜음, 디아블로4 지옥의 숨결), F 피의 불꽃(hellFblood: 핏방울 hDrop, 얼룩 hStain, 불 붙음, 엘든링 피의 불꽃).
 - 스킬 연출이 몬스터 아래에 그려지므로 적에게 붙는 불은 몬스터보다 크게 위로 솟게 함. 실험실 버튼: A, B, 레이즈, C~F. TEST 미반영.
+
+## 2026-12-07 헬파이어 후보 G, H, I, J(사용자 참고 그림 기준, 실험실 전용)
+- G 지옥문 강림(hellGgate: gCloud 불구름, gMaw 이빨 아가리, gPour 불기둥, gSpikes 흑요석 가시, gDrip 녹은 방울), H 핏빛 회오리(hellHwhirl: hWhirl 소용돌이, hTwister 회오리, 번개), I 영혼 포식탄(hellIsiphon: iSiphon 촉수 탄, iCore 빨아들이는 핵), J 지옥 소환진(hellJseal: jSeal 불꽃 띠 소환진과 룬, jSigil 마름모 문장과 빛줄기).
+- 알갱이가 점선처럼 보이지 않게 이어 그리는 빛을 촘촘히. J의 소환진 둥근 띠는 사용자가 보낸 소환진 그림을 따른 것(가는 선이 아니라 불꽃 띠).
+- 실험실 버튼: G, H, I, J, A, B, C, 레이즈. TEST 미반영.
