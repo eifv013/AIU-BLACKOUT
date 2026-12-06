@@ -14,7 +14,7 @@ function chainRail(q,s){const b=q.find(c=>c.kind==='beam')||q[0],x=b.x,y=b.y,x2=
   // 포격 줄기 옆의 적들(줄기에서 40~170 떨어진)에게 번개가 갈라짐
   const side=enemies.filter(e=>{if(!(e.hp>0))return false;const t=(e.x-x)*ux+(e.y-y)*uy,d=Math.abs((e.x-x)*uy-(e.y-y)*ux);return t>40&&t<L&&d>30&&d<170}).slice(0,9);
   side.forEach((e,i)=>{const t=(e.x-x)*ux+(e.y-y)*uy;add({k:'chainflash',x:x+ux*t,y:y+uy*t,pts:[[x+ux*t*.92,y+uy*t*.92],[e.x,e.y]],r:300,dur:.36,delay:.2+i*.04,t:3,color:'#e9f6ff'});add({k:'thunder',x:e.x,y:e.y,r:30,dur:.4,mini:true,delay:.22+i*.04,t:3,color:'#e9f6ff'})});
-  add({k:'thunder',x:x2,y:y2,r:44,dur:.45,mini:true,delay:.18,t:3,color:'#e9f6ff'});hitStopFx(38);shake=Math.max(shake,5)}
+  add({k:'thunder',x:x2,y:y2,r:44,dur:.45,mini:true,delay:.18,t:3,color:'#e9f6ff'});hitStopFx(36);shake=Math.max(shake,2.5)}
 // 레일건 한 발(레일건 설계 그대로): 겹친 전류 포격 셋 + 줄기에서 옆 적들로 갈라지는 번개 + 끝점 작은 벼락 + 푸른 잔광. K=크기, dl=지연
 function railShot(x,y,x2,y2,K=1,dl=0,side=6){const dx=x2-x,dy=y2-y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
   add({k:'surge',x,y,x2,y2,r:56*K,dur:.95,delay:dl,t:3,color:'#bfe6ff'});
@@ -28,11 +28,11 @@ const crowd=()=>{const pool=enemies.filter(e=>e.hp>0&&onScreen(e));let best=null
 function chainQuasar(q,s){const b=q.find(c=>c.kind==='beam')||q[0],c0=crowd(),X=c0?c0.x:(b.x2??b.x),Y=c0?c0.y:(b.y2??b.y),a0=Math.atan2(Y-p.y,X-p.x),L=Math.max(520,Math.hypot(X-p.x,Y-p.y)*1.6);
   [-.32,.32,0].forEach((d,i)=>{const a=a0+d,x2=p.x+Math.cos(a)*L,y2=p.y+Math.sin(a)*L;railShot(p.x,p.y,x2,y2,1,i*.12,4)});
   railShot(p.x,p.y,p.x+Math.cos(a0)*L*1.1,p.y+Math.sin(a0)*L*1.1,1.9,.62,8);
-  setTimeout(()=>{shake=Math.max(shake,5);hitStopFx(36)},40);setTimeout(()=>{shake=Math.max(shake,8);hitStopFx(52)},620)}
+  setTimeout(()=>{shake=Math.max(shake,2.5);hitStopFx(36)},40);setTimeout(()=>{shake=Math.max(shake,2.5);hitStopFx(36)},620)}
 // 라그나로크(각성): 레일건 설계를 화면 전체로. 화면이 어두워지고 화면 가장자리 여섯 곳에서 레일건이 몰린 적 쪽으로 차례로 교차 사격 → 하늘에서 세 배 굵기 레일건이 내리꽂힘
-function chainRagnarok(q,s){const c0=crowd(),X=c0?c0.x:p.x,Y=c0?c0.y:p.y-200;add({k:'f3dark',x:p.x,y:p.y,r:900,dur:2.2,t:3});
+function chainRagnarok(q,s){const c0=crowd(),X=c0?c0.x:p.x,Y=c0?c0.y:p.y-200;
   for(let i=0;i<6;i++){const a=-Math.PI/2+(i-2.5)*.55+(i%2?Math.PI:0),sx=X+Math.cos(a)*560,sy=Y+Math.sin(a)*560;{const ox=(i-2.5)*26;railShot(sx+ox,sy,X+ox-Math.cos(a)*420,Y-Math.sin(a)*420,.85,.12+i*.13,3)}}
   railShot(X,Y-760,X,Y+40,2.1,1.05,10);
-  setTimeout(()=>{shake=Math.max(shake,5);hitStopFx(34)},150);setTimeout(()=>{shake=Math.max(shake,10);hitStopFx(64)},1060)}
+  setTimeout(()=>{shake=Math.max(shake,2.5);hitStopFx(34)},150);setTimeout(()=>{shake=Math.max(shake,2.5);hitStopFx(36)},1060)}
 FU.rail=(q,s)=>s.awake?chainRagnarok(q,s):chainRail(q,s);
 FU.quasar=(q,s)=>s.awake?chainRagnarok(q,s):chainQuasar(q,s);
