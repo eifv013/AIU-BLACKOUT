@@ -625,3 +625,33 @@ R.flTwister=(c,o,q,age)=>{const ap=ease(clamp(age/.3,0,1)),dn=clamp((o.dur-age)/
   SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
 function flCastC(){const cw=fuNear(p.x,p.y,300,1)[0],g=cw?{x:cw.x,y:cw.y}:{x:p.x+90,y:p.y-60},a=Math.atan2(g.y-p.y,g.x-p.x);add({k:'flTwister',x:p.x+Math.cos(a)*40,y:p.y+Math.sin(a)*40,x2:g.x+Math.cos(a)*60,y2:g.y+Math.sin(a)*60,h:140,w:20,dur:2.6,t:3})}
 window.__flCast={A:flCastA,B:flCastB,C:flCastC};
+
+/* ---------- 인페르노 기본 무기 후보 추가 3종(2026-12-07, A, B는 후보로 두고 다른 3가지 더) ----------
+   게임 분위기(이상현상 수사팀, 도시 장비)에 맞는 장비형 위주.
+   D 소이 드론: 요원 곁을 도는 작은 드론이 가까운 적에게 소이탄을 쏨.
+   E 테르밋 지뢰: 요원 주변에 지뢰 셋을 던져 깔고, 적이 다가오면 하얗게 달군 쇳물로 터짐.
+   F 화염 원반: 불꽃 날이 도는 원반을 던져 적을 꿰뚫고 갔다가 다시 돌아옴(부메랑). */
+R.flDrone=(c,o,q,age)=>{const ap=ease(clamp(age/.3,0,1)),dn=clamp((o.dur-age)/.35,0,1),k=ap*dn;if(k<=.02)return;const P=p||o,t=SK.clock,a=age*1.6,x=P.x+Math.cos(a)*o.r,y=P.y+Math.sin(a)*o.r*.6-44+Math.sin(t*6)*2;
+  c.globalCompositeOperation='source-over';soft(c,'#000000',x,y+48,14,.4*k);c.globalAlpha=k;
+  {const fr=Math.floor(t*16)&7;c.save();c.translate(x,y+4);c.rotate(Math.PI/2);c.globalCompositeOperation='lighter';c.globalAlpha=.8*k;c.drawImage(sFire(fr,0),0,-8,24,16);c.restore();c.globalCompositeOperation='source-over';c.globalAlpha=k}c.fillStyle='#5a5466';c.beginPath();c.ellipse(x,y,17,8,0,0,TAU);c.fill();c.fillStyle='#8a8498';c.beginPath();c.ellipse(x,y-2.5,12,5,0,0,TAU);c.fill();c.fillStyle='#3a3444';for(const sx of[-1,1]){c.beginPath();c.ellipse(x+sx*19,y-4,8,3,0,0,TAU);c.fill()}
+  c.globalCompositeOperation='lighter';SK.am=.8;for(const sx of[-1,1]){glow(c,'#d8d0e8',x+sx*19,y-4,10,.3*k)}glow(c,FLC.mid,x,y+5,16,.6*k);glow(c,FLC.hot,x,y+4,6,.85*k);glow(c,FLC.core,x,y+4,2.5,.9*k);SK.am=1;c.globalAlpha=1;
+  if(!o.sh||age-o.sh>.55){o.sh=age;const e=fuNear(x,y,260,3)[(Math.random()*3)|0]||fuNear(x,y,260,1)[0];if(e){const T=.22;add({k:'flShot',x,y,x2:e.x,y2:e.y,T,dur:T,t:3});add({t:3,k:'f9burst',x:e.x,y:e.y,r:30,dur:.6,delay:T,am:.55});add({k:'f9tongue',x:e.x,y:e.y+4,h:44,dur:.6,delay:T,seed:(Math.random()*9)|0,t:3})}}
+  c.globalCompositeOperation='source-over'};
+R.flShot=(c,o,q,age)=>{const u=clamp(age/o.T,0,1);if(age>o.T)return;const x=o.x+(o.x2-o.x)*u,y=o.y+(o.y2-o.y)*u-Math.sin(u*Math.PI)*14;c.globalCompositeOperation='lighter';SK.am=.8;
+  for(let j=10;j>=0;j--){const v=Math.max(0,u-j*.025),px=o.x+(o.x2-o.x)*v,py=o.y+(o.y2-o.y)*v-Math.sin(v*Math.PI)*14,f=1-j/10;glow(c,FLC.mid,px,py,10*f+3,.3*f)}glow(c,FLC.mid,x,y,12,.6);glow(c,FLC.hot,x,y,7,.8);glow(c,FLC.core,x,y,3,.9);SK.am=1;c.globalCompositeOperation='source-over'};
+function flCastD(){add({k:'flDrone',x:p.x,y:p.y,r:52,dur:3.6,t:3})}
+R.flMine=(c,o,q,age)=>{const T=o.T,u=clamp(age/T,0,1),t=SK.clock;if(age>=o.boom)return;let x=o.x2,y=o.y2;if(age<T){x=o.x+(o.x2-o.x)*u;y=o.y+(o.y2-o.y)*u-Math.sin(u*Math.PI)*40}
+  c.globalCompositeOperation='source-over';soft(c,'#000000',age<T?o.x+(o.x2-o.x)*u:x,age<T?o.y+(o.y2-o.y)*u+6:y+6,14,.45);c.fillStyle='#1e1a24';c.beginPath();c.ellipse(x,y,14,8,0,0,TAU);c.fill();c.fillStyle='#4a4452';c.beginPath();c.ellipse(x,y-2.5,10,5,0,0,TAU);c.fill();
+  const arm=age>T+.25,pulse=arm?.6+.4*Math.sin(t*(age>o.boom-.35?40:10)):.3;c.globalCompositeOperation='lighter';SK.am=.8;glow(c,FLC.deep,x,y,26*pulse+6,.35*pulse);glow(c,FLC.mid,x,y-2,14*pulse+5,.6*pulse);glow(c,FLC.core,x,y-2,3.5,.9*pulse);SK.am=1;c.globalCompositeOperation='source-over'};
+function flCastE(){for(let i=0;i<3;i++){const ne=fuNear(p.x,p.y,260,3)[i];const a=ne?Math.atan2(ne.y-p.y,ne.x-p.x):i*TAU/3+rnd(-.4,.4),d=ne?Math.min(110,Math.hypot(ne.x-p.x,ne.y-p.y)*.75):rnd(70,110),x2=p.x+Math.cos(a)*d,y2=p.y+Math.sin(a)*d*.8,T=.32,boom=T+.75+i*.18;
+  add({k:'flMine',x:p.x,y:p.y-10,x2,y2,T,boom,dur:boom,delay:i*.07,t:3});const dl=i*.07+boom;
+  add({k:'f9pool',x:x2,y:y2,r:44,boil:.15,dur:1.3,delay:dl,seed:(Math.random()*99)|0,t:3});add({t:3,k:'f9burst',x:x2,y:y2,r:44,dur:.85,delay:dl,am:.6});
+  for(let j=0;j<4;j++){const a2=j/4*TAU+rnd(-.3,.3);add({k:'f9tongue',x:x2+Math.cos(a2)*14,y:y2+Math.sin(a2)*7,h:rnd(36,50),dur:.75,delay:dl+.03,seed:j,t:3})}}}
+R.flDisc=(c,o,q,age)=>{const T=o.T,u=clamp(age/T,0,1);if(age>T)return;const P=p||o,out=Math.sin(u*Math.PI),bx=P.x,by=P.y-6,x=bx+Math.cos(o.ang)*o.L*out+Math.sin(o.ang)*o.L*.25*Math.sin(u*TAU),y=by+Math.sin(o.ang)*o.L*out*.82-Math.cos(o.ang)*o.L*.2*Math.sin(u*TAU),t=SK.clock,rot=t*18;
+  c.globalCompositeOperation='lighter';SK.am=.8;if(!o.tr)o.tr=[];o.tr.push([x,y]);if(o.tr.length>16)o.tr.shift();o.tr.forEach(([tx,ty],i)=>{const f=i/o.tr.length;glow(c,FLC.deep,tx,ty,20*f+4,.2*f);glow(c,FLC.mid,tx,ty,11*f+3,.26*f)});
+  for(let b=0;b<3;b++){const a=rot+b*TAU/3,fr=(Math.floor(t*16)+b*3)&7;c.save();c.translate(x,y);c.scale(1,.7);c.rotate(a);c.globalAlpha=.85;c.drawImage(sFire(fr,0),3,-14,44,28);c.restore()}
+  glow(c,FLC.mid,x,y,30,.5);glow(c,FLC.hot,x,y,13,.7);glow(c,FLC.core,x,y,5,.85);
+  if(!o.hit)o.hit={};for(const e of enemies){if(!(e.hp>0))continue;const id=enemies.indexOf(e);if(Math.hypot(e.x-x,e.y-y)<30&&(!o.hit[id]||t-o.hit[id]>.4)){o.hit[id]=t;add({t:3,k:'f9burst',x:e.x,y:e.y,r:20,dur:.5,am:.5})}}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function flCastF(){const ne=fuNear(p.x,p.y,300,1)[0],a=ne?Math.atan2(ne.y-p.y,ne.x-p.x):rnd(0,TAU);add({k:'flDisc',x:p.x,y:p.y,ang:a,L:200,T:1.3,dur:1.35,t:3});add({k:'flDisc',x:p.x,y:p.y,ang:a+Math.PI*.9,L:170,T:1.2,dur:1.25,delay:.12,t:3})}
+Object.assign(window.__flCast,{D:flCastD,E:flCastE,F:flCastF});
