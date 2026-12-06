@@ -37,36 +37,46 @@ function chainRagnarok(q,s){const c0=crowd(),X=c0?c0.x:p.x,Y=c0?c0.y:p.y-200;
 FU.rail=(q,s)=>s.awake?chainRagnarok(q,s):chainRail(q,s);
 FU.quasar=(q,s)=>s.awake?chainRagnarok(q,s):chainQuasar(q,s);
 
-/* ---------- 방패 충격 계열 단계 견본(실험실 전용): 바스티온(이중) → 생텀(삼중) → 이터널(각성) ----------
-   (2차) 세 단계가 서로 다른 동작. 진화(성역 선포)와도 다름. 범위는 게임의 실제 피해 반경(바스티온 175, 생텀 180 x 범위) 그대로, 진화보다 작지 않게.
-   방패 그림은 반격 전술과 같은 반투명 빛 방패(sShield). 둥근 선, 화면 어둡게 없음, 흔들림 1 */
-const f5S=()=>sShield(0);
-function f5shield(c,x,y,sz,al,rot=0){if(al<=0)return;c.save();c.translate(x,y);c.rotate(rot);c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,al);c.drawImage(f5S(),-sz/2,-sz/2,sz,sz);c.restore();glow(c,'#a9c7ef',x,y,sz*.75,.35*al)}
-// 바스티온: 빛 방패 여러 장이 요원 둘레에서 생겨 바깥으로 날아가며 적을 밀어냄(방패가 지나간 자리 빛가루)
-R.f5ring=(c,o,q,age)=>{const n=o.n||8,T=o.T||.42,k=clamp(age/T,0,1),e=1-Math.pow(1-k,3),rad=34+(o.r-34)*e,al=age<.08?age/.08:age<T?1:fad3(age,T,T+.35);
-  for(let i=0;i<n;i++){const a=(o.a0||0)+i*TAU/n,x=o.x+Math.cos(a)*rad,y=o.y+Math.sin(a)*rad*.82;
-    for(let t=1;t<=7;t++){const r2=34+(o.r-34)*Math.max(0,e-t*.045);glow(c,'#c4d6ff',o.x+Math.cos(a)*r2,o.y+Math.sin(a)*r2*.82,(o.sz||44)*.42*(1-t/9),.32*al*(1-t/8))}
-    f5shield(c,x,y,(o.sz||44)*(.8+.2*e),.9*al,a+Math.PI/2);if(age>T&&age<T+.3){const t=(age-T)/.3;glow(c,'#e6f1fb',x,y,(o.sz||44)*(1+t*1.4),.6*(1-t));glow(c,'#ffffff',x,y,(o.sz||44)*.35,.7*(1-t))}}
-  if(!o.done&&age>.05){o.done=1;for(const en of enemies)if(en.hp>0&&Math.hypot(en.x-o.x,en.y-o.y)<o.r+en.r)setTimeout(()=>sparks(en.x,en.y,'#e6f1fb',4,180,{life:.5,size:1.3}),Math.hypot(en.x-o.x,en.y-o.y)/o.r*T*1000)}};
-// 생텀: 방패들이 요원 둘레를 돌다가, 둘레 적들 위로 하나씩 날아가 내리꽂힘
-R.f5orbit=(c,o,q,age)=>{const n=o.marks.length,SP=.5;
-  o.marks.forEach((m,i)=>{const a=age*5+i*TAU/n,ox=o.x+Math.cos(a)*o.r*.42,oy=o.y+Math.sin(a)*o.r*.42*.82,tl=SP+i*.08,e=m.e&&m.e.hp>0?m.e:m;
-    if(age<tl){f5shield(c,ox,oy,56,age<.1?age/.1:.9,a+Math.PI/2)}
-    else{const k=clamp((age-tl)/.16,0,1),ee=k*k,x=ox+(e.x-ox)*ee,y=oy+(e.y-oy)*ee-40*(1-ee)*Math.sin(Math.PI*k);
-      if(k<1)f5shield(c,x,y,56+20*k,.95,0);else{const t=age-tl-.16;if(!m.hit){m.hit=1;sparks(e.x,e.y,'#fff4d6',8,240,{life:.6,size:1.5})}if(t<.35){f5shield(c,e.x,e.y-6,56*(1+t*.6),.9*(1-t/.35),0);glow(c,'#ffe0a8',e.x,e.y,46*(1+t*2),.55*(1-t/.35))}}}})};
-// 이터널: 요원 위로 커다란 빛 방패가 내려와 앉아 둘레에 빛이 고이고, 그 방패에서 빛 방패 열두 장이 화면 끝까지 퍼져 나감
-R.f5aegis=(c,o,q,age)=>{const D=.36,R=o.r;
-  if(age<D){const k=age/D,e=k*k;f5shield(c,o.x,o.y-260*(1-e)-10,R*.9*(1.25-.25*e),.4+.5*k,0);return}
-  const t=age-D;if(!o.done){o.done=1;sparks(o.x,o.y,'#fff4d6',18,320,{life:.8,size:1.6})}
-  const al=t<1.1?1:fad3(t,1.1,1.5);c.save();c.translate(o.x,o.y);c.scale(1,.82);soft(c,'#ffd88a',0,0,R*1.3,.24*al);c.restore();
-  f5shield(c,o.x,o.y-10,R*.9,.75*al,0);if(t<.2)glow(c,'#fff6dc',o.x,o.y,R*.8,(1-t/.2)*.7)};
-R.f5slam=(c,o,q,age)=>{const D=.12;if(age<D){const k=age/D;f5shield(c,o.x,o.y-50*(1-k)-12,o.sz*(1.3-.3*k),.5+.5*k,0);return}const t=age-D,al=t<.45?1:fad3(t,.45,.95);f5shield(c,o.x,o.y-12,o.sz,.9*al,0);c.save();c.translate(o.x,o.y);c.scale(1,.82);soft(c,'#9fc0f0',0,0,o.r*(.5+.75*Math.min(1,t/.35)),.42*al);soft(c,'#ffffff',0,0,o.r*.35,.18*al);c.restore();if(t<.15)glow(c,'#ffffff',o.x,o.y,o.sz*.9,(1-t/.15)*.8)};
-function chainBastion(q,s){const R=(q.find(v=>v.kind==='pulse')||q[0]).r||190;add({k:'f5slam',x:p.x,y:p.y,r:R,sz:96,dur:1.1,t:3});add({k:'f5ring',x:p.x,y:p.y,r:R*1.05,n:10,a0:rnd(0,TAU),sz:62,T:.6,dur:1.2,delay:.1,t:3});shake=Math.max(shake,1)}
-function chainSanctum3(q,s){const R=(q[0]&&q[0].r)||200;add({k:'hpillar',x:p.x,y:p.y,r:R*.8,H:.1,T:.6,dur:1.3,t:3,color:'#ffe0a8'});
-  const ts=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R*1.05).sort(()=>Math.random()-.5).slice(0,6);while(ts.length<6){const a=ts.length*TAU/6;ts.push({x:p.x+Math.cos(a)*R*.7,y:p.y+Math.sin(a)*R*.6})}
-  const mk=ts.map(e=>({e:e.hp?e:null,x:e.x,y:e.y}));add({k:'f5orbit',x:p.x,y:p.y,r:R,marks:mk,dur:1.6,t:3});
-  add({k:'judge',x:p.x,y:p.y,r:R,br:R*.2,hold:.66,pts:mk.map((m,i)=>({t:.66+i*.08,x:m.x,y:m.y,e:m.e})),dur:.66+mk.length*.08+.7,t:3,color:'#ffe0a8'});shake=Math.max(shake,1)}
-function chainEternal(q,s){const R=(q[0]&&q[0].r)||200;add({k:'f5aegis',x:p.x,y:p.y,r:R*.7,dur:1.9,t:3});add({k:'f5ring',x:p.x,y:p.y,r:R*2.3,n:12,a0:rnd(0,TAU),sz:70,T:.9,dur:1.5,delay:.45,t:3});
-  {const ts=enemies.filter(e=>e.hp>0&&onScreen(e)).sort(()=>Math.random()-.5).slice(0,10),hold=.75;if(ts.length)add({k:'judge',x:p.x,y:p.y,r:R*2,br:R*.22,hold,pts:ts.map((e,i)=>({t:hold+i*.06,x:e.x,y:e.y,e})),dur:hold+ts.length*.06+.7,t:3,color:'#ffe0a8'})}shake=Math.max(shake,1)}
+/* ---------- 방패 충격 계열 단계 견본(실험실 전용, 4차): 바스티온(이중) → 생텀(삼중) → 이터널(각성) ----------
+   참고: 성기사 빛기둥 이펙트(하늘에서 내리꽂는 부드러운 빛기둥, 바닥에서 튀는 빛 물보라), 성역 바닥의 빛 안개.
+   하지 말 것 대조: 방패 투척 없음 / 방패 그림 자체를 새로 그리지 않음 / 둥근 선 없음(바닥은 면으로 된 빛 안개) / 화면 어둡게 없음 / 흔들림 1 / 점선 없음.
+   단계: 바스티온 = 진화의 빛 안개 바닥이 더 넓게 깔리고 가장자리에서 빛기둥들이 빽빽하게 솟아 성벽이 됨.
+         생텀 = 거기에 하늘에서 거대한 빛기둥이 요원 자리로 내리꽂히고, 빛 안개가 더 넓게 퍼짐.
+         이터널 = 빛 안개가 화면 끝까지 퍼지면서 성벽이 세 겹으로 솟고, 거대 빛기둥 + 적마다 빛기둥이 내리꽂힘. */
+function sMist6(){return tex('mist6d',256,(u,w,o)=>{const x=u*2-1,y=w*2-1,r=Math.hypot(x,y);o[0]=222;o[1]=236;o[2]=252;o[3]=0;if(r>=1)return;const n=fbm(u*3.5+11,w*3.5+3,4),hi=clamp((fbm(u*5+5,w*5+9,3)-.55)*3,0,1),edge=clamp((1-r)*2.5,0,1);o[3]=clamp(((.3+.55*n)*(1-r*.4)+hi*.35)*edge,0,1);o[0]=222+33*hi;o[1]=236+19*hi})}
+function f6pil(c,x,y,w,H,al){if(al<=.02||H<4)return;c.globalAlpha=clamp(al,0,1);c.drawImage(sPillarJ(),x-w/2,y-H,w,H);c.globalAlpha=1}
+// 빛 안개 바닥(면): 진화의 성역 바닥을 넓힌 것
+R.f6mist=(c,o,q,age)=>{const up=1-Math.pow(1-clamp(age/.3,0,1),3),al=age<o.dur-.45?1:clamp((o.dur-age)/.45,0,1),r=o.r*(.35+.65*up);c.globalCompositeOperation='lighter';c.save();c.translate(o.x,o.y);c.scale(1,.82);c.rotate(age*.15);c.globalAlpha=.9*al*(o.a||1);c.drawImage(sMist6(),-r,-r,r*2,r*2);c.restore();
+  if(age<.18)glow(c,'#ffffff',o.x,o.y,Math.min(160,o.r*.55),(1-age/.18)*.55);
+  if(al>.3&&Math.random()<.9){const a=rnd(0,TAU),d=Math.sqrt(Math.random())*r;part({kind:'mote',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d*.82,vx:0,vy:rnd(-120,-60),life:rnd(.5,.9),color:'#eaf3ff',size:rnd(1,1.8),drag:.4})}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 빛의 성벽: 가장자리에서 넓고 부드러운 빛기둥들이 서로 겹쳐 솟음(기둥끼리 겹쳐 한 장의 장막처럼)
+R.f6wall=(c,o,q,age)=>{const n=o.n,H0=o.H;c.globalCompositeOperation='lighter';const L=[];
+  for(let i=0;i<n;i++){const a=(o.a0||0)+i*TAU/n,jr=o.r*(.95+.1*((i*7.13)%1)),x=o.x+Math.cos(a)*jr,y=o.y+Math.sin(a)*jr*.82;L.push([y,x,i])}L.sort((p,q)=>p[0]-q[0]);
+  for(const[y,x,i]of L){const t=age-(i%3)*.03;if(t<0)continue;const up=1-Math.pow(1-clamp(t/.18,0,1),3),al=t<o.dur-.5?1:clamp((o.dur-t)/.5,0,1),H=H0*(.7+.3*((i*3.7)%1))*up,fl=.85+.15*Math.sin(age*14+i);
+    f6pil(c,x,y,o.w,H,.75*al*fl);glow(c,o.color||'#d6e6ff',x,y,o.w*.9,.35*al);if(t<.12)glow(c,'#ffffff',x,y-H*.3,o.w*.8,(1-t/.12)*.6)}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 거대 빛기둥: 하늘에서 내리꽂혀 땅에 박힘, 바닥에서 빛 물보라
+R.f6beam=(c,o,q,age)=>{const D=.12,W=o.w;c.globalCompositeOperation='lighter';
+  if(age<D){const k=age/D;f6pil(c,o.x,o.y-(1-k)*200,W*.5,900,.5+.5*k);c.globalCompositeOperation='source-over';return}
+  const t=age-D,al=t<o.dur-D-.5?1:clamp((o.dur-D-t)/.5,0,1),wv=1+.06*Math.sin(t*30);f6pil(c,o.x,o.y+6,W*wv,1000,.6*al);f6pil(c,o.x,o.y+6,W*.4,1000,.55*al);glow(c,'#ffffff',o.x,o.y,W*.8,.5*al);
+  if(t<.35){const k=t/.35;c.save();c.translate(o.x,o.y);c.scale(1,.5);c.globalAlpha=(1-k)*.9;const rr=W*(1+2.2*k);c.drawImage(sCrown(),-rr,-rr,rr*2,rr*2);c.restore();c.globalAlpha=1}
+  if(t<.16)glow(c,'#fff8e6',o.x,o.y,W*2.4,(1-t/.16)*.35);
+  if(!o.done){o.done=1;sparks(o.x,o.y,'#ffffff',22,420,{life:.8,size:1.7})}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 적마다 내리꽂는 빛기둥(빛 고리, 어둡게 없음)
+R.f6strike=(c,o,q,age)=>{c.globalCompositeOperation='lighter';for(const P of o.pts){const b=age-P.t;if(b<0||b>.55)continue;const x=P.e&&P.e.hp>0?P.e.x:P.x,y=P.e&&P.e.hp>0?P.e.y:P.y;if(!P.hx){P.hx=x;P.hy=y}
+    if(b<.06){f6pil(c,P.hx,P.hy-(1-b/.06)*120,o.w*.5,700,.8);continue}const k=(b-.06)/.49;f6pil(c,P.hx,P.hy+4,o.w*(1-k*.5),700,(1-k)*.75);glow(c,'#ffffff',P.hx,P.hy,o.w*.9,(1-k)*.7);
+    if(k<.5){c.save();c.translate(P.hx,P.hy);c.scale(1,.5);c.globalAlpha=(1-k*2)*.8;const rr=o.w*(.8+1.6*k);c.drawImage(sCrown(),-rr,-rr,rr*2,rr*2);c.restore();c.globalAlpha=1}
+    if(!P.sp){P.sp=1;sparks(P.hx,P.hy,'#fff4d6',6,240,{life:.6,size:1.4})}}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function f6R(q,d){return (q.find(v=>v.r)||{}).r||d}
+function chainBastion(q,s){const R=f6R(q,190)*1.15;add({k:'f6mist',x:p.x,y:p.y,r:R,dur:1.3,t:3});add({k:'f6wall',x:p.x,y:p.y,r:R,n:30,w:34,H:120,a0:rnd(0,TAU),dur:1.25,delay:.08,t:3});shake=Math.max(shake,1)}
+function chainSanctum3(q,s){const R=f6R(q,200)*1.35;add({k:'f6mist',x:p.x,y:p.y,r:R,dur:1.5,t:3});add({k:'f6wall',x:p.x,y:p.y,r:R,n:36,w:36,H:135,a0:rnd(0,TAU),dur:1.35,delay:.32,t:3,color:'#e4ecff'});
+  add({k:'f6beam',x:p.x,y:p.y,w:96,dur:1.3,t:3});shake=Math.max(shake,1)}
+function chainEternal(q,s){const R=f6R(q,200);add({k:'f6mist',x:p.x,y:p.y,r:R*2.4,dur:1.9,t:3,a:.55});add({k:'f6beam',x:p.x,y:p.y,w:112,dur:1.6,t:3});
+  [[.75,22,.12],[1.35,32,.34],[2,42,.56]].forEach(([m,n,d])=>add({k:'f6wall',x:p.x,y:p.y,r:R*m,n,w:34,H:130,a0:rnd(0,TAU),dur:1.2,delay:d,t:3,color:'#fff0d0'}));
+  {const ts=enemies.filter(e=>e.hp>0&&onScreen(e)).sort(()=>Math.random()-.5).slice(0,12);if(ts.length)add({k:'f6strike',x:p.x,y:p.y,w:56,pts:ts.map((e,i)=>({t:.7+i*.05,x:e.x,y:e.y,e})),dur:.7+ts.length*.05+.6,t:3})}
+  shake=Math.max(shake,1)}
 FU.bulwark=(q,s)=>s.awake?chainEternal(q,s):chainBastion(q,s);
 FU.sanctum3=(q,s)=>s.awake?chainEternal(q,s):chainSanctum3(q,s);
