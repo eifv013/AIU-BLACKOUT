@@ -426,7 +426,7 @@ R.hWhirl=(c,o,q,age)=>{const ap=ease(clamp(age/.3,0,1)),dn=clamp((o.dur-age)/.5,
   c.globalCompositeOperation='source-over';soft(c,'#1a0204',o.x,o.y,r*1.05,.6*k);c.globalCompositeOperation='lighter';SK.am=.8;
   for(let arm=0;arm<4;arm++){for(let i=0;i<=70;i++){const u=i/70,a=rot+arm*TAU/4+u*3.4,d=r*(.12+.9*u),x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d*.5,w=r*(.2-.09*u);glow(c,'#7a0a12',x,y,w*1.6,.16*k);glow(c,'#d0302a',x,y,w*.7,.13*k*(1-u*.5))}}
   SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
-R.hTwister=(c,o,q,age)=>{const ap=ease(clamp(age/.35,0,1)),dn=clamp((o.dur-age)/.45,0,1),k=ap*dn;if(k<=.02)return;const t=SK.clock,H=o.h*ap,n=26;
+R.hTwister=(c,o,q,age)=>{const ap=ease(clamp(age/.35,0,1)),dn=clamp((o.dur-age)/.45,0,1),k=ap*dn;if(k<=.02)return;const t=SK.clock,H=o.h*ap,n=18;
   for(let i=0;i<n;i++){const u=i/(n-1),y=o.y-H*u,w=o.w*(.35+u*1.1),sway=Math.sin(t*4+u*5)*o.w*.35*u,x=o.x+sway;
     c.globalCompositeOperation='source-over';soft(c,'#160204',x,y,w*1.1,.6*k);c.globalCompositeOperation='lighter';SK.am=.9;glow(c,'#b01418',x+Math.cos(t*9+u*7)*w*.5,y,w*.9,.55*k);glow(c,'#ff5a3a',x+Math.cos(t*9+u*7+3)*w*.45,y,w*.4,.4*k);SK.am=1}
   if(!o.dt||t-o.dt>.05){o.dt=t;const a=rnd(0,TAU),u=rnd(.1,.9);part({kind:'smoke',x:o.x+Math.cos(a)*o.w*(.5+u),y:o.y-H*u,vx:-Math.sin(a)*90,vy:rnd(-40,-10),life:rnd(.4,.7),color:'#0a0204',size:rnd(1.5,2.5),grow:0,drag:1,add:false})}
@@ -512,11 +512,11 @@ function hRift(c,x,y,ang,L,W,k,age,seed){const ca=Math.cos(ang),sa=Math.sin(ang)
   for(let i=0;i<=n;i++){const u=i/n*2-1,wv=Math.sqrt(Math.max(0,1-u*u)),off=Math.sin(u*6+seed)*W*.18*wv,px=x+ca*L*u-sa/.82*off*.82,py=y+sa*L*u+ca*off,w=W*wv;if(w<.8)continue;glow(c,'#5a0810',px,py,w*2.4,.16*k);glow(c,'#c0201e',px,py,w*1.15,.18*k*(.85+.15*Math.sin(age*12+i)))}
   SK.am=1;c.globalCompositeOperation='source-over';for(let i=0;i<=n;i++){const u=i/n*2-1,wv=Math.sqrt(Math.max(0,1-u*u)),off=Math.sin(u*6+seed)*W*.18*wv,px=x+ca*L*u-sa/.82*off*.82,py=y+sa*L*u+ca*off,w=W*wv*.62;if(w<.8)continue;soft(c,'#030001',px,py,w,.5*k)}c.globalAlpha=1}
 R.hraze=(c,o,q,age)=>{const r=o.r,H=o.hold,ca=Math.cos(o.ang),sa=Math.sin(o.ang)*.82,an=Math.atan2(sa,ca),c2=Math.cos(o.ang+.55),s2=Math.sin(o.ang+.55)*.82,an2=Math.atan2(s2,c2),t=SK.clock;
-  if(!o.kit){const rand=srand(o.seed);o.kit={fl:[-.6,-.2,.2,.6].map(u=>[o.x+ca*r*u,o.y+sa*r*u,mkPuffs(rand,4,r*.26,{d0:.1,d1:1,r:.5})]),du:mkPuffs(rand,9,r*.8,{d0:.15,d1:1.1,r:.28,sw:.5}),tr:mkTrails(rand,12,r*3,{up:true,life:.55,spread:3.6})}}const Kt=o.kit;
+  if(!o.kit){const rand=srand(o.seed),lt=o.lite;o.kit={fl:(lt?[-.35,.35]:[-.6,-.2,.2,.6]).map(u=>[o.x+ca*r*u,o.y+sa*r*u,mkPuffs(rand,lt?3:4,r*.26,{d0:.1,d1:1,r:.5})]),du:mkPuffs(rand,lt?4:9,r*.8,{d0:.15,d1:1.1,r:.28,sw:.5}),tr:mkTrails(rand,lt?6:12,r*3,{up:true,life:.55,spread:3.6})}}const Kt=o.kit;
   const k0=clamp(age/.45,0,1),sm=k0*k0*(3-2*k0),fade=clamp((o.dur-age)/.5,0,1);
   // 틈: 천천히 벌어짐(레이즈와 같은 박자), 벤 뒤에는 위아래로 갈라지며 지옥불이 뿜어지다 닫힘
   if(age<H){hRift(c,o.x,o.y,o.ang,r*1.15,r*.36*(o.wm||1)*(.08+.92*sm)*(1+.04*Math.sin(age*9)),1,age,o.seed%7);
-    c.globalCompositeOperation='lighter';SK.am=.8;for(let i=0;i<9;i++){const u=((age*2.4+hsh(i,o.seed%53))%1),sd=i%2?1:-1,al=(hsh(i,o.seed%29)-.5)*1.6*r,D=(30+70*hsh(i,9))*(1-u)+r*.08,px=o.x+ca*al+Math.sin(o.ang)*D*sd,py=o.y+sa*al-Math.cos(o.ang)*D*sd*.82;drawStreak(c,ST_H(),px,py,an+Math.PI/2,7+9*u,1.8,.75*Math.sin(Math.PI*u)*sm)}
+    c.globalCompositeOperation='lighter';SK.am=.8;for(let i=0;i<(o.lite?5:9);i++){const u=((age*2.4+hsh(i,o.seed%53))%1),sd=i%2?1:-1,al=(hsh(i,o.seed%29)-.5)*1.6*r,D=(30+70*hsh(i,9))*(1-u)+r*.08,px=o.x+ca*al+Math.sin(o.ang)*D*sd,py=o.y+sa*al-Math.cos(o.ang)*D*sd*.82;drawStreak(c,ST_H(),px,py,an+Math.PI/2,7+9*u,1.8,.75*Math.sin(Math.PI*u)*sm)}
     if(age>.15&&Math.random()<.9){const u=rnd(-1,1)*r*.8,sd=Math.random()<.5?1:-1,d=rnd(40,95),px=o.x+ca*u+Math.sin(o.ang)*d*sd,py=o.y+sa*u-Math.cos(o.ang)*d*sd*.82;part({kind:'mote',x:px,y:py,vx:-Math.sin(o.ang)*sd*d*4,vy:Math.cos(o.ang)*sd*d*4*.82,life:.22,color:Math.random()<.5?'#ff8a7a':'#d0302a',size:rnd(1,1.7),drag:.6})}SK.am=1}
   else{const tt=age-H,off=r*.14*ease(clamp(tt/.16,0,1)),k=fade;hRift(c,o.x+Math.sin(o.ang)*off,o.y-Math.cos(o.ang)*off*.82,o.ang,r*1.1,r*.2*(o.wm||1),k,age,o.seed%7);hRift(c,o.x-Math.sin(o.ang)*off,o.y+Math.cos(o.ang)*off*.82,o.ang,r*1.1,r*.2*(o.wm||1),k,age,o.seed%5);
     if(!o.pop){o.pop=true;hEmbers(o.x,o.y,10,200);const NT=o.nt||8;for(let i=0;i<NT;i++){const u=(i/(NT-1)*2-1)*.9;add({k:'hTongue',x:o.x+ca*r*u+rnd(-4,4),y:o.y+sa*r*u+8,h:(o.fh||70)*(1-Math.abs(u)*.45),wr:1.05,dur:.9,delay:i*.02,seed:i,ne:2,t:3})}}
@@ -543,10 +543,47 @@ function hellR2(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(160
 function hellR3(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(170,c.r||190),cw=crowd()||{x:c.x,y:c.y-R*.6},CX=cw.x,CY=cw.y,R0=R*.82,a0=-Math.PI/2+rnd(-.2,.2),H=.7,P=[];
   for(let k=0;k<5;k++){const a=a0+k*TAU/5;P.push([CX+Math.cos(a)*R0,CY+Math.sin(a)*R0*.82])}
   for(let k=0;k<5;k++){const A=P[k],B=P[(k+2)%5],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,ang=Math.atan2((B[1]-A[1])/.82,B[0]-A[0]),len=Math.hypot(B[0]-A[0],(B[1]-A[1])/.82);
-    add({k:'hraze',x:mx,y:my,ang,r:len/2.3,hold:H+k*.03,fh:60,wm:.42,nt:4,seed:(Math.random()*999)|0,dur:H+1.3,t:3});hBoltAlong(mx,my,ang,len/2.3,.2+k*.05,2)}
+    add({k:'hraze',x:mx,y:my,ang,r:len/2.3,hold:H+k*.03,fh:60,wm:.42,nt:4,lite:1,seed:(Math.random()*999)|0,dur:H+1.3,t:3});hBoltAlong(mx,my,ang,len/2.3,.2+k*.05,2)}
   P.forEach(([x,y],i)=>{const dl=H+.15+i*.07;add({k:'hWhirl',x,y,r:55,dur:1.2,delay:dl,t:3});add({k:'hTwister',x,y,h:170,w:20,dur:1.05,delay:dl+.05,t:3});add({k:'chainflash',x,y:y-60,pts:[[x+rnd(-25,25),y-280],[x,y-20]],r:300,dur:.28,delay:dl+.3,t:3,color:'#ff7a70',am:.55})});
   // 마지막: 별 가운데를 거대한 가로 베기가 가르며 큰 회오리
   add({k:'hraze',x:CX,y:CY,ang:a0+Math.PI/2+.3,r:R*.8,hold:.35,fh:110,wm:.7,nt:7,seed:7,dur:1.6,delay:H+.55,t:3});
   add({k:'hWhirl',x:CX,y:CY,r:120,dur:1.4,delay:H+.95,t:3});add({k:'hTwister',x:CX,y:CY,h:280,w:34,dur:1.2,delay:H+1,t:3});
   add({t:3,k:'hBurst',x:CX,y:CY,r:R*.42,big:true,dur:1.2,delay:H+1.2});add({k:'xSea',x:CX,y:CY,r:R*1.05,dur:2,delay:H+.9,t:3});hSmoke(CX,CY,10,18,-45,70);shake=Math.max(shake,1)}
 {const pI=FU.infernalblade,pT=FU.thermite;FU.infernalblade=(q,s)=>window.HELLV==='R'?(s.awake?hellR3:hellR1)(q,s):pI(q,s);FU.thermite=(q,s)=>window.HELLV==='R'?(s.awake?hellR3:hellR2)(q,s):pT(q,s)}
+
+/* ---------- 2026-12-07 최적화: 아포칼립스 프레임 하락(한 프레임 그림 약 3900장) ----------
+   모양은 같고 그리는 방법만 바꿈. 매 프레임 수백 개 빛 알갱이로 다시 그리던 틈과 소용돌이를, 처음 한 번 따로 그려 둔 한 장을 돌리고 늘려 씀.
+   틈: 벌어지는 정도는 그려 둔 한 장의 세로 크기로 조절. 소용돌이: 그려 둔 한 장을 돌림. */
+const HCV={};
+function hCache(key,w,h,fn){let cv=HCV[key];if(cv)return cv;cv=document.createElement('canvas');cv.width=Math.ceil(w);cv.height=Math.ceil(h);const g=cv.getContext('2d');const am=SK.am;try{fn(g)}finally{SK.am=am}g.globalAlpha=1;g.globalCompositeOperation='source-over';return HCV[key]=cv}
+function hRiftTex(L,W,seed){L=Math.round(L/6)*6;W=Math.max(4,Math.round(W/3)*3);const pad=W*2.6,w=L*2+pad*2,h=W*2+pad*2,n=Math.max(8,Math.ceil(L*2/3)),cx=w/2,cy=h/2;
+  const pts=[];for(let i=0;i<=n;i++){const u=i/n*2-1,wv=Math.sqrt(Math.max(0,1-u*u));pts.push([cx+L*u,cy+Math.sin(u*6+seed)*W*.18*wv,W*wv])}
+  const gl=hCache('rg_'+L+'_'+W+'_'+seed,w,h,g=>{g.globalCompositeOperation='lighter';SK.am=.8;for(const[x,y,ww]of pts){if(ww<.8)continue;glow(g,'#5a0810',x,y,ww*2.4,.16);glow(g,'#c0201e',x,y,ww*1.15,.18)}});
+  const dk=hCache('rd_'+L+'_'+W+'_'+seed,w,h,g=>{SK.am=1;g.globalCompositeOperation='source-over';for(const[x,y,ww]of pts){const r=ww*.62;if(r<.8)continue;soft(g,'#030001',x,y,r,.5)}});
+  return{gl,dk,w,h,W}}
+hRift=function(c,x,y,ang,L,W,k,age,seed){if(k<=.02||W<.5)return;const T=hRiftTex(L,Math.max(12,L*.3),seed%7);
+  // 같은 크기로 그려 둔 장을 그대로 씀(벌어지는 동안 크기가 변하면 가까운 크기 장을 고름)
+  c.save();c.translate(x,y);c.scale(1,.82);c.rotate(ang);const sy=W/T.W;c.scale(1,sy);
+  c.globalCompositeOperation='lighter';c.globalAlpha=clamp(k*(.92+.08*Math.sin(age*12)),0,1);c.drawImage(T.gl,-T.w/2,-T.h/2);
+  c.globalCompositeOperation='source-over';c.globalAlpha=clamp(k,0,1);c.drawImage(T.dk,-T.w/2,-T.h/2);c.restore();c.globalAlpha=1};
+R.hWhirl=(c,o,q,age)=>{const ap=ease(clamp(age/.3,0,1)),dn=clamp((o.dur-age)/.5,0,1),k=ap*dn;if(k<=.02)return;const t=SK.clock,R0=Math.round(o.r/10)*10,r=o.r*(.5+.5*ap),rot=t*3.2;
+  const S=R0*2.6,tx=hCache('wh_'+R0,S,S,g=>{g.globalCompositeOperation='lighter';SK.am=.8;const cx=S/2,cy=S/2;for(let arm=0;arm<4;arm++)for(let i=0;i<=70;i++){const u=i/70,a=arm*TAU/4+u*3.4,d=R0*(.12+.9*u),x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d,w=R0*(.2-.09*u);glow(g,'#7a0a12',x,y,w*1.6,.16);glow(g,'#d0302a',x,y,w*.7,.13*(1-u*.5))}});
+  c.globalCompositeOperation='source-over';soft(c,'#1a0204',o.x,o.y,r*1.05,.6*k);
+  c.save();c.translate(o.x,o.y);c.scale(1,.5);c.rotate(rot);const sc=r/R0;c.scale(sc,sc);c.globalCompositeOperation='lighter';c.globalAlpha=clamp(k,0,1);c.drawImage(tx,-S/2,-S/2);c.restore();
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+
+/* 2026-12-07 사용자: 지금의 테르미트(틈 하나 + 번개 + 중심부 회오리)를 헬파이어로 올리고, 테르미트를 새로.
+   새 테르미트: 틈 셋이 적 무리를 둘러 삼각형으로 벌어지고, 꼭짓점끼리 붉은 번개가 이어 흐름 → 세 틈을 차례로 가로 베기 →
+   가운데로 번개가 모이며 큰 회오리와 낙뢰의 중심부 폭발. 단계마다 틈 하나 → 셋(삼각형) → 다섯(별)로 늘어남. */
+function hellR2b(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(170,c.r||190),cw=crowd(),g=cw&&Math.hypot(cw.x-c.x,cw.y-c.y)<R*2.2?cw:f9tg(c,R),R0=R*.72,a0=-Math.PI/2+rnd(-.3,.3),H=.62,P=[];
+  for(let k=0;k<3;k++){const a=a0+k*TAU/3;P.push([g.x+Math.cos(a)*R0,g.y+Math.sin(a)*R0*.82])}
+  for(let k=0;k<3;k++){const A=P[k],B=P[(k+1)%3],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,ang=Math.atan2((B[1]-A[1])/.82,B[0]-A[0]),len=Math.hypot(B[0]-A[0],(B[1]-A[1])/.82);
+    add({k:'hraze',x:mx,y:my,ang,r:len/2.3,hold:H+k*.09,fh:74,wm:.6,nt:6,seed:(Math.random()*999)|0,dur:H+1.2,t:3});hBoltAlong(mx,my,ang,len/2.3,.15+k*.06,3)}
+  // 꼭짓점끼리 이어 흐르는 번개, 이어서 가운데로 모임
+  for(let r2=0;r2<2;r2++)for(let k=0;k<3;k++){const A=P[k],B=P[(k+1)%3];add({k:'chainflash',x:A[0],y:A[1],pts:[A,[(A[0]+B[0])/2+rnd(-12,12),(A[1]+B[1])/2+rnd(-12,12)],B],r:500,dur:.24,delay:.25+r2*.22+k*.05,t:3,color:'#ff6a5a',am:.5})}
+  P.forEach(([x,y],k)=>add({k:'chainflash',x,y,pts:[[x,y],[g.x+rnd(-8,8),g.y+rnd(-8,8)]],r:500,dur:.3,delay:H+.3+k*.04,t:3,color:'#ffb0a0',am:.6}));
+  hBoltOut(g.x,g.y,R0,.35,6);
+  const fd=H+.4;add({k:'hWhirl',x:g.x,y:g.y,r:110,dur:1.4,delay:fd,t:3});add({k:'hTwister',x:g.x,y:g.y,h:250,w:32,dur:1.2,delay:fd+.05,t:3});
+  [0,.22].forEach(d=>add({k:'chainflash',x:g.x,y:g.y-60,pts:[[g.x+rnd(-30,30),g.y-320],[g.x+rnd(-6,6),g.y-20]],r:300,dur:.3,delay:fd+.25+d,t:3,color:'#ff7a70',am:.6}));
+  add({t:3,k:'hBurst',x:g.x,y:g.y,r:R*.42,big:true,dur:1.2,delay:fd+.28});add({k:'xSea',x:g.x,y:g.y,r:R*.85,dur:1.9,delay:fd,t:3});hSmoke(g.x,g.y,8,16,-40,60);shake=Math.max(shake,1)}
+{const pI=FU.infernalblade,pT=FU.thermite;FU.infernalblade=(q,s)=>window.HELLV==='R'?(s.awake?hellR3:hellR2)(q,s):pI(q,s);FU.thermite=(q,s)=>window.HELLV==='R'?(s.awake?hellR3:hellR2b)(q,s):pT(q,s)}
