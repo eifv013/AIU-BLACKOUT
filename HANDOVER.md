@@ -2500,3 +2500,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - tools/skillfx/fu2.js: 융합 9종 전용 장면(f2rail, f2bulwark, f2furnace, f2sanct, f2quake, f2storm, f2zero, f2rift, f2shatter). 진화 연출을 겹치지 않고 모으기 → 터지기 → 여운으로 새로 그림. 굵은 빛은 f2seg(선분을 따라 빛을 촘촘히 찍음)로, 실선 없음.
 - build.py: 실험실 index.html에만 fu2.js를 모듈 끝에 붙임. `apply`로 TEST에 쓸 때는 넣지 않음. 허락이 나면 fu2.js 내용을 skillfx.js로 옮기고 apply.
 - 실험실 융합 패널에 1차/2차 전환 단추.
+
+## 2026-12-06 Claude: 융합 2차 시안 폐기
+- 사용자 판단: 1차(공들여 만든 진화 연출을 섞은 것)가 2차(기본 부품으로 새로 그린 것)보다 훨씬 나음. 2차 fu2.js 삭제, 실험실에서도 뺌.
+- 방향: 융합 스킬은 다듬어 둔 진화 연출을 섞는 1차 방식으로 계속. 남은 갈래 융합 21종, 3중 융합 4종도 같은 방식.
