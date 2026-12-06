@@ -1,0 +1,33 @@
+name: Apply TEST agent walk-only patch
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/apply-agent-walk-only.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: test-agent-walk-only
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/patch-agent-walk-only.cjs
+      - run: node tools/patch-agent-walk-only.cjs --apply
+      - name: Commit TEST source only
+        run: |
+          if git diff --quiet -- docs/test/index.html; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- docs/test/index.html
+          git commit -m "TEST: 전체 요원 이동 전용 모션 적용"
+          git push origin HEAD:main
