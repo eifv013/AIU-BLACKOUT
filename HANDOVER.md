@@ -2528,3 +2528,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-06 Nightfall walking-slash TEST source
 - Reviewed foot-target patch applied; node regression and isolated Chromium combat sprite renderer 24 frames passed. Full gameplay input and public Pages deployment not verified.
 - Next: all other 26 agents individual movement and attack/skill animation; do not treat regression preservation as completed improvement. LIVE/APK unchanged.
+
+## 2026-12-06 Claude: 정밀 사격 계열 견본 2차 손질(실험실 전용)
+- 퀘이사: 검은 핵(중력 구속) 빼고 수압 붕괴(빛이 응축됐다 터짐)로. 모이는 포격을 굵고 길게, 흰빛 줄임.
+- 라그나로크: 마지막 포격과 벼락을 푸른빛으로, 흰 뭉개짐 없앰.
+- 레일건: 지나간 자리 푸른 잔광 f3trail(0.9초), 겹친 포격 셋의 굵기와 색을 나눠 하얗게 날아가지 않게.
+- 검수 방법 바꿈: 스크린샷이 느려 장면을 놓치던 것. tools/skillfx/capture_freeze.py는 시전 순간부터 게임 시간으로 0.12/0.3/0.5/0.75/1.05/1.4초에 멈춰(AIU_COMBAT_FX.stopUntil) 찍음.
