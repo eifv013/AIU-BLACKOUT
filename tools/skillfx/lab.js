@@ -60,4 +60,13 @@ const fel=document.createElement('div');fel.id='fuLab';fel.innerHTML='<style>#fu
 document.body.append(fel);const fg=fel.querySelector('.g');
 function frender(){fg.innerHTML='';for(const id of FUS){const b=document.createElement('button');b.textContent=(FUSIONS[id]||EXTENDED_FUSIONS[id]||TRIPLE_FUSIONS[id]).name;if(id===fcur)b.className='on';b.onclick=ev=>{ev.stopPropagation();SK.labFusion(id,fawake)};fg.append(b)}const a=document.createElement('button');a.textContent=fawake?'각성 켬':'각성 끔';if(fawake)a.className='on';a.onclick=ev=>{ev.stopPropagation();if(fcur)SK.labFusion(fcur,!fawake);else{fawake=!fawake;frender()}};fg.append(a)}
 frender();
+
+/* 확인할 스킬만(2026-12-06 제작자 요청): 무기 13종, 융합 34종 패널을 숨기고 지금 확인할 견본만 보여 줌 */
+const FOCUS=[['evo','조준 저격','진화'],['rail','레일건','이중 융합'],['quasar','퀘이사','삼중 융합'],['ragnarok','라그나로크','각성']];let fsel='rail';
+function fset(k){fsel=k;if(k==='evo'){SK.labFree=false;cur='rifle';trait=1;lvl=8;evo=true;equip('rifle')}else if(k==='rail')SK.labFusion('rail',false);else if(k==='quasar')SK.labFusion('quasar',false);else SK.labFusion('rail',true);ffr()}
+const fo=document.createElement('div');fo.id='focusLab';fo.innerHTML='<style>#skLab,#fuLab{display:none!important}#focusLab{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:9600;background:rgba(10,8,16,.93);border:1px solid #4b3a63;border-radius:14px;padding:8px;font:700 12px -apple-system,"Noto Sans KR",sans-serif;color:#efe7f7}#focusLab .t{margin:0 2px 6px;color:#ffd9a8}#focusLab .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#focusLab button{all:unset;box-sizing:border-box;text-align:center;border:1px solid #3d3150;background:#1c1628;color:#d9cfe8;border-radius:9px;padding:7px 2px;cursor:pointer;line-height:1.3}#focusLab button small{display:block;font-size:10px;opacity:.7}#focusLab button.on{background:#ffc98a;color:#1a1008;border-color:#ffc98a}</style><div class="t">정밀 사격 계열 견본</div><div class="g"></div>';
+document.body.append(fo);const fog=fo.querySelector('.g');
+function ffr(){fog.innerHTML='';for(const [k,n,tier] of FOCUS){const b=document.createElement('button');b.innerHTML='<small>'+tier+'</small>'+n;if(k===fsel)b.className='on';b.onclick=ev=>{ev.stopPropagation();fset(k)};fog.append(b)}}
+ffr();
+const fwait=setInterval(()=>{if(typeof p!=='undefined'&&p&&typeof mode!=='undefined'&&mode==='play'){clearInterval(fwait);fset(fsel)}},400);
 })();
