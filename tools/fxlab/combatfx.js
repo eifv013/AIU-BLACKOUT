@@ -87,13 +87,13 @@ function bossIntro(b){
   if(v==='A'){ // WARNING 경보
     b.moveLockUntil=Math.max(b.moveLockUntil||0,time+1.6);
     FX.overlay.push({k:'warning',t0:t,dur:2000,info});
-    safeSound('error',.9);setTimeout(()=>safeSound('error',.9),520);setTimeout(()=>safeSound('error',.9),1040);
+    /* 2026-12-06: 보스 등장 '뚜웅'(ui-error, 120Hz 낮은 경고음) 제거 */
     setTimeout(()=>{add({k:'ring',x:b.x,y:b.y,r0:b.r,r1:b.r*5,dur:.5,c:'#ff526e',w:5});add({k:'flash',x:b.x,y:b.y,r:b.r*1.8,dur:.12});shake=Math.max(shake,10);vib([30,40,70]);},1550);
   }else if(v==='B'){ // 착지 예고: 조준 원 + 낙하 그림자 → 착지 충격파, 파편, 균열 → 하단 이름표
     {const a=Math.random()*6.28,d=210;b.x=p.x+Math.cos(a)*d;b.y=p.y+Math.sin(a)*d*.8}
     b.moveLockUntil=Math.max(b.moveLockUntil||0,time+1.6);b.introHide={until:FX.clock+1.2};
     add({k:'reticle',x:b.x,y:b.y,r:b.r*3.2,dur:1.2,b});
-    safeSound('error',.7);
+    /* 2026-12-06: 보스 등장 '뚜웅'(ui-error, 120Hz 낮은 경고음) 제거 */
     setTimeout(()=>{const R=b.r;
       add({k:'flash',x:b.x,y:b.y,r:R*2.2,dur:.12});
       add({k:'wave',x:b.x,y:b.y,r0:R,r1:R*9,dur:.62,c:'255,140,90'});
