@@ -70,3 +70,21 @@ function ffr(){fog.innerHTML='';for(const [k,n,tier] of FOCUS){const b=document.
 ffr();
 const fwait=setInterval(()=>{if(typeof p!=='undefined'&&p&&typeof mode!=='undefined'&&mode==='play'){clearInterval(fwait);fset(fsel)}},400);
 })();
+
+// ===== 2026-12-07 요원 그리기 시안(실험실 전용): '현재(매 프레임 점 찍기)' / '미리 그린 걸음(녹화한 그림 다시 쓰기)' =====
+// 미리 그린 걸음: 요원이 실제로 걸을 때 만들어지는 그림을 걸음 위치(24칸), 걷는 정도(2단계), 몸 방향(3단계), 서 있을 때 숨(16칸)별로 한 장씩 녹화해 두고,
+// 같은 칸이 오면 다시 찍지 않고 녹화한 그림을 붙임(그래픽 장치가 그림만 붙이므로 가벼움). 공격 자세는 쓰지 않고 걷는 자세로 그림(제작자: 공격 모션은 없어도 됨)
+(function(){if(typeof fieldRaster!=='function'||typeof operativePose!=='function')return;
+  const liveRaster=fieldRaster;let agMode='live',hits=0,miss=0;const BK=new Map();
+  const frac=v=>v-Math.floor(v);
+  function key(rig,b){const s=operativePose(),row=rig.row,st=stageIndex;const w=b.w;
+    if(w<.25){const rate=(typeof fieldHeavyRows!=='undefined'&&fieldHeavyRows.has(row))?2.0:2.65;return row+'|'+st+'|i'+Math.floor(frac((time*rate+row*.73)/(Math.PI*2))*16)}
+    const ln=Math.max(-1,Math.min(1,Math.round((s.dirX*s.face)*1)));return row+'|'+st+'|w'+(w<.75?'h':'f')+'|'+ln+'|'+Math.floor(frac(s.phase)*24)}
+  fieldRaster=function(rig,pose,b){if(agMode==='live')return liveRaster.apply(this,arguments);
+    const s=operativePose();if(pose!==0){pose=0;b=fieldBodyState(s,rig.row,0)}
+    const k=key(rig,b);let cv=BK.get(k);if(cv){hits++;return cv}
+    miss++;const out=liveRaster.call(this,rig,0,b);cv=document.createElement('canvas');cv.width=out.width;cv.height=out.height;cv.getContext('2d').drawImage(out,0,0);BK.set(k,cv);return cv};
+  const bt=document.createElement('button');bt.id='agentModeBtn';bt.style.cssText='position:fixed;left:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9700;background:rgba(10,8,16,.92);color:#ffd9a8;border:1px solid #6a4f8a;border-radius:10px;padding:8px 10px;font:700 12px system-ui';
+  const lab=()=>{bt.textContent='요원: '+(agMode==='live'?'현재 방식':'미리 그린 걸음 ('+BK.size+'장)')};lab();setInterval(()=>{if(agMode!=='live')lab()},500);
+  bt.onclick=ev=>{ev.stopPropagation();agMode=agMode==='live'?'baked':'live';lab()};document.body.append(bt);
+  const SKX=window.AIU_SKILL_FX||{};SKX.agentMode=m=>{agMode=m;lab()};SKX.agentStats=()=>({mode:agMode,frames:BK.size,hits,miss})})();
