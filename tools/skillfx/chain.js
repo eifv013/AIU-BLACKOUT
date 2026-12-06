@@ -466,3 +466,39 @@ function hellJseal(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(
   for(let i=0;i<9;i++){const a=rnd(0,TAU),d=Math.sqrt(Math.random())*SR*.7;add({k:'hTongue',x:g.x+Math.cos(a)*d,y:g.y+Math.sin(a)*d*.42,h:rnd(60,90),dur:.85,delay:F+i*.03,seed:i,ne:2,t:3})}
   add({t:3,k:'hBurst',x:g.x,y:g.y,r:R*.34,big:true,dur:1.1,delay:F+.05});hSmoke(g.x,g.y,6,14,-40,50);shake=Math.max(shake,1)}
 {const prev2=FU.infernalblade;FU.infernalblade=(q,s)=>(!s.awake&&window.HELLV==='J')?hellJseal(q,s):prev2(q,s)}
+
+/* ---------- 헬파이어 확정 방향: H(핏빛 회오리) + J(소환진) + A(지옥 아가리)를 우리 스킬로 녹임(2026-12-07) ----------
+   우리 진화 스킬에서 가져온 것: 차원 검격 '공간 절단'의 길게 그어지는 칼자국(그 칼자국이 벌어져 지옥 아가리가 됨),
+   화염탄 '고폭 탄두'의 터진 뒤 남는 불바다(검붉게). 공통 뼈대: 검붉은 칼자국 → 땅이 벌어진 아가리 → 지옥불.
+   헬파이어: 칼자국 하나가 아가리로 벌어져 불을 뿜고 불바다가 남음.
+   테르미트: 소환진이 깔리고, 칼자국 셋이 소환진을 가로질러 아가리로 벌어진 뒤, 가운데서 핏빛 회오리가 솟고 번개.
+   아포칼립스: 거대한 소환진과 문장, 거대한 아가리와 사방 갈래, 회오리 셋과 번개, 대폭발. */
+const ST_H=()=>sStreak('hell3',210,30,40,.35),ST_HW=()=>sStreak('hellw',255,170,160,.6);
+R.xSlash=(c,o,q,age)=>{const dr=clamp(age/(o.T||.08),0,1),al=1-clamp((age-.12)/.35,0,1);if(al<=0)return;const L=o.len/2,cx=o.x+Math.cos(o.ang)*L,cy=o.y+Math.sin(o.ang)*L*.82,ang=Math.atan2(Math.sin(o.ang)*.82,Math.cos(o.ang));SK.am=.8;
+  drawStreak(c,ST_H(),cx,cy,ang,L*1.04,(o.w||16)*1.4,.55*al,dr);drawStreak(c,ST_H(),cx,cy,ang,L,(o.w||16)*.6,.75*al,dr);if(age<.1)drawStreak(c,ST_HW(),cx,cy,ang,L,2,.5*(1-age/.1),dr);
+  if(!o.sp&&age>.05){o.sp=1;for(let i=0;i<10;i++){const u=Math.random(),x=o.x+Math.cos(o.ang)*o.len*u,y=o.y+Math.sin(o.ang)*o.len*u*.82;part({kind:'mote',x,y,vx:rnd(-40,40),vy:rnd(-70,-20),life:rnd(.35,.6),color:Math.random()<.5?'#ff5a4a':'#ffb0a0',size:rnd(1,1.6),drag:2})}}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 검붉은 불바다(고폭 탄두의 남는 불바다를 검붉게): 납작한 불빛 덩이가 숨 쉬듯 일렁이다 사그라듦
+R.xSea=(c,o,q,age)=>{const a=clamp(age/.25,0,1)*clamp((o.dur-age)/.5,0,1);if(a<=.02)return;const t=SK.clock;if(!o.b){const rand=srand(o.seed||7);o.b=[];for(let i=0;i<14;i++){const an=rand()*TAU,d=Math.sqrt(rand())*o.r;o.b.push([Math.cos(an)*d,Math.sin(an)*d*.5,o.r*(.22+rand()*.25),rand()*TAU])}}
+  c.globalCompositeOperation='source-over';soft(c,'#160204',o.x,o.y,o.r*1.1,.45*a);c.globalCompositeOperation='lighter';SK.am=.75;for(const[bx,by,br,ph]of o.b){const w=.8+.2*Math.sin(t*5+ph);glow(c,'#7a0a12',o.x+bx,o.y+by,br*1.5,.3*a*w);glow(c,'#d0302a',o.x+bx,o.y+by,br*.6,.22*a*w)}
+  if(Math.random()<.4*a){const b=o.b[(Math.random()*o.b.length)|0];part({kind:'mote',x:o.x+b[0],y:o.y+b[1],vx:rnd(-15,15),vy:rnd(-70,-35),life:rnd(.4,.7),color:'#ff5a4a',size:rnd(1,1.6),drag:2})}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 칼자국 → 아가리 → 불(공통 뼈대 한 줄)
+function xCut(x,y,a,L,t0,o={}){add({k:'xSlash',x,y,ang:a,len:L,w:o.sw||16,T:.08,dur:.6,delay:t0,t:3});add({k:'hMaw',x,y,ang:a,len:L,w:o.mw||26,T:.22,seed:rnd(0,9),dur:o.md||1.5,delay:t0+.12,t:3});hMawFlames(x,y,a,L,t0+.24,o.nf||8,o.h0||46,o.h1||100)}
+function hellX1(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(140,c.r||160),ne=crowd(),g=ne&&Math.hypot(ne.x-c.x,ne.y-c.y)<R*2?ne:f9tg(c,R),a=Math.atan2((g.y-c.y)/.82,g.x-c.x),L=clamp(Math.hypot(g.x-c.x,(g.y-c.y)/.82)+R*.45,R*1.4,R*1.8),sx=c.x+Math.cos(a)*14,sy=c.y+Math.sin(a)*14*.82;
+  xCut(sx,sy,a,L,0,{mw:28,nf:9,h1:108});const ex=sx+Math.cos(a)*L*.7,ey=sy+Math.sin(a)*L*.7*.82;
+  add({k:'xSea',x:ex,y:ey,r:R*.45,dur:1.9,delay:.4,t:3});add({k:'hWhirl',x:ex,y:ey,r:58,dur:1.2,delay:.42,t:3});add({k:'hTwister',x:ex,y:ey,h:150,w:18,dur:1,delay:.48,t:3});add({t:3,k:'hBurst',x:ex,y:ey,r:R*.3,dur:1,delay:.9});hSmoke(ex,ey,4,12);shake=Math.max(shake,1)}
+function hellX2(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(150,c.r||170),ne=crowd(),g=ne&&Math.hypot(ne.x-c.x,ne.y-c.y)<R*2.2?ne:f9tg(c,R),SR=110,b=rnd(0,Math.PI);
+  add({k:'jSeal',x:g.x,y:g.y,r:SR,fire:1.05,dur:2.1,t:3});add({k:'jSigil',x:g.x,y:g.y-105,y2:g.y,s:15,beam:.95,dur:1.5,delay:.1,t:3});
+  [0,1,2].forEach(i=>{const a=b+i*Math.PI/3,L=SR*2.1,x=g.x-Math.cos(a)*L/2,y=g.y-Math.sin(a)*L/2*.82;xCut(x,y,a,L,.3+i*.1,{mw:22,nf:6,h0:40,h1:80,md:1.6})});
+  add({k:'hWhirl',x:g.x,y:g.y,r:SR*.85,dur:1.4,delay:.75,t:3});add({k:'hTwister',x:g.x,y:g.y,h:200,w:26,dur:1.2,delay:.85,t:3});
+  add({k:'chainflash',x:g.x,y:g.y-60,pts:[[g.x+rnd(-30,30),g.y-260],[g.x,g.y-20]],r:300,dur:.3,delay:1.1,t:3,color:'#ff7a70',am:.6});
+  add({t:3,k:'hBurst',x:g.x,y:g.y,r:R*.38,big:true,dur:1.1,delay:1.12});add({k:'xSea',x:g.x,y:g.y,r:SR*.9,dur:1.8,delay:1.1,t:3});hSmoke(g.x,g.y,6,14,-40,50);shake=Math.max(shake,1)}
+function hellX3(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(170,c.r||190),cw=crowd()||{x:c.x,y:c.y-R*.6},CX=cw.x,CY=cw.y,SR=180,a0=rnd(-.35,.35),L=SR*2.3;
+  add({k:'jSeal',x:CX,y:CY,r:SR,fire:1.2,dur:2.5,t:3});add({k:'jSigil',x:CX,y:CY-130,y2:CY,s:22,beam:.8,dur:1.6,delay:.1,t:3});
+  const sx=CX-Math.cos(a0)*L/2,sy=CY-Math.sin(a0)*L/2*.82;xCut(sx,sy,a0,L,.55,{sw:24,mw:52,nf:13,h0:70,h1:150,md:2});
+  for(let i=0;i<4;i++){const a=a0+Math.PI/4+i*Math.PI/2+rnd(-.2,.2),l=R*2.3,bx=CX+Math.cos(a)*R*.3,by=CY+Math.sin(a)*R*.3*.82;xCut(bx,by,a,l,.8+i*.05,{sw:14,mw:22,nf:7,h0:40,h1:70,md:1.7})}
+  [-.32,0,.32].forEach((u,i)=>{const x=CX+Math.cos(a0)*L*u,y=CY+Math.sin(a0)*L*u*.82,dl=1.05+i*.12;add({k:'hWhirl',x,y,r:70,dur:1.3,delay:dl,t:3});add({k:'hTwister',x,y,h:i===1?250:190,w:i===1?30:22,dur:1.1,delay:dl+.05,t:3});
+    add({k:'chainflash',x,y:y-60,pts:[[x+rnd(-30,30),y-300],[x,y-20]],r:300,dur:.3,delay:dl+.25,t:3,color:'#ff7a70',am:.6});add({t:3,k:'hBurst',x,y,r:R*.3,big:i===1,dur:1.1,delay:dl+.27})});
+  add({k:'xSea',x:CX,y:CY,r:SR*1.05,dur:2,delay:1.3,t:3});hSmoke(CX,CY,10,18,-45,70);shake=Math.max(shake,1)}
+{const prev3=FU.infernalblade,prevT=FU.thermite;FU.infernalblade=(q,s)=>window.HELLV==='X'?(s.awake?hellX3:hellX1)(q,s):prev3(q,s);FU.thermite=(q,s)=>window.HELLV==='X'?(s.awake?hellX3:hellX2)(q,s):prevT(q,s)}

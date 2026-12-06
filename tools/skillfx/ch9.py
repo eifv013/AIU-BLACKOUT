@@ -17,7 +17,7 @@ ALL['apocalypse']=("()=>{SK.labFusion('thermite',true);p.cooldowns.thermite=99}"
 for tr in (0,1,2):
   ALL['bevo%d'%tr]=("()=>{SK.labFree=false;const b=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='차원 검격');b&&b.click();SK.trait(%d);const e=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='진화');e&&!e.classList.contains('on')&&e.click();p.cooldowns.blade=99}"%tr,"blade")
   ALL['fevo%d'%tr]=("()=>{SK.labFree=false;const b=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='화염탄');b&&b.click();SK.trait(%d);const e=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='진화');e&&!e.classList.contains('on')&&e.click();p.cooldowns.fire=99}"%tr,"fire")
-for v in 'ABCDEFGHIJ':
+for v in 'ABCDEFGHIJX':
   ALL['h%s1'%v]=("()=>{window.HELLV='%s';SK.labFusion('infernalblade',false);p.cooldowns.infernalblade=99}"%v,"infernalblade")
   ALL['h%s2'%v]=("()=>{window.HELLV='%s';SK.labFusion('thermite',false);p.cooldowns.thermite=99}"%v,"thermite")
   ALL['h%s3'%v]=("()=>{window.HELLV='%s';SK.labFusion('thermite',true);p.cooldowns.thermite=99}"%v,"thermite")
