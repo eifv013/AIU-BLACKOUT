@@ -10,6 +10,13 @@ for tr in (0,1,2):
 ALL['zero']=("()=>{SK.labFusion('zero',false);p.cooldowns.zero=99}","zero")
 ALL['cryos']=("()=>{SK.labFusion('cryos',false);p.cooldowns.cryos=99}","cryos")
 ALL['entropy']=("()=>{SK.labFusion('cryos',true);p.cooldowns.cryos=99}","cryos")
+
+ALL['infernal']=("()=>{SK.labFusion('infernalblade',false);p.cooldowns.infernalblade=99}","infernalblade")
+ALL['thermite']=("()=>{SK.labFusion('thermite',false);p.cooldowns.thermite=99}","thermite")
+ALL['apocalypse']=("()=>{SK.labFusion('thermite',true);p.cooldowns.thermite=99}","thermite")
+for tr in (0,1,2):
+  ALL['bevo%d'%tr]=("()=>{SK.labFree=false;const b=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='차원 검격');b&&b.click();SK.trait(%d);const e=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='진화');e&&!e.classList.contains('on')&&e.click();p.cooldowns.blade=99}"%tr,"blade")
+  ALL['fevo%d'%tr]=("()=>{SK.labFree=false;const b=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='화염탄');b&&b.click();SK.trait(%d);const e=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='진화');e&&!e.classList.contains('on')&&e.click();p.cooldowns.fire=99}"%tr,"fire")
 TS=[.15,.35,.6,.9,1.2,1.6]
 async def main():
   async with async_playwright() as pw:

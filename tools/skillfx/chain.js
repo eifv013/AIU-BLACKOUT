@@ -148,3 +148,38 @@ function chainEntropy(q,s){const c=q[0]||p,R=Math.max(160,(c.r||180)),TB=1.05,BT
   add({k:'f7burst',x:c.x,y:c.y,R,r1,n:30,len:62,a0:rnd(0,TAU),T:BT,dur:BT+.1,delay:TB,t:3});shake=Math.max(shake,1)}
 FU.zero=(q,s)=>s.awake?FU_zero0(q,s):chainZero(q,s);
 FU.cryos=(q,s)=>s.awake?chainEntropy(q,s):chainCryos(q,s);
+/* ---------- 헬파이어 계열 단계 견본(실험실 전용): 헬파이어(이중) → 테르미트(삼중) → 아포칼립스(각성) ----------
+   공통 뼈대: 불꽃 참격 + 타오르는 땅. 단계마다 '베고 난 뒤'가 다름.
+   헬파이어 = 불꽃 초승달 참격 한 번, 베인 자리에 불길이 남고 끝에서 터짐(베고 태움).
+   테르미트 = 불꽃 참격 세 번이 부채꼴로 이어지고, 베인 줄이 쇳물처럼 녹은 균열이 됐다가 전류가 흐르며 줄을 따라 차례로 터짐(베고 녹이고 터뜨림).
+   아포칼립스 = 하늘에서 세로로 거대한 불꽃 참격이 내리꽂혀 땅이 네 갈래로 갈라지고, 갈라진 틈을 따라 화면 끝까지 불기둥이 차례로 솟음(가르고 분출).
+   참고: 던파 버서커(불꽃 참격), 웨펀마스터 각성(연속 참격), 검귀 각성기(검기가 땅을 가름).
+   하지 말 것 대조: 둥근 선 없음 / 점선 없음(균열은 겹치는 불빛 덩어리로 이어 그림) / 화면 어둡게 없음 / 흔들림 1 / 밝기 기준. */
+// 녹은 균열: 겹치는 불빛 덩어리를 줄지어 이어 굵은 띠로(가는 선이 아님), 끝으로 갈수록 가늘고 살짝 꺾임
+R.f8crack=(c,o,q,age)=>{const T=o.T||.18,g=1-Math.pow(1-clamp(age/T,0,1),2),L=o.len*g,end=o.dur,al=age<end-.35?1:clamp((end-age)/.35,0,1);if(al<=0||L<4)return;
+  const ca=Math.cos(o.ang),sa=Math.sin(o.ang),n=Math.max(3,Math.ceil(L/(o.w*.22)))  /* 촘촘히: 알갱이가 떨어져 점선처럼 보이지 않게 */;c.globalCompositeOperation='lighter';
+  for(let i=0;i<=n;i++){const u=i/n,d=L*u,off=Math.sin(u*9+o.seed)*o.w*.5+Math.sin(u*23+o.seed*2)*o.w*.2,x=o.x+ca*d-sa*off,y=o.y+(sa*d+ca*off)*.82,wd=o.w*(1-u*.55),fl=.8+.2*Math.sin(age*18+i);
+    glow(c,'#ff5a1e',x,y,wd*1.5,.32*al*fl);glow(c,'#ffb04a',x,y,wd*.8,.42*al*fl);if(o.hot)glow(c,'#fff0c8',x,y,wd*.35,.4*al)}
+  if(o.zap&&age>o.zap&&age<o.zap+.3){const k=(age-o.zap)/.3,d=L*k,x=o.x+ca*d,y=o.y+sa*d*.82;glow(c,'#bfe4ff',x,y,o.w*1.6,.55*(1-k*.3));glow(c,'#ffffff',x,y,o.w*.6,.6)}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function f8burstAlong(x,y,ang,len,n,t0,dt,r,big){for(let i=1;i<=n;i++){const d=len*i/n,px=x+Math.cos(ang)*d,py=y+Math.sin(ang)*d*.82;add({k:'fireblast',x:px,y:py,r:r*(1-.25*i/n),big:big&&i===n,dur:.9,delay:t0+i*dt,t:3,color:'#ff8749'})}}
+function f8aim(c){const ne=fuNear(c.x,c.y,(c.r||150)*1.4,1)[0];return ne?Math.atan2(ne.y-c.y,ne.x-c.x):rnd(0,TAU)}
+const FIREC={color:'#ff7a2a',hl:'#ffd27a',hl2:'#fff1d0',dk:'#1a0603',fire:1,am:.6};  // am: 밝기 기준(하얗게 타지 않게)
+function chainHell(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(120,c.r||140),a=f8aim(c);
+  fuAdd({t:2,k:'sever',x:c.x,y:c.y,ang:a,r:R*.8,dur:1.0,...FIREC});
+  fuAdd({k:'burn',x:c.x+Math.cos(a)*R*.45,y:c.y+Math.sin(a)*R*.45*.82,r:R*.5,dur:1.4,delay:.3,color:'#ff8749'});
+  fuAdd({k:'fireblast',x:c.x+Math.cos(a)*R*.85,y:c.y+Math.sin(a)*R*.85*.82,r:R*.32,dur:.9,delay:.42,color:'#ff8749'});shake=Math.max(shake,1)}
+function chainThermite(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(140,c.r||160),a=f8aim(c);
+  [-.55,0,.55].forEach((da,i)=>{fuAdd({t:2,k:'sever',x:c.x,y:c.y,ang:a+da,r:R*.85,dur:.9,delay:i*.12,...FIREC,am:.42});
+    add({k:'f8crack',x:c.x,y:c.y,x2:c.x+Math.cos(a+da)*R*1.15,y2:c.y+Math.sin(a+da)*R*1.15*.82,ang:a+da,len:R*1.15,w:16,T:.16,hot:1,zap:.55+i*.05,seed:rnd(0,9),dur:1.25,delay:.18+i*.12,t:3});
+    f8burstAlong(c.x,c.y,a+da,R*1.15,3,.7+i*.05,.09,R*.22,false)});
+  fuAdd({k:'burn',x:c.x+Math.cos(a)*R*.5,y:c.y+Math.sin(a)*R*.5*.82,r:R*.6,dur:1.5,delay:.35,color:'#ff8749'});shake=Math.max(shake,1)}
+function chainApoc(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(160,c.r||180),a0=rnd(0,TAU);
+  // 1) 하늘에서 세로로 거대한 불꽃 검기가 내리꽂힘(둥근 참격 대신 굵은 불기둥 띠)
+  add({k:'f8crack',x:c.x,y:c.y-R*2.6/.82,x2:c.x,y2:c.y,ang:Math.PI/2,len:R*2.6/.82,w:30,T:.12,hot:1,seed:1,dur:.55,t:3});
+  // 2) 땅이 네 갈래로 화면 끝까지 갈라짐 → 3) 틈을 따라 불기둥이 차례로 솟음
+  for(let i=0;i<4;i++){const a=a0+i*Math.PI/2+rnd(-.15,.15),len=R*3;add({k:'f8crack',x:c.x,y:c.y,x2:c.x+Math.cos(a)*len,y2:c.y+Math.sin(a)*len*.82,ang:a,len,w:22,T:.35,hot:1,seed:rnd(0,9),dur:1.7,delay:.3,t:3});f8burstAlong(c.x,c.y,a,len,5,.55,.1,R*.3,true)}
+  fuAdd({k:'burn',x:c.x,y:c.y,r:R*1.1,dur:1.9,delay:.35,color:'#ff8749'});
+  fuAdd({k:'fireblast',x:c.x,y:c.y,r:R*.42,big:true,dur:1.1,delay:.14,color:'#ff8749',am:.7});shake=Math.max(shake,1)}
+FU.infernalblade=(q,s)=>s.awake?chainApoc(q,s):chainHell(q,s);
+FU.thermite=(q,s)=>s.awake?chainApoc(q,s):chainThermite(q,s);
