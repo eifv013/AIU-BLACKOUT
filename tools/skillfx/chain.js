@@ -268,7 +268,7 @@ R.hTongue=(c,o,q,age)=>{const up=clamp(age/(o.T||.12),0,1),dn=clamp((o.dur-age)/
 R.hMaw=(c,o,q,age)=>{const op=ease(clamp(age/(o.T||.22),0,1)),cl=clamp((o.dur-age)/.45,0,1),k=op*cl;if(k<=.02)return;const ca=Math.cos(o.ang),sa=Math.sin(o.ang),L=o.len,n=Math.ceil(L/5);
   if(!o.j){const rand=srand(o.seed);o.j=[];for(let i=0;i<=n;i++)o.j.push((rand()-.5)*2)}
   const P=i=>{const u=i/n,d=L*u,wv=Math.sin(u*Math.PI),off=o.j[i]*o.w*.35*wv+Math.sin(u*7+o.seed)*o.w*.3;return[o.x+ca*d-sa*off,o.y+(sa*d+ca*off)*.82,wv]};
-  c.globalCompositeOperation='lighter';SK.am=HAM;for(let i=0;i<=n;i+=1){const[x,y,wv]=P(i),w=o.w*wv*op;if(w<1)continue;glow(c,'#4a060c',x,y,w*2.2,.5*k);glow(c,'#8a1016',x,y,w*1.15,.42*k*(.85+.15*Math.sin(SK.clock*12+i)))}
+  c.globalCompositeOperation='lighter';SK.am=HAM*Math.min(1,Math.sqrt(26/o.w));for(let i=0;i<=n;i+=1){const[x,y,wv]=P(i),w=o.w*wv*op;if(w<1)continue;glow(c,'#4a060c',x,y,w*2.2,.5*k);glow(c,'#8a1016',x,y,w*1.15,.42*k*(.85+.15*Math.sin(SK.clock*12+i)))}
   SK.am=1;c.globalCompositeOperation='source-over';for(let i=0;i<=n;i++){const[x,y,wv]=P(i),w=o.w*wv*op*.7;if(w<1)continue;soft(c,'#030001',x,y,w,.9*k)}
   c.globalAlpha=1};
 // B: 검붉은 불꽃 참격 — 반달 자리를 따라 불꽃 혀가 바깥쪽으로 핥아 오르며 잠시 남음(그은 선 없이 불꽃만)
@@ -292,7 +292,7 @@ R.hSkull=(c,o,q,age)=>{const T=o.T,u=clamp(age/T,0,1);if(age>T)return;const e=1-
 // 검붉은 폭발: 검붉은 불꽃 덩이 + 검은 연기(고리, 하얀 섬광 없음)
 R.hBurst=(c,o,q,age)=>{const r=o.r,big=o.big;if(!o.kit){const rand=srand((Math.random()*999)|0);o.kit={fire:mkPuffs(rand,big?10:6,r,{d0:.08,d1:.8,r:.32,dl:.06,sw:.3}),smoke:mkPuffs(rand,big?9:6,r,{d0:.15,d1:1.05,r:.34,dl:.12,sw:.4})};hEmbers(o.x,o.y,big?10:5,120)}
   const K=o.kit,t=age;snowDust(c,o.x,o.y,K.smoke,clamp((t-.04)/(o.dur-.04),0,1),1.8,big?30:20,.75,sSoot);SK.am=HAM;
-  snowDust(c,o.x,o.y,K.fire,clamp(t/(big?.5:.42),0,1),1.7,big?14:8,1,sFlamePH,'lighter');c.globalCompositeOperation='lighter';if(t<.3){const k=t/.3;soft(c,'#c0201e',o.x,o.y,r*(1.1+.5*k),(1-k)*.4)}
+  snowDust(c,o.x,o.y,K.fire,clamp(t/(big?.5:.42),0,1),1.7,big?14:8,.9,sFlamePH,'source-over');c.globalCompositeOperation='lighter';if(t<.3){const k=t/.3;soft(c,'#8a1016',o.x,o.y,r*(1.1+.5*k),(1-k)*.25)}
   SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
 function hellA(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(130,c.r||150),g=f9tg(c,R),a=Math.atan2(g.y-c.y,g.x-c.x),L=clamp(Math.hypot(g.x-c.x,(g.y-c.y)/.82)+R*.2,R*.9,R*1.4),sx=c.x+Math.cos(a)*18,sy=c.y+Math.sin(a)*18*.82;
   add({k:'hMaw',x:sx,y:sy,ang:a,len:L,w:30,T:.22,seed:rnd(0,9),dur:1.5,t:3});
@@ -308,3 +308,30 @@ function hellC(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(130,
   add({t:3,k:'hBurst',x:x2,y:y2,r:R*.32,dur:1,delay:T});hSmoke(x2,y2,5,11);shake=Math.max(shake,1)}
 window.HELLV=window.HELLV||'A';
 FU.infernalblade=(q,s)=>s.awake?chainApoc9(q,s):(window.HELLV==='B'?hellB:window.HELLV==='C'?hellC:hellA)(q,s);
+
+/* ---------- 헬파이어 A 계열, B 계열(2026-12-07, 사용자 "a,b 계열로") ----------
+   A 계열(지옥 아가리): 헬파이어 틈 하나 → 테르미트 틈 셋이 부채꼴로 차례로 벌어져 불을 뿜고 끝에서 터짐 → 아포칼립스 적 무리 밑에 거대한 아가리 + 사방으로 갈라지는 틈.
+   B 계열(검붉은 불꽃 참격): 헬파이어 두 겹 반달 → 테르미트 방향을 바꿔 가며 세 번 베는 연속 참격 → 아포칼립스 화면 곳곳에 큰 반달이 차례로 내려 베고 마지막 거대한 반달. */
+function hMawFlames(sx,sy,a,L,t0,n,h0,h1){for(let i=1;i<=n;i++){const u=i/(n+1),d=L*u,wv=Math.sin(u*Math.PI);add({k:'hTongue',x:sx+Math.cos(a)*d+rnd(-4,4),y:sy+Math.sin(a)*d*.82,h:h0+(h1-h0)*wv,wr:1.1,dur:.85,delay:t0+i*.035,seed:i,ne:2,t:3})}}
+function hellAT(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(150,c.r||170),ts=f9spread(c,R*1.1,3,R*.8);
+  ts.forEach((g,i)=>{const a=Math.atan2(g.y-c.y,g.x-c.x),L=clamp(Math.hypot(g.x-c.x,(g.y-c.y)/.82)+R*.2,R*.8,R*1.4),sx=c.x+Math.cos(a)*16,sy=c.y+Math.sin(a)*16*.82,d0=i*.14;
+    add({k:'hMaw',x:sx,y:sy,ang:a,len:L,w:26,T:.2,seed:rnd(0,9),dur:1.5,delay:d0,t:3});hMawFlames(sx,sy,a,L,d0+.18,7,46,96);
+    const ex=sx+Math.cos(a)*L,ey=sy+Math.sin(a)*L*.82;add({t:3,k:'hBurst',x:ex,y:ey,r:R*.28,dur:1,delay:d0+.5});hSmoke(ex,ey,3,10)});shake=Math.max(shake,1)}
+function hellAA(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(170,c.r||190),cw=crowd()||{x:c.x,y:c.y-R*.6},CX=cw.x,CY=cw.y,a0=rnd(-.4,.4),L=R*2.2;
+  const sx=CX-Math.cos(a0)*L/2,sy=CY-Math.sin(a0)*L/2*.82;add({k:'hMaw',x:sx,y:sy,ang:a0,len:L,w:58,T:.32,seed:3,dur:2,t:3});
+  for(let i=0;i<4;i++){const a=a0+Math.PI/4+i*Math.PI/2+rnd(-.2,.2),l=R*2.4,bx=CX+Math.cos(a)*R*.3,by=CY+Math.sin(a)*R*.3*.82;add({k:'hMaw',x:bx,y:by,ang:a,len:l,w:24,T:.3,seed:rnd(0,9),dur:1.7,delay:.35,t:3});hMawFlames(bx,by,a,l,.6,7,40,70)}
+  hMawFlames(sx,sy,a0,L,.3,13,70,150);
+  for(let i=0;i<3;i++){const u=(i+1)/4;add({t:3,k:'hBurst',x:sx+Math.cos(a0)*L*u,y:sy+Math.sin(a0)*L*u*.82,r:R*.3,big:i===1,dur:1.1,delay:.55+i*.08})}
+  hSmoke(CX,CY,8,16,-40,60);shake=Math.max(shake,1)}
+function hellBT(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(150,c.r||170),a=f8aim(c);
+  [[-.5,R*.66,0],[.55,R*.74,.2],[0,R*.86,.42]].forEach(([da,r,dl],i)=>{add({k:'hArc',x:c.x,y:c.y,ang:a+da,arc:2.1,r,h:60+i*8,n:22,T:.14,dur:1,delay:dl,t:3});
+    add({t:3,k:'hBurst',x:c.x+Math.cos(a+da)*r,y:c.y+Math.sin(a+da)*r*.82,r:R*.24,dur:.95,delay:dl+.12})});
+  add({t:3,k:'hBurst',x:c.x+Math.cos(a)*R*.9,y:c.y+Math.sin(a)*R*.9*.82,r:R*.34,dur:1.1,delay:.6});shake=Math.max(shake,1)}
+function hellBA(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(170,c.r||190),ts=f9spread(c,R*1.3,5,R*.6,enemies.filter(e=>e.hp>0&&onScreen(e)));
+  ts.forEach((g,i)=>{const dl=i*.12,a=rnd(0,TAU);add({k:'hArc',x:g.x-Math.cos(a)*R*.4,y:g.y-Math.sin(a)*R*.4*.82,ang:a,arc:1.9,r:R*.4,h:56,n:18,T:.12,dur:.95,delay:dl,t:3});add({t:3,k:'hBurst',x:g.x,y:g.y,r:R*.22,dur:.9,delay:dl+.1})});
+  const cw=crowd()||{x:c.x,y:c.y-R*.5},fd=.75,a=Math.atan2(cw.y-c.y,cw.x-c.x);
+  add({k:'hArc',x:c.x,y:c.y,ang:a,arc:2.6,r:Math.max(R*1.1,Math.hypot(cw.x-c.x,cw.y-c.y)),h:96,n:32,T:.2,dur:1.3,delay:fd,t:3});
+  add({k:'hArc',x:c.x,y:c.y,ang:a+.2,arc:2.2,r:Math.max(R*.8,Math.hypot(cw.x-c.x,cw.y-c.y)*.7),h:70,n:24,T:.18,dur:1.1,delay:fd+.1,t:3});
+  add({t:3,k:'hBurst',x:cw.x,y:cw.y,r:R*.4,big:true,dur:1.2,delay:fd+.2});hSmoke(cw.x,cw.y,8,16,-40,60);shake=Math.max(shake,1)}
+FU.infernalblade=(q,s)=>window.HELLV==='B'?(s.awake?hellBA:hellB)(q,s):window.HELLV==='C'?(s.awake?chainApoc9:hellC)(q,s):(s.awake?hellAA:hellA)(q,s);
+FU.thermite=(q,s)=>window.HELLV==='B'?(s.awake?hellBA:hellBT)(q,s):(s.awake?hellAA:hellAT)(q,s);
