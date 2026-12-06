@@ -1523,7 +1523,7 @@ R.uplift=(c,o,q,age)=>{const r=o.r,H=o.hold,K=N(o,[.9,1,1.1,1.25]);
   snowDust(c,o.x,o.y,o.sk,clamp(t/.7,0,1),1.3,4,.4,sDust);snowDust(c,o.x,o.y,o.du,clamp(t/.6,0,1),1.35,12,.46,sDust);
   c.globalCompositeOperation='lighter';if(t<.14){const g=1-t/.14;glow(c,'#ffffff',o.x,o.y,r*.4*(1+t*3),g*.75);glow(c,'#b1c6d7',o.x,o.y,r*1.15,g*.4)}drawTrails(c,o.x,o.y,o.tr,t,'#e6f1fb');
   for(const h of o.marks||[]){const e=h.e,er=e.r||10;if(!(e.hp>0)){e.gLift=0;continue}if(!h.top){h.top=(44+26*hsh(h.i||0,o.seed%47))*K*(e.type==='boss'?.3:1);h.air=o.air*(.86+.14*hsh(h.i||0,5))}const u=clamp(t/h.air,0,1);
-    if(u<1)e.gLift=h.top*4*u*(1-u);else{e.gLift=0;if(!h.dn){h.dn=true;h.tl=t;h.x=e.x;h.y=e.y;h.pf=mkPuffs(srand(o.seed+(h.i||0)*7+1),4,er*2,{d0:.2,d1:1.1,r:.4});shake=Math.max(shake,2.5);sparks(e.x,e.y+er*.6,'#eaf2ff',3,180,{dir:-Math.PI/2,spread:2.4,life:.5})}}
+    if(u<1)e.gLift=h.top*4*u*(1-u);else{e.gLift=0;if(!h.dn){h.dn=true;h.tl=t;h.x=e.x;h.y=e.y;h.pf=mkPuffs(srand(o.seed+(h.i||0)*7+1),4,er*2,{d0:.2,d1:1.1,r:.4});shake=Math.max(shake,1);sparks(e.x,e.y+er*.6,'#eaf2ff',3,180,{dir:-Math.PI/2,spread:2.4,life:.5})}}
     if(h.dn&&t-h.tl<.45)snowDust(c,h.x,h.y+er*.5,h.pf,(t-h.tl)/.45,1.2,5,.45,sDust)}
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // ---- 진압 태세(방호 진형을 대신함): 발을 구를 때마다 흙먼지 물결이 바닥을 타고 퍼져 나가고, 물결이 지나는 자리의 적들이 차례로 들썩이며 밀려남
@@ -2164,7 +2164,7 @@ FU.rail=(q,s)=>{const b=q.find(c=>c.kind==='beam')||q[0],x=b.x,y=b.y,x2=b.x2??b.
   fuAdd({k:'surge',x,y,x2,y2,r:44*K,dur:.78,color:'#e9f6ff'});
   fuAdd({k:'shot',x,y,x2,y2,kind:'snipe',muz:true,r:20,dur:.62,delay:.14,color:s.col});
   fuLine(x,y,x2,y2,26,s.awake?6:4).forEach((e,i)=>fuAdd({k:'thunder',x:e.x,y:e.y,r:34*K,dur:.4,mini:true,delay:.18+i*.04,color:'#e9f6ff'}));
-  hitStopFx(s.awake?40:30);fuShake(2.5)};
+  hitStopFx(s.awake?40:30);fuShake(1)};
 // 바스티온(방패 충격+반향 파동): 방패를 내리찍어 빛의 성역이 깔리고, 그 위로 잔향이 세 번 울려 퍼짐
 FU.bulwark=(q,s)=>{const c=q[0],K=s.awake?1.15:1;
   fuAdd({k:'sanct',x:c.x,y:c.y,r:c.r*.72*K,T:.8,dur:1.3,color:'#b1c6d7'});
@@ -2174,7 +2174,7 @@ FU.furnace=(q,s)=>{const c=q[0],K=s.awake?1.15:1;
   fuAdd({k:'singular',x:c.x,y:c.y,r:c.r*.5*K,dur:.75,color:'#e6a1ff'});
   fuAdd({k:'fireblast',x:c.x,y:c.y,r:c.r*.5*K,big:true,dur:1.2,delay:.42,color:'#ff8749'});
   fuAdd({k:'burn',x:c.x,y:c.y,r:c.r*.6*K,dur:1.8,delay:.5,color:'#ff8749'});
-  setTimeout(()=>{fuShake(2.5);hitStopFx(30)},420)};
+  setTimeout(()=>{fuShake(1);hitStopFx(30)},420)};
 // 생추어리(광휘 파동+탐지 파동): 빛의 물결이 세 겹으로 번지고, 탐지 파면이 뒤따라 적을 붙잡아 느리게 함
 FU.sanctum=(q,s)=>{const c=q[0],K=s.awake?1.15:1;
   fuAdd({k:'hwave',x:c.x,y:c.y,r:c.r*.95*K,dur:1.3,color:'#e7d89d'});
@@ -2184,14 +2184,14 @@ FU.quake=(q,s)=>{const c=q[0],K=s.awake?1.15:1;
   fuAdd({k:'crater',x:c.x,y:c.y,r:c.r*.62*K,dur:1.5,color:'#d7a1a1'});
   rocks(c.x,c.y,c.r*.3,'#6e6474',s.awake?16:12,1.1);dust(c.x,c.y,c.r*.5,10);
   fuAdd({k:'tide',x:c.x,y:c.y,r:c.r*K,n:2,gap:.22,dur:.82,delay:.06,color:'#d8b48b'});
-  hitStopFx(34);fuShake(2.5)};
+  hitStopFx(34);fuShake(1)};
 // 오버로드(화염탄+연쇄 번개): 표적에서 큰 폭발, 그 위로 벼락이 내리꽂히고 전류가 주변 적에게 사슬처럼 번짐. 멀리 있는 적은 작은 폭발
 FU.storm=(q,s)=>{const c=q[0],K=s.awake?1.15:1,lines=q.filter(v=>v.kind==='line'),extra=q.slice(1).filter(v=>v.kind==='ring');
   fuAdd({k:'fireblast',x:c.x,y:c.y,r:c.r*.42*K,dur:1.1,color:'#ff914d'});
   fuAdd({k:'thunder',x:c.x,y:c.y,r:c.r*.6*K,dur:.72,delay:.1,color:'#e9d570'});
   if(lines.length)fuAdd({k:'chainflash',x:c.x,y:c.y,pts:[[c.x,c.y],...lines.map(v=>[v.x2,v.y2])],r:300,dur:.34,delay:.14,color:'#e9d570'});
   extra.forEach((v,i)=>fuAdd({k:'fireblast',x:v.x,y:v.y,r:v.r*.3,dur:.95,delay:.2+i*.06,color:'#ff914d'}));
-  hitStopFx(34);fuShake(2.5)};
+  hitStopFx(34);fuShake(1)};
 // 제로(빙결 파동+중력구체): 중력 구체가 적을 끌어당기는 동안 그 둘레로 눈보라가 휘몰아침
 FU.zero=(q,s)=>{const c=q[0],K=s.awake?1.15:1;
   fuAdd({k:'singular',x:c.x,y:c.y,r:c.r*.42*K,dur:1.15,color:'#88eaff'});
