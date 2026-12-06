@@ -1,0 +1,52 @@
+name: Apply verified Nightfall TEST sweep
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nightfall-sweep-once.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Apply only the reviewed TEST patch
+        run: |
+          test "$(git hash-object docs/test/index.html)" = "49de7a93eb1b4d245b1495c654f391f20cb228f3"
+          node tools/patch-nightfall-sweep.cjs
+          node tools/patch-nightfall-sweep.cjs --apply
+          git diff --check
+          test "$(git diff --name-only)" = "docs/test/index.html"
+          node - <<'NODE'
+          const fs = require('node:fs'), vm = require('node:vm');
+          const html = fs.readFileSync('docs/test/index.html','utf8');
+          let count=0;
+          for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)){
+            if(/\bsrc\s*=|\btype\s*=/.test(m[1]))continue;
+            new vm.Script(m[2]); count++;
+          }
+          if(!count)throw Error('No inline scripts checked');
+          console.log('Inline syntax checks:',count);
+          NODE
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/hq_visual_smoke.cjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: Nightfall-HQ-regression
+          path: hq-visual-results/
+          if-no-files-found: warn
+      - name: Commit TEST source only after checks pass
+        run: |
+          printf '\n## 2026-12-06 나이트폴 베기 모션 TEST 소스 적용\n- 기존 후보 스크립트의 8개 치환 적용, 인라인 JS 구문 검사 및 HQ 시각 회귀 통과.\n- 실제 전투 베기 동작, 휴대폰 실기, TEST Pages 배포 확인은 미완료. LIVE 및 APK 소스 미변경.\n' >> HANDOVER.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/test/index.html HANDOVER.md
+          git commit -m 'TEST: apply Nightfall sword sweep after regression checks'
+          git push origin HEAD:main
