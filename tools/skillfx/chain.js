@@ -335,3 +335,53 @@ function hellBA(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(170
   add({t:3,k:'hBurst',x:cw.x,y:cw.y,r:R*.4,big:true,dur:1.2,delay:fd+.2});hSmoke(cw.x,cw.y,8,16,-40,60);shake=Math.max(shake,1)}
 FU.infernalblade=(q,s)=>window.HELLV==='B'?(s.awake?hellBA:hellB)(q,s):window.HELLV==='C'?(s.awake?chainApoc9:hellC)(q,s):(s.awake?hellAA:hellA)(q,s);
 FU.thermite=(q,s)=>window.HELLV==='B'?(s.awake?hellBA:hellBT)(q,s):(s.awake?hellAA:hellAT)(q,s);
+
+/* ---------- 헬파이어 개념 후보 추가 4종(2026-12-07, 사용자 "A, B처럼 신박한 것 더 찾아와") ----------
+   C 지옥의 손아귀: 디아블로4 흑마법사 '폭군의 손아귀'(땅에서 악마 손이 솟아 적을 잡아당김). 땅에서 검붉은 불 손가락 다섯이 솟아 안쪽으로 오므리며 움켜쥐고 터짐.
+   D 검은 불꽃: 나루토 '아마테라스', 엘든링 '검은 불꽃'. 몸통이 검고 가장자리만 붉은 불이 적에게 옮겨 붙으며 번짐.
+   E 악마 숨결: 디아블로4 '지옥의 숨결'(악마 머리가 불을 뿜음). 뿔 달린 검붉은 악마 머리가 떠올라 앞쪽으로 검붉은 불을 뿜음.
+   F 피의 불꽃: 엘든링 '피의 불꽃'. 검붉은 핏방울이 부채꼴로 튀고, 떨어진 자리마다 불이 붙어 터짐. */
+const sFireK=f=>{const key='k'+f;if(HELLC[key])return HELLC[key];const src=sFire(f,0),w=src.width,h=src.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.drawImage(src,0,0);
+  try{const im=g.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){const t=clamp((d[i+1]-40)/210,0,1),a=d[i+3]/255,e=clamp((1-a)*2.2+(1-t)*.5,0,1);d[i]=12+150*e;d[i+1]=2+8*e;d[i+2]=4+12*e;d[i+3]=Math.min(255,d[i+3]*1.25)}g.putImageData(im,0,0)}catch(_){}return HELLC[key]=cv};
+// C: 불 손가락. 바깥으로 벌어진 채 솟았다가 가운데로 오므림
+R.hFinger=(c,o,q,age)=>{const up=ease(clamp(age/.2,0,1)),cl=ease(clamp((age-.32)/.22,0,1)),dn=clamp((o.dur-age)/.3,0,1),k=up*dn;if(k<=.02)return;const t=SK.clock,H=o.h*(.4+.6*up),ang=-Math.PI/2+o.lean*(1-1.7*cl);
+  c.globalCompositeOperation='source-over';soft(c,'#12030a',o.x,o.y-H*.2,H*.45,.3*k);for(let j=0;j<2;j++){const fr=(Math.floor(t*14)+o.seed*3+j*4)&7;c.save();c.translate(o.x,o.y);c.rotate(ang+(j?.06:-.04));c.scale(1,.5);c.globalCompositeOperation=j?'lighter':'source-over';c.globalAlpha=clamp((j?.35:.95)*k,0,1);c.drawImage(sFireH(fr),0,-H/2,H,H);c.restore()}
+  c.globalCompositeOperation='lighter';SK.am=HAM;glow(c,'#8a0e16',o.x,o.y,o.h*.3,.35*k);SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.hPit=(c,o,q,age)=>{const a=clamp(age/.2,0,1)*clamp((o.dur-age)/.4,0,1);if(a<=.02)return;c.globalCompositeOperation='source-over';soft(c,'#030001',o.x,o.y,o.r,.7*a);c.globalCompositeOperation='lighter';SK.am=HAM;glow(c,'#5a0810',o.x,o.y,o.r*1.4,.35*a);SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function hellCgrasp(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(130,c.r||150),g=f9tg(c,R),n=7,rr=46;
+  add({k:'hPit',x:g.x,y:g.y,r:62,dur:1.2,t:3});
+  for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-.15,.15),x=g.x+Math.cos(a)*rr,y=g.y+Math.sin(a)*rr*.55,lean=Math.cos(a)*.75;add({k:'hFinger',x,y,h:132+rnd(-10,10),lean,dur:.95,delay:i*.025,seed:i,t:3})}
+  add({t:3,k:'hBurst',x:g.x,y:g.y-10,r:R*.3,dur:1,delay:.52});hEmbers(g.x,g.y-20,6,90);hSmoke(g.x,g.y,4,10);shake=Math.max(shake,1)}
+// D: 검은 불꽃(적에게 달라붙어 타오름)
+R.hBlack=(c,o,q,age)=>{const e=o.e,up=ease(clamp(age/.18,0,1)),dn=clamp((o.dur-age)/.45,0,1),k=up*dn;if(k<=.02)return;const x=e&&e.hp>0?e.x:o.x,y=e&&e.hp>0?e.y:o.y,t=SK.clock,H=o.h*(.6+.4*up)*(.93+.07*Math.sin(t*12+o.seed));
+  c.globalCompositeOperation='lighter';SK.am=HAM;glow(c,'#7a0a12',x,y+4,H*.55,.45*k);glow(c,'#b01a1c',x,y-H*.4,H*.55,.6*k);glow(c,'#e0402a',x,y-H*.35,H*.3,.35*k);SK.am=1;c.globalCompositeOperation='source-over';
+  for(let j=0;j<2;j++){const fr=(Math.floor(t*13)+o.seed*3+j*4)&7;c.save();c.translate(x+(j?3:-3)+Math.sin(t*5+o.seed+j)*1.5,y+14);c.rotate(-Math.PI/2+(j?.15:-.12));c.scale(1,.95);c.globalAlpha=clamp(.92*k,0,1);c.drawImage(sFireK(fr),0,-H/2,H,H);c.restore()}
+  if(!o.em||t-o.em>.12){o.em=t;part({kind:'smoke',x:x+rnd(-5,5),y:y-H*.6,vx:rnd(-8,8),vy:rnd(-40,-25),life:rnd(.6,.9),color:'#0a0204',size:4,grow:9,drag:1,add:false})}
+  c.globalAlpha=1};
+R.hHop=(c,o,q,age)=>{const u=ease(clamp(age/(o.dur*.9),0,1)),x=o.x+(o.x2-o.x)*u,y=o.y+(o.y2-o.y)*u-Math.sin(u*Math.PI)*22;c.globalCompositeOperation='source-over';soft(c,'#0a0204',x,y,9,.8);c.globalCompositeOperation='lighter';SK.am=HAM;glow(c,'#a01018',x,y,10,.6);SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function hellDblack(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(130,c.r||150),ne=fuNear(c.x,c.y,R*1.6,1)[0],g=ne?{x:ne.x,y:ne.y}:f9tg(c,R);let es=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-g.x,e.y-g.y)<R*.9).sort((a,b)=>Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y)).slice(0,6);
+  if(!es.length)es=[{x:g.x,y:g.y,hp:1}];let px=c.x,py=c.y-8;
+  es.forEach((e,i)=>{const dl=i*.13;add({k:'hHop',x:px,y:py,x2:e.x,y2:e.y,dur:.14,delay:dl,t:3});add({k:'hBlack',e:e.r?e:null,x:e.x,y:e.y,h:i?110:130,dur:1.5-i*.08,delay:dl+.13,seed:i,t:3});px=e.x;py=e.y});
+  shake=Math.max(shake,1)}
+// E: 악마 머리와 숨결
+function hDemonHead(c,s){c.fillStyle='#1a0406';c.beginPath();for(const sx of[-1,1]){c.moveTo(sx*s*.55,-s*.55);c.quadraticCurveTo(sx*s*1.25,-s*.9,sx*s*1.05,-s*1.7);c.quadraticCurveTo(sx*s*.95,-s*1.05,sx*s*.25,-s*.75);c.closePath()}c.fill();
+  hSkullShape(c,s);const gr=c.createRadialGradient(0,-s*.3,s*.1,0,0,s*1.1);gr.addColorStop(0,'#4a0e12');gr.addColorStop(1,'#140305');c.fillStyle=gr;c.fill()}
+R.hHead=(c,o,q,age)=>{const ap=ease(clamp(age/.25,0,1)),dn=clamp((o.dur-age)/.35,0,1),k=ap*dn;if(k<=.02)return;const s=o.s,x=o.x,y=o.y-12*ap,t=SK.clock,br=age>.3&&age<o.dur-.25,ang=o.ang;
+  c.save();c.translate(x,y);c.globalAlpha=k;c.globalCompositeOperation='source-over';soft(c,'#0a0204',0,s*.2,s*2,.5);hDemonHead(c,s);c.globalCompositeOperation='lighter';SK.am=HAM;for(const ex of[-1,1]){glow(c,'#ff3a20',ex*s*.36,-s*.15,s*.4,.9*k);glow(c,'#ffb070',ex*s*.36,-s*.15,s*.14,.8*k)}glow(c,'#c0201e',0,s*.55,s*(br?.6:.3),.7*k);SK.am=1;c.restore();
+  if(br){const mx=x,my=y+s*.55;for(let j=0;j<3;j++){const fr=(Math.floor(t*16)+j*3)&7,L=o.L*(1-j*.18)*(.95+.05*Math.sin(t*20+j));c.save();c.translate(mx,my);c.rotate(ang+(j-1)*.08);c.scale(1,.82);c.globalCompositeOperation=j===1?'source-over':'lighter';c.globalAlpha=clamp(j===1?.92*k:.35*k,0,1);c.drawImage(sFireH(fr),0,-L*.3,L,L*.6);c.restore()}
+    if(!o.sm||t-o.sm>.06){o.sm=t;const d=rnd(.4,1)*o.L,x2=mx+Math.cos(ang)*d,y2=my+Math.sin(ang)*d*.82;part({kind:'smoke',x:x2,y:y2,vx:rnd(-10,10),vy:rnd(-30,-15),life:rnd(.6,.9),color:'#120306',size:6,grow:14,drag:1,add:false})}}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function hellEbreath(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(130,c.r||150),g=f9tg(c,R),a=Math.atan2(g.y-c.y,g.x-c.x),hx=c.x+Math.cos(a)*30,hy=c.y+Math.sin(a)*30*.82-26;
+  add({k:'hHead',x:hx,y:hy,s:22,ang:a,L:R*1.2,dur:1.35,t:3});
+  for(let i=0;i<4;i++){const u=.45+i*.17;add({t:3,k:'hBurst',x:hx+Math.cos(a)*R*u,y:hy+20+Math.sin(a)*R*u*.82,r:R*.18,dur:.8,delay:.4+i*.14})}shake=Math.max(shake,1)}
+// F: 핏방울이 튀었다 떨어진 자리에서 불이 붙음
+R.hDrop=(c,o,q,age)=>{const T=o.T,u=clamp(age/T,0,1);if(age>T)return;const x=o.x+(o.x2-o.x)*u,y=o.y+(o.y2-o.y)*u-Math.sin(u*Math.PI)*o.hgt,vy=(o.y2-o.y)/T-Math.cos(u*Math.PI)*Math.PI*o.hgt/T,vx=(o.x2-o.x)/T,an=Math.atan2(vy,vx);
+  c.save();c.translate(x,y);c.rotate(an);c.globalCompositeOperation='source-over';c.fillStyle='#4a0008';c.globalAlpha=.95;c.beginPath();c.ellipse(-o.s*.4,0,o.s*1.5,o.s*.75,0,0,TAU);c.fill();c.fillStyle='#8a0e16';c.beginPath();c.ellipse(o.s*.2,-o.s*.2,o.s*.55,o.s*.35,0,0,TAU);c.fill();c.restore();
+  c.globalCompositeOperation='lighter';SK.am=HAM;glow(c,'#7a0a12',x,y,o.s*3,.35);SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.hStain=(c,o,q,age)=>{const a=clamp(age/.08,0,1)*clamp((o.dur-age)/.5,0,1);if(a<=.02)return;c.globalCompositeOperation='source-over';if(!o.b){const rand=srand(o.seed);o.b=[];for(let i=0;i<5;i++)o.b.push([(rand()-.5)*o.r*1.4,(rand()-.5)*o.r*.6,o.r*(.35+rand()*.4)])}for(const[bx,by,br]of o.b)soft(c,'#2a0006',o.x+bx,o.y+by,br,.75*a);c.globalAlpha=1};
+function hellFblood(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(130,c.r||150),a=f8aim(c);
+  for(let i=0;i<9;i++){const an=a+(i/8-.5)*1.6+rnd(-.08,.08),d=R*rnd(.55,1.05),x2=c.x+Math.cos(an)*d,y2=c.y+Math.sin(an)*d*.82,T=rnd(.26,.36),dl=i*.02;
+    add({k:'hDrop',x:c.x,y:c.y-10,x2,y2,hgt:rnd(30,55),s:rnd(3,4.5),T,dur:T,delay:dl,t:3});add({k:'hStain',x:x2,y:y2,r:13,seed:i*7,dur:1.4,delay:dl+T,t:3});
+    add({k:'hTongue',x:x2,y:y2,h:rnd(46,62),dur:.85,delay:dl+T+.05,seed:i,ne:1,t:3});if(i%2===0)add({t:3,k:'hBurst',x:x2,y:y2,r:R*.16,dur:.85,delay:dl+T+.08})}
+  shake=Math.max(shake,1)}
+FU.infernalblade=(q,s)=>{const v=window.HELLV;if(s.awake)return v==='B'?hellBA(q,s):hellAA(q,s);return(v==='B'?hellB:v==='C'?hellCgrasp:v==='D'?hellDblack:v==='E'?hellEbreath:v==='F'?hellFblood:hellA)(q,s)};
