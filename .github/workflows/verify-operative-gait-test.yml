@@ -1,0 +1,32 @@
+name: Verify TEST published gait build
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-operative-gait-test.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify deployed TEST game bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          url=https://eifv013.github.io/AIU-BLACKOUT/test/
+          expected=7e42a2949b601b60fce34fbec02ff7ff30a0af32
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsSL --max-time 12 -H 'Cache-Control: no-cache' "${url}?gait_verify=$attempt-${GITHUB_RUN_ID}" -o /tmp/test.html; then
+              actual=$(git hash-object /tmp/test.html)
+              echo "TEST served blob: $actual"
+              if [ "$actual" = "$expected" ]; then
+                echo "TEST deployment exact game blob verified"
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          echo "TEST deployment could not be confirmed"
+          exit 1
