@@ -451,7 +451,7 @@ function tickArtifactFx(){
       if(prev===0&&c.guardState===1){ // 경계 구역 진입
         add({k:'seal',x:c.x,y:c.y,r:150,dur:1.2});add({k:'wave',x:c.x,y:c.y,r0:40,r1:330,dur:.7,c:'196,138,255'});
         FX.overlay.push({k:'artPlate',t0:now(),dur:2600,eyebrow:'ARTIFACT ZONE',title:'유물 경계 구역',sub:'수호체 '+ARTIFACT_GUARD_COUNTS[diffIndex]+'체를 모두 처치하면 봉인 해제',rgb:'196,138,255'});
-        shake=Math.max(shake,6);vib([20,40,20]);safeSound('error',.6)}
+        shake=Math.max(shake,6);vib([20,40,20]);/* 제작자 요청: 수호체 등장 효과음 없음 */}
       if(prev===1&&c.guardState===2){ // 봉인 해제(블랙아웃 분위기)
         // 1) 충전: 봉인 고리 조각이 한꺼번에 켜지며 떨림, 주변 보라 입자와 역방향 파문이 상자로 빨려 듦
         // 2) 붕괴: 고리 조각들이 잔상을 남기며 소용돌이처럼 안으로 말려 들어가 검은 점(특이점)으로 모임
