@@ -43,6 +43,7 @@ FU.quasar=(q,s)=>s.awake?chainRagnarok(q,s):chainQuasar(q,s);
    단계: 바스티온 = 진화의 빛 안개 바닥이 더 넓게 깔리고 가장자리에서 빛기둥들이 빽빽하게 솟아 성벽이 됨.
          생텀 = 거기에 하늘에서 거대한 빛기둥이 요원 자리로 내리꽂히고, 빛 안개가 더 넓게 퍼짐.
          이터널 = 빛 안개가 화면 끝까지 퍼지면서 성벽이 세 겹으로 솟고, 거대 빛기둥 + 적마다 빛기둥이 내리꽂힘. */
+// 밝기(3차): 빛이 머무는 시간을 약 30% 줄여 짧게 번쩍이고 빨리 사라지게.
 // 눈 피로 줄이기: 깜빡임과 떨림 없앰, 순백 대신 옅은 푸른빛, 섬광은 갑자기 켜지지 않고 부드럽게 올랐다 내려감, 기둥마다 터지던 작은 섬광 없앰.
 // 빛 밝기: 전체를 일괄로 낮추면 빛기둥의 자연스러움이 사라져(사용자 지적) 원래대로 두고, 화면을 하얗게 덮는 큰 섬광만 낮춤
 // 밝기 문제(눈 아픔): 빛을 더하기(lighter)로 겹치면 겹친 곳이 새하얗게 타 버림 → 화면 전체를 덮는 빛 안개만 화면 겹치기(screen)로 바꿔 겹쳐도 하얗게 타지 않게(빛기둥은 더하기 그대로 두어 자연스러움 유지). 빛 안개 .9→.8(screen), 성벽 기둥 수는 약 25% 줄임.
@@ -77,18 +78,18 @@ R.f6beam=(c,o,q,age)=>{F6K=o.dim||1;const D=.12,W=o.w;c.globalCompositeOperation
   if(!o.done){o.done=1;sparks(o.x,o.y,'#e6eefb',16,420,{life:.8,size:1.7})}
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // 적마다 내리꽂는 빛기둥(빛 고리, 어둡게 없음)
-R.f6strike=(c,o,q,age)=>{F6K=o.dim||1;c.globalCompositeOperation='lighter';for(const P of o.pts){const b=age-P.t;if(b<0||b>.55)continue;const x=P.e&&P.e.hp>0?P.e.x:P.x,y=P.e&&P.e.hp>0?P.e.y:P.y;if(!P.hx){P.hx=x;P.hy=y}
-    if(b<.06){f6pil(c,P.hx,P.hy-(1-b/.06)*120,o.w*.5,700,.6);continue}const k=(b-.06)/.49;f6pil(c,P.hx,P.hy+4,o.w*(1-k*.5),700,(1-k)*.75);g6(c,'#dfe9fb',P.hx,P.hy,o.w*.9,(1-k)*.45);gG(c,'#ffb43c',P.hx,P.hy,o.w*1.1,(1-k)*.38);gG(c,'#ffa830',P.hx,P.hy-50,o.w*.7,(1-k)*.32);gG(c,'#ffa830',P.hx,P.hy-120,o.w*.55,(1-k)*.24);
+R.f6strike=(c,o,q,age)=>{F6K=o.dim||1;c.globalCompositeOperation='lighter';for(const P of o.pts){const b=age-P.t;if(b<0||b>.4)continue;const x=P.e&&P.e.hp>0?P.e.x:P.x,y=P.e&&P.e.hp>0?P.e.y:P.y;if(!P.hx){P.hx=x;P.hy=y}
+    if(b<.06){f6pil(c,P.hx,P.hy-(1-b/.06)*120,o.w*.5,700,.6);continue}const k=(b-.06)/.34;f6pil(c,P.hx,P.hy+4,o.w*(1-k*.5),700,(1-k)*.75);g6(c,'#dfe9fb',P.hx,P.hy,o.w*.9,(1-k)*.45);gG(c,'#ffb43c',P.hx,P.hy,o.w*1.1,(1-k)*.38);gG(c,'#ffa830',P.hx,P.hy-50,o.w*.7,(1-k)*.32);gG(c,'#ffa830',P.hx,P.hy-120,o.w*.55,(1-k)*.24);
     if(k<.5){c.save();c.translate(P.hx,P.hy);c.scale(1,.5);c.globalAlpha=(1-k*2)*.55*F6A*F6K;const rr=o.w*(.8+1.6*k);c.drawImage(sCrown(),-rr,-rr,rr*2,rr*2);c.restore();c.globalAlpha=1}
     if(!P.sp){P.sp=1;sparks(P.hx,P.hy,'#fff4d6',6,240,{life:.6,size:1.4})}}
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
 function f6R(q,d){return (q.find(v=>v.r)||{}).r||d}
-function chainBastion(q,s){const R=f6R(q,190)*1.15;add({k:'f6mist',x:p.x,y:p.y,r:R,dur:1.3,t:3});add({k:'f6wall',x:p.x,y:p.y,r:R,n:22,w:36,H:120,a0:rnd(0,TAU),dur:1.25,delay:.08,t:3});shake=Math.max(shake,1)}
-function chainSanctum3(q,s){const R=f6R(q,200)*1.35;add({k:'f6mist',x:p.x,y:p.y,r:R,dur:1.5,t:3});add({k:'f6wall',x:p.x,y:p.y,r:R,n:27,w:38,H:135,a0:rnd(0,TAU),dur:1.35,delay:.2,t:3,color:'#e4ecff',mode:'spiral'});
-  add({k:'f6beam',x:p.x,y:p.y,w:96,dur:1.3,t:3});add({k:'f6beam',x:p.x,y:p.y,w:150,dur:.6,delay:1,t:3});shake=Math.max(shake,1)}
-function chainEternal(q,s){const R=f6R(q,200);add({k:'f6mist',x:p.x,y:p.y,r:R*2.4,dur:1.9,t:3,dim:.82,a:.4,gold:1});add({k:'f6beam',x:p.x,y:p.y,w:112,dur:1.6,t:3,dim:.82,gold:1});
-  [[1.1,22,.12],[1.6,30,.42]].forEach(([m,n,d])=>add({k:'f6wall',x:p.x,y:p.y,r:R*m*1.4,n,w:38,H:150,a0:rnd(0,TAU),dur:1.25,delay:d,t:3,dim:.82,color:'#ffe2a6',gold:1,mode:'march'}));
-  {const ts=enemies.filter(e=>e.hp>0&&onScreen(e)).sort(()=>Math.random()-.5).slice(0,9);if(ts.length)add({k:'f6strike',x:p.x,y:p.y,w:56,pts:ts.map((e,i)=>({t:.7+i*.05,x:e.x,y:e.y,e})),dur:.7+ts.length*.05+.6,t:3,dim:.82})}
+function chainBastion(q,s){const R=f6R(q,190)*1.15;add({k:'f6mist',x:p.x,y:p.y,r:R,dur:.95,t:3});add({k:'f6wall',x:p.x,y:p.y,r:R,n:22,w:36,H:120,a0:rnd(0,TAU),dur:.85,delay:.08,t:3});shake=Math.max(shake,1)}
+function chainSanctum3(q,s){const R=f6R(q,200)*1.35;add({k:'f6mist',x:p.x,y:p.y,r:R,dur:1.05,t:3});add({k:'f6wall',x:p.x,y:p.y,r:R,n:27,w:38,H:135,a0:rnd(0,TAU),dur:1.0,delay:.2,t:3,color:'#e4ecff',mode:'spiral'});
+  add({k:'f6beam',x:p.x,y:p.y,w:96,dur:.85,t:3});add({k:'f6beam',x:p.x,y:p.y,w:150,dur:.45,delay:.8,t:3});shake=Math.max(shake,1)}
+function chainEternal(q,s){const R=f6R(q,200);add({k:'f6mist',x:p.x,y:p.y,r:R*2.4,dur:1.25,t:3,dim:.82,a:.4,gold:1});add({k:'f6beam',x:p.x,y:p.y,w:112,dur:1.0,t:3,dim:.82,gold:1});
+  [[1.1,22,.12],[1.6,30,.42]].forEach(([m,n,d])=>add({k:'f6wall',x:p.x,y:p.y,r:R*m*1.4,n,w:38,H:150,a0:rnd(0,TAU),dur:.95,delay:d,t:3,dim:.82,color:'#ffe2a6',gold:1,mode:'march'}));
+  {const ts=enemies.filter(e=>e.hp>0&&onScreen(e)).sort(()=>Math.random()-.5).slice(0,9);if(ts.length)add({k:'f6strike',x:p.x,y:p.y,w:56,pts:ts.map((e,i)=>({t:.5+i*.05,x:e.x,y:e.y,e})),dur:.5+ts.length*.05+.45,t:3,dim:.82})}
   shake=Math.max(shake,1)}
 FU.bulwark=(q,s)=>s.awake?chainEternal(q,s):chainBastion(q,s);
 FU.sanctum3=(q,s)=>s.awake?chainEternal(q,s):chainSanctum3(q,s);
