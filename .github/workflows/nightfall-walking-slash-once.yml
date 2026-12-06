@@ -1,0 +1,80 @@
+name: Nightfall walking-slash TEST patch
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nightfall-walking-slash-once.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Apply reviewed TEST-only patch
+        run: |
+          test "$(git hash-object docs/test/index.html)" = "b3a6705c92bcaa5b3d87e2d4d93432048c2cd9e1"
+          node tools/patch-nightfall-walking-slash.cjs
+          node tools/patch-nightfall-walking-slash.cjs --apply
+          git diff --check
+          test "$(git diff --name-only)" = "docs/test/index.html"
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Render actual combat sprite in Chromium (isolated renderer)
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright'), fs=require('node:fs'), assert=require('node:assert/strict');
+          const src=fs.readFileSync('docs/test/index.html','utf8');
+          const marker='bootCloud();requestAnimationFrame(frame);', at=src.lastIndexOf(marker);
+          assert(at>=0,'boot marker missing');
+          const harness=`window.__rigCheck=async()=>{
+            await agentAtlas.decode();
+            const row=0, rig=fieldSkin(row), canvas=document.createElement('canvas');
+            canvas.width=8*rig.canvas.width;canvas.height=3*rig.canvas.height;
+            const c=canvas.getContext('2d');
+            c.fillStyle='#151725';c.fillRect(0,0,canvas.width,canvas.height);
+            let frames=0;
+            for(let pose=0;pose<3;pose++)for(let i=0;i<8;i++){
+              const s={walk:1,phase:i/8,face:1,dirX:1,dirY:0,angle:0,gaze:0,turn:0,castAt:time-.14,hurtAt:time-1,nativeCast:true,hairDrag:{x:0,y:0},hemDrag:{x:0,y:0}};
+              for(let side=0;side<2;side++){
+                const a=fieldFootTarget(s,row,0,side),b=fieldFootTarget(s,row,pose,side);
+                if(Math.hypot(a.x-b.x,a.y-b.y)>1e-9)throw Error('foot discontinuity');
+              }
+              const image=fieldRaster(rig,pose,fieldBodyState(s,row,pose));
+              let pixels=0;for(const v of rig.dst)if(v>>>24)pixels++;
+              if(pixels<100)throw Error('missing raster pixels');
+              c.drawImage(image,i*rig.canvas.width,pose*rig.canvas.height);frames++;
+            }
+            document.body.append(canvas);return {frames,png:canvas.toDataURL('image/png')};
+          };`;
+          const html=src.slice(0,at)+harness+src.slice(at+marker.length);
+          (async()=>{const browser=await chromium.launch({headless:true});try{
+            const page=await browser.newPage({reducedMotion:'no-preference'});
+            await page.route('**/*',r=>r.request().url().startsWith('data:')?r.continue():r.abort());
+            await page.setContent(html,{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>typeof window.__rigCheck==='function');
+            const result=await page.evaluate(()=>window.__rigCheck());
+            assert.equal(result.frames,24);
+            fs.mkdirSync('nightfall-render-results',{recursive:true});
+            fs.writeFileSync('nightfall-render-results/poses.png',Buffer.from(result.png.split(',')[1],'base64'));
+            console.log('Combat renderer smoke: 24 frames');
+          }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: Nightfall-walking-slash-render
+          path: nightfall-render-results/
+          if-no-files-found: warn
+      - name: Commit only validated TEST and handover
+        run: |
+          printf '\n## 2026-12-06 Nightfall walking-slash TEST source\n- Reviewed foot-target patch applied; node regression and isolated Chromium combat sprite renderer 24 frames passed. Full gameplay input and public Pages deployment not verified.\n- Next: all other 26 agents individual movement and attack/skill animation; do not treat regression preservation as completed improvement. LIVE/APK unchanged.\n' >> HANDOVER.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/test/index.html HANDOVER.md
+          git commit -m 'TEST: preserve Nightfall walking slash foot continuity'
+          git push origin HEAD:main
