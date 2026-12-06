@@ -2494,3 +2494,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 게임: 파이로클라스트는 0.4초 빨아들인 뒤 터지므로 끌어당김을 3번에 나누고 피해를 0.42초에 줌(rifleQueue).
 - 실험실(lab.js): 위쪽 "융합 스킬" 패널(9종 + 각성 켜기). 융합을 고르는 동안 무기 유지 타이머가 끄지 않게 `SK.labFree`.
 - 사용자 확인 전 시안. 갈래 융합 21종, 3중 융합 4종, 각성은 다음 차례.
+
+## 2026-12-06 Claude: 융합 스킬 2차 시안(실험실 전용, TEST 미반영)
+- 사용자 지시: 1차 9종은 TEST에 넣어 둔 채로 두고, 새 시안은 허락받은 뒤에 넣을 것.
+- tools/skillfx/fu2.js: 융합 9종 전용 장면(f2rail, f2bulwark, f2furnace, f2sanct, f2quake, f2storm, f2zero, f2rift, f2shatter). 진화 연출을 겹치지 않고 모으기 → 터지기 → 여운으로 새로 그림. 굵은 빛은 f2seg(선분을 따라 빛을 촘촘히 찍음)로, 실선 없음.
+- build.py: 실험실 index.html에만 fu2.js를 모듈 끝에 붙임. `apply`로 TEST에 쓸 때는 넣지 않음. 허락이 나면 fu2.js 내용을 skillfx.js로 옮기고 apply.
+- 실험실 융합 패널에 1차/2차 전환 단추.
