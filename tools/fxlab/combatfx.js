@@ -194,8 +194,12 @@ draw=function(){
   if(FX.cam&&typeof cameraZoom!=='undefined'){const q=(now()-FX.cam.t0)/FX.cam.dur;if(q>=1)FX.cam=null;else{saved=cameraZoom;const k=q<.25?ease(q/.25):q>.75?1-ease((q-.75)/.25):1;cameraZoom=FX.cam.from+(FX.cam.to-FX.cam.from)*k}}
   origDraw.apply(this,arguments);
   if(saved!==null)cameraZoom=saved;
-  try{drawWorld();drawOverlay()}catch(err){console.warn(err)}
+  try{drawWorld()}catch(err){console.warn(err)}
+  // 2026-12-06: 레이드 띠(RAID / 잔존 수)와 방향 화살표를 스킬, 처치 연출보다 위에 그림(연출이 가리던 문제)
+  try{if(p&&mode!=='menu'){drawArtifactDirection();drawFieldOfficerDirection();drawChestDirection();drawRaidScreen()}}catch(err){console.warn(err)}
+  try{drawOverlay()}catch(err){console.warn(err)}
 };
+window.AIU_SCREEN_UI_LATE=true;
 function drawWorld(){
   if(!p)return;const c=ctx;c.save();
   const z=(FX.cam?cameraZoom:cameraZoom);
@@ -546,7 +550,7 @@ function dmgName(id){try{if(id==='_other')return '기타 (아이템, 장비, 환
 const nfmt=v=>Math.round(v||0).toLocaleString('ko-KR');
 function openDpsPopup(){
   if(document.querySelector('.dpsPop')||!hasCurrentDamageRecord(DMG,p))return;
-  const d=DMG,dur=Math.max(1,time-d.from),rows=Object.entries(d.src).sort((a,b)=>b[1].total-a[1].total),peak=Math.max(0,...d.buckets.map(x=>x||0))/5;
+  const d=DMG,dur=Math.max(1,time-d.from),rows=Object.entries(d.src).sort((a,b)=>b[1].total-a[1].total),peak=Array.from(d.buckets,x=>x||0).reduce((m,v)=>Math.max(m,v),0)/5;  // 2026-12-06: 빈 칸이 있으면 map이 빈 칸을 그대로 둬서 최고 DPS가 0으로 나오던 문제
   const wrap=document.createElement('div');wrap.className='dpsPop';
   wrap.innerHTML=`<style>
 .dpsPop{position:fixed;inset:0;z-index:9600;background:rgba(4,3,8,.72);display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;animation:dpsFade .2s ease}
