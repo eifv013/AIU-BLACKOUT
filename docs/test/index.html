@@ -3091,11 +3091,13 @@ function emissionPoint(angle){
 function drawFieldOperative(c){
   const a=AGENTS[agentIndex],row=agentSpriteRows.get(a.id),W=fieldRigW,H=fieldRigH;
   if(row===undefined||agentAtlas.naturalWidth!==W*6||agentAtlas.naturalHeight!==H*14)return false;
-  const s=operativePose(),age=time-s.castAt,ready=time<s.engagedUntil,charge=time-s.drawAt;
-  const duration=a.id==='requiem'?.32:.17,casting=age>=0&&age<(row===0&&s.nativeCast?.42:.25)||a.weapon==='flame'&&p.flameStream;
-  const pose=casting?2:ready?(row===14&&charge>=duration?2:1):0;
-  const rig=fieldSkin(row),body=fieldBodyState(s,row,pose),air=fieldHoverRows.has(row);
-  drawPrecisionTrace(c,s);
+  // TEST walk-only: casting still runs in the simulation, not in the body renderer.
+  const state=operativePose();
+  if(state.walkFace===undefined)state.walkFace=1;
+  if(state.walk>.04&&Math.abs(state.dirX)>.12)state.walkFace=state.dirX<0?-1:1;
+  const s={...state,face:state.walkFace,turn:0,gaze:state.dirY*.19};
+  const pose=0,rig=fieldSkin(row),body=fieldBodyState(s,row,pose),air=fieldHoverRows.has(row);
+  drawPrecisionTrace(c,state);
   fieldShadow(c,p.x,p.y+15,air?12:13,air?4:3.5,air?.56:.82);
   if(!air){
     for(let i=0;i<2;i++){
@@ -3103,36 +3105,8 @@ function drawFieldOperative(c){
       fieldShadow(c,p.x+(foot.x-fieldRigOrigin)*s.face*fieldActorScale,p.y+15+(foot.y-fieldRigFloor)*fieldActorScale,4,1.45,.62-.48*Math.sin(foot.swing*Math.PI)*s.walk);
     }
   }
-  c.save();c.translate(p.x,p.y+15);c.scale(s.face*fieldActorScale*(1-body.turn*.055),fieldActorScale);
-  if(s.lastPose===undefined)s.lastPose=pose;
-  if(s.lastPose!==pose){s.fromPose=s.lastPose;s.lastPose=pose;s.poseAt=time}
-  const mix=motionEase((time-(s.poseAt??-10))/.085);
-  const transition=mix<1 && !reducedCombatMotion.matches&&!visual.reducedUnlock && !(row===14&&pose===2)&&s.fromPose!==undefined;
-  const alpha=c.globalAlpha;let img;
-  if(transition){
-    const g=rig.blend.getContext('2d');g.clearRect(0,0,rig.blend.width,rig.blend.height);
-    g.save();g.globalAlpha=1-mix;g.drawImage(fieldRaster(rig,s.fromPose,fieldBodyState(s,row,s.fromPose)),0,0);
-    g.globalCompositeOperation='lighter';g.globalAlpha=mix;g.drawImage(fieldRaster(rig,pose,body),0,0);g.restore();
-    img=rig.blend;
-  }else img=fieldRaster(rig,pose,body);
-  c.drawImage(img,-fieldRigOrigin-24,-fieldRigFloor-24);
-  if(row===0&&casting&&s.nativeCast&&age>=.075&&age<.30&&!visual.reducedUnlock&&!reducedCombatMotion.matches){
-    const q=[0,0],back=[0,0];
-    fieldUpperPoint(body.m[7],body.m[8],body,q);
-    fieldUpperPoint(body.m[7],body.m[8],{...body,slash:fieldNightfallSweep(Math.max(.065,age-.055))},back);
-    const fade=motionClamp(1-(age-.20)/.10)*motionClamp((age-.075)/.04);
-    c.save();c.globalAlpha*=fade*.72;c.lineCap='round';c.strokeStyle='#a66cff';c.shadowColor='#8545ff';c.shadowBlur=9;c.lineWidth=5;
-    c.beginPath();c.moveTo(back[0]-fieldRigOrigin,back[1]-fieldRigFloor);
-    c.quadraticCurveTo((back[0]+q[0])*.5-fieldRigOrigin+2,(back[1]+q[1])*.5-fieldRigFloor,q[0]-fieldRigOrigin,q[1]-fieldRigFloor);c.stroke();
-    c.shadowBlur=0;c.strokeStyle='#ecd9ff';c.lineWidth=1.6;c.stroke();c.restore();
-  }
-  if(row!==0&&casting&&age>=0&&age<.095&&s.nativeCast&&!visual.reducedUnlock&&!reducedCombatMotion.matches){
-    const q=[0,0];fieldUpperPoint(body.m[7],body.m[8],body,q);
-    c.translate(q[0]-fieldRigOrigin,q[1]-fieldRigFloor);c.rotate(Math.atan2(Math.sin(s.angle),Math.cos(s.angle)*s.face));
-    c.globalAlpha=alpha*(1-age/.095)*.82;c.fillStyle=s.aimColor;
-    if(fieldGunRows.has(row)){c.beginPath();c.moveTo(-1,-2);c.lineTo(6,-3.7);c.lineTo(19,0);c.lineTo(5,3);c.closePath();c.fill();c.fillStyle='#fff3d8';c.fillRect(0,-1,7,2)}
-    else{c.strokeStyle=s.aimColor;c.lineWidth=1.8;c.beginPath();c.arc(0,0,2+age*69,-1.05,1.05);c.stroke()}
-  }
+  c.save();c.translate(p.x,p.y+15);c.scale(s.face*fieldActorScale,fieldActorScale);
+  c.drawImage(fieldRaster(rig,pose,body),-fieldRigOrigin-24,-fieldRigFloor-24);
   c.restore();return true;
 }
 
