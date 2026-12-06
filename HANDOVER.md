@@ -2524,3 +2524,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 최신 TEST HTML blob b3a6705c92bcaa5b3d87e2d4d93432048c2cd9e1 기준 후보 치환 1곳 확인. 실제 소스에서 fieldFootTarget을 추출하여 실행: 1,600/1,600 발 목표 연속성(최대 오차 4.9540387564px → 0px), 타 요원 26명 및 정지/모션 감소 분기 회귀 비교 67,200/67,200, 인라인 JS 함수 구문 검사 6/6 통과. 브라우저 렌더 및 실기 검증은 아님.
 - 약 7.38MB TEST HTML 수정본의 Git blob 생성 요청에서 h2 protocol error 발생. 원본 재조회 결과 후보 미반영. 게임 커밋/TEST 배포 미완료, LIVE/APK 미변경.
 - 다음 작업: 최신 TEST 원본에서 tools/patch-nightfall-walking-slash.cjs 적용 후 실제 전투 렌더, TEST 배포 검증. 이후 나머지 26명은 공통 보행·접지 및 개별 공격/스킬 모션 개선과 검증. 다른 요원 회귀 통과는 개별 개선 완료를 뜻하지 않음. 사용자 최종 TEST 배포 이전 검수 요청 금지.
+
+## 2026-12-06 Nightfall walking-slash TEST source
+- Reviewed foot-target patch applied; node regression and isolated Chromium combat sprite renderer 24 frames passed. Full gameplay input and public Pages deployment not verified.
+- Next: all other 26 agents individual movement and attack/skill animation; do not treat regression preservation as completed improvement. LIVE/APK unchanged.
