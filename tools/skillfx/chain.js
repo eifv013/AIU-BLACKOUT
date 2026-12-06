@@ -183,3 +183,66 @@ function chainApoc(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(
   fuAdd({k:'fireblast',x:c.x,y:c.y,r:R*.42,big:true,dur:1.1,delay:.14,color:'#ff8749',am:.7});shake=Math.max(shake,1)}
 FU.infernalblade=(q,s)=>s.awake?chainApoc(q,s):chainHell(q,s);
 FU.thermite=(q,s)=>s.awake?chainApoc(q,s):chainThermite(q,s);
+
+/* ---------- 헬파이어 계열 B안(2026-12-07): 참격 선과 균열 대신 '솟는 불길'로 다시 짬 ----------
+   참고: 버서커 불꽃 연출(땅을 타고 번지는 불길), 소울브링어 화염 웅덩이, 웨펀마스터 각성의 낙하 연출.
+   공통 뼈대: 땅에서 솟는 불길(불꽃 혀) + 타는 바닥. 단계 차이: 번져 나감 → 쇳물 웅덩이에서 끓어 터짐 → 하늘에서 불덩이 낙하.
+   선, 원 테두리, 점선 없음. 밝기는 방패 계열 기준(am .6). */
+const F9AM=.6;
+// 땅에서 솟는 불꽃 혀: 불 텍스처 두 장을 겹쳐 위로 세움, 커졌다가 가라앉음
+R.f9tongue=(c,o,q,age)=>{const up=clamp(age/(o.T||.14),0,1),dn=clamp((o.dur-age)/.35,0,1),k=ease(up)*dn;if(k<=.02)return;SK.am=F9AM*(o.am||1);
+  const t=SK.clock,H=o.h*(.55+.45*ease(up))*(.94+.06*Math.sin(t*15+o.seed)),Wd=H*(o.wr||.9);c.globalCompositeOperation='lighter';
+  soft(c,'#ff6a24',o.x,o.y,o.h*.55,.35*k);glow(c,'#ffb04a',o.x,o.y-H*.12,o.h*.3,.35*k);
+  for(let j=0;j<2;j++){const fr=(Math.floor(t*14)+o.seed*3+j*4)&7;c.save();c.translate(o.x+Math.sin(t*6+o.seed+j)*1.5,o.y+H*.08);c.rotate(-Math.PI/2+(j?.12:-.1)*Math.sin(t*3+o.seed));c.scale(1,Wd/H);c.globalAlpha=clamp((j?.55:.8)*k*SK.am*1.4,0,1);c.drawImage(sFire(fr,0),0,-H/2,H,H);c.restore()}
+  if(!o.em&&age>.05){o.em=1;for(let i=0;i<3;i++)part({kind:'mote',x:o.x+rnd(-6,6),y:o.y-H*.3,vx:rnd(-18,18),vy:rnd(-90,-50),life:rnd(.4,.7),color:Math.random()<.5?'#ffb066':'#ffd9a0',size:rnd(1.2,2),drag:2})}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 쇳물 웅덩이: 납작한 덩어리 불빛이 끓다가 사그라듦(테두리 선 없음)
+R.f9pool=(c,o,q,age)=>{const a=clamp(age/.2,0,1)*clamp((o.dur-age)/.4,0,1);if(a<=.02)return;SK.am=F9AM;const r=o.r,t=SK.clock;c.globalCompositeOperation='lighter';
+  if(!o.bl){const rand=srand(o.seed);o.bl=[];for(let i=0;i<9;i++){const an=rand()*TAU,d=r*Math.sqrt(rand())*.75;o.bl.push({x:Math.cos(an)*d,y:Math.sin(an)*d*.45,s:.45+rand()*.4,ph:rand()*TAU})}}
+  const heat=clamp((age-.1)/(o.boil||.5),0,1);
+  for(const b of o.bl){const w=1+.12*Math.sin(t*7+b.ph);glow(c,'#ff5a1e',o.x+b.x,o.y+b.y,r*b.s*w,.5*a);glow(c,'#ffc060',o.x+b.x,o.y+b.y,r*b.s*.55*w,.55*a)}
+  glow(c,'#fff0c8',o.x,o.y,r*.35*(.6+.4*heat),.24*a*heat);
+  if(heat>.3&&Math.random()<.35*heat){const b=o.bl[(Math.random()*o.bl.length)|0];part({kind:'mote',x:o.x+b.x,y:o.y+b.y,vx:rnd(-30,30),vy:rnd(-120,-60),life:rnd(.25,.45),color:'#ffd9a0',size:rnd(1.4,2.2),drag:3})}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 하늘에서 떨어지는 불덩이: 머리 불빛 + 겹쳐 이어진 꼬리(점선 안 되게 촘촘히), 닿으면 끝
+R.f9meteor=(c,o,q,age)=>{const T=o.T||.32,u=clamp(age/T,0,1);if(age>T+.15)return;SK.am=F9AM;c.globalCompositeOperation='lighter';
+  const sx=o.x+o.dx,sy=o.y-o.H,hx=sx+(o.x-sx)*u*u,hy=sy+(o.y-sy)*u*u,tl=Math.min(1,u*1.6),n=16,fa=age>T?clamp(1-(age-T)/.15,0,1):1;
+  for(let i=n;i>=0;i--){const v=i/n,x=hx+(sx-hx)*v*tl*.5,y=hy+(sy-hy)*v*tl*.5,w=o.w*(1-v*.7);glow(c,'#ff5a1e',x,y,w*1.3,.3*fa*(1-v));glow(c,'#ffb04a',x,y,w*.7,.35*fa*(1-v))}
+  if(age<=T){glow(c,'#ffd27a',hx,hy,o.w*1.1,.6);glow(c,'#fff1d0',hx,hy,o.w*.45,.6);if(Math.random()<.6)part({kind:'fire',x:hx,y:hy,vx:rnd(-15,15),vy:rnd(-30,-5),life:rnd(.18,.3),size:o.w*.3,grow:o.w*.6,drag:2})}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 불길 폭발(B안 전용): 기존 불꽃 폭발에서 퍼지는 고리, 하얀 섬광, 큰 흔들림을 뺌. 불꽃 덩이와 그을음, 위로 튀는 불티만
+R.f9burst=(c,o,q,age)=>{const r=o.r,big=o.big;if(!o.kit){const rand=srand(o.seed||((Math.random()*999)|0));o.kit={fire:mkPuffs(rand,big?10:6,r,{d0:.08,d1:.78,r:.3,dl:.06,sw:.3}),smoke:mkPuffs(rand,big?8:5,r,{d0:.15,d1:1.0,r:.3,dl:.15,sw:.4}),tr:mkTrails(rand,big?10:5,r*(big?4:3.4),{up:true,life:big?.6:.45,spread:3,g:480})}}
+  const K=o.kit,t=age;SK.am=F9AM*(o.am||1);
+  snowDust(c,o.x,o.y,K.smoke,clamp((t-.06)/(o.dur-.06),0,1),1.75,big?30:20,.55,sSoot);
+  snowDust(c,o.x,o.y,K.fire,clamp(t/(big?.5:.4),0,1),1.7,big?14:8,1,sFlameP,'lighter');
+  c.globalCompositeOperation='lighter';if(t<.3){const k=t/.3;soft(c,'#ffb14a',o.x,o.y,r*(1+.5*k),(1-k)*.45);soft(c,'#ff5a1a',o.x,o.y,r*(1.6+.6*k),(1-k)*.3)}
+  drawTrails(c,o.x,o.y,K.tr,t,'#ffa23a');SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 서로 떨어진 목표 n개(같은 자리에 겹치지 않게 최소 간격)
+function f9spread(c,R,n,gap,pool){const P=(pool||enemies.filter(e=>e.hp>0&&Math.hypot(e.x-c.x,e.y-c.y)<R*1.9)).slice().sort(()=>Math.random()-.5),out=[];for(const e of P){if(out.every(o=>Math.hypot(o.x-e.x,o.y-e.y)>gap))out.push({x:e.x,y:e.y});if(out.length>=n)break}
+  let a=rnd(0,TAU);while(out.length<n){a+=TAU/n;out.push({x:c.x+Math.cos(a)*R,y:c.y+Math.sin(a)*R*.82})}return out}
+// 불길이 땅을 타고 번짐: 시작점에서 목표까지 불꽃 혀가 차례로 솟음
+function f9crawl(x,y,x2,y2,n,t0,dt,h0,h1){for(let i=1;i<=n;i++){const u=i/n;add({k:'f9tongue',x:x+(x2-x)*u+rnd(-5,5),y:y+(y2-y)*u+rnd(-3,3),h:h0+(h1-h0)*u,dur:.75,delay:t0+i*dt,seed:(Math.random()*9)|0,t:3})}}
+// 한 점에서 불꽃 혀 여러 개가 무더기로 솟음
+function f9cluster(x,y,r,n,h,t0){for(let i=0;i<n;i++){const an=i/n*TAU+rnd(-.3,.3),d=i?r*rnd(.4,1):0;add({k:'f9tongue',x:x+Math.cos(an)*d,y:y+Math.sin(an)*d*.5,h:i?h*rnd(.6,.85):h,dur:.85,delay:t0+i*.035,seed:(Math.random()*9)|0,t:3})}}
+function f9tg(c,R){const ne=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-c.x,e.y-c.y)>R*.7&&Math.hypot(e.x-c.x,e.y-c.y)<R*1.7)[0];if(ne)return{x:ne.x,y:ne.y};const a=rnd(0,TAU);return{x:c.x+Math.cos(a)*R,y:c.y+Math.sin(a)*R*.82}}
+// 헬파이어: 앞쪽 적까지 불길이 땅을 타고 번지고, 끝에서 불길 무더기 + 작은 폭발
+function chainHell9(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(130,c.r||150),g=f9tg(c,R);
+  f9crawl(c.x,c.y,g.x,g.y,7,0,.055,44,70);f9cluster(g.x,g.y,26,5,92,.4);
+  fuAdd({k:'burn',x:g.x,y:g.y,r:R*.45,dur:1.4,delay:.34,color:'#ff8749'});
+  add({t:3,k:'f9burst',x:g.x,y:g.y,r:R*.3,dur:.9,delay:.4,color:'#ff8749',am:.6});shake=Math.max(shake,1)}
+// 테르미트: 불길이 세 적에게 번져 가고, 닿은 자리가 하얗게 달군 쇳물 웅덩이로 끓다가 불길과 함께 터짐
+function chainThermite9(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(150,c.r||170);const ts=f9spread(c,R,3,R*.75);
+  ts.forEach((g,i)=>{const d0=i*.12;f9crawl(c.x,c.y,g.x,g.y,5,d0,.05,38,50);
+    add({k:'f9pool',x:g.x,y:g.y,r:R*.36,boil:.45,dur:1.5,delay:d0+.22,seed:(Math.random()*99)|0,t:3});
+    f9cluster(g.x,g.y,R*.18,6,100,d0+.72);add({t:3,k:'f9burst',x:g.x,y:g.y,r:R*.26,dur:.9,delay:d0+.74,color:'#ff8749',am:.55});
+    fuAdd({k:'burn',x:g.x,y:g.y,r:R*.32,dur:1.3,delay:d0+.74,color:'#ff8749'})});shake=Math.max(shake,1)}
+// 아포칼립스: 하늘에서 불덩이가 적 무리에 차례로 떨어지고, 떨어진 자리마다 불길 무더기, 마지막에 가운데 큰 불길 기둥
+function chainApoc9(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(170,c.r||190);
+  const ts=f9spread(c,R*1.3,7,R*.55,enemies.filter(e=>e.hp>0&&onScreen(e)&&Math.hypot(e.x-c.x,e.y-c.y)>R*.5));const cw=crowd()||{x:c.x+rnd(-1,1)*R*.6,y:c.y-R*.6},CX=cw.x,CY=cw.y;
+  ts.forEach((g,i)=>{const dl=i*.11;add({k:'f9meteor',x:g.x,y:g.y,dx:120,H:420,w:22,T:.4,dur:.5,delay:dl,t:3});
+    f9cluster(g.x,g.y,24,4,80,dl+.4);add({t:3,k:'f9burst',x:g.x,y:g.y,r:R*.22,dur:.85,delay:dl+.4,color:'#ff8749',am:.55});fuAdd({k:'burn',x:g.x,y:g.y,r:R*.26,dur:1.4,delay:dl+.4,color:'#ff8749'})});
+  const fd=7*.11+.25;add({k:'f9meteor',x:CX,y:CY,dx:150,H:520,w:32,T:.42,dur:.5,delay:fd,t:3});
+  add({k:'f9pool',x:CX,y:CY,r:R*.42,boil:.2,dur:1.6,delay:fd+.42,seed:7,t:3});f9cluster(CX,CY,R*.3,9,140,fd+.42);
+  add({t:3,k:'f9burst',x:CX,y:CY,r:R*.4,big:true,dur:1.1,delay:fd+.44,color:'#ff8749',am:.65});fuAdd({k:'burn',x:CX,y:CY,r:R*.9,dur:1.8,delay:fd+.44,color:'#ff8749'});shake=Math.max(shake,1)}
+FU.infernalblade=(q,s)=>s.awake?chainApoc9(q,s):chainHell9(q,s);
+FU.thermite=(q,s)=>s.awake?chainApoc9(q,s):chainThermite9(q,s);
