@@ -43,13 +43,16 @@ FU.quasar=(q,s)=>s.awake?chainRagnarok(q,s):chainQuasar(q,s);
    단계: 바스티온 = 진화의 빛 안개 바닥이 더 넓게 깔리고 가장자리에서 빛기둥들이 빽빽하게 솟아 성벽이 됨.
          생텀 = 거기에 하늘에서 거대한 빛기둥이 요원 자리로 내리꽂히고, 빛 안개가 더 넓게 퍼짐.
          이터널 = 빛 안개가 화면 끝까지 퍼지면서 성벽이 세 겹으로 솟고, 거대 빛기둥 + 적마다 빛기둥이 내리꽂힘. */
+// 눈 피로 줄이기: 깜빡임과 떨림 없앰, 순백 대신 옅은 푸른빛, 섬광은 갑자기 켜지지 않고 부드럽게 올랐다 내려감, 기둥마다 터지던 작은 섬광 없앰.
 // 빛 밝기: 전체를 일괄로 낮추면 빛기둥의 자연스러움이 사라져(사용자 지적) 원래대로 두고, 화면을 하얗게 덮는 큰 섬광만 낮춤
 const F6A=1;let F6K=1;function g6(c,col,x,y,r,a){glow(c,col,x,y,r,a*F6A*F6K)}function gG(c,col,x,y,r,a){glow(c,col,x,y,r,a*F6A*.78)}  // gG: 금빛은 이터널 밝기 낮춤(F6K)에서 빼서 금색이 남게  // F6K: 효과마다 따로 낮춤(이터널은 생텀 밝기에 맞춤)
 function sMist6(){return tex('mist6d',256,(u,w,o)=>{const x=u*2-1,y=w*2-1,r=Math.hypot(x,y);o[0]=222;o[1]=236;o[2]=252;o[3]=0;if(r>=1)return;const n=fbm(u*3.5+11,w*3.5+3,4),hi=clamp((fbm(u*5+5,w*5+9,3)-.55)*3,0,1),edge=clamp((1-r)*2.5,0,1);o[3]=clamp(((.3+.55*n)*(1-r*.4)+hi*.35)*edge,0,1);o[0]=222+33*hi;o[1]=236+19*hi})}
-function f6pil(c,x,y,w,H,al){if(al<=.02||H<4)return;c.globalAlpha=clamp(al*F6A*F6K,0,1);c.drawImage(sPillarJ(),x-w/2,y-H,w,H);c.globalAlpha=1}
+// 눈 피로 줄이기: 가운데가 칼날처럼 하얗던 빛기둥 대신, 속을 넓고 부드럽게 퍼뜨리고 순백을 뺀 빛기둥
+function sPillarS(){return tex('pillarS1',256,(u,w,o)=>{const x=u*2-1,ax=Math.abs(x);o[3]=0;if(ax>=1)return;const core=Math.exp(-Math.pow(ax/.32,2))*.8,halo=Math.exp(-Math.pow(ax/.62,2))*.42,flow=.92+.16*(fbm(u*3+3,w*1.1,2)-.5),a=(core+halo)*flow*clamp(w*3,0,1)*clamp((1-ax)*4,0,1);o[0]=208+32*core;o[1]=224+22*core;o[2]=248;o[3]=clamp(a,0,1)})}
+function f6pil(c,x,y,w,H,al){if(al<=.02||H<4)return;c.globalAlpha=clamp(al*F6A*F6K,0,1);c.drawImage(sPillarS(),x-w*.55,y-H,w*1.1,H);c.globalAlpha=1}
 // 빛 안개 바닥(면): 진화의 성역 바닥을 넓힌 것
 R.f6mist=(c,o,q,age)=>{F6K=o.dim||1;const up=1-Math.pow(1-clamp(age/.3,0,1),3),al=age<o.dur-.45?1:clamp((o.dur-age)/.45,0,1),r=o.r*(.35+.65*up);c.globalCompositeOperation='lighter';c.save();c.translate(o.x,o.y);c.scale(1,.82);c.rotate(age*.15);c.globalAlpha=.9*al*(o.a||1)*F6A*F6K;c.drawImage(sMist6(),-r,-r,r*2,r*2);if(o.gold){c.globalAlpha=.3*al*F6A;c.drawImage(sSoft('#ffb43c'),-r,-r,r*2,r*2)}c.restore();
-  if(age<.18)g6(c,'#ffffff',o.x,o.y,Math.min(160,o.r*.55),(1-age/.18)*.38);
+  if(age<.26)g6(c,'#dfe9fb',o.x,o.y,Math.min(160,o.r*.55),Math.sin(Math.PI*age/.26)*.28);
   if(al>.3&&Math.random()<.9){const a=rnd(0,TAU),d=Math.sqrt(Math.random())*r;part({kind:'mote',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d*.82,vx:0,vy:rnd(-120,-60),life:rnd(.5,.9),color:'#eaf3ff',size:rnd(1,1.8),drag:.4})}
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // 빛의 성벽: 가장자리에서 넓고 부드러운 빛기둥들이 서로 겹쳐 솟음(기둥끼리 겹쳐 한 장의 장막처럼)
@@ -59,24 +62,23 @@ R.f6wall=(c,o,q,age)=>{F6K=o.dim||1;const n=o.n,H0=o.H;c.globalCompositeOperatio
   for(let i=0;i<n;i++){const a=(o.a0||0)+i*TAU/n;let jr=rr*(.95+.1*((i*7.13)%1));const dl=md==='spiral'?(i/n)*.35:(i%3)*.03,t=age-dl;
     let conv=0;if(md==='spiral'&&t>.5)conv=clamp((t-.5)/.25,0,1);jr*=1-.85*conv*conv;
     L.push([o.y+Math.sin(a)*jr*.82,o.x+Math.cos(a)*jr,i,t,conv])}L.sort((p,q)=>p[0]-q[0]);
-  for(const[y,x,i,t,conv]of L){if(t<0)continue;const up=1-Math.pow(1-clamp(t/.18,0,1),3),al=(t<o.dur-.5?1:clamp((o.dur-t)/.5,0,1))*(1-conv)*(md==='march'?clamp(t/.25,0,1):1),H=H0*(.7+.3*((i*3.7)%1))*up*(1-conv*.6),fl=.85+.15*Math.sin(age*14+i);
+  for(const[y,x,i,t,conv]of L){if(t<0)continue;const up=1-Math.pow(1-clamp(t/.18,0,1),3),al=(t<o.dur-.5?1:clamp((o.dur-t)/.5,0,1))*(1-conv)*(md==='march'?clamp(t/.25,0,1):1),H=H0*(.7+.3*((i*3.7)%1))*up*(1-conv*.6),fl=1;  /* 눈 피로: 깜빡임 없앰 */
     if(al<=.02)continue;f6pil(c,x,y,o.w,H,.75*al*fl);if(md!=='march')g6(c,o.color||'#d6e6ff',x,y,o.w*.9,.35*al);
     if(o.gold){gG(c,'#ffb43c',x,y,o.w*1.1,.5*al);gG(c,'#ffb43c',x,y-H*.25,o.w*.9,.5*al);gG(c,'#ffa830',x,y-H*.5,o.w*.75,.42*al);gG(c,'#ffa830',x,y-H*.75,o.w*.55,.3*al)}
-    if(t<.12&&md!=='march')g6(c,'#ffffff',x,y-H*.3,o.w*.8,(1-t/.12)*.6);
   }
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // 거대 빛기둥: 하늘에서 내리꽂혀 땅에 박힘, 바닥에서 빛 물보라
 R.f6beam=(c,o,q,age)=>{F6K=o.dim||1;const D=.12,W=o.w;c.globalCompositeOperation='lighter';
   if(age<D){const k=age/D;f6pil(c,o.x,o.y-(1-k)*200,W*.5,900,.5+.5*k);c.globalCompositeOperation='source-over';return}
-  const t=age-D,al=t<o.dur-D-.5?1:clamp((o.dur-D-t)/.5,0,1),wv=1+.06*Math.sin(t*30);f6pil(c,o.x,o.y+6,W*wv,1000,.6*al);f6pil(c,o.x,o.y+6,W*.4,1000,.55*al);g6(c,'#ffffff',o.x,o.y,W*.8,.36*al);if(o.gold){gG(c,'#ffb43c',o.x,o.y,W*1.2,.55*al);for(let k=0;k<8;k++)gG(c,'#ffb43c',o.x,o.y-k*80,W*.75,.38*al)}
-  if(t<.35){const k=t/.35;c.save();c.translate(o.x,o.y);c.scale(1,.5);c.globalAlpha=(1-k)*.7*F6A*F6K;const rr=W*(1+2.2*k);c.drawImage(sCrown(),-rr,-rr,rr*2,rr*2);c.restore();c.globalAlpha=1}
-  if(t<.16)g6(c,'#fff8e6',o.x,o.y,W*2.4,(1-t/.16)*.24);
-  if(!o.done){o.done=1;sparks(o.x,o.y,'#ffffff',22,420,{life:.8,size:1.7})}
+  const t=age-D,al=t<o.dur-D-.5?1:clamp((o.dur-D-t)/.5,0,1),wv=1;  /* 눈 피로: 굵기 떨림 없앰 */f6pil(c,o.x,o.y+6,W*wv,1000,.6*al);f6pil(c,o.x,o.y+6,W*.4,1000,.38*al);g6(c,'#dfe9fb',o.x,o.y,W*.8,.32*al);if(o.gold){gG(c,'#ffb43c',o.x,o.y,W*1.2,.55*al);for(let k=0;k<8;k++)gG(c,'#ffb43c',o.x,o.y-k*80,W*.75,.38*al)}
+  if(t<.35){const k=t/.35;c.save();c.translate(o.x,o.y);c.scale(1,.5);c.globalAlpha=(1-k)*.5*F6A*F6K;const rr=W*(1+2.2*k);c.drawImage(sCrown(),-rr,-rr,rr*2,rr*2);c.restore();c.globalAlpha=1}
+  if(t<.24)g6(c,'#efe6d2',o.x,o.y,W*2.2,Math.sin(Math.PI*t/.24)*.18);
+  if(!o.done){o.done=1;sparks(o.x,o.y,'#e6eefb',16,420,{life:.8,size:1.7})}
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
 // 적마다 내리꽂는 빛기둥(빛 고리, 어둡게 없음)
 R.f6strike=(c,o,q,age)=>{F6K=o.dim||1;c.globalCompositeOperation='lighter';for(const P of o.pts){const b=age-P.t;if(b<0||b>.55)continue;const x=P.e&&P.e.hp>0?P.e.x:P.x,y=P.e&&P.e.hp>0?P.e.y:P.y;if(!P.hx){P.hx=x;P.hy=y}
-    if(b<.06){f6pil(c,P.hx,P.hy-(1-b/.06)*120,o.w*.5,700,.8);continue}const k=(b-.06)/.49;f6pil(c,P.hx,P.hy+4,o.w*(1-k*.5),700,(1-k)*.75);g6(c,'#ffffff',P.hx,P.hy,o.w*.9,(1-k)*.7);gG(c,'#ffb43c',P.hx,P.hy,o.w*1.1,(1-k)*.5);gG(c,'#ffa830',P.hx,P.hy-50,o.w*.7,(1-k)*.45);gG(c,'#ffa830',P.hx,P.hy-120,o.w*.55,(1-k)*.35);
-    if(k<.5){c.save();c.translate(P.hx,P.hy);c.scale(1,.5);c.globalAlpha=(1-k*2)*.8*F6A*F6K;const rr=o.w*(.8+1.6*k);c.drawImage(sCrown(),-rr,-rr,rr*2,rr*2);c.restore();c.globalAlpha=1}
+    if(b<.06){f6pil(c,P.hx,P.hy-(1-b/.06)*120,o.w*.5,700,.6);continue}const k=(b-.06)/.49;f6pil(c,P.hx,P.hy+4,o.w*(1-k*.5),700,(1-k)*.75);g6(c,'#dfe9fb',P.hx,P.hy,o.w*.9,(1-k)*.45);gG(c,'#ffb43c',P.hx,P.hy,o.w*1.1,(1-k)*.5);gG(c,'#ffa830',P.hx,P.hy-50,o.w*.7,(1-k)*.45);gG(c,'#ffa830',P.hx,P.hy-120,o.w*.55,(1-k)*.35);
+    if(k<.5){c.save();c.translate(P.hx,P.hy);c.scale(1,.5);c.globalAlpha=(1-k*2)*.55*F6A*F6K;const rr=o.w*(.8+1.6*k);c.drawImage(sCrown(),-rr,-rr,rr*2,rr*2);c.restore();c.globalAlpha=1}
     if(!P.sp){P.sp=1;sparks(P.hx,P.hy,'#fff4d6',6,240,{life:.6,size:1.4})}}
   c.globalCompositeOperation='source-over';c.globalAlpha=1};
 function f6R(q,d){return (q.find(v=>v.r)||{}).r||d}
