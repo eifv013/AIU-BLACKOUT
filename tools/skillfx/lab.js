@@ -19,7 +19,7 @@ el.innerHTML=`<style>
 #skLab .cap{color:#b9a6d6;font-size:11px;margin:0 2px 5px}
 </style><button class="hide">접기</button><div class="body"></div>`;
 document.body.append(el);const body=el.querySelector('.body');
-function equip(id){cur=id;if(typeof p==='undefined'||!p)return;p.weapons={[id]:lvl};p.cooldowns={[id]:0};p.evolved=evo?{[id]:true}:{};p.flameStream=null;p.traitsChosen={};if(trait>=0&&HAS.includes(id))p.traitsChosen[id]=trait;render()}
+function equip(id){cur=id;SK.labFree=false;if(typeof fcur!=='undefined'&&fcur){fcur=null;try{frender()}catch(_){}}if(typeof p==='undefined'||!p)return;p.weapons={[id]:lvl};p.cooldowns={[id]:0};p.evolved=evo?{[id]:true}:{};p.flameStream=null;p.traitsChosen={};if(trait>=0&&HAS.includes(id))p.traitsChosen[id]=trait;render()}
 function render(){body.innerHTML='';
   const cap=document.createElement('div');cap.className='cap';cap.textContent=`${WEAPONS[cur].name}${HAS.includes(cur)&&trait>=0?'  /  '+SKILL_TRAITS[cur][trait][0]:''}  /  ${vname(cur)}  /  ${evo?'진화':'Lv'+lvl}`;body.append(cap);
   const g=document.createElement('div');g.className='grid';
@@ -52,5 +52,12 @@ SK.boot=boot;SK.labEquip=(id,e,l)=>{if(e!==undefined)evo=!!e;if(l)lvl=l;equip(id
 // 레벨업 선택창이 무기를 바꾸지 않게 매 순간 고른 무기로 고정
 setInterval(()=>{try{if(SK.labFree)return;if(mode==='play'&&p&&(Object.keys(p.weapons).join()!==cur||p.weapons[cur]!==lvl||Object.keys(p.fusions||{}).length)){p.fusions={};equip(cur)}if(p&&p.next<1e9){p.next=1e9}}catch(_){}},400);
 let tries=0;const kick=setInterval(()=>{tries++;if(typeof mode!=='undefined'&&mode==='play'&&p){if(tries>6)clearInterval(kick);return}if(tries>20){clearInterval(kick);return}boot()},900);
-})();
 
+/* 융합 스킬 시안(2026-12-06): 기본 융합 9종을 골라 바로 쏴 보기 */
+const FUS=['rail','bulwark','furnace','sanctum','quake','storm','zero','rift','shatter'];let fcur=null,fawake=false;
+SK.labFusion=(id,aw=false)=>{fcur=id;fawake=aw;SK.labFree=true;if(typeof p==='undefined'||!p)return;const f=FUSIONS[id];p.weapons={};p.mods={};p.evolved={};p.traitsChosen={};p.flameStream=null;p.fusions={[id]:8};p.cooldowns={[id]:0};p.fusionMods={[id]:{}};p.fusionInherited={[id]:{damage:1.3,range:1.1,cool:.85,extra:2,duration:.5,pull:.2,branches:[0,0]}};p.awakened=aw?{[id]:true}:{};p.locked={};frender()};
+const fel=document.createElement('div');fel.id='fuLab';fel.innerHTML='<style>#fuLab{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:9500;background:rgba(10,8,16,.93);border:1px solid #4b3a63;border-radius:14px;padding:6px;font:700 11px -apple-system,"Noto Sans KR",sans-serif;color:#efe7f7}#fuLab .g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#fuLab button{all:unset;box-sizing:border-box;text-align:center;border:1px solid #3d3150;background:#1c1628;color:#d9cfe8;border-radius:8px;padding:6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#fuLab button.on{background:#ffc98a;color:#1a1008;border-color:#ffc98a}#fuLab .t{margin:0 2px 4px;color:#ffd9a8}</style><div class="t">융합 스킬</div><div class="g"></div>';
+document.body.append(fel);const fg=fel.querySelector('.g');
+function frender(){fg.innerHTML='';for(const id of FUS){const b=document.createElement('button');b.textContent=FUSIONS[id].name;if(id===fcur)b.className='on';b.onclick=ev=>{ev.stopPropagation();SK.labFusion(id,fawake)};fg.append(b)}const a=document.createElement('button');a.textContent=fawake?'각성 켬':'각성 끔';if(fawake)a.className='on';a.onclick=ev=>{ev.stopPropagation();if(fcur)SK.labFusion(fcur,!fawake);else{fawake=!fawake;frender()}};fg.append(a)}
+frender();
+})();
