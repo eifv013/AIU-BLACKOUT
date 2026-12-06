@@ -36,3 +36,25 @@ function chainRagnarok(q,s){const c0=crowd(),X=c0?c0.x:p.x,Y=c0?c0.y:p.y-200;
   setTimeout(()=>{shake=Math.max(shake,1);hitStopFx(34)},150);setTimeout(()=>{shake=Math.max(shake,1);hitStopFx(36)},1060)}
 FU.rail=(q,s)=>s.awake?chainRagnarok(q,s):chainRail(q,s);
 FU.quasar=(q,s)=>s.awake?chainRagnarok(q,s):chainQuasar(q,s);
+
+/* ---------- 방패 충격 계열 단계 견본(실험실 전용): 바스티온(이중) → 생텀(삼중) → 이터널(각성) ----------
+   (울림 = 성역 + 그 둘레 적들 위로 빛 벼락. 둥근 고리 없음)
+   레일건처럼 '한 번의 울림'을 하나 정해 두고, 단계마다 몇 번을 어디에 어떻게 터뜨리는지로 키움.
+   한 번의 울림 = 빛 방패가 내리꽂혀 성역이 깔리고(성역 선포) 그 위로 반향이 한 번 터짐(증폭 반향). 흔들림 1, 화면 어둡게 없음 */
+// 반향(eback)은 굵은 둥근 고리라 뺌. 대신 울림 자리 둘레 적들 위로 심판의 빛 벼락이 후두둑 떨어짐(고리 없이)
+function bastionPulse(x,y,R,dl=0){add({k:'sanct',x,y,r:R*.72,T:.7,dur:1.2,delay:dl,t:3,color:'#b1c6d7'});
+  const ts=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<R).slice(0,5),hold=.22;
+  const pts=ts.length?ts.map((e,i)=>({t:hold+i*.07,x:e.x,y:e.y,e})):[0,1,2].map(i=>{const a=i*TAU/3+.5;return {t:hold+i*.07,x:x+Math.cos(a)*R*.45,y:y+Math.sin(a)*R*.38}});
+  add({k:'judge',x,y,r:R*.8,br:R*.2,hold,pts,dur:hold+pts.length*.07+.7,delay:dl+.08,t:3,color:'#ffe0a8'})}
+// 바스티온: 요원 자리에서 한 번의 울림
+function chainBastion(q,s){const c=q.find(v=>v.kind==='pulse')||q[0];bastionPulse(p.x,p.y,c.r||200);shake=Math.max(shake,1)}
+// 생텀: 요원 뒤로 빛기둥이 서고, 둘레 세 곳에서 울림이 차례로 터진 뒤 가운데에서 큰 울림
+function chainSanctum3(q,s){const R=(q[0]&&q[0].r)||190;add({k:'hpillar',x:p.x,y:p.y,r:R*.8,H:.1,T:.6,dur:1.3,t:3,color:'#ffe0a8'});
+  for(let i=0;i<3;i++){const a=-Math.PI/2+i*TAU/3,x=p.x+Math.cos(a)*R*.62,y=p.y+Math.sin(a)*R*.62*.82;bastionPulse(x,y,R*.6,.1+i*.12)}
+  bastionPulse(p.x,p.y,R*1.25,.55);shake=Math.max(shake,1)}
+// 이터널(각성): 큰 빛기둥과 빛의 물결이 번지고, 둘레 여섯 곳에서 울림이 바깥으로 번지듯 차례로 터진 뒤 가운데에서 가장 큰 울림
+function chainEternal(q,s){const R=(q[0]&&q[0].r)||200;add({k:'hpillar',x:p.x,y:p.y,r:R,H:.1,T:.9,dur:1.8,t:3,color:'#ffe0a8'});add({k:'hwave',x:p.x,y:p.y,r:R*1.6,dur:1.5,t:3,color:'#e7d89d'});
+  for(let i=0;i<6;i++){const a=-Math.PI/2+i*TAU/6,d=R*(.7+.12*i),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d*.82;bastionPulse(x,y,R*.6,.15+i*.1)}
+  bastionPulse(p.x,p.y,R*1.7,.9);shake=Math.max(shake,1)}
+FU.bulwark=(q,s)=>s.awake?chainEternal(q,s):chainBastion(q,s);
+FU.sanctum3=(q,s)=>s.awake?chainEternal(q,s):chainSanctum3(q,s);
