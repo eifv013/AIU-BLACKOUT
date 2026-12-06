@@ -2836,7 +2836,7 @@ function prepareOperative(target){   const s=operativePose(),drawTime=AGENTS[age
 function recordOperativeCast(id,target){
   const s=operativePose(),a=AGENTS[agentIndex],f=FUSIONS[id],tr=TRIPLE_FUSIONS[id];
   const native=id===a.weapon||f&&(f.a===a.weapon||f.b===a.weapon||tr&&(tr.third===a.weapon||[FUSIONS[tr.parent]?.a,FUSIONS[tr.parent]?.b].includes(a.weapon)));
-  if(!native&&time-s.mainCastAt<.28)return;
+  if(!native&&time-s.mainCastAt<(a.id==='nightfall'?.42:.28))return;
   if(native)s.mainCastAt=time;
   s.nativeCast=!!native;s.castAt=time;s.castId=id;s.aimColor=WEAPONS[id]?.color||FUSIONS[id]?.color||a.color;
   if(!(time<s.faceLock)){s.angle=Math.atan2(target.y-p.y,target.x-p.x);orientOperative(s,target.x-p.x,3)}
@@ -2880,20 +2880,28 @@ function fieldLegBones(s,row,pose,side,hipX,hipY){
   const ca=Math.cos(t.roll),sa=Math.sin(t.roll);
   return [thigh,shin,[ca,sa,t.x-ca*ax+sa*ay,t.y-4-sa*ax-ca*ay],knee[1],ay];
 }
+// Nightfall: shoulder-led sword sweep, visual only.
+function fieldNightfallSweep(age){
+  if(age<0||age>=.42)return 0;
+  if(age<.065)return -.62*motionEase(age/.065);
+  if(age<.235)return -.62+1.20*motionEase((age-.065)/.17);
+  return .58*(1-motionEase((age-.235)/.185));
+}
 function fieldBodyState(s,row,pose){
   const m=fieldLandmarks[row][pose],motion=!(visual.reducedUnlock||reducedCombatMotion.matches),w=motion?s.walk:0;
   const wave=s.phase*Math.PI*2,energy=Math.sin(wave),weight=Math.cos(wave*2);
   const hover=fieldHoverRows.has(row),breath=motion?Math.sin(time*(fieldHeavyRows.has(row)?2.0:2.65)+row*.73):0;
   const recoil=motion&&pose===2?Math.exp(-Math.max(0,time-s.castAt)*15):0;
+  const slash=motion&&row===0&&pose===2&&s.nativeCast?fieldNightfallSweep(time-s.castAt):0;
   const hit=motion?motionClamp(1-(time-s.hurtAt)/.17):0;
   const hipX=w*(energy*1.6+s.dirX*s.face*1.1);
   const hipY=hover?-(5.2+breath*2.5):w*(.8+1.3*weight);
   const chest=motion?breath*.5+w*energy*.95:0;
   const aim=pose===2&&fieldGunRows.has(row)?motionClamp(Math.atan2(Math.sin(s.angle),Math.cos(s.angle)*s.face),-1.05,1.05):0;
-  return {m,row,pose,w,wave,hipX,hipY,chest,aim,lean:w*s.dirX*s.face*4.2+recoil*(fieldGunRows.has(row)?-4.0:4.4)-hit*3,
-    twist:w*energy*2.4,head:motion?s.gaze*.16-energy*w*.026+breath*.007:0,
+  return {m,row,pose,w,wave,hipX,hipY,chest,aim,slash,lean:w*s.dirX*s.face*4.2+recoil*(row===0?0:fieldGunRows.has(row)?-4.0:4.4)-hit*3+slash*3.1,
+    twist:w*energy*2.4+slash*4.2,head:motion?s.gaze*.16-energy*w*.026+breath*.007:0,
     hairX:motion?s.hairDrag.x*s.face:0,hairY:motion?s.hairDrag.y:0,
-    hemX:motion?s.hemDrag.x*s.face:0,hemY:motion?s.hemDrag.y:0,
+    hemX:motion?s.hemDrag.x*s.face-(row===0&&pose===2&&s.nativeCast?fieldNightfallSweep(time-s.castAt-.065)*6:0):0,hemY:motion?s.hemDrag.y:0,
     turn:motion?s.turn:0,legs:[fieldLegBones(s,row,pose,0,hipX,hipY),fieldLegBones(s,row,pose,1,hipX,hipY)]};
 }
 function fieldUpperPoint(x,y,b,out){
@@ -2902,7 +2910,8 @@ function fieldUpperPoint(x,y,b,out){
   const grip=motionEase((x-shoulderX+2)/(h*.19))*(1-motionEase((y-m[2]+3)/(h*.26)));
   const arm=motionEase((Math.abs(x-m[1])-h*.055)/(h*.10))*motionEase((y-shoulderY+4)/(h*.16))*(1-motionEase((y-m[2]-7)/(h*.14)));
   const carrySwing=b.pose===0?(fieldGunRows.has(b.row)?.068:.15):.024;
-  const a=b.aim*grip+carrySwing*b.w*Math.sin(b.wave+.3)*arm*Math.sign(x-m[1]),ca=Math.cos(a),sa=Math.sin(a),rx=x-shoulderX,ry=y-shoulderY;
+  const swordGrip=b.row===0&&b.pose===2?motionEase((x-shoulderX+4)/24)*(1-motionEase((y-m[2]+2)/20)):0;
+  const a=b.aim*grip+b.slash*swordGrip+carrySwing*b.w*Math.sin(b.wave+.3)*arm*Math.sign(x-m[1]),ca=Math.cos(a),sa=Math.sin(a),rx=x-shoulderX,ry=y-shoulderY;
   out[0]=shoulderX+ca*rx-sa*ry+b.hipX+b.lean*rise+b.twist*rise*(1-rise*.75);
   out[1]=shoulderY+sa*rx+ca*ry+b.hipY+b.chest*rise+.025*b.twist*(x-m[1])*rise/4;
   const headX=m[9],neckY=m[10],hx=x-headX,hy=y-neckY;
@@ -3077,7 +3086,7 @@ function drawFieldOperative(c){
   const a=AGENTS[agentIndex],row=agentSpriteRows.get(a.id),W=fieldRigW,H=fieldRigH;
   if(row===undefined||agentAtlas.naturalWidth!==W*6||agentAtlas.naturalHeight!==H*14)return false;
   const s=operativePose(),age=time-s.castAt,ready=time<s.engagedUntil,charge=time-s.drawAt;
-  const duration=a.id==='requiem'?.32:.17,casting=age>=0&&age<.25||a.weapon==='flame'&&p.flameStream;
+  const duration=a.id==='requiem'?.32:.17,casting=age>=0&&age<(row===0&&s.nativeCast?.42:.25)||a.weapon==='flame'&&p.flameStream;
   const pose=casting?2:ready?(row===14&&charge>=duration?2:1):0;
   const rig=fieldSkin(row),body=fieldBodyState(s,row,pose),air=fieldHoverRows.has(row);
   drawPrecisionTrace(c,s);
@@ -3101,7 +3110,17 @@ function drawFieldOperative(c){
     img=rig.blend;
   }else img=fieldRaster(rig,pose,body);
   c.drawImage(img,-fieldRigOrigin-24,-fieldRigFloor-24);
-  if(casting&&age>=0&&age<.095&&s.nativeCast&&!visual.reducedUnlock&&!reducedCombatMotion.matches){
+  if(row===0&&casting&&s.nativeCast&&age>=.075&&age<.30&&!visual.reducedUnlock&&!reducedCombatMotion.matches){
+    const q=[0,0],back=[0,0];
+    fieldUpperPoint(body.m[7],body.m[8],body,q);
+    fieldUpperPoint(body.m[7],body.m[8],{...body,slash:fieldNightfallSweep(Math.max(.065,age-.055))},back);
+    const fade=motionClamp(1-(age-.20)/.10)*motionClamp((age-.075)/.04);
+    c.save();c.globalAlpha*=fade*.72;c.lineCap='round';c.strokeStyle='#a66cff';c.shadowColor='#8545ff';c.shadowBlur=9;c.lineWidth=5;
+    c.beginPath();c.moveTo(back[0]-fieldRigOrigin,back[1]-fieldRigFloor);
+    c.quadraticCurveTo((back[0]+q[0])*.5-fieldRigOrigin+2,(back[1]+q[1])*.5-fieldRigFloor,q[0]-fieldRigOrigin,q[1]-fieldRigFloor);c.stroke();
+    c.shadowBlur=0;c.strokeStyle='#ecd9ff';c.lineWidth=1.6;c.stroke();c.restore();
+  }
+  if(row!==0&&casting&&age>=0&&age<.095&&s.nativeCast&&!visual.reducedUnlock&&!reducedCombatMotion.matches){
     const q=[0,0];fieldUpperPoint(body.m[7],body.m[8],body,q);
     c.translate(q[0]-fieldRigOrigin,q[1]-fieldRigFloor);c.rotate(Math.atan2(Math.sin(s.angle),Math.cos(s.angle)*s.face));
     c.globalAlpha=alpha*(1-age/.095)*.82;c.fillStyle=s.aimColor;
