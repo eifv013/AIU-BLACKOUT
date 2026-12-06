@@ -17,7 +17,9 @@ ALL['apocalypse']=("()=>{SK.labFusion('thermite',true);p.cooldowns.thermite=99}"
 for tr in (0,1,2):
   ALL['bevo%d'%tr]=("()=>{SK.labFree=false;const b=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='차원 검격');b&&b.click();SK.trait(%d);const e=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='진화');e&&!e.classList.contains('on')&&e.click();p.cooldowns.blade=99}"%tr,"blade")
   ALL['fevo%d'%tr]=("()=>{SK.labFree=false;const b=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='화염탄');b&&b.click();SK.trait(%d);const e=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='진화');e&&!e.classList.contains('on')&&e.click();p.cooldowns.fire=99}"%tr,"fire")
-TS=[.2,.45,.75,1.05,1.4,1.8,2.2]
+for v in 'ABC':ALL['h'+v]=("()=>{window.HELLV='%s';SK.labFusion('infernalblade',false);p.cooldowns.infernalblade=99}"%v,"infernalblade")
+import os
+TS=[float(x) for x in os.environ.get('TS','.2,.45,.75,1.05,1.4,1.8,2.2').split(',')]
 async def main():
   async with async_playwright() as pw:
     b=await pw.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
@@ -29,6 +31,7 @@ async def main():
       setup,cd=ALL[name]
       await pg.evaluate(setup)
       await pg.evaluate("""()=>{for(const q of ['#skLab','#fuLab'])document.querySelector(q)?.style.setProperty('display','none');enemies.length=0;hazards.length=0;SK.list.length=0;SK.parts.length=0;for(let i=0;i<26;i++){try{addEnemy()}catch(_){}}enemies.forEach((e,i)=>{const a=Math.random()*6.283,d=70+Math.random()*200;e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d;e.hp=e.maxHp=1e7;e.speed=0;e.spd=0})}""")
+      if name[0]=='h':await pg.evaluate("()=>{enemies.forEach((e,i)=>{if(i<10){e.x=p.x+90+Math.random()*110;e.y=p.y-60-Math.random()*90}else{const a=Math.random()*6.283,d=260+Math.random()*120;e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d}})}")
       await pg.wait_for_timeout(400)
       # 시전 순간을 잡음: 쿨타임을 풀고 목록이 생길 때까지 기다린 뒤 그 시각을 0으로
       await pg.evaluate(f"""async()=>{{SK.list.length=0;p.cooldowns['{cd}']=0;const t0=performance.now();while(!SK.list.some(o=>o.k!=='hit')&&performance.now()-t0<3000)await new Promise(r=>requestAnimationFrame(r));window.__c0=SK.clock}}""")

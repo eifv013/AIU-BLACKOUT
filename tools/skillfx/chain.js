@@ -246,3 +246,65 @@ function chainApoc9(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max
   add({t:3,k:'f9burst',x:CX,y:CY,r:R*.4,big:true,dur:1.1,delay:fd+.44,color:'#ff8749',am:.65});fuAdd({k:'burn',x:CX,y:CY,r:R*.9,dur:1.8,delay:fd+.44,color:'#ff8749'});shake=Math.max(shake,1)}
 FU.infernalblade=(q,s)=>s.awake?chainApoc9(q,s):chainHell9(q,s);
 FU.thermite=(q,s)=>s.awake?chainApoc9(q,s):chainThermite9(q,s);
+
+/* ---------- 헬파이어 개념 후보 3종(2026-12-07): '지옥에서 올라온 불' ----------
+   찾은 참고: 디아블로4 흑마법사 '지옥 균열(Hell Fracture)'(땅을 갈라 지옥불을 불러냄), 파이널판타지 이프리트 '헬파이어'(땅 아래에서 솟는 업화),
+   엘든링 '메스메르의 불꽃'(검붉은 불, 뱀처럼 꿈틀거리는 검은 불티), 나루토 '아마테라스'와 엘든링 '검은 불꽃'(검은 불),
+   디아블로4 '블레이징 스크림'(불타는 악마 해골이 날아감). 공통: 보통 불(주황)과 다른 검붉은 색 + 검은 연기, 땅 밑(지옥)에서 오는 느낌.
+   후보 A 지옥 아가리 / B 검붉은 불꽃 참격 / C 불타는 해골. 선, 원 테두리, 점선 없음. */
+const HELLC={};
+function hellTex(src,key,g0=40){if(HELLC[key])return HELLC[key];const w=src.width,h=src.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.drawImage(src,0,0);
+  try{const im=g.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){const t=clamp((d[i+1]-g0)/(250-g0),0,1);let r,gg,b;if(t<.6){const k=t/.6;r=55+125*k;gg=3+12*k;b=8+10*k}else{const k=(t-.6)/.4;r=180+60*k;gg=15+60*k;b=18+18*k}d[i]=r;d[i+1]=gg;d[i+2]=b}g.putImageData(im,0,0)}catch(_){}return HELLC[key]=cv}
+const sFireH=f=>hellTex(sFire(f,0),'f'+f),sFlamePH=(v,l)=>hellTex(sFlameP(v,l),'p'+v+'_'+l,95);
+const HAM=.85;
+function hSmoke(x,y,n,sz,vy=-30,sp=20){for(let i=0;i<n;i++)part({kind:'smoke',x:x+rnd(-sp,sp)*.5,y:y+rnd(-4,4),vx:rnd(-sp,sp),vy:vy*rnd(.6,1.2),life:rnd(.8,1.3),color:'#120306',size:sz*rnd(.6,1),grow:sz*1.4,drag:1.2,add:false})}
+function hEmbers(x,y,n,sp=60){for(let i=0;i<n;i++){const a=rnd(-Math.PI*.9,-Math.PI*.1),v=sp*rnd(.5,1);part({kind:'smoke',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.6,1),color:'#0a0204',size:rnd(1.4,2.4),grow:0,drag:1.5,add:false});if(i%2)part({kind:'mote',x,y,vx:Math.cos(a)*v*.8,vy:Math.sin(a)*v*.8,life:rnd(.35,.6),color:'#ff5a3a',size:rnd(1,1.6),drag:2})}}
+// 검붉은 불꽃 혀(위로)
+R.hTongue=(c,o,q,age)=>{const up=clamp(age/(o.T||.12),0,1),dn=clamp((o.dur-age)/.4,0,1),k=ease(up)*dn;if(k<=.02)return;const t=SK.clock,H=o.h*(.5+.5*ease(up))*(.93+.07*Math.sin(t*14+o.seed)),Wd=H*(o.wr||.85),ang=o.ang??-Math.PI/2;
+  c.globalCompositeOperation='source-over';soft(c,'#12030a',o.x,o.y-H*.25,H*.5,.32*k);SK.am=HAM;c.globalCompositeOperation='lighter';glow(c,'#8a0e16',o.x,o.y,o.h*.4,.4*k);
+  for(let j=0;j<2;j++){const fr=(Math.floor(t*14)+o.seed*3+j*4)&7;c.save();c.translate(o.x+Math.sin(t*6+o.seed+j)*1.4,o.y);c.rotate(ang+(j?.12:-.1)*Math.sin(t*3+o.seed));c.scale(1,Wd/H);c.globalCompositeOperation=j?'lighter':'source-over';c.globalAlpha=clamp((j?.35:.95)*k,0,1);c.drawImage(sFireH(fr),0,-H/2,H,H);c.restore()}c.globalCompositeOperation='lighter';
+  if(!o.em&&age>.04){o.em=1;hEmbers(o.x,o.y-H*.3,o.ne??2,70)}SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// A: 지옥 아가리 — 땅이 렌즈 모양으로 벌어지고(속은 검고, 가장자리 아래에서 붉게 비침) 그 틈에서 검붉은 불길이 차례로 뿜어져 나옴
+R.hMaw=(c,o,q,age)=>{const op=ease(clamp(age/(o.T||.22),0,1)),cl=clamp((o.dur-age)/.45,0,1),k=op*cl;if(k<=.02)return;const ca=Math.cos(o.ang),sa=Math.sin(o.ang),L=o.len,n=Math.ceil(L/5);
+  if(!o.j){const rand=srand(o.seed);o.j=[];for(let i=0;i<=n;i++)o.j.push((rand()-.5)*2)}
+  const P=i=>{const u=i/n,d=L*u,wv=Math.sin(u*Math.PI),off=o.j[i]*o.w*.35*wv+Math.sin(u*7+o.seed)*o.w*.3;return[o.x+ca*d-sa*off,o.y+(sa*d+ca*off)*.82,wv]};
+  c.globalCompositeOperation='lighter';SK.am=HAM;for(let i=0;i<=n;i+=1){const[x,y,wv]=P(i),w=o.w*wv*op;if(w<1)continue;glow(c,'#4a060c',x,y,w*2.2,.5*k);glow(c,'#8a1016',x,y,w*1.15,.42*k*(.85+.15*Math.sin(SK.clock*12+i)))}
+  SK.am=1;c.globalCompositeOperation='source-over';for(let i=0;i<=n;i++){const[x,y,wv]=P(i),w=o.w*wv*op*.7;if(w<1)continue;soft(c,'#030001',x,y,w,.9*k)}
+  c.globalAlpha=1};
+// B: 검붉은 불꽃 참격 — 반달 자리를 따라 불꽃 혀가 바깥쪽으로 핥아 오르며 잠시 남음(그은 선 없이 불꽃만)
+R.hArc=(c,o,q,age)=>{const sw=ease(clamp(age/(o.T||.16),0,1)),cl=clamp((o.dur-age)/.4,0,1);if(cl<=0)return;const n=o.n||14,t=SK.clock;
+  for(let i=0;i<n;i++){const u=i/(n-1);if(u>sw)break;const a=o.ang-o.arc/2+o.arc*u,wv=Math.sin(u*Math.PI),rr=o.r*(1-.1*(1-wv)),x=o.x+Math.cos(a)*rr,y=o.y+Math.sin(a)*rr*.82,H=(o.h*.45+o.h*.55*wv)*(.92+.08*Math.sin(t*13+i)),fresh=clamp((age-(o.T||.16)*u)/.12,0,1),k=fresh*cl;if(k<=.02)continue;
+    c.globalCompositeOperation='source-over';soft(c,'#12030a',x,y,H*.45,.3*k);SK.am=HAM;c.globalCompositeOperation='lighter';glow(c,'#8a0e16',x,y,H*.38,.38*k);
+    SK.am=1;c.globalCompositeOperation='source-over';img(c,sFlamePH((i+Math.floor(t*8))%6,0),x,y-H*.15,H*.42,.7*k,0,1);c.globalCompositeOperation='lighter';img(c,sFlamePH((i+3)%6,1),x+Math.cos(a)*H*.12,y-H*.35,H*.3,.25*k,0,1)}
+  if(!o.em&&age>.12){o.em=1;for(let i=0;i<6;i++){const a=o.ang-o.arc/2+o.arc*Math.random();hEmbers(o.x+Math.cos(a)*o.r,o.y+Math.sin(a)*o.r*.82,2,80)}}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// C: 불타는 해골 — 속이 검붉은 해골이 불길을 뒤로 끌며 적을 꿰뚫고 날아가 끝에서 터짐
+function hSkullShape(c,s){c.beginPath();c.moveTo(-s*.95,-s*.15);c.bezierCurveTo(-s*.95,-s*1.05,s*.95,-s*1.05,s*.95,-s*.15);c.bezierCurveTo(s*.95,s*.3,s*.6,s*.42,s*.55,s*.62);c.lineTo(s*.32,s*.95);c.lineTo(-s*.32,s*.95);c.lineTo(-s*.55,s*.62);c.bezierCurveTo(-s*.6,s*.42,-s*.95,s*.3,-s*.95,-s*.15);c.closePath()}
+R.hSkull=(c,o,q,age)=>{const T=o.T,u=clamp(age/T,0,1);if(age>T)return;const e=1-Math.pow(1-u,1.6),x=o.x+(o.x2-o.x)*e,y=o.y+(o.y2-o.y)*e,ang=Math.atan2((o.y2-o.y),(o.x2-o.x)),s=o.s,t=SK.clock,bob=Math.sin(t*20)*1.2;
+  SK.am=HAM;c.globalCompositeOperation='lighter';for(let j=0;j<3;j++){const fr=(Math.floor(t*16)+j*3)&7,L=s*(4.2-j*.9);c.save();c.translate(x,y+bob);c.rotate(ang+Math.PI+(j-1)*.18);c.globalCompositeOperation=j===1?'source-over':'lighter';c.globalAlpha=clamp(j===1?.9:(.4-j*.08),0,1);c.drawImage(sFireH(fr),-s*.3,-L*.32,L,L*.64);c.restore()}
+  glow(c,'#8a0e16',x,y+bob,s*2.4,.5);SK.am=1;
+  c.save();c.translate(x,y+bob);c.globalCompositeOperation='source-over';c.globalAlpha=.95;hSkullShape(c,s);const gr=c.createRadialGradient(0,-s*.3,s*.1,0,0,s*1.1);gr.addColorStop(0,'#5a1418');gr.addColorStop(1,'#1a0406');c.fillStyle=gr;c.fill();
+  c.globalCompositeOperation='lighter';for(const ex of[-1,1]){glow(c,'#ff3a20',ex*s*.38,-s*.12,s*.42,.85);glow(c,'#ffb070',ex*s*.38,-s*.12,s*.16,.8)}glow(c,'#c0201e',0,s*.35,s*.18,.6);
+  c.globalCompositeOperation='source-over';c.fillStyle='#0a0204';for(const tx of[-.2,0,.2]){c.fillRect(tx*s-s*.05,s*.66,s*.1,s*.24)}c.restore();
+  if(Math.hypot(x-(o.lx??-1e4),y-(o.ly??-1e4))>5){o.lx=x;o.ly=y;for(let m=0;m<2;m++)part({kind:'smoke',x:x-Math.cos(ang)*s*rnd(1.2,2),y:y-Math.sin(ang)*s*rnd(1.2,2),vx:rnd(-10,10),vy:rnd(-25,-10),life:rnd(.35,.55),color:'#120306',size:s*.35,grow:s*.5,drag:1.5,add:false})}
+  
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 검붉은 폭발: 검붉은 불꽃 덩이 + 검은 연기(고리, 하얀 섬광 없음)
+R.hBurst=(c,o,q,age)=>{const r=o.r,big=o.big;if(!o.kit){const rand=srand((Math.random()*999)|0);o.kit={fire:mkPuffs(rand,big?10:6,r,{d0:.08,d1:.8,r:.32,dl:.06,sw:.3}),smoke:mkPuffs(rand,big?9:6,r,{d0:.15,d1:1.05,r:.34,dl:.12,sw:.4})};hEmbers(o.x,o.y,big?10:5,120)}
+  const K=o.kit,t=age;snowDust(c,o.x,o.y,K.smoke,clamp((t-.04)/(o.dur-.04),0,1),1.8,big?30:20,.75,sSoot);SK.am=HAM;
+  snowDust(c,o.x,o.y,K.fire,clamp(t/(big?.5:.42),0,1),1.7,big?14:8,1,sFlamePH,'lighter');c.globalCompositeOperation='lighter';if(t<.3){const k=t/.3;soft(c,'#c0201e',o.x,o.y,r*(1.1+.5*k),(1-k)*.4)}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function hellA(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(130,c.r||150),g=f9tg(c,R),a=Math.atan2(g.y-c.y,g.x-c.x),L=clamp(Math.hypot(g.x-c.x,(g.y-c.y)/.82)+R*.2,R*.9,R*1.4),sx=c.x+Math.cos(a)*18,sy=c.y+Math.sin(a)*18*.82;
+  add({k:'hMaw',x:sx,y:sy,ang:a,len:L,w:30,T:.22,seed:rnd(0,9),dur:1.5,t:3});
+  for(let i=1;i<=9;i++){const u=i/10,d=L*u,wv=Math.sin(u*Math.PI);add({k:'hTongue',x:sx+Math.cos(a)*d+rnd(-4,4),y:sy+Math.sin(a)*d*.82,h:52+64*wv,wr:1.1,dur:.85,delay:.2+i*.04,seed:i,ne:2,t:3})}
+  add({t:3,k:'hBurst',x:g.x,y:g.y,r:R*.3,dur:1,delay:.42});hSmoke(g.x,g.y,4,10);shake=Math.max(shake,1)}
+function hellB(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(130,c.r||150),a=f8aim(c);
+  add({k:'hArc',x:c.x,y:c.y,ang:a,arc:2.3,r:R*.62,h:64,n:24,T:.16,dur:1.05,t:3});
+  add({k:'hArc',x:c.x,y:c.y,ang:a+.15,arc:1.9,r:R*.42,h:44,n:16,T:.14,dur:.9,delay:.08,t:3});
+  add({t:3,k:'hBurst',x:c.x+Math.cos(a)*R*.62,y:c.y+Math.sin(a)*R*.62*.82,r:R*.26,dur:.95,delay:.2});shake=Math.max(shake,1)}
+function hellC(q,s){const c=q.find(v=>v.kind==='slash')||q[0]||p,R=Math.max(130,c.r||150),g=f9tg(c,R),a=Math.atan2(g.y-c.y,g.x-c.x),L=R*1.9,x2=c.x+Math.cos(a)*L,y2=c.y+Math.sin(a)*L*.82,T=1.0;
+  add({k:'hSkull',x:c.x,y:c.y-6,x2,y2:y2-6,s:19,T,dur:T+.05,t:3});
+  enemies.filter(e=>{if(!(e.hp>0))return false;const tt=((e.x-c.x)*Math.cos(a)+(e.y-c.y)*Math.sin(a));const d=Math.abs((e.x-c.x)*Math.sin(a)-(e.y-c.y)*Math.cos(a));return tt>10&&tt<L&&d<30}).slice(0,6).forEach(e=>{const tt=((e.x-c.x)*Math.cos(a)+(e.y-c.y)*Math.sin(a))/L,dl=T*(1-Math.pow(1-tt,1/1.6));add({k:'hTongue',x:e.x,y:e.y+6,h:66,dur:.8,delay:dl,seed:(Math.random()*9)|0,t:3})});
+  add({t:3,k:'hBurst',x:x2,y:y2,r:R*.32,dur:1,delay:T});hSmoke(x2,y2,5,11);shake=Math.max(shake,1)}
+window.HELLV=window.HELLV||'A';
+FU.infernalblade=(q,s)=>s.awake?chainApoc9(q,s):(window.HELLV==='B'?hellB:window.HELLV==='C'?hellC:hellA)(q,s);
