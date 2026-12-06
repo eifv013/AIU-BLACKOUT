@@ -2165,7 +2165,7 @@ function sFlameB(v,l){const thr=[.08,.3,.52][l];return tex('flameb_'+v+'_'+l,128
 function flameStream(c,t,L,arc,o){if(L<6)return;c.globalCompositeOperation='lighter';const cut=o.cut||0;for(let i=0;i<o.n;i++){const u=(t*o.sp*(.8+.4*hsh(i,o.seed+3))+hsh(i,o.seed))%1;if(u<cut)continue;const a=(hsh(i,o.seed+5)-.5)*arc*(.2+.8*u)+Math.sin(t*6+i)*.03,d=L*(.03+.97*u),sz=o.s0+(o.s1-o.s0)*Math.pow(u,.8),l=o.hot?(u<.7?0:1):(u<.4?0:u<.72?1:2),al=o.al*(u<.07?u/.07:1)*(1-.9*u*u);img(c,o.spr(i%2,l),Math.cos(a)*d,Math.sin(a)*d,sz,al,i*1.7+u*2.5)}c.globalAlpha=1}
 function drawFlameBranch(c,f){const t=SK.clock,T=f.T||0;if(f!==SK.flameObj){SK.flameObj=f;SK.flameT0=t;f._wk=-1}
   const el=t-SK.flameT0,st=clamp(el/.16,0,1),cut0=clamp(1-f.left/.14,0,1),R1=f.range,ca=Math.cos(f.angle),sa=Math.sin(f.angle),play=mode==='play';
-  c.save();c.translate(p.x,p.y);c.rotate(f.angle);c.globalCompositeOperation='lighter';c.lineCap='round';
+  c.save();c.translate(p.x+(f.ox||0),p.y+(f.oy||0));c.rotate(f.angle);c.globalCompositeOperation='lighter';c.lineCap='round';
   if(f.br===0){// 고열 방사: 더 뜨거워 푸르게 타는 불길. 줄기가 아니라 불길 몸통이 통째로 푸르고, 가운데로 흰 고압 심지가 지나가며 가장자리와 끝은 식어서 주황으로 갈라짐
     const fr=Math.floor(t*16),n=Math.max(2,Math.ceil(f.arc/(HALF*.62))),L0=R1*st;if(el<.1)glow(c,'#ffffff',10,0,8+30*(el/.1),(1-el/.1)*.9);
     puffs(c,t+5,R1*1.08,f.arc*.95,{n:[12,14,16][T],sp:2.5,pal:FIRE.slice(2,9),d0:.45,s0:14,s1:32,al:.26,cut0:0,cut1:st>=1&&cut0<=0?1:0});
@@ -2209,7 +2209,7 @@ function drawFlameBranch(c,f){const t=SK.clock,T=f.T||0;if(f!==SK.flameObj){SK.f
       for(const e of enemies){if(!(e.hp>0)||stg<1)continue;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),da=Math.atan2(dy,dx)-f.angle;if(d>R1*st+(e.r||10)||Math.abs(Math.atan2(Math.sin(da),Math.cos(da)))>f.arc/2)continue;glow(c,stg>=2?'#fff0c0':'#ffb15a',e.x,e.y,(e.r||10)*1.7,.3+.2*Hs)}}}}
 function drawFlame(c,f){if(f.br!==undefined){drawFlameBranch(c,f);return}const t=SK.clock,lv=p.weapons?.flame||1,T=p.evolved?.flame?3:lv>=7?2:lv>=4?1:0;
   if(f!==SK.flameObj){SK.flameObj=f;SK.flameT0=t}const grow=ease((t-SK.flameT0)/.18),R1=f.range*grow*[1.12,1.16,1.2,1.25][T],fr=Math.floor(t*14),n=Math.max(2,Math.ceil(f.arc/(HALF*1.25)));
-  c.save();c.translate(p.x,p.y);c.rotate(f.angle);c.globalCompositeOperation='lighter';
+  c.save();c.translate(p.x+(f.ox||0),p.y+(f.oy||0));c.rotate(f.angle);c.globalCompositeOperation='lighter';
   const hotJet=f.br===0;
   if(f.spin){// 선회 화염: 지나온 쪽으로 옅은 잔불이 끌려옴
     for(const[da,al]of[[-.22,.3],[-.45,.16]]){c.save();c.rotate(da*Math.sign(f.spin));for(let i=0;i<n;i++){const a=((i+.5)/n-.5)*(f.arc-HALF*.9),L=R1*.92;c.save();c.rotate(a);c.globalAlpha=al;c.drawImage(sFire((fr+i*3+2)&7,0),0,-L/2,L,L);c.restore()}c.restore()}}

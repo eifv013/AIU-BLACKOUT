@@ -24,20 +24,20 @@ async([stage,diff,preset,agent])=>{
  let lastBoss=null,guard=0,nextMark=60,t0=performance.now();
  while(time<dur+90&&!finalKilled){
   if(mode!=='play'){ // 레벨업, 상자 같은 선택 창: 자동 성장이 처리할 틈을 주고, 안 되면 첫 선택지를 고름
-   out.modes=out.modes||{};out.modes[mode]=(out.modes[mode]||0)+1;if(performance.now()-t0>(window.__cap||170000)){out.stuck='timeout@'+mode;break}
-   await raf();if(mode!=='play'){const P=document.querySelector('#panel'),bs=[...P.querySelectorAll('button:not([disabled])')],conf=bs.find(b=>b.textContent.includes('확정')),picked=P.innerText.includes('선택됨');if(mode==='level'){const cards=bs.filter(b=>!/건너뛰기|봉인|새로|다시|교체|잠금/.test(b.textContent)),b=cards.find(b=>b.textContent.includes('피해'))||cards[0]||bs[0];if(b)b.click();const m0=performance.now();while(mode==='level'&&performance.now()-m0<2500)await raf()}else if(conf)conf.click();else{const free=bs.filter(b=>!b.textContent.includes('선택됨')),b=free.find(b=>b.textContent.includes('피해'))||free[0];if(b)b.click()}await raf();guard++;if(guard>3000){out.stuck=mode;out.panel=document.querySelector('#panel').innerText.slice(0,300);out.btns=[...document.querySelectorAll('#panel button')].map(b=>b.textContent.trim().slice(0,20)+(b.disabled?'(off)':''));break}}
+   out.modes=out.modes||{};out.modes[mode]=(out.modes[mode]||0)+1;if(performance.now()-t0>(window.__cap||260000)){out.stuck='timeout@'+mode;break}
+   await raf();if(mode!=='play'){const P=document.querySelector('#panel'),bs=[...P.querySelectorAll('button:not([disabled])')],conf=bs.find(b=>b.textContent.includes('확정')),picked=P.innerText.includes('선택됨');if(mode==='level'){document.querySelector('#panel .growthGuidePopup')?.remove();const cards=bs.filter(b=>b.isConnected&&!/^(진화|융합|각성)$/.test(b.textContent.trim())&&!/건너뛰기|봉인|재추첨|새로|다시|교체|잠금|닫기|전체 도감/.test(b.textContent)),b=cards.find(b=>b.textContent.includes('자동 선택'))||cards.find(b=>b.textContent.includes('피해'))||cards[0];if(b)b.click();const m0=performance.now();while(mode==='level'&&performance.now()-m0<2500)await raf()}else if(conf)conf.click();else{const free=bs.filter(b=>!b.textContent.includes('선택됨')),b=free.find(b=>b.textContent.includes('피해'))||free[0];if(b)b.click()}await raf();guard++;if(guard>3000){out.stuck=mode;out.panel=document.querySelector('#panel').innerText.slice(0,300);out.btns=[...document.querySelectorAll('#panel button')].map(b=>b.textContent.trim().slice(0,20)+(b.disabled?'(off)':''));break}}
    continue}
   const hp0=p.hp;
-  for(let i=0;i<20&&mode==='play'&&!finalKilled;i++){update(1/30);
-   if(boss&&boss!==lastBoss){lastBoss=boss;out.bossSpawn.push(Math.round(time))}
+  for(let i=0;i<20&&mode==='play'&&!finalKilled;i++){const h0=p.hp;update(1/30);if(p.hp<h0){out.taken+=h0-p.hp;p.hp=p.maxHp}
+   if(boss&&boss!==lastBoss){lastBoss=boss;out.bossSpawn.push(Math.round(time));(out.bossHp=out.bossHp||[]).push(Math.round(boss.maxHp))}
    if(lastBoss&&lastBoss.hp<=0&&out.bossKill.length<out.bossSpawn.length)out.bossKill.push(Math.round(time))}
-  if(p.hp<hp0)out.taken+=hp0-p.hp;p.hp=p.maxHp; // 죽지 않게 두고 받은 피해만 더함(서 있기만 하므로 참고용)
+  p.hp=p.maxHp; // 죽지 않게 두고 받은 피해만 더함(서 있기만 하므로 참고용)
   if(time>=nextMark){out.kills.push(kills);nextMark+=60}
-  if(performance.now()-t0>(window.__cap||170000)){out.stuck='timeout@'+mode;break}
+  if(performance.now()-t0>(window.__cap||260000)){out.stuck='timeout@'+mode;break}
  }
  if(finalKilled&&out.bossKill.length<out.bossSpawn.length)out.bossKill.push(Math.round(time));
- out.end=Math.round(time);out.win=!!finalKilled;out.totalKills=kills;out.level=p.level;out.taken=Math.round(out.taken);
- out.weapons=Object.entries(p.weapons).map(([k,v])=>k+v+(p.evolved[k]?'E':'')).join(' ');out.fusions=Object.keys(p.fusions||{}).join(' ');out.real=Math.round((performance.now()-t0)/1000);
+ out.end=Math.round(time);out.bossLeft=lastBoss&&lastBoss.hp>0?+(lastBoss.hp/lastBoss.maxHp).toFixed(3):0;out.dps=out.bossKill.map((k,i)=>Math.round((out.bossHp[i]||0)/Math.max(1,k-out.bossSpawn[i])));out.win=!!finalKilled;out.totalKills=kills;out.level=p.level;out.taken=Math.round(out.taken);
+ out.weapons=Object.entries(p.weapons).map(([k,v])=>k+v+(p.evolved[k]?'E':'')).join(' ');out.fusions=Object.keys(p.fusions||{}).join(' ');out.passives=Object.entries(p.passives||{}).map(([k,v])=>k+v).join(' ');out.died=out.died||0;out.real=Math.round((performance.now()-t0)/1000);
  return out}
 """
 async def newpage(b):
