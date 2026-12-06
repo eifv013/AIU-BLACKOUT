@@ -1,10 +1,16 @@
 import asyncio,sys
 from playwright.async_api import async_playwright
-ALL={'evo':("()=>{SK.labFree=false;const b=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='정밀 사격');b&&b.click();SK.trait(1);const e=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='진화');e&&e.click();p.cooldowns.rifle=99}","rifle"),
+ALL={'sevo':("()=>{SK.labFree=false;const b=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='방패 충격');b&&b.click();SK.trait(1);const e=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='진화');e&&e.click();p.cooldowns.shield=99}","shield"),'bulwark':("()=>{SK.labFusion('bulwark',false);p.cooldowns.bulwark=99}","bulwark"),'sanctum3':("()=>{SK.labFusion('sanctum3',false);p.cooldowns.sanctum3=99}","sanctum3"),'eternal':("()=>{SK.labFusion('bulwark',true);p.cooldowns.bulwark=99}","bulwark"),'evo':("()=>{SK.labFree=false;const b=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='정밀 사격');b&&b.click();SK.trait(1);const e=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='진화');e&&e.click();p.cooldowns.rifle=99}","rifle"),
 'rail':("()=>{SK.labFusion('rail',false);p.cooldowns.rail=99}","rail"),
 'quasar':("()=>{SK.labFusion('quasar',false);p.cooldowns.quasar=99}","quasar"),
 'ragnarok':("()=>{SK.labFusion('rail',true);p.cooldowns.rail=99}","rail")}
-TS=[.12,.3,.5,.75,1.05,1.4]
+
+for tr in (0,1,2):
+  ALL['ievo%d'%tr]=("()=>{SK.labFree=false;const b=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='빙결 파동');b&&b.click();SK.trait(%d);const e=[...document.querySelectorAll('#skLab button')].find(b=>b.textContent==='진화');e&&!e.classList.contains('on')&&e.click();p.cooldowns.ice=99}"%tr,"ice")
+ALL['zero']=("()=>{SK.labFusion('zero',false);p.cooldowns.zero=99}","zero")
+ALL['cryos']=("()=>{SK.labFusion('cryos',false);p.cooldowns.cryos=99}","cryos")
+ALL['entropy']=("()=>{SK.labFusion('cryos',true);p.cooldowns.cryos=99}","cryos")
+TS=[.15,.35,.6,.9,1.2,1.6]
 async def main():
   async with async_playwright() as pw:
     b=await pw.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
@@ -15,7 +21,7 @@ async def main():
     for name in sys.argv[1].split(','):
       setup,cd=ALL[name]
       await pg.evaluate(setup)
-      await pg.evaluate("""()=>{for(const q of ['#skLab','#fuLab'])document.querySelector(q)?.style.setProperty('display','none');enemies.length=0;hazards.length=0;SK.list.length=0;SK.parts.length=0;for(let i=0;i<26;i++){try{addEnemy()}catch(_){}}enemies.forEach((e,i)=>{const a=-1.25+(Math.random()-.5)*1.5,d=110+Math.random()*190;e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d;e.hp=e.maxHp=1e7;e.speed=0;e.spd=0})}""")
+      await pg.evaluate("""()=>{for(const q of ['#skLab','#fuLab'])document.querySelector(q)?.style.setProperty('display','none');enemies.length=0;hazards.length=0;SK.list.length=0;SK.parts.length=0;for(let i=0;i<26;i++){try{addEnemy()}catch(_){}}enemies.forEach((e,i)=>{const a=Math.random()*6.283,d=70+Math.random()*200;e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d;e.hp=e.maxHp=1e7;e.speed=0;e.spd=0})}""")
       await pg.wait_for_timeout(400)
       # 시전 순간을 잡음: 쿨타임을 풀고 목록이 생길 때까지 기다린 뒤 그 시각을 0으로
       await pg.evaluate(f"""async()=>{{SK.list.length=0;p.cooldowns['{cd}']=0;const t0=performance.now();while(!SK.list.some(o=>o.k!=='hit')&&performance.now()-t0<3000)await new Promise(r=>requestAnimationFrame(r));window.__c0=SK.clock}}""")
