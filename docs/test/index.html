@@ -1719,7 +1719,7 @@ function growthRouteRows(){
  const material=id=>{const m=buildMaterial(id);return m.name+' '+(p.evolved[id]?'진화 완료':m.lv?'Lv.'+m.lv+'/8'+(m.lv===8?' 진화 선택 필요':''):'미보유')};
  const permission=(kind,used,levels)=>{const next=levels[used];return next===undefined?kind+' 권한 소진':p.level<next?kind+' 권한 Lv.'+next+' 필요':kind+' 권한 사용 가능'};
  const fu=Object.keys(p.fusions).length,au=Object.values(p.awakened).filter(Boolean).length;
- for(const [id,lv] of Object.entries(p.weapons))add('evolution',id,weaponName(id)+' → '+evolutionBranchName(id,p.traitsChosen[id]),'Lv.'+lv+'/8 / '+(p.evolved[id]?'진화 완료':lv===8?'다음 성장 선택지에서 진화':'강화 '+(8-lv)+'레벨 필요'),lv===8&&!p.evolved[id],!!p.evolved[id],true,[{g:[id,'evolution'],text:'Lv.'+lv+'/8',ok:lv===8},{text:p.evolved[id]?'진화 완료':lv===8?'다음 성장 선택지에서 진화':'강화 '+(8-lv)+'레벨 필요',ok:lv===8}]);
+ for(const [id,lv] of Object.entries(p.weapons))add('evolution',id,(AGENTS[agentIndex].weapon===id?AGENTS[agentIndex].signature.name:WEAPONS[id].name)+' → '+evolutionBranchName(id,p.traitsChosen[id]),'Lv.'+lv+'/8 / '+(p.evolved[id]?'진화 완료':lv===8?'다음 성장 선택지에서 진화':'강화 '+(8-lv)+'레벨 필요'),lv===8&&!p.evolved[id],!!p.evolved[id],true,[{g:[id,'evolution'],text:'Lv.'+lv+'/8',ok:lv===8},{text:p.evolved[id]?'진화 완료':lv===8?'다음 성장 선택지에서 진화':'강화 '+(8-lv)+'레벨 필요',ok:lv===8}]);
  for(const q of buildRoutes())add('fusion',q.id,q.f.name,material(q.a.id)+' / '+material(q.b.id)+' / '+fusionRequirements(q.f)+' / '+permission('융합',fu,[20,40,60]),q.ready,false,!!q.a.lv&&!!q.b.lv,[matPart(q.a.id),matPart(q.b.id),...(q.f.ta===undefined?[]:[{text:'갈래 '+SKILL_TRAITS[q.f.a][q.f.ta][0],ok:p.traitsChosen[q.f.a]===q.f.ta},{text:'갈래 '+SKILL_TRAITS[q.f.b][q.f.tb][0],ok:p.traitsChosen[q.f.b]===q.f.tb}]),permPart('융합',fu,[20,40,60])]);
  for(const [id,t] of Object.entries(TRIPLE_FUSIONS))if(!p.fusions[id]&&p.fusions[t.parent]&&!p.awakened[t.parent]&&!p.locked[t.third]&&buildMaterial(t.third).obtainable)add('fusion',id,t.name+' / 삼중 융합',FUSIONS[t.parent].name+' Lv.'+p.fusions[t.parent]+'/8 + '+material(t.third)+' / 작전 Lv.'+p.level+'/30 / 기존 융합 슬롯 계승',tripleReady(t),false,!!p.weapons[t.third],[{g:[t.parent,'fusion'],text:FUSIONS[t.parent].name+' Lv.'+p.fusions[t.parent]+'/8',ok:p.fusions[t.parent]===8},{...matPart(t.third),ok:p.weapons[t.third]===8&&!!p.evolved[t.third]},{text:'작전 Lv.'+p.level+'/30',ok:p.level>=30}]);
  for(const [id,lv] of Object.entries(p.fusions)){const parent=fusionParentRoutes(id).length>0,done=!!p.awakened[id];add('awakening',id,FUSIONS[id].name+(parent?' → 삼중 융합': ' → '+(AWAKENINGS[id]||FUSIONS[id].awake||'Ω 각성')),'Lv.'+lv+'/8 / '+(done?'각성 완료':parent?'삼중 융합 경로 확인':permission('각성',au,[30,50,70])),!parent&&!done&&lv===8&&canAwaken(),done,true,[{g:[id,'fusion'],text:'Lv.'+lv+'/8',ok:lv===8},done?{text:'각성 완료',ok:true}:parent?{text:'삼중 융합 경로 확인',ok:null}:permPart('각성',au,[30,50,70])])}
@@ -4026,6 +4026,7 @@ if(window.AIUTitleAudio?.update)bgmTick();
 unlockAudio();
 
 </script>
+
 
 
 
