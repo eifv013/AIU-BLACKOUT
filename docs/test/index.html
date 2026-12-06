@@ -2599,12 +2599,12 @@ function sound(kind,strength=1){
   if(kind==='ekill'&&voices.size>=4)return;
   const source=audio.createBufferSource(), gain=audio.createGain();
   source.buffer=samples.get(name);
-  gain.gain.value=Math.min(1,strength)*(kind==='xp'?.28:kind==='click'?.54:1);
+  gain.gain.value=Math.min(1,strength)*(kind==='xp'?.28:kind==='click'?.54:kind==='shot'?.5:1);  // 2026-12-06: 총소리가 너무 커서 절반(약 -6dB)으로, 배경음과 섞이게
   source.connect(gain).connect(sfxBus);
   source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect()};
   lastSound.set(kind,t);lastVariant.set(kind,name);voices.add(source);
   source.start();
-  if(combat&&kind!=='xp'&&kind!=='ehit'&&kind!=='ekill'){
+  if(combat&&kind!=='xp'&&kind!=='ehit'&&kind!=='ekill'&&kind!=='shot'){  // 총소리마다 배경음이 꿀렁이며 줄던 것 뺌
     bgmDuck.gain.cancelScheduledValues(t);
     bgmDuck.gain.setTargetAtTime(impact?.55:.76,t,.012);
     bgmDuck.gain.setTargetAtTime(1,t+(impact?.16:.085),.13);
@@ -4252,6 +4252,7 @@ unlockAudio();
 
 
 
+
 <script id="skillFxModule">
 /* AIU 스킬 연출 모듈 v4 (2단계 확정본)
    구조
@@ -4266,7 +4267,7 @@ unlockAudio();
    SK.v[무기id] = 'B'(신규) / 'off'(기존). 퓨전은 SK.v._fusion. */
 (()=>{
 if(typeof effect!=='function'||typeof draw!=='function'||typeof update!=='function')return;
-const SK={v:{_fusion:'B'},list:[],parts:[],clock:0,flameAcc:0,stats:{},lastStop:0};
+const SK={v:{_fusion:'B'},am:1,list:[],parts:[],clock:0,flameAcc:0,stats:{},lastStop:0};
 for(const id of Object.keys(typeof WEAPONS==='object'?WEAPONS:{}))SK.v[id]='B';
 window.AIU_SKILL_FX=SK;
 const TAU=Math.PI*2;
@@ -4287,8 +4288,8 @@ function mk(key,size,fn){let s=cache.get(key);if(s)return s;if(cache.size>600)ca
 const sGlow=c=>mk('g'+c,64,(g,S)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,rgba(mix(c,'#ffffff',.55),1));r.addColorStop(.25,rgba(c,.75));r.addColorStop(.6,rgba(c,.18));r.addColorStop(1,rgba(c,0));g.fillStyle=r;g.fillRect(0,0,S,S)});
 // 부드러운 덩이(연기, 그림자용, 흰 핵 없음)
 const sSoft=c=>mk('s'+c,64,(g,S)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,rgba(c,1));r.addColorStop(.5,rgba(c,.45));r.addColorStop(1,rgba(c,0));g.fillStyle=r;g.fillRect(0,0,S,S)});
-function glow(c,col,x,y,rad,a){if(a<=.03||rad<=0||(SK.lod&&rad>110&&a<.3))return;c.globalAlpha=clamp(a,0,1);c.drawImage(sGlow(col),x-rad,y-rad,rad*2,rad*2)}
-function soft(c,col,x,y,rad,a){if(a<=.03||rad<=0||(SK.lod&&rad>160&&a<.3))return;c.globalAlpha=clamp(a,0,1);c.drawImage(sSoft(col),x-rad,y-rad,rad*2,rad*2)}
+function glow(c,col,x,y,rad,a){a*=SK.am;if(a<=.03||rad<=0||(SK.lod&&rad>110&&a<.3))return;c.globalAlpha=clamp(a,0,1);c.drawImage(sGlow(col),x-rad,y-rad,rad*2,rad*2)}
+function soft(c,col,x,y,rad,a){a*=SK.am;if(a<=.03||rad<=0||(SK.lod&&rad>160&&a<.3))return;c.globalAlpha=clamp(a,0,1);c.drawImage(sSoft(col),x-rad,y-rad,rad*2,rad*2)}
 // 물결 띠: 선 없이 바깥쪽이 밝고 안쪽으로 흐려지는 고리 (R 반지름, w 두께)
 function band(c,x,y,R,w,col,a,inner=0){if(a<=.01||R<=1)return;const r0=Math.max(0,R-w);const g=c.createRadialGradient(x,y,r0,x,y,R+w*.25);g.addColorStop(0,rgba(col,inner*a));g.addColorStop(.72,rgba(col,a));g.addColorStop(1,rgba(col,0));c.globalAlpha=1;c.fillStyle=g;c.beginPath();c.arc(x,y,R+w*.25,0,TAU);c.fill()}
 
@@ -4385,23 +4386,27 @@ const GROUND_LIT={burn:1,tide:1,fuse:1},GROUND_SPLIT={plates:1,crater:1,cryo:1,b
 // 게임이 바닥 그리는 함수 이름을 바꾸면 이 고리가 풀려 바닥 연출이 전부 몬스터 위로 올라가므로, 아는 이름을 차례로 찾아 붙임(drawSectorGround: 2026-12-05 지형 개편 뒤의 이름)
 const GROUND_HOOK=typeof drawSectorGround==='function'?'drawSectorGround':typeof drawEnvironmentAccent==='function'?'drawEnvironmentAccent':null;
 if(GROUND_HOOK){const origEnv=window[GROUND_HOOK]||eval(GROUND_HOOK);const hooked=function(){origEnv.apply(this,arguments);try{if(!p||!SK.list.length)return;const c=ctx,vw=W/cameraZoom/2+80,vh=H/cameraZoom/2+80;SK.pass='g';
-    for(const o of SK.list){if(!R0[o.k]&&!GROUND_LIT[o.k]&&!GROUND_SPLIT[o.k])continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;c.save();try{R0[o.k]&&R0[o.k](c,o,age/o.dur,age);if(GROUND_LIT[o.k]||GROUND_SPLIT[o.k]){c.globalAlpha=1;c.globalCompositeOperation='source-over';R[o.k](c,o,age/o.dur,age)}}catch(err){console.warn(err)}c.restore()}
-    c.globalAlpha=1;c.globalCompositeOperation='source-over'}catch(err){console.warn('skillfx ground',err)}finally{SK.pass='t'}};if(GROUND_HOOK==='drawSectorGround')drawSectorGround=hooked;else drawEnvironmentAccent=hooked;SK.groundLayer=true}else console.warn('skillfx: 바닥 층을 붙일 함수를 찾지 못함. 바닥 연출이 개체 위에 그려짐')
+    const sm=stackMul();for(const o of SK.list){if(!R0[o.k]&&!GROUND_LIT[o.k]&&!GROUND_SPLIT[o.k])continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;SK.am=STACK[o.k]?sm:1;c.save();try{R0[o.k]&&R0[o.k](c,o,age/o.dur,age);if(GROUND_LIT[o.k]||GROUND_SPLIT[o.k]){c.globalAlpha=1;c.globalCompositeOperation='source-over';R[o.k](c,o,age/o.dur,age)}}catch(err){console.warn(err)}c.restore()}
+    c.globalAlpha=1;c.globalCompositeOperation='source-over'}catch(err){console.warn('skillfx ground',err)}finally{SK.pass='t';SK.am=1}};if(GROUND_HOOK==='drawSectorGround')drawSectorGround=hooked;else drawEnvironmentAccent=hooked;SK.groundLayer=true}else console.warn('skillfx: 바닥 층을 붙일 함수를 찾지 못함. 바닥 연출이 개체 위에 그려짐')
 function drawWorld(inWorld){SK.pass=SK.groundLayer?'t':'';
   const c=ctx;c.save();if(!inWorld){c.translate(W/2,H/2);c.scale(cameraZoom,cameraZoom);c.translate(-p.x,-p.y)}
   const vw=W/cameraZoom/2+80,vh=H/cameraZoom/2+80;
   // 바닥에 깔리는 것(장판, 연기, 그림자, 바위) 먼저 일반 합성
-  for(const o of SK.list){if(!R0[o.k]||SK.groundLayer)continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;c.save();try{R0[o.k](c,o,age/o.dur,age)}catch(err){console.warn(err)}c.restore()}
+  const sm=stackMul();
+  for(const o of SK.list){if(!R0[o.k]||SK.groundLayer)continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;SK.am=STACK[o.k]?sm:1;c.save();try{R0[o.k](c,o,age/o.dur,age)}catch(err){console.warn(err)}c.restore()}
   for(const q of SK.parts)if(!q.add)drawPart(c,q);
   if(flameOn())drawFlame(c,p.flameStream);
   c.globalCompositeOperation='lighter';
   for(const q of SK.parts)if(q.add)drawPart(c,q);
   c.globalCompositeOperation='source-over';
-  for(const o of SK.list){if(!R[o.k]||(SK.groundLayer&&GROUND_LIT[o.k]))continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;c.save();try{R[o.k](c,o,age/o.dur,age)}catch(err){console.warn(err)}c.restore()}
-  c.globalAlpha=1;c.globalCompositeOperation='source-over';c.restore();
+  for(const o of SK.list){if(!R[o.k]||(SK.groundLayer&&GROUND_LIT[o.k]))continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||!vis(o,vw,vh))continue;SK.am=STACK[o.k]?sm:1;c.save();try{R[o.k](c,o,age/o.dur,age)}catch(err){console.warn(err)}c.restore()}
+  SK.am=1;c.globalAlpha=1;c.globalCompositeOperation='source-over';c.restore();
 }
 // 몬스터, 요원 그리기 직전에 스킬 연출과 보스 공격 예고를 그림(연출이 몬스터를 덮지 않고, 보스 예고는 연출에 묻히지 않음)
 if(typeof drawFieldActors==='function'){const origActors=drawFieldActors;drawFieldActors=function(){try{if(p){SK.drewUnder=true;const hf=SK.hiddenFlame;if(hf)p.flameStream=hf;try{if(SK.list.length||SK.parts.length||flameOn())drawWorld(true)}finally{if(hf)p.flameStream=null}if(typeof hazards!=='undefined'&&hazards.length){SK.hzNow=true;try{for(const h of hazards)SK.hazard(ctx,h)}finally{SK.hzNow=false}}}}catch(err){console.warn('skillfx under',err)}return origActors.apply(this,arguments)};SK.layerUnder=true}
+// 2026-12-06 가시성: 중력 구체(소용돌이)가 여러 개 겹치면 화면이 온통 보라색으로 덮여 몬스터가 안 보임. 3개부터는 하나하나를 조금씩 옅게(합친 진하기가 2개 정도가 되게). 하나, 둘일 때는 그대로
+const STACK={maelstrom:1,singular:1,prison:1};SK.am=1;
+function stackMul(){let n=0;for(const o of SK.list)if(STACK[o.k]&&SK.clock-o.t0-(o.delay||0)>=0)n++;return n>2?Math.sqrt(2/n):1}
 function vis(o,vw,vh){const rr=(o.r||0)*1.6+40,x2=o.x2??o.x,y2=o.y2??o.y;return !(Math.max(o.x,x2)+rr<p.x-vw||Math.min(o.x,x2)-rr>p.x+vw||Math.max(o.y,y2)+rr<p.y-vh||Math.min(o.y,y2)-rr>p.y+vh)}
 function fireCol(t){return t<.12?'#fff4cf':t<.35?mix('#ffd36e','#ff7a2a',(t-.12)/.23):mix('#ff6a24','#5a1a12',clamp((t-.35)/.65,0,1))}
 const FLAME=Array.from({length:12},(_,i)=>{const t=i/11;return t<.18?'#fff3c2':t<.45?mix('#ffc46b','#ff6a2a',(t-.18)/.27):mix('#ff5a24','#8a1c12',(t-.45)/.55)});
@@ -4578,7 +4583,7 @@ const sRing=()=>tex('ring',128,(u,v,o)=>{const r=Math.hypot(u-.5,v-.5)*2,I=Math.
 // 한가할 때 차례로 미리 만들기
 (()=>{const jobs=[()=>sDome(0),()=>sDome(1),()=>sCrystal(),()=>sRime(),()=>sCold(),sDisk,sRays,sPillar,sRing,()=>sRipple('#aab4ff'),()=>sRipple('#7bdfd9')];for(let f=0;f<8;f++){jobs.push(()=>sFire(f,0))}for(let f=0;f<8;f+=2)jobs.push(()=>sFire(f,1));let i=0;const run=()=>{if(i>=jobs.length)return;try{jobs[i++]()}catch(_){}setTimeout(run,60)};setTimeout(run,1800)})();
 function star(c,x,y,s,col,a){c.globalAlpha=1;c.fillStyle=rgba(col,a);c.beginPath();c.moveTo(x,y-s);c.lineTo(x+s*.18,y-s*.18);c.lineTo(x+s,y);c.lineTo(x+s*.18,y+s*.18);c.lineTo(x,y+s);c.lineTo(x-s*.18,y+s*.18);c.lineTo(x-s,y);c.lineTo(x-s*.18,y-s*.18);c.closePath();c.fill()}
-function img(c,s,x,y,rad,a,rot=0,sy=1){if(a<=.03)return;c.save();c.translate(x,y);if(sy!==1)c.scale(1,sy);if(rot)c.rotate(rot);c.globalAlpha=clamp(a,0,1);c.drawImage(s,-rad,-rad,rad*2,rad*2);c.restore()}
+function img(c,s,x,y,rad,a,rot=0,sy=1){a*=SK.am;if(a<=.03)return;c.save();c.translate(x,y);if(sy!==1)c.scale(1,sy);if(rot)c.rotate(rot);c.globalAlpha=clamp(a,0,1);c.drawImage(s,-rad,-rad,rad*2,rad*2);c.restore()}
 
 // 정밀 사격: 관통한 적마다 뒤로 터지는 파편, 탄피, 연기 꼬리. 0 가는 예광탄 / 1 총구 화염과 탄피 / 2 굵은 탄도와 연기 / 진화 쌍줄 섬광과 끝 폭발
 R.beam=(c,o,q)=>{const dx=o.x2-o.x,dy=o.y2-o.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,a=Math.atan2(dy,dx);
@@ -7093,7 +7098,7 @@ function dmgName(id){try{if(id==='_other')return '기타 (아이템, 장비, 환
 const nfmt=v=>Math.round(v||0).toLocaleString('ko-KR');
 function openDpsPopup(){
   if(document.querySelector('.dpsPop')||!hasCurrentDamageRecord(DMG,p))return;
-  const d=DMG,dur=Math.max(1,time-d.from),rows=Object.entries(d.src).sort((a,b)=>b[1].total-a[1].total),peak=Math.max(0,...d.buckets.map(x=>x||0))/5;
+  const d=DMG,dur=Math.max(1,time-d.from),rows=Object.entries(d.src).sort((a,b)=>b[1].total-a[1].total),peak=Array.from(d.buckets,x=>x||0).reduce((m,v)=>Math.max(m,v),0)/5;  // 2026-12-06: 빈 칸이 있으면 map이 빈 칸을 그대로 둬서 최고 DPS가 0으로 나오던 문제
   const wrap=document.createElement('div');wrap.className='dpsPop';
   wrap.innerHTML=`<style>
 .dpsPop{position:fixed;inset:0;z-index:9600;background:rgba(4,3,8,.72);display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;animation:dpsFade .2s ease}
