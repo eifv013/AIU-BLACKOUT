@@ -2442,3 +2442,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 원인: 유물 5개(한도)를 가진 뒤 온 보급관은 유물을 하나도 내놓지 않게 되어 있었음(서버 aiu_field_supply_v2_visit, 로컬 fieldPrepareLocalOffers 둘 다). 사용자 판(12-06 03:16)의 3번째 보급관이 이 경우(2개만 판매).
 - 고침: 한도에 닿으면 보유 유물의 다음 등급을 "강화" 상품으로 내놓음. 사면 같은 계열을 높은 등급으로 바꾸고 차이만큼만 더함(upgradeArtifact). 서버로는 유물 번호(critd3)를 보냄.
 - TEST DB(biqeyjrcrushhbsndlnr) 적용: supabase/TEST_FIELD_SUPPLY_UPGRADE_20261206.sql(방문 함수 교체, 구매 함수는 계열 규칙만 "더 높은 등급이면 허용"으로). LIVE DB 미적용(LIVE 반영 때 같이 적용해야 함, LIVE 클라이언트가 먼저 새 판이어야 함).
+
+## 2026-12-06 나이트폴 베기 모션 (미반영 후보)
+- 최신 게임 기준 7a5d70e80b991900aaba27538ab43820dd14afc0. TEST HTML 직접 전송 시 h2 연결 오류, 재조회에서 기존 blob 49de7a93eb1b4d245b1495c654f391f20cb228f3 유지 확인.
+- 후보 코드 보존: tools/patch-nightfall-sweep.cjs, 커밋 69dae724974138a65682c5b99847c804474a3edb. 현재 원본에서 치환 위치 8개 고유 확인 및 0/.065/.235/.42초 회전 수치 확인. 실제 렌더 검증 아님.
+- 다음 작업: 최신 main에서 node tools/patch-nightfall-sweep.cjs (건식 검사), node tools/patch-nightfall-sweep.cjs --apply (TEST HTML에만 적용), 문법 검사와 Chrome 실제 베기 모션 및 다른 요원 회귀 검증 후 커밋, TEST 배포 확인. 검 길이·보라색 잔광·코트 후속 움직임·베기 타격 타이밍은 실전 검수 필요. LIVE/APK 미변경. 후보 스크립트 커밋은 게임 패치 완료로 간주하지 않는다.
