@@ -1,10 +1,10 @@
 {
   "channel": "TEST",
-  "source_commit": "990619f2ce636ce442e1891db1cc3dee96545c3f",
-  "game_blob": "bd06fec16f602a1a8507c8b465ac4fb5e9002a84",
-  "patch": "operative-gait-ankle-cloth",
-  "numerical_cases_passed": 86400,
-  "real_canvas_frames_verified": 648,
-  "real_canvas_run": 47676104697,
+  "source_commit": "b8a4cb2562492b893a8530d51b3dbd0a17ab9331",
+  "game_blob": "61f955e91e3d61141138ac1d400f0d39ad31deec",
+  "patch": "operative-gait-knee-continuity",
+  "numerical_cases_passed": 216000,
+  "real_canvas_frames_verified": 1296,
+  "real_canvas_run": 47684894712,
   "visual_verified": false
 }
