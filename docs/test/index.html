@@ -2815,9 +2815,11 @@ function settleOperativeStep(){
     const heavy=fieldHeavyRows.has(row),pace=Math.min(speed/(heavy?120:110),
       (heavy?.58:.64)+(heavy?.58:.68)*motionClamp(speed/220,0,1.55));
     const old=s.phase;s.phase=(old+pace*dt)%1;
+    if(s.walkFace===undefined)s.walkFace=1;
+    if(Math.abs(s.dirX)>.18)s.walkFace=s.dirX<0?-1:1;
     if(!fieldHoverRows.has(row)&&s.walk>.30&&Math.floor(old*2)!==Math.floor(s.phase*2)){
-      const side=s.phase<.5?0:1,foot=fieldFootTarget(s,row,0,side);
-      fieldContact(p.x+(foot.x-fieldRigOrigin)*fieldActorScale*s.face,p.y+15+(foot.y-fieldRigFloor)*fieldActorScale,1);
+      const side=s.phase<.5?0:1,walkState={...s,face:s.walkFace||1},foot=fieldFootTarget(walkState,row,0,side);
+      fieldContact(p.x+(foot.x-fieldRigOrigin)*fieldActorScale*walkState.face,p.y+15+(foot.y-fieldRigFloor)*fieldActorScale,1);
     }
   }
   // Drag lives in world space, so changing aim cannot kick the cloth to the other side.
@@ -2854,14 +2856,23 @@ function fieldFootTarget(s,row,pose,side){
   // Match velocity at toe-off and landing. Limit the reach to this sprite's leg length.
   const sweep=phase<stance?stance*.5-phase:-stance*.5+motionEase(swing)-(1-stance)*swing;
   const distance=(fieldRigFloor-rest[2])*(fieldHeavyRows.has(row)?.83:1.02),hover=fieldHoverRows.has(row);
-  const amplitude=hover?.13:row===14?.72:1;
-  const track=rest[1]+(side?1:-1)*Math.min(10,Math.abs(rest[index]-rest[1]));
+  const amplitude=hover?.13:row===1?.70:row===14?.72:1;
+  const track=rest[index];
   // Nightfall keeps the same ground-space foot targets while walking and slashing.
   const homeX=m[index]+(track-m[index])*walk*(row===0?1:.91);
   const homeY=m[index+1]+(rest[index+1]-m[index+1])*walk*(row===0?1:.80);
   const lift=Math.pow(Math.sin(swing*Math.PI),1.45)*(fieldHeavyRows.has(row)?8:11);
-  return {x:homeX+walk*amplitude*sweep*distance*s.dirX*s.face,
-    y:homeY-(hover?5.2+(moving?2.5*Math.sin(time*2.65+row*.73):0):0)+walk*amplitude*(sweep*distance*s.dirY*.55-lift),
+  let x=homeX+walk*amplitude*sweep*distance*s.dirX*s.face;
+  let y=homeY-(hover?5.2+(moving?2.5*Math.sin(time*2.65+row*.73):0):0)+walk*amplitude*(sweep*distance*s.dirY*.55-lift);
+  // Limit the ankle to the two-bone reach; shadows and skin use the same target.
+  if(!hover&&walk>0){
+    const wave=s.phase*Math.PI*2,hx=m[1]+(side?3.6:-3.6),hy=m[2];
+    const X=hx+walk*(Math.sin(wave)*1.6+s.dirX*s.face*1.1),Y=hy+walk*(.8+1.3*Math.cos(wave*2));
+    const length=Math.hypot(m[index]-hx,m[index+1]-4-hy),dx=x-X,dy=y-4-Y,d=Math.hypot(dx,dy)||1;
+    const reach=motionClamp(d,length*(row===1?.94:.89),length*1.012);
+    x=X+dx*reach/d;y=Y+dy*reach/d+4;
+  }
+  return {x,y,
     roll:walk*amplitude*(phase<stance?-.11*Math.sin(phase/stance*Math.PI*2):.28*Math.sin(swing*Math.PI*2)),
     swing};
 }
@@ -3094,7 +3105,6 @@ function drawFieldOperative(c){
   // TEST walk-only: casting still runs in the simulation, not in the body renderer.
   const state=operativePose();
   if(state.walkFace===undefined)state.walkFace=1;
-  if(state.walk>.04&&Math.abs(state.dirX)>.12)state.walkFace=state.dirX<0?-1:1;
   const s={...state,face:state.walkFace,turn:0,gaze:state.dirY*.19};
   const pose=0,rig=fieldSkin(row),body=fieldBodyState(s,row,pose),air=fieldHoverRows.has(row);
   drawPrecisionTrace(c,state);
