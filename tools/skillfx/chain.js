@@ -38,23 +38,35 @@ FU.rail=(q,s)=>s.awake?chainRagnarok(q,s):chainRail(q,s);
 FU.quasar=(q,s)=>s.awake?chainRagnarok(q,s):chainQuasar(q,s);
 
 /* ---------- 방패 충격 계열 단계 견본(실험실 전용): 바스티온(이중) → 생텀(삼중) → 이터널(각성) ----------
-   (울림 = 성역 + 그 둘레 적들 위로 빛 벼락. 둥근 고리 없음)
-   레일건처럼 '한 번의 울림'을 하나 정해 두고, 단계마다 몇 번을 어디에 어떻게 터뜨리는지로 키움.
-   한 번의 울림 = 빛 방패가 내리꽂혀 성역이 깔리고(성역 선포) 그 위로 반향이 한 번 터짐(증폭 반향). 흔들림 1, 화면 어둡게 없음 */
-// 반향(eback)은 굵은 둥근 고리라 뺌. 대신 울림 자리 둘레 적들 위로 심판의 빛 벼락이 후두둑 떨어짐(고리 없이)
-function bastionPulse(x,y,R,dl=0){add({k:'sanct',x,y,r:R*.72,T:.7,dur:1.2,delay:dl,t:3,color:'#b1c6d7'});
-  const ts=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<R).slice(0,5),hold=.22;
-  const pts=ts.length?ts.map((e,i)=>({t:hold+i*.07,x:e.x,y:e.y,e})):[0,1,2].map(i=>{const a=i*TAU/3+.5;return {t:hold+i*.07,x:x+Math.cos(a)*R*.45,y:y+Math.sin(a)*R*.38}});
-  add({k:'judge',x,y,r:R*.8,br:R*.2,hold,pts,dur:hold+pts.length*.07+.7,delay:dl+.08,t:3,color:'#ffe0a8'})}
-// 바스티온: 요원 자리에서 한 번의 울림
-function chainBastion(q,s){const c=q.find(v=>v.kind==='pulse')||q[0];bastionPulse(p.x,p.y,c.r||200);shake=Math.max(shake,1)}
-// 생텀: 요원 뒤로 빛기둥이 서고, 둘레 세 곳에서 울림이 차례로 터진 뒤 가운데에서 큰 울림
-function chainSanctum3(q,s){const R=(q[0]&&q[0].r)||190;add({k:'hpillar',x:p.x,y:p.y,r:R*.8,H:.1,T:.6,dur:1.3,t:3,color:'#ffe0a8'});
-  for(let i=0;i<3;i++){const a=-Math.PI/2+i*TAU/3,x=p.x+Math.cos(a)*R*.62,y=p.y+Math.sin(a)*R*.62*.82;bastionPulse(x,y,R*.6,.1+i*.12)}
-  bastionPulse(p.x,p.y,R*1.25,.55);shake=Math.max(shake,1)}
-// 이터널(각성): 큰 빛기둥과 빛의 물결이 번지고, 둘레 여섯 곳에서 울림이 바깥으로 번지듯 차례로 터진 뒤 가운데에서 가장 큰 울림
-function chainEternal(q,s){const R=(q[0]&&q[0].r)||200;add({k:'hpillar',x:p.x,y:p.y,r:R,H:.1,T:.9,dur:1.8,t:3,color:'#ffe0a8'});add({k:'hwave',x:p.x,y:p.y,r:R*1.6,dur:1.5,t:3,color:'#e7d89d'});
-  for(let i=0;i<6;i++){const a=-Math.PI/2+i*TAU/6,d=R*(.7+.12*i),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d*.82;bastionPulse(x,y,R*.6,.15+i*.1)}
-  bastionPulse(p.x,p.y,R*1.7,.9);shake=Math.max(shake,1)}
+   (2차) 세 단계가 서로 다른 동작. 진화(성역 선포)와도 다름. 범위는 게임의 실제 피해 반경(바스티온 175, 생텀 180 x 범위) 그대로, 진화보다 작지 않게.
+   방패 그림은 반격 전술과 같은 반투명 빛 방패(sShield). 둥근 선, 화면 어둡게 없음, 흔들림 1 */
+const f5S=()=>sShield(0);
+function f5shield(c,x,y,sz,al,rot=0){if(al<=0)return;c.save();c.translate(x,y);c.rotate(rot);c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,al);c.drawImage(f5S(),-sz/2,-sz/2,sz,sz);c.restore();glow(c,'#a9c7ef',x,y,sz*.75,.35*al)}
+// 바스티온: 빛 방패 여러 장이 요원 둘레에서 생겨 바깥으로 날아가며 적을 밀어냄(방패가 지나간 자리 빛가루)
+R.f5ring=(c,o,q,age)=>{const n=o.n||8,T=o.T||.42,k=clamp(age/T,0,1),e=1-Math.pow(1-k,3),rad=34+(o.r-34)*e,al=age<.08?age/.08:age<T?1:fad3(age,T,T+.35);
+  for(let i=0;i<n;i++){const a=(o.a0||0)+i*TAU/n,x=o.x+Math.cos(a)*rad,y=o.y+Math.sin(a)*rad*.82;
+    for(let t=1;t<=7;t++){const r2=34+(o.r-34)*Math.max(0,e-t*.045);glow(c,'#c4d6ff',o.x+Math.cos(a)*r2,o.y+Math.sin(a)*r2*.82,(o.sz||44)*.42*(1-t/9),.32*al*(1-t/8))}
+    f5shield(c,x,y,(o.sz||44)*(.8+.2*e),.9*al,a+Math.PI/2);if(age>T&&age<T+.3){const t=(age-T)/.3;glow(c,'#e6f1fb',x,y,(o.sz||44)*(1+t*1.4),.6*(1-t));glow(c,'#ffffff',x,y,(o.sz||44)*.35,.7*(1-t))}}
+  if(!o.done&&age>.05){o.done=1;for(const en of enemies)if(en.hp>0&&Math.hypot(en.x-o.x,en.y-o.y)<o.r+en.r)setTimeout(()=>sparks(en.x,en.y,'#e6f1fb',4,180,{life:.5,size:1.3}),Math.hypot(en.x-o.x,en.y-o.y)/o.r*T*1000)}};
+// 생텀: 방패들이 요원 둘레를 돌다가, 둘레 적들 위로 하나씩 날아가 내리꽂힘
+R.f5orbit=(c,o,q,age)=>{const n=o.marks.length,SP=.5;
+  o.marks.forEach((m,i)=>{const a=age*5+i*TAU/n,ox=o.x+Math.cos(a)*o.r*.42,oy=o.y+Math.sin(a)*o.r*.42*.82,tl=SP+i*.08,e=m.e&&m.e.hp>0?m.e:m;
+    if(age<tl){f5shield(c,ox,oy,56,age<.1?age/.1:.9,a+Math.PI/2)}
+    else{const k=clamp((age-tl)/.16,0,1),ee=k*k,x=ox+(e.x-ox)*ee,y=oy+(e.y-oy)*ee-40*(1-ee)*Math.sin(Math.PI*k);
+      if(k<1)f5shield(c,x,y,56+20*k,.95,0);else{const t=age-tl-.16;if(!m.hit){m.hit=1;sparks(e.x,e.y,'#fff4d6',8,240,{life:.6,size:1.5})}if(t<.35){f5shield(c,e.x,e.y-6,56*(1+t*.6),.9*(1-t/.35),0);glow(c,'#ffe0a8',e.x,e.y,46*(1+t*2),.55*(1-t/.35))}}}})};
+// 이터널: 요원 위로 커다란 빛 방패가 내려와 앉아 둘레에 빛이 고이고, 그 방패에서 빛 방패 열두 장이 화면 끝까지 퍼져 나감
+R.f5aegis=(c,o,q,age)=>{const D=.36,R=o.r;
+  if(age<D){const k=age/D,e=k*k;f5shield(c,o.x,o.y-260*(1-e)-10,R*.9*(1.25-.25*e),.4+.5*k,0);return}
+  const t=age-D;if(!o.done){o.done=1;sparks(o.x,o.y,'#fff4d6',18,320,{life:.8,size:1.6})}
+  const al=t<1.1?1:fad3(t,1.1,1.5);c.save();c.translate(o.x,o.y);c.scale(1,.82);soft(c,'#ffd88a',0,0,R*1.3,.24*al);c.restore();
+  f5shield(c,o.x,o.y-10,R*.9,.75*al,0);if(t<.2)glow(c,'#fff6dc',o.x,o.y,R*.8,(1-t/.2)*.7)};
+R.f5slam=(c,o,q,age)=>{const D=.12;if(age<D){const k=age/D;f5shield(c,o.x,o.y-50*(1-k)-12,o.sz*(1.3-.3*k),.5+.5*k,0);return}const t=age-D,al=t<.45?1:fad3(t,.45,.95);f5shield(c,o.x,o.y-12,o.sz,.9*al,0);c.save();c.translate(o.x,o.y);c.scale(1,.82);soft(c,'#9fc0f0',0,0,o.r*(.5+.75*Math.min(1,t/.35)),.42*al);soft(c,'#ffffff',0,0,o.r*.35,.18*al);c.restore();if(t<.15)glow(c,'#ffffff',o.x,o.y,o.sz*.9,(1-t/.15)*.8)};
+function chainBastion(q,s){const R=(q.find(v=>v.kind==='pulse')||q[0]).r||190;add({k:'f5slam',x:p.x,y:p.y,r:R,sz:96,dur:1.1,t:3});add({k:'f5ring',x:p.x,y:p.y,r:R*1.05,n:10,a0:rnd(0,TAU),sz:62,T:.6,dur:1.2,delay:.1,t:3});shake=Math.max(shake,1)}
+function chainSanctum3(q,s){const R=(q[0]&&q[0].r)||200;add({k:'hpillar',x:p.x,y:p.y,r:R*.8,H:.1,T:.6,dur:1.3,t:3,color:'#ffe0a8'});
+  const ts=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R*1.05).sort(()=>Math.random()-.5).slice(0,6);while(ts.length<6){const a=ts.length*TAU/6;ts.push({x:p.x+Math.cos(a)*R*.7,y:p.y+Math.sin(a)*R*.6})}
+  const mk=ts.map(e=>({e:e.hp?e:null,x:e.x,y:e.y}));add({k:'f5orbit',x:p.x,y:p.y,r:R,marks:mk,dur:1.6,t:3});
+  add({k:'judge',x:p.x,y:p.y,r:R,br:R*.2,hold:.66,pts:mk.map((m,i)=>({t:.66+i*.08,x:m.x,y:m.y,e:m.e})),dur:.66+mk.length*.08+.7,t:3,color:'#ffe0a8'});shake=Math.max(shake,1)}
+function chainEternal(q,s){const R=(q[0]&&q[0].r)||200;add({k:'f5aegis',x:p.x,y:p.y,r:R*.7,dur:1.9,t:3});add({k:'f5ring',x:p.x,y:p.y,r:R*2.3,n:12,a0:rnd(0,TAU),sz:70,T:.9,dur:1.5,delay:.45,t:3});
+  {const ts=enemies.filter(e=>e.hp>0&&onScreen(e)).sort(()=>Math.random()-.5).slice(0,10),hold=.75;if(ts.length)add({k:'judge',x:p.x,y:p.y,r:R*2,br:R*.22,hold,pts:ts.map((e,i)=>({t:hold+i*.06,x:e.x,y:e.y,e})),dur:hold+ts.length*.06+.7,t:3,color:'#ffe0a8'})}shake=Math.max(shake,1)}
 FU.bulwark=(q,s)=>s.awake?chainEternal(q,s):chainBastion(q,s);
 FU.sanctum3=(q,s)=>s.awake?chainEternal(q,s):chainSanctum3(q,s);
