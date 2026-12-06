@@ -655,3 +655,27 @@ R.flDisc=(c,o,q,age)=>{const T=o.T,u=clamp(age/T,0,1);if(age>T)return;const P=p|
   SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
 function flCastF(){const ne=fuNear(p.x,p.y,300,1)[0],a=ne?Math.atan2(ne.y-p.y,ne.x-p.x):rnd(0,TAU);add({k:'flDisc',x:p.x,y:p.y,ang:a,L:200,T:1.3,dur:1.35,t:3});add({k:'flDisc',x:p.x,y:p.y,ang:a+Math.PI*.9,L:170,T:1.2,dur:1.25,delay:.12,t:3})}
 Object.assign(window.__flCast,{D:flCastD,E:flCastE,F:flCastF});
+
+/* ---------- 인페르노 기본 무기 후보 3종 더(2026-12-07, "신박한데 인페르노한테 안 어울림") ----------
+   인페르노 그림: 붉은 머리, 주황 방화복, 고글, 등에 연료 통, 장난스럽게 웃는 방화광. 자기 손과 연료로 불을 다루는 쪽이 어울림.
+   G 연료 점화: 연료를 앞으로 부채꼴로 뿌려 바닥을 적시고, 불씨를 튕겨 불이 연료를 따라 훅 번지며 터짐.
+   H 불씨 튕기기: 손가락으로 불씨를 여러 적에게 튕겨 붙이고, 잠깐 뒤 붙은 불씨가 차례로 폭발.
+   I 불꽃 채찍: 연료 호스 끝에서 뻗은 불꽃 채찍을 좌우로 크게 휘둘러 후려침, 끝에서 탁 터짐. */
+R.flFuel=(c,o,q,age)=>{const sp=ease(clamp(age/.25,0,1)),dn=clamp((o.dur-age)/.4,0,1);if(dn<=0)return;if(!o.b){const rand=srand(o.seed);o.b=[];for(let i=0;i<22;i++){const a=o.ang+(rand()-.5)*o.arc,d=o.r*(.25+.75*Math.sqrt(rand()));o.b.push([Math.cos(a)*d,Math.sin(a)*d*.82,6+rand()*9,d/o.r])}}
+  c.globalCompositeOperation='source-over';for(const[bx,by,br,u]of o.b){if(u>sp)continue;soft(c,'#0e0804',o.x+bx,o.y+by,br*1.5,.75*dn);soft(c,'#8a6a3a',o.x+bx-br*.25,o.y+by-br*.25,br*.45,.35*dn)}c.globalAlpha=1};
+function flCastG(){const ne=fuNear(p.x,p.y,260,1)[0],a=ne?Math.atan2(ne.y-p.y,ne.x-p.x):rnd(0,TAU),R0=150,arc=1.3,seed=(Math.random()*999)|0;
+  for(let i=0;i<10;i++){const aa=a+(Math.random()-.5)*arc,v=rnd(200,330);part({kind:'smoke',x:p.x,y:p.y-8,vx:Math.cos(aa)*v,vy:Math.sin(aa)*v*.82-30,life:rnd(.25,.4),color:'#3a2a14',size:2.5,grow:3,drag:3,add:false})}
+  add({k:'flFuel',x:p.x,y:p.y,ang:a,arc,r:R0,seed,dur:1.9,t:3});
+  add({k:'flShot',x:p.x,y:p.y-14,x2:p.x+Math.cos(a)*30,y2:p.y+Math.sin(a)*24,T:.12,dur:.12,delay:.45,t:3});
+  for(let i=0;i<12;i++){const u=(i+1)/12,aa=a+(Math.random()-.5)*arc*.9,d=R0*(.2+.8*u),x=p.x+Math.cos(aa)*d,y=p.y+Math.sin(aa)*d*.82;add({k:'f9tongue',x,y,h:rnd(44,70),dur:.9,delay:.57+u*.28,seed:i%9,t:3});if(i%3===2)add({t:3,k:'f9burst',x,y,r:30,dur:.8,delay:.6+u*.28,am:.55})}
+  add({t:3,k:'f9burst',x:p.x+Math.cos(a)*R0*.75,y:p.y+Math.sin(a)*R0*.75*.82,r:46,big:true,dur:1,delay:.9,am:.6})}
+R.flEmber=(c,o,q,age)=>{const e=o.e,x=e&&e.hp>0?e.x:o.x,y=(e&&e.hp>0?e.y:o.y)-10,t=SK.clock,k=clamp(age/.1,0,1)*(age>o.dur-.05?0:1);if(k<=0)return;const fast=age>o.dur-.35;c.globalCompositeOperation='lighter';SK.am=.8;
+  const pl=fast?.6+.4*Math.sin(t*40):.7+.3*Math.sin(t*12);glow(c,FLC.deep,x,y,24*pl,.4*k);glow(c,FLC.mid,x,y,13*pl,.6*k);glow(c,FLC.core,x,y,4,.85*k);
+  const fr=(Math.floor(t*14)+o.seed)&7;c.save();c.translate(x,y+4);c.rotate(-Math.PI/2);c.globalAlpha=.75*k;c.drawImage(sFire(fr,0),0,-14,36,28);c.restore();SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function flCastH(){const es=fuNear(p.x,p.y,280,5);es.forEach((e,i)=>{const T=.22+i*.03,dl=i*.07;add({k:'flShot',x:p.x,y:p.y-14,x2:e.x,y2:e.y-10,T,dur:T,delay:dl,t:3});const boom=1.0+i*.12;add({k:'flEmber',e,x:e.x,y:e.y,seed:i,dur:boom-dl-T,delay:dl+T,t:3});add({t:3,k:'f9burst',x:e.x,y:e.y,r:40,dur:.9,delay:boom,am:.6});add({k:'f9tongue',x:e.x,y:e.y+4,h:60,dur:.8,delay:boom,seed:i,t:3})})}
+R.flWhip=(c,o,q,age)=>{const T=o.T,u=clamp(age/T,0,1),fade=clamp((o.dur-age)/.25,0,1);if(fade<=0)return;const P=p||o,t=SK.clock,sw=ease(u),cur=o.a0+(o.a1-o.a0)*sw,n=26;c.globalCompositeOperation='lighter';SK.am=.75;
+  {const al=fade;for(let i=1;i<=60;i++){const v=i/60,lag=v*v*.35*(o.a1>o.a0?-1:1),a=cur+lag,d=o.L*v,x=P.x+Math.cos(a)*d,y=P.y-10+Math.sin(a)*d*.82,w=11-v*6;glow(c,FLC.deep,x,y,w*2,.14*al);glow(c,FLC.mid,x,y,w,.22*al);if(i%3===0)glow(c,FLC.hot,x,y,w*.4,.3*al);if(u<1&&Math.random()<.12)part({kind:'fire',x,y,vx:rnd(-20,20),vy:rnd(-50,-20),life:rnd(.25,.45),size:w*.5,grow:w*.9,drag:2})}}
+  {const a=cur+.35*(o.a1>o.a0?-1:1),x=P.x+Math.cos(a)*o.L,y=P.y-10+Math.sin(a)*o.L*.82;glow(c,FLC.hot,x,y,10,.6*fade);glow(c,FLC.core,x,y,4,.8*fade);if(!o.cr&&u>.85){o.cr=1;add({t:3,k:'f9burst',x,y,r:34,dur:.8,am:.6})}}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function flCastI(){const ne=fuNear(p.x,p.y,260,1)[0],a=ne?Math.atan2(ne.y-p.y,ne.x-p.x):rnd(0,TAU);add({k:'flWhip',x:p.x,y:p.y,a0:a-1.3,a1:a+1.3,L:150,T:.28,dur:.6,t:3});add({k:'flWhip',x:p.x,y:p.y,a0:a+1.1,a1:a-1.1,L:165,T:.26,dur:.6,delay:.42,t:3})}
+Object.assign(window.__flCast,{G:flCastG,H:flCastH,I:flCastI});
