@@ -1,0 +1,26 @@
+name: TEST sustained operative gait review
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/operative-gait-long-review.yml', 'tests/operative-gait-long-review.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/operative-gait-long-review.cjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: operative-gait-long-review
+          path: gait-review-results/
+          if-no-files-found: warn
