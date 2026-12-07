@@ -1,0 +1,141 @@
+name: TEST full-bleed native artwork layout
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-fullbleed-layout.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: test-fullbleed-layout
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install chromium
+      - name: Recompose title artwork and lobby
+        run: |
+          git pull --ff-only origin main
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('docs/test/index.html')
+          s=p.read_text()
+          marker='/* fullbleed composition r104 */'
+          assert marker not in s
+          css="""/* fullbleed composition r104 */
+          #aiuBoot::before,#panel.loginScreen .loginArt::before{display:none!important;filter:none!important}
+          #aiuBoot>.aiuEdgeArt,#panel.loginScreen .loginArt>.aiuEdgeArt{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
+          #aiuBoot .bootArt,#panel.loginScreen .loginArt img{mask-image:none!important;-webkit-mask-image:none!important;filter:none}
+          #aiuBoot .bootArt{z-index:1}
+          #aiuBoot .bootCard{z-index:2;background:linear-gradient(transparent,#080710b0 95%)}
+          #panel.loginScreen .loginArt img{z-index:1;filter:brightness(.62) saturate(1.05)}
+          #panel.loginScreen .loginArt::after{z-index:2}
+          #panel.loginScreen .loginCard{z-index:3}
+          #aiuBoot.ready .bootTap{font-size:15px!important;letter-spacing:.16em!important;bottom:calc(11% + env(safe-area-inset-bottom,0px));background:none}
+          #aiuBoot.ready .bootTap small{font-size:10px!important;letter-spacing:.3em!important}
+          #panel .uiwrap.hqRedesign{box-sizing:border-box;gap:clamp(6px,1.05dvh,12px)}
+          #panel .uiwrap.hqRedesign .hqAgent{flex:0 0 auto;min-height:clamp(142px,26dvh,260px);height:auto}
+          #panel .uiwrap.hqRedesign .hqAgentMark svg{max-height:min(22dvh,220px)}
+          #panel .uiwrap.hqRedesign .hqDock{margin-top:0}
+          #panel .uiwrap.hqRedesign .hqBrand{flex:1 0 auto}
+          #panel .uiwrap.hqRedesign button.hqIdentity{flex:1 0 auto}
+          #panel .uiwrap.hqRedesign button.hqWallet{flex:1 0 auto}
+          #panel .uiwrap.hqRedesign .hqCards{flex:1 0 auto}
+          #panel .uiwrap.hqRedesign button.hqOperation.primary{flex:1.6 0 auto;min-height:clamp(92px,15dvh,180px);background-size:auto,cover,auto!important}
+          @media(max-height:700px){#panel .uiwrap.hqRedesign .hqAgent{min-height:clamp(130px,22dvh,160px)}#panel .uiwrap.hqRedesign button.hqOperation.primary{min-height:90px}}
+          @media(min-width:700px) and (min-aspect-ratio:1/1){#panel .uiwrap.hqRedesign .hqAgent{height:100%;min-height:0}#panel .uiwrap.hqRedesign .hqAgentMark svg{max-height:min(32dvh,300px)}#panel .uiwrap.hqRedesign button.hqOperation.primary{min-height:90px}}
+          """
+          # Original foreground is unchanged. Only the missing area is rendered from sharp
+          # artwork edge pixels, using reflection for continuity rather than zoom/blur.
+          script="""<script>(()=>{const seen=new WeakMap();function install(img){if(!(img instanceof HTMLImageElement)||!img.naturalWidth)return;const art=img.closest('.bootArt,.loginArt');if(!art||art.querySelector('img')!==img)return;const root=art.classList.contains('bootArt')?art.closest('#aiuBoot'):art;if(!root)return;let state=seen.get(root);if(state){state.img=img;state.draw();return}const canvas=document.createElement('canvas');canvas.className='aiuEdgeArt';canvas.setAttribute('aria-hidden','true');root.prepend(canvas);state={img,draw:null};seen.set(root,state);function draw(){const im=state.img,box=root.getBoundingClientRect(),w=box.width,h=box.height;if(!w||!h||!im.naturalWidth)return;const d=Math.min(devicePixelRatio||1,2),iw=im.naturalWidth,ih=im.naturalHeight,k=Math.min(w/iw,h/ih),dw=iw*k,dh=ih*k,x=(w-dw)/2,y=(h-dh)/2;canvas.width=Math.ceil(w*d);canvas.height=Math.ceil(h*d);const c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);c.imageSmoothingQuality='high';c.fillStyle='#080710';c.fillRect(0,0,w,h);c.drawImage(im,x,y,dw,dh);function reflectVertical(top){const extent=top?y:h-y-dh;if(extent<=.01)return;const band=Math.min(ih*.22,extent/k),hh=band*k;let done=0,n=0;while(done<extent-.01){const tile=Math.min(hh,extent-done);c.save();c.beginPath();c.rect(x,top?y-done-tile:y+dh+done,dw,tile+.5);c.clip();const target=top?y-done-hh:y+dh+done;const flip=n%2===0;c.translate(x,target+(flip?hh:0));c.scale(1,flip?-1:1);c.drawImage(im,0,top?0:ih-band,iw,band,0,0,dw,hh);c.restore();done+=tile;n++}}function reflectHorizontal(left){const extent=left?x:w-x-dw;if(extent<=.01)return;const sw=Math.min(iw*.10,extent/k),tw=sw*k;let done=0,n=0;while(done<extent-.01){const tile=Math.min(tw,extent-done);c.save();c.beginPath();c.rect(left?x-done-tile:x+dw+done,y,tile+.5,dh);c.clip();const target=left?x-done-tw:x+dw+done;const flip=n%2===0;c.translate(target+(flip?tw:0),y);c.scale(flip?-1:1,1);c.drawImage(im,left?0:iw-sw,0,sw,ih,0,0,tw,dh);c.restore();done+=tile;n++}}reflectVertical(true);reflectVertical(false);reflectHorizontal(true);reflectHorizontal(false);canvas.dataset.composed='true';canvas.dataset.originalRect=JSON.stringify({x,y,w:dw,h:dh});}state.draw=draw;new ResizeObserver(draw).observe(root);draw()}document.addEventListener('load',e=>install(e.target),true);document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.bootArt img,.loginArt img').forEach(install),{once:true})})();</script>"""
+          assert '</style>' in s
+          s=s.replace('</style>',css+'</style>'+script,1)
+          p.write_text(s)
+          q=Path('.github/android-test/launcher.html')
+          a=q.read_text()
+          # Android starter uses the same original proportions and sharp reflected edge art.
+          assert '</style>' in a
+          a=a.replace('</style>', '#aiuBoot .aiuEdgeArt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#aiuBoot img{z-index:1}#aiuBoot .bootCard{z-index:2}</style>',1)
+          android_script=script.replace("img.closest('.bootArt,.loginArt')","img.closest('#aiuBoot')").replace("document.querySelectorAll('.bootArt img,.loginArt img')","document.querySelectorAll('#aiuBoot img')")
+          a=a.replace('</style>','</style>'+android_script,1)
+          q.write_text(a)
+          PY
+      - name: Real game boot and lobby viewport checks
+        run: |
+          node <<'JS'
+          const fs=require('fs'),http=require('http'),assert=require('assert/strict'),{chromium}=require('playwright');
+          const source=fs.readFileSync('docs/test/index.html','utf8'),marker='bootCloud();requestAnimationFrame(frame);',pos=source.lastIndexOf(marker);
+          assert(pos>=0,'game boot marker');
+          const local=code=>source.slice(0,pos)+code+source.slice(pos+marker.length);
+          const server=http.createServer((req,res)=>{if(req.url==='/boot'||req.url==='/hq'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(local(req.url==='/boot'?'window.aiuPatchBootOK=true;':'window.aiuPatchBootOK=true;window.aiuBoot?.finish();menu();'))}else{res.writeHead(404);res.end()}});
+          (async()=>{
+            await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
+            const b=await chromium.launch({headless:true});fs.mkdirSync('responsive-review',{recursive:true});
+            try{
+              for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1280,720],[1649,784],[1920,1080]]){
+                const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:1});
+                await p.route('**/*',r=>r.request().url().startsWith(url)||r.request().url().startsWith('data:')?r.continue():r.abort());
+                await p.goto(url+'/boot',{waitUntil:'domcontentloaded'});
+                const art=p.locator('#aiuBoot .bootArt');
+                await art.waitFor({state:'visible'});
+                await art.locator('img').first().evaluate(e=>e.decode());
+                await p.locator('#aiuBoot>.aiuEdgeArt[data-composed="true"]').waitFor({state:'visible'});
+                const edges=await p.locator('#aiuBoot>.aiuEdgeArt').evaluate(e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,alpha:e.getContext('2d').getImageData(0,0,1,1).data[3]}));assert(edges.w===w&&edges.h===h&&edges.alpha===255,JSON.stringify(edges));
+                assert.equal(await art.evaluate(e=>getComputedStyle(e).maskImage),'none');
+                const br=await art.boundingBox();assert(br&&br.x>=-1&&br.y>=-1&&br.x+br.width<=w+1&&br.y+br.height<=h+1,JSON.stringify({w,h,br}));
+                assert(Math.abs(br.width/br.height-810/1440)<.005,JSON.stringify({error:'original ratio',w,h,br,style:await art.evaluate(e=>({width:getComputedStyle(e).width,height:getComputedStyle(e).height,transform:getComputedStyle(e).transform,animation:getComputedStyle(e).animationName}))}));
+                assert(Math.abs(br.height-Math.min(h,w*1440/810))<2,JSON.stringify({error:'original composition scale',w,h,br}));
+                await p.screenshot({path:'responsive-review/boot-'+w+'x'+h+'.png'});
+                await p.goto(url+'/hq',{waitUntil:'domcontentloaded'});
+                await p.locator('.hqRedesign').waitFor({state:'visible',timeout:20000});
+                const r=await p.evaluate(()=>{const q=s=>document.querySelector(s),rect=s=>{const a=q(s).getBoundingClientRect();return {x:a.x,y:a.y,w:a.width,h:a.height,right:a.right,bottom:a.bottom}};return {root:rect('.hqRedesign'),brand:rect('.hqBrand'),agent:rect('.hqAgent'),wallet:rect('.hqWallet'),operation:rect('.hqOperation'),dock:rect('.hqDock'),footer:rect('.hqRedesign footer'),overflow:q('#panel').scrollWidth>q('#panel').clientWidth+1,mode:getComputedStyle(q('.hqRedesign')).display}});
+                assert(r.root.x>=-1&&r.root.right>=w-1&&r.root.w<=w+1&&!r.overflow,JSON.stringify({w,h,r}));
+                assert(r.brand.y>=-1&&r.brand.y<=12,JSON.stringify({w,h,r}));
+                assert(r.dock.bottom<=h+1&&r.footer.bottom<=h+1,JSON.stringify({w,h,r}));
+                assert(r.operation.bottom<=r.dock.y+1,'operation overlaps dock');
+                if(w<700)assert(r.agent.h<=Math.min(260,Math.max(142,h*.26))+2,JSON.stringify({error:'oversized mobile agent area',w,h,r}));
+                if(w>=700&&w>=h){assert.equal(r.mode,'grid');assert(r.agent.right<=r.wallet.x+1,JSON.stringify({w,h,r}));}
+                await p.screenshot({path:'responsive-review/hq-'+w+'x'+h+'.png'});fs.writeFileSync('responsive-review/'+w+'x'+h+'.json',JSON.stringify({boot:br,hq:r},null,2));await p.close();
+              }
+            }finally{await b.close();server.close()}
+          })().catch(e=>{console.error(e);server.close();process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: fullbleed-real-game-review
+          path: responsive-review/
+          if-no-files-found: warn
+      - name: Publish verified TEST only
+        run: |
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/test/index.html .github/android-test/launcher.html
+          git commit -m "TEST: sharp artwork edge extension and balanced mobile lobby"
+          export SOURCE_COMMIT="$(git rev-parse HEAD)"
+          export GAME_BLOB="$(git hash-object docs/test/index.html)"
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,json
+          p=Path('docs/test/build.json')
+          r=json.loads(p.read_text())
+          r.update(source_commit=os.environ['SOURCE_COMMIT'],game_blob=os.environ['GAME_BLOB'],patch='fullbleed-layout',real_viewport_cases=14,visual_verified=False,public_deployment_verification_requested=True)
+          p.write_text(json.dumps(r,indent=2)+'\n')
+          p=Path('HANDOVER.md')
+          s=p.read_text();i=s.index('\n## ')
+          note='\n## 2026-12-07 GPT 흐림 제거 및 로비 공간 재배치\n- 원본 타이틀 이미지 크기 및 비율 유지, CSS 확대/흐림/마스크 제거. 실제 원본 가장자리 반사 확장으로 가용 화면 채움. 별도 신규 원화는 아님. 모바일 로비 중앙 요원 영역 과도한 확장 제거 및 카드 높이 재배분. 실제 게임 HTML 7개 화면 크기 검사 후 TEST 반영. LIVE 미변경.\n'
+          p.write_text(s[:i]+note+s[i:])
+          PY
+          git add docs/test/build.json HANDOVER.md
+          git commit -m "Record fullbleed layout verification"
+          git push origin HEAD:main
