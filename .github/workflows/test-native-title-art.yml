@@ -1,0 +1,146 @@
+name: TEST new mobile and desktop title artwork
+on:
+  push:
+    branches: [main]
+    paths: ['.github/title-art/r105/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: test-new-title-art
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install chromium
+      - name: Recompose title artwork and lobby
+        run: |
+          git pull --ff-only origin main
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('docs/test/index.html')
+          s=p.read_text()
+          import base64,re
+          marker='/* native title artwork r105 */'
+          assert marker not in s
+          def asset(name):
+              b=Path('.github/title-art/r105/'+name+'.webp').read_bytes()
+              assert b[:4]==b'RIFF' and b[8:12]==b'WEBP' and len(b)>100000, name
+              return 'data:image/webp;base64,'+base64.b64encode(b).decode()
+          mobile,wide=asset('mobile'),asset('desktop')
+          # Remove the two obsolete edge-extension scripts, not unrelated gameplay code.
+          s,n=re.subn(r'<script>\(\(\)=>\{(?:const seen=new WeakMap\(\);function install\(img\)|function apply\(img\)).*?</script>','',s,flags=re.S)
+          assert n==2,n
+          css="""/* native title artwork r105 */
+          #aiuBoot::before,#panel.loginScreen .loginArt::before,#aiuBoot .aiuEdgeArt,#panel.loginScreen .aiuEdgeArt{display:none!important;filter:none!important}
+          #aiuBoot .bootArt{inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;transform:none!important;animation:none!important;mask-image:none!important}
+          #aiuBoot .bootArt>img:first-child{width:100%;height:100%;object-fit:cover;object-position:center;filter:none!important}
+          #aiuBoot .bootArt .bootGlow,#aiuBoot .bootArt .bootCorona{display:none!important}
+          #panel.loginScreen .loginArt img{inset:0!important;translate:none!important;transform:none!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover!important;object-position:center;mask-image:none!important;animation:none!important}
+          #aiuBoot.ready .bootTap{background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(8,7,16,.78),rgba(8,7,16,0));font-size:15px!important;letter-spacing:.16em!important}
+          """
+          # Both artworks are entirely new compositions. No reflected pixels or blurred borders.
+          def patch_boot(html, pattern):
+              m=re.search(pattern,html)
+              assert m is not None,'boot artwork element'
+              old=m.group(0)
+              updated=re.sub(r'width="\d+" height="\d+"','width="887" height="1774"',old,count=1)
+              updated=re.sub(r'src="data:image/[^"]+"','src="'+mobile+'" data-aiu-wide="'+wide+'"',updated,count=1)
+              assert updated!=old
+              return html[:m.start()]+updated+html[m.end():]
+          s=patch_boot(s,r'<div class="bootArt"><img[^>]+>')
+          js="""<script>(()=>{const img=document.querySelector('#aiuBoot .bootArt>img:first-child')||document.querySelector('#aiuBoot>img');if(!img)return;const mobile=img.src,wide=img.dataset.aiuWide,m=matchMedia('(orientation:landscape)');function select(){const src=m.matches?wide:mobile;img.src=src;window.aiuBootArt=src;document.querySelectorAll('#panel.loginScreen .loginArt img').forEach(e=>e.src=src)}select();m.addEventListener('change',select)})();</script>"""
+          # Choose the layout before the game stores its boot image for the login screen.
+          s=s.replace('</style>',css+'</style>',1)
+          s=s.replace('</section>\n<script>\n(()=>{\n','</section>\n'+js+'\n<script>\n(()=>{\n',1)
+          assert js in s
+          p.write_text(s)
+          q=Path('.github/android-test/launcher.html')
+          a=q.read_text()
+          a,n=re.subn(r'<script>\(\(\)=>\{const seen=new WeakMap\(\);function install\(img\).*?</script>','',a,flags=re.S)
+          assert n==1,n
+          a=patch_boot(a,r'<img width="810" height="1440"[^>]+>')
+          a=a.replace('</style>','#aiuBoot img{object-fit:cover!important;object-position:center}#aiuBoot .aiuEdgeArt{display:none!important}</style>',1)
+          a=a.replace('</section>','</section>'+js,1)
+          q.write_text(a)
+          PY
+      - name: Real game boot and lobby viewport checks
+        run: |
+          node <<'JS'
+          const fs=require('fs'),http=require('http'),assert=require('assert/strict'),{chromium}=require('playwright');
+          const source=fs.readFileSync('docs/test/index.html','utf8'),marker='bootCloud();requestAnimationFrame(frame);',pos=source.lastIndexOf(marker);
+          assert(pos>=0,'game boot marker');
+          const local=code=>source.slice(0,pos)+code+source.slice(pos+marker.length);
+          const server=http.createServer((req,res)=>{if(req.url==='/boot'||req.url==='/hq'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(local(req.url==='/boot'?'window.aiuPatchBootOK=true;':'window.aiuPatchBootOK=true;window.aiuBoot?.finish();menu();'))}else{res.writeHead(404);res.end()}});
+          (async()=>{
+            await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
+            const b=await chromium.launch({headless:true});fs.mkdirSync('responsive-review',{recursive:true});
+            try{
+              for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1280,720],[1649,784],[1920,1080]]){
+                const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:1});
+                await p.route('**/*',r=>r.request().url().startsWith(url)||r.request().url().startsWith('data:')?r.continue():r.abort());
+                await p.goto(url+'/boot',{waitUntil:'domcontentloaded'});
+                const art=p.locator('#aiuBoot .bootArt');
+                await art.waitFor({state:'visible'});
+                await art.locator('img').first().evaluate(e=>e.decode());
+                const br=await art.boundingBox();
+                assert(br&&Math.abs(br.x)<1&&Math.abs(br.y)<1&&Math.abs(br.width-w)<1&&Math.abs(br.height-h)<1,JSON.stringify({w,h,br}));
+                assert.equal(await art.evaluate(e=>getComputedStyle(e).maskImage),'none');
+                assert.equal(await p.locator('.aiuEdgeArt').count(),0);
+                const im=await art.locator('img').first().evaluate(e=>({w:e.naturalWidth,h:e.naturalHeight,src:e.currentSrc.slice(0,23),fit:getComputedStyle(e).objectFit}));
+                assert(im.src.startsWith('data:image/webp;base64,'));assert.equal(im.fit,'cover');
+                assert(w>=h?im.w>im.h:im.h>im.w,JSON.stringify(im));
+                await p.screenshot({path:'responsive-review/boot-'+w+'x'+h+'.png'});
+                await p.goto(url+'/hq',{waitUntil:'domcontentloaded'});
+                await p.locator('.hqRedesign').waitFor({state:'visible',timeout:20000});
+                const r=await p.evaluate(()=>{const q=s=>document.querySelector(s),rect=s=>{const a=q(s).getBoundingClientRect();return {x:a.x,y:a.y,w:a.width,h:a.height,right:a.right,bottom:a.bottom}};return {root:rect('.hqRedesign'),brand:rect('.hqBrand'),agent:rect('.hqAgent'),wallet:rect('.hqWallet'),operation:rect('.hqOperation'),dock:rect('.hqDock'),footer:rect('.hqRedesign footer'),overflow:q('#panel').scrollWidth>q('#panel').clientWidth+1,mode:getComputedStyle(q('.hqRedesign')).display}});
+                assert(r.root.x>=-1&&r.root.right>=w-1&&r.root.w<=w+1&&!r.overflow,JSON.stringify({w,h,r}));
+                assert(r.brand.y>=-1&&r.brand.y<=12,JSON.stringify({w,h,r}));
+                assert(r.dock.bottom<=h+1&&r.footer.bottom<=h+1,JSON.stringify({w,h,r}));
+                assert(r.operation.bottom<=r.dock.y+1,'operation overlaps dock');
+                if(w<700)assert(r.agent.h<=Math.min(260,Math.max(142,h*.26))+2,JSON.stringify({error:'oversized mobile agent area',w,h,r}));
+                if(w>=700&&w>=h){assert.equal(r.mode,'grid');assert(r.agent.right<=r.wallet.x+1,JSON.stringify({w,h,r}));}
+                await p.screenshot({path:'responsive-review/hq-'+w+'x'+h+'.png'});fs.writeFileSync('responsive-review/'+w+'x'+h+'.json',JSON.stringify({boot:br,hq:r},null,2));await p.close();
+              }
+            }finally{await b.close();server.close()}
+          })().catch(e=>{console.error(e);server.close();process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: native-title-real-game-review
+          path: responsive-review/
+          if-no-files-found: warn
+      - name: Publish verified TEST only
+        run: |
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/test/index.html .github/android-test/launcher.html
+          git commit -m "TEST: integrate original mobile and landscape artwork"
+          export SOURCE_COMMIT="$(git rev-parse HEAD)"
+          export GAME_BLOB="$(git hash-object docs/test/index.html)"
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,json
+          p=Path('docs/test/build.json')
+          r=json.loads(p.read_text())
+          r.update(source_commit=os.environ['SOURCE_COMMIT'],game_blob=os.environ['GAME_BLOB'],patch='native-title-art-r105',real_viewport_cases=14,visual_verified=False,public_deployment_verification_requested=True)
+          p.write_text(json.dumps(r,indent=2)+'\n')
+          p=Path('HANDOVER.md')
+          s=p.read_text();i=s.index('\n## ')
+          note='\n## 2026-12-07 GPT 신규 타이틀 원화 교체 R105\n- 세로/가로 별도 신규 WebP 원화 선택, 원본 반사·흐림 제거. 모바일/PC 방향 전환, 로그인 및 안드로이드 런처 대응. 기존 터치 UI 및 계정 정보 유지. 실제 화면 14건 자동 검증 후 TEST 커밋. LIVE 미변경.\n'
+          p.write_text(s[:i]+note+s[i:])
+          PY
+          git add docs/test/build.json HANDOVER.md
+          git commit -m "Record native title artwork verification"
+          git push origin HEAD:main
