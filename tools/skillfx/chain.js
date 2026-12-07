@@ -2091,6 +2091,42 @@ Object.assign(KG,{
      const bf=[];for(let k=0;k<12;k++){const an=rnd(0,TAU),v=rnd(80,200);bf.push({x:e.x,y:e.y-10,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.8-40,d,T:rnd(.7,1.1),sz:rnd(14,22)*K,rot:rnd(0,6),spin:rnd(-4,4),ph:rnd(0,6)})}add({k:'kFeather',x:e.x,y:e.y,ps:bf,dur:d+1.3,t:3});kDmg(e,d,(120-8*i)*P,'#d8b0ff',e.x-ca,e.y-sa,22)});
    add({k:'kLater',dur:.05,delay:F,fn:()=>{fuShake(1);hitStopFx(50)},t:3})},
 });
+// ===== 13차(2026-12-08): 컷인 뺌(서바이버류 자동 전투라 매번 화면을 가리면 안 됨). 저지, 레퀴엠은 무기가 요원 앞에 떠서 표적을 겨누고 쏘는 방식 =====
+// 떠 있는 무기: 요원 앞쪽(표적 방향) 반지름 o.R에 떠서 표적을 겨눔, o.shots 시각마다 뒤로 튀는 반동. o.kind 'rev'(금빛 리볼버, 코드로 그림) 또는 'rifle'(일러스트 저격총)
+function drawRevolver(c,S,fl){c.save();if(fl)c.scale(1,-1);const m=c.createLinearGradient(0,-S*.22,0,S*.22);m.addColorStop(0,'#fff4d8');m.addColorStop(.35,'#c8a060');m.addColorStop(1,'#4a3418');
+  c.fillStyle=m;c.fillRect(S*.05,-S*.09,S*.62,S*.12);c.fillStyle='#3a2a14';c.fillRect(S*.6,-S*.1,S*.07,S*.14);
+  const cy=c.createLinearGradient(0,-S*.2,0,S*.16);cy.addColorStop(0,'#ffe9b0');cy.addColorStop(.5,'#a88040');cy.addColorStop(1,'#3a2810');c.fillStyle=cy;c.beginPath();c.ellipse(-S*.02,0,S*.16,S*.15,0,0,TAU);c.fill();c.fillStyle='rgba(30,20,8,.6)';for(let k=0;k<3;k++)c.fillRect(-S*.12+k*S*.08,-S*.12,S*.03,S*.24);
+  c.fillStyle=m;c.beginPath();c.moveTo(-S*.18,-S*.12);c.lineTo(S*.08,-S*.12);c.lineTo(S*.08,S*.1);c.lineTo(-S*.14,S*.12);c.closePath();c.fill();
+  const gr=c.createLinearGradient(-S*.4,0,-S*.1,0);gr.addColorStop(0,'#2a1a0c');gr.addColorStop(1,'#6a4420');c.fillStyle=gr;c.beginPath();c.moveTo(-S*.16,S*.04);c.lineTo(-S*.05,S*.08);c.lineTo(-S*.22,S*.42);c.lineTo(-S*.38,S*.36);c.closePath();c.fill();
+  c.fillStyle='#ffd27a';c.fillRect(-S*.3,S*.2,S*.05,S*.05);c.restore()}
+R.kGun=(c,o,q,age)=>{const f=clamp(age/.14,0,1)*clamp((o.dur-age)/.2,0,1);if(f<=.01)return;const e=o.e&&o.e.hp>0?o.e:null,tx=e?e.x:o.tx,ty=(e?e.y:o.ty)-10,bx=p.x,by=p.y-30;let a=Math.atan2(ty-by,tx-bx);o.cur=o.cur===undefined?a+o.dir0:o.cur+Math.atan2(Math.sin(a-o.cur),Math.cos(a-o.cur))*Math.min(1,.25+age*1.2);a=o.cur;
+  let rc=0;for(const t of o.shots){const d=age-t;if(d>=0&&d<.16)rc=Math.max(rc,Math.exp(-d*22)*(d<.02?d/.02:1))}const R=o.R-rc*o.kick,px=-Math.sin(a)*o.side,py=Math.cos(a)*o.side,x=bx+Math.cos(a)*R+px,y=by+Math.sin(a)*R*.82+py-(1-f)*12+Math.sin(age*5+o.side)*1.5;o.mx=x+Math.cos(a)*o.S*(o.kind==='rifle'?.58:.68);o.my=y+Math.sin(a)*o.S*(o.kind==='rifle'?.58:.68)*.9;
+  const fl=Math.cos(a)<0,ra=a-rc*.5*(fl?-1:1);c.save();c.translate(x,y);c.globalCompositeOperation='lighter';glow(c,o.col,0,0,o.S*.9,f*.35);c.globalCompositeOperation='source-over';c.globalAlpha=f;c.rotate(ra);
+  if(o.kind==='rev')drawRevolver(c,o.S,fl);else{const im=KART.rifle;if(im){const L=o.S,s=L/364;if(fl)c.scale(1,-1);c.rotate(.157);c.drawImage(im,-L*.42,-98*s/2,L,98*s);c.save();c.translate(-L*.42,-98*s/2);c.scale(s,s);c.translate(176,23);c.rotate(Math.atan2(8.5-23,364-176));const bl=Math.hypot(188,14.5),bg=c.createLinearGradient(0,-3.4,0,3.4);bg.addColorStop(0,'#efe8fa');bg.addColorStop(.4,'#7a7088');bg.addColorStop(1,'#1c1822');c.fillStyle=bg;c.fillRect(0,-3.4,bl,6.8);c.fillStyle='#2a2430';c.fillRect(bl-16,-4.6,18,9.2);c.restore()}}
+  c.restore();c.globalAlpha=1};
+// 떠 있는 무기의 총구에서 쏨(쏘는 순간 총구 위치를 읽음)
+const gunShot=(g,col,dl,o={})=>add({k:'kLater',dur:.05,delay:dl,fn:()=>{const e=g.e&&g.e.hp>0?g.e:null;const mx=g.mx??p.x,my=g.my??p.y-30,tx=(e?e.x:g.tx)+rnd(-6,6),ty=(e?e.y:g.ty)-10+rnd(-6,6),a=Math.atan2(ty-my,tx-mx),T=Math.max(.03,Math.hypot(tx-mx,ty-my)/(o.v||3000));
+  add({k:'kMuzzle',x:mx,y:my,a,s:(o.ms||26),sp:[[0,1.7+rnd(0,.4)],[.5,.6],[-.5,.6],[1.3,.32],[-1.3,.32]],col:o.mcol||'#ffe2a0',dur:.07,t:3});add({k:'kBullet',x:mx,y:my,x2:tx,y2:ty,T,L:o.L||110,w:o.w||2.6,col,fo:.12,t:3});
+  if(o.shell!==false)add({k:'kShell',x:mx,y:my,vx:(Math.cos(a)>0?-1:1)*rnd(50,90),vy:-rnd(150,210),rot:rnd(0,6),spin:rnd(-24,24),y0:p.y+4,dur:.5,t:3});kS('flare_01','#ffffff',tx,ty,(o.hs||60),T,.1,{s0:20});kSpray(tx,ty,o.sn||8,a+Math.PI,.9,430,o.scol||col,T,{life:.22,L:26,w:1.7});
+  if(e&&o.dmg)kDmg(e,T,o.dmg,o.dcol||col,mx,my,o.push||4);o.after&&o.after(tx,ty,T,a)},t:3});
+Object.assign(KG,{
+ // 저지 심판 사격(13차): 금빛 리볼버 두 자루가 요원 앞 양옆에 떠올라 표적(정예 우선)을 겨눔 → 번갈아 빠르게 연사(총마다 반동, 총구 불꽃, 탄피, 금빛 탄, 탄착 불꽃) → 두 자루가 함께 마지막 판결 한 발 → 표적에 금빛 기둥이 내리꽂히며 폭발
+ judge:lv=>{const K=SG_K[lv-1],P=KP(lv),ts=sgTop(380,[1,2,2,3][lv-1]);if(!ts.length)return;const nS=[6,6,8,8][lv-1],dt=.075,S0=.22,FN=S0+nS*dt+.12,D=FN+.35;
+   const guns=[1,-1].map((sd,i)=>{const g={k:'kGun',kind:'rev',e:ts[0],tx:ts[0].x,ty:ts[0].y,R:30,side:sd*16,S:30,kick:9,col:'#ffcf6a',dir0:sd*.8,shots:[],dur:D,t:3};for(let k=i;k<nS;k+=2)g.shots.push(S0+k*dt);g.shots.push(FN);add(g);return g});
+   for(let k=0;k<nS;k++){const g=guns[k%2],e=ts[k%ts.length];g.e=e;gunShot(g,'#ffd27a',S0+k*dt,{dmg:22*P,dcol:'#ffe2a0'})}
+   guns.forEach(g=>{gunShot(g,'#fff0c0',FN,{L:220,w:4.4,ms:44,hs:110,sn:14,dmg:0,v:4200})});
+   ts.forEach((e,i)=>{const H0=FN+.06+i*.05;kS('trace_05','#ffe2a0',e.x,e.y,520*K,H0,.4,{follow:e,ang:Math.PI,anc:.18,sx:1.5,core:.45,a:.8,fin:.03,fout:.3});kS('flare_01','#ffffff',e.x,e.y-10,170,H0,.18,{s0:40});kS('scorch_02','#ffcf6a',e.x,e.y-8,190*K,H0,.45,{core:.6,s0:40,a:.85});kSpray(e.x,e.y-8,24,0,Math.PI,520,'#ffd27a',H0,{life:.4,L:40,w:2.2});kAreaHit(e.x,e.y,(80+8*lv)*K,H0,60*P,'#ffcf6a',24)});
+   add({k:'kLater',dur:.05,delay:FN+.06,fn:()=>{fuShake(1);hitStopFx(40)},t:3})},
+ // 레퀴엠 진혼(13차): 일러스트의 저격총이 요원 앞에 떠서 표적 쪽을 겨눔(요원 옆에 세워 두지 않음) → 꿰뚫을 줄 위의 적마다 검은 깃털이 꽂혀 표식, 깃털이 총구로 모여 충전 → 한 발: 큰 반동, 굵은 관통 탄 → 줄 위의 적이 차례로 깃털과 함께 터짐
+ requiem:lv=>{const K=SG_K[lv-1],P=KP(lv),t=sgNear(460,1)[0];if(!t)return;const F=.62,ang=Math.atan2(t.y-(p.y-30),t.x-p.x),ca=Math.cos(ang),sa=Math.sin(ang);
+   const g={k:'kGun',kind:'rifle',e:t,tx:t.x,ty:t.y,R:34,side:0,S:96*K+20,kick:16,col:'#a070ff',dir0:.6,shots:[F],dur:F+.45,t:3};add(g);
+   const line=enemies.filter(e=>{if(e.hp<=0)return false;const vx=e.x-p.x,vy=e.y-p.y,al=vx*ca+vy*sa;return al>0&&al<520&&Math.abs(-vx*sa+vy*ca)<(26+6*lv)*K}).sort((a1,b1)=>Math.hypot(a1.x-p.x,a1.y-p.y)-Math.hypot(b1.x-p.x,b1.y-p.y)).slice(0,[3,4,6,8][lv-1]);
+   const fs=[];line.forEach((e,i)=>{const d=.06+i*.06;fs.push({x:e.x+rnd(-30,30),y:e.y-120,tx:e.x,ty:e.y-20,d,T:.26,sz:22*K,rot:rnd(-.3,.3),spin:0,ph:rnd(0,6)});add({k:'kSeal',follow:e,x:e.x,y:e.y,r:15*K,oy:24,H:0,T0:.01,TS:F-d-.04,spin:3,col:'#c070ff',dur:F-d+.1,delay:d+.24,t:3});kS('circle_05','#7a2ad0',e.x,e.y,70*K,d+.24,F-d,{follow:e,ground:1,sy:.5,a:.55,s0:20})});add({k:'kFeather',x:t.x,y:t.y,ps:fs,dur:F+.3,t:3});
+   add({k:'kLater',dur:.05,delay:.3,fn:()=>{const mx=g.mx??p.x,my=g.my??p.y-30,cf=[];for(let k=0;k<12;k++){const an=rnd(0,TAU),r=rnd(50,90);cf.push({x:mx+Math.cos(an)*r,y:my+Math.sin(an)*r*.7,tx:mx,ty:my,d:rnd(0,.2),T:.22,sz:rnd(10,14)*K,rot:rnd(0,6),spin:0,ph:rnd(0,6)})}add({k:'kFeather',x:mx,y:my,ps:cf,dur:.6,t:3});kS('flare_01','#e0c8ff',mx,my,50,.1,.2,{s0:10})},t:3});
+   add({k:'kLater',dur:.05,delay:F,fn:()=>{const mx=g.mx??p.x,my=g.my??p.y-30,ex=mx+ca*560,ey=my+sa*560*.82;add({k:'kMuzzle',x:mx,y:my,a:ang,s:56,sp:[[0,2.2],[.45,.9],[-.45,.9],[1.2,.5],[-1.2,.5]],col:'#ece2ff',dur:.09,t:3});add({k:'kBullet',x:mx,y:my,x2:ex,y2:ey,T:.07,L:440,w:6,col:'#c8a0ff',fo:.22,t:3});kS('trace_01','#a070ff',(mx+ex)/2,(my+ey)/2,1000,.02,.5,{ang:ang+Math.PI/2,sx:.4,core:.5,fout:.35});kSpray(mx,my,16,ang,.5,640,'#e0c8ff',0,{life:.3,L:46,w:2.4});add({k:'kShell',x:mx,y:my,vx:(ca>0?-1:1)*80,vy:-200,rot:0,spin:20,y0:p.y+4,dur:.6,t:3});kS('smoke_04','#2c2434',mx,my,50,.03,.9,{blend:'source-over',a:.4,s1:110,vx:ca*40,vy:-30});fuShake(1);hitStopFx(45)},t:3});
+   line.forEach((e,i)=>{const d=F+.06+i*.05;kS('flare_01','#ffffff',e.x,e.y-10,170,d,.2,{s0:30});kS('scorch_01','#9a4aff',e.x,e.y-8,210*K,d,.5,{follow:e,core:.7,s0:30});kSpray(e.x,e.y-8,14,ang,.8,540,'#c8a0ff',d,{life:.35,L:42});
+     const bf=[];for(let k=0;k<12;k++){const an=rnd(0,TAU),v=rnd(80,200);bf.push({x:e.x,y:e.y-10,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.8-40,d,T:rnd(.7,1.1),sz:rnd(14,22)*K,rot:rnd(0,6),spin:rnd(-4,4),ph:rnd(0,6)})}add({k:'kFeather',x:e.x,y:e.y,ps:bf,dur:d+1.3,t:3});kDmg(e,d,(120-8*i)*P,'#d8b0ff',p.x,p.y,22)})},
+});
 // 실험실: 요원 전용 스킬을 쓸 때 화면의 요원을 그 스킬의 주인으로 바꿔, 그 요원이 손에 든 무기에서 쏘이게 함
 for(const id of Object.keys(KG)){const f=KG[id];if(typeof f!=='function')continue;KG[id]=lv=>{try{const i=AGENTS.findIndex(a=>a.id===id);if(i>=0&&agentIndex!==i)agentIndex=i}catch(_){}return f(lv)}}
 
