@@ -2902,3 +2902,4 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - F 최종 근원체 도주: 등장 20초 안에 쓰러뜨리면 작전당 한 번 도주(bossMarks에서 2 제거, 처치 수 증가 없음) → 8초 뒤 체력 60%, 관문 2, 폭주로 복귀.
 - 상태 저장: p.opg(g, kv, dens, mission, seq, done, fled, returnAt). 보스 체력, 적 성장 곡선 기준은 missionDuration()=600(campaign). 지역 선택 표시 '10~15분'.
 - TEST DB: aiu_run_report_internal 승리 검사 작전 길이 campaign → 600초(supabase/TEST_CAMPAIGN_GAUGE_20261207.sql). LIVE 미적용. LIVE 반영 시 같은 SQL 필요.
+- (추가 2026-12-07) 정규 격리 시간 표시 제거: 지역 선택 '10~15분' → '목표 정화 완료', 출격 요약 '보스 등장 시각' → '근원체 정화 33%, 66%, 100%', 일시정지 '경과 / 목표 시간' → '오염 정화 NN% / 정화 완료 100%'. 다른 작전 종류는 그대로.
