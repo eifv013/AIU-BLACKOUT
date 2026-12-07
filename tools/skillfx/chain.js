@@ -1407,6 +1407,29 @@ const kHit=(e,fx,fy,dist,dl)=>{const a=Math.atan2(e.y-fy,e.x-fx);add({k:'kPush',
 R.kLater=(c,o)=>{if(!o.done){o.done=1;try{o.fn()}catch(_){}}};
 // 두 점 사이 번개: 세로 번개 그림을 두 점 길이로 늘려 돌려 꽂음
 const kArc=(x1,y1,x2,y2,col,dl,dur)=>{const d=Math.hypot(x2-x1,y2-y1);if(d<4)return;kS(Math.random()<.5?'spark_05':'spark_06',col,(x1+x2)/2,(y1+y2)/2,d*1.08,dl,dur,{ang:Math.atan2(y2-y1,x2-x1)+Math.PI/2,sx:Math.min(1.2,220/d),core:.8,fout:dur*.5})};
+// ===== 블랙박스 데이터 큐브(6차, 요원 일러스트 그대로): 작은 검은 블록 3×3×3이 맞물린 큐브, 블록 틈새로 청록 빛, 청록 화소 조각과 띠 =====
+// o.A 조립 시간, o.H 벌어져 있는 시간, o.EX 벌어지는 정도, o.h 띄운 높이
+R.kCube=(c,o,q,age)=>{const f=(o.fin?clamp(age/o.fin,0,1):1)*clamp((o.dur-age)/(o.fout||.2),0,1);if(f<=.01)return;
+  const as=clamp(age/o.A,0,1),aE=1-Math.pow(1-as,3),tO=age-o.A;let ex=0;if(tO>0)ex=o.EX*clamp(tO/.25,0,1)*(1-clamp((tO-o.H)/.08,0,1));
+  const snap=tO>o.H?clamp(1-(tO-o.H)/.25,0,1):0,yaw=(o.yaw0||.6)+age*.9+(tO>0?Math.min(tO,o.H)*3.2:0),ph=.6,S=o.s*(1+snap*.08),b=S/3,gap=b*(.16+ex);
+  const cx=o.x,cy=o.y-o.h-Math.sin(age*3)*3,cw=Math.cos(yaw),sw=Math.sin(yaw),cp=Math.cos(ph),sp=Math.sin(ph);
+  const P=(x,y,z)=>{const x1=x*cw-z*sw,z1=x*sw+z*cw;return [cx+x1,cy-(y*cp-z1*sp),y*sp+z1*cp]};
+  const N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],vis=N.map(n=>P(n[0],n[1],n[2])[2]-P(0,0,0)[2]>0.02),LT=[.5,.8,.35];
+  const gl=kTint('circle_05','#3fe0d0');if(gl){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=f*clamp(.55+ex*1.4+snap*.9,0,1);const R=S*(1.3+ex*2+snap);c.drawImage(gl,cx-R,cy-R,R*2,R*2);c.restore()}
+  const cubes=[];let id=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const r=((o.seed+id*7919)%1000)/1000,r2=((o.seed+id*104729)%1000)/1000;id++;
+    const fly=(1-aE)*S*2.6,da=r*TAU,ox=Math.cos(da)*fly,oz=Math.sin(da)*fly,oy=(r2-.3)*fly,p=(b+gap);cubes.push({x:i*p+ox,y:j*p+oy,z:k*p+oz,r,r2,dep:P(i*p+ox,j*p+oy,k*p+oz)[2]})}
+  cubes.sort((a,b)=>a.dep-b.dep);let h=b/2;
+  const face=(u,n,hh)=>{const ax=n[0]?[[0,1,0],[0,0,1]]:n[1]?[[1,0,0],[0,0,1]]:[[1,0,0],[0,1,0]],q=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([s,t])=>P(u.x+n[0]*h+ax[0][0]*s*hh+ax[1][0]*t*hh,u.y+n[1]*h+ax[0][1]*s*hh+ax[1][1]*t*hh,u.z+n[2]*h+ax[0][2]*s*hh+ax[1][2]*t*hh));c.beginPath();c.moveTo(q[0][0],q[0][1]);for(let m=1;m<4;m++)c.lineTo(q[m][0],q[m][1]);c.closePath();c.fill()};
+  // 1) 틈새 빛: 블록보다 조금 크게 청록으로 먼저 깔면, 검은 블록 사이 틈으로 빛이 보임
+  if(aE>.6){const E=b+gap+h,hE=E-Math.max(1.5,gap*.15),big={x:0,y:0,z:0};c.save();c.globalCompositeOperation='lighter';c.globalAlpha=f*Math.pow((aE-.6)/.4,2)*(1-clamp(ex/.32,0,1)*.6)*(.8+snap*.5);c.fillStyle='#35dccb';const hb=h;h=E;N.forEach((n,m)=>{if(vis[m])face(big,n,hE)});h=hb;c.restore()}
+  // 2) 검은 블록(빛 방향으로 면마다 명암), 일부 면에 청록 회로 점
+  c.save();c.globalAlpha=f;for(const u of cubes){N.forEach((n,m)=>{if(!vis[m])return;const sh=.35+.65*Math.max(0,n[0]*LT[0]+n[1]*LT[1]+n[2]*LT[2]);c.fillStyle=`rgb(${14+30*sh|0},${20+40*sh|0},${26+46*sh|0})`;face(u,n,h*(.55+.45*aE))});
+    if(u.r>.3){c.save();c.globalCompositeOperation='lighter';c.fillStyle='#5ff2e2';c.globalAlpha=f*(.55+.45*Math.sin(age*9+u.r*20))*(.6+snap);N.forEach((n,m)=>{if(vis[m]&&(m+((u.r2*6)|0))%3===0)face(u,n,h*.28)});c.restore()}}c.restore();c.globalAlpha=1};
+// 청록 화소 조각(작은 네모): 한 묶음에 여러 개. 끝점이 있으면 그쪽으로 빨려 감, 없으면 속도대로 흩어짐
+R.kPix=(c,o,q,age)=>{c.save();c.globalCompositeOperation='lighter';for(const s of o.ps){const a=age-s.d;if(a<0||a>s.T)continue;const u=a/s.T;let x,y;if(s.x2!==undefined){const e=Math.pow(u,o.pow||1.8);x=s.x+(s.x2-s.x)*e;y=s.y+(s.y2-s.y)*e}else{const mv=(1-Math.exp(-3*a))/3;x=s.x+s.vx*mv;y=s.y+s.vy*mv+40*a*a}
+  const al=Math.min(1,a/.05)*(s.x2!==undefined?1:1-u*u),z=s.z*(s.x2!==undefined?1-u*.5:1);c.fillStyle=s.col||o.col;c.globalAlpha=al*.9;c.fillRect(x-z/2,y-z/2,z,z);c.globalAlpha=al*.3;c.fillRect(x-z,y-z,z*2,z*2)}c.restore();c.globalAlpha=1};
+const kPixTo=(pts,tx,ty,dl,T,col)=>add({k:'kPix',x:tx,y:ty,col,ps:pts.map(p0=>({x:p0[0],y:p0[1],x2:tx+rnd(-4,4),y2:ty+rnd(-4,4),d:dl+rnd(0,.12),T:T*rnd(.8,1.1),z:rnd(3,7),col:Math.random()<.25?'#e6fffb':col})),dur:dl+T+.3,t:3});
+const kPixOut=(x,y,n,v,dl,col)=>add({k:'kPix',x,y,col,ps:Array.from({length:n},()=>{const a=rnd(0,TAU),s=v*rnd(.4,1.1);return {x:x+rnd(-6,6),y:y+rnd(-6,6),vx:Math.cos(a)*s,vy:Math.sin(a)*s*.82,d:dl+rnd(0,.05),T:rnd(.4,.75),z:rnd(3,8),col:Math.random()<.3?'#e6fffb':col}}),dur:dl+1,t:3});
 const KG={
  // 베스퍼(리볼버) 황혼의 영역: 총구 불꽃(노을빛) → 보랏빛 예광탄 → 박힌 자리 작은 폭발 → 보랏빛과 노을빛 연기가 천천히 소용돌이치는 황혼 장막, 별빛 알갱이가 내려앉음, 안의 적이 보랏빛으로 물듦
  vesper:lv=>{const K=SG_K[lv-1],ts=sgNear(340,lv>=4?2:1);(ts.length?ts:[{x:p.x,y:p.y-170}]).forEach((t,i)=>{const d=i*.3,a=kA(p.x,p.y,t.x,t.y),mx=p.x+Math.cos(a)*14,my=p.y-14+Math.sin(a)*11;
@@ -1460,17 +1483,17 @@ const KG={
    kEmit('smoke_07','#9a948c',fx+cx*60,fy+cy*50+10,7,T,{dir:a,spread:.8,v:220,life:.8,s:70,blend:'source-over',a:.5,ground:1});kEmit('dirt_03','#6b6670',fx+cx*60,fy+cy*50,6,T,{dir:a,spread:.7,v:260,life:.6,s:32,blend:'source-over',g:420,spin:5});
    sgNear(210*K,10).filter(e=>Math.cos(Math.atan2(e.y-p.y,e.x-p.x)-a)>.45).forEach(e=>{kHit(e,p.x,p.y,42*K,T+.04);kS('flare_01','#e6f0ff',e.x,e.y,60,T+.04,.14)});
    setTimeout(()=>{fuShake(1);hitStopFx(40)},T*1000)},
- // 블랙박스 봉인 상자(5차): 떨어질 자리에 청록 빛이 먼저 깔림 → 공중에서 빛 조각이 모여 큐브가 짜임 → 쿵 착지(섬광, 먼지 고리, 파편) → 뚜껑 위로 청록 빛기둥, 소용돌이가 주변 적을 실제로 끌어당김 → 닫히며 청록 폭발, 안쪽 적이 튕겨 나감
- blackbox:lv=>{const K=SG_K[lv-1],ts=sgNear(320,lv>=4?2:1);(ts.length?ts:[sgAim()]).forEach((t,i)=>{const d=i*.3,x=t.x,y=t.y,S=40*K,L=d+.54;
-   kS('circle_05','#5fe0d0',x,y,130*K,d,.62,{ground:1,sy:.6,a:.55,s0:30,fin:.3});kS('circle_05','#5fe0d0',x,y-110-S*.5,150*K,d,.42,{a:.6,s0:220*K,s1:60*K,spin:-4});kEmit('flare_01','#79e3d6',x,y-110,10,d,{v:-160,life:.38,s:24,rot:false,drag:0,jit:10});
-   add({k:'sgCube',x,y,s:S,H:110,F0:.38,dur:1.75,delay:d,t:3});
-   kS('flare_01','#ffffff',x,y-S*.5,150,L,.18,{s0:40});kS('smoke_10','#4a5254',x,y,180*K,L,.7,{ground:1,blend:'source-over',a:.6,sy:.6,s0:60});kEmit('dirt_01','#2a3234',x,y,7,L,{v:170,life:.5,s:24,g:300,blend:'source-over'});
-   kS('trace_05','#79e3d6',x,y-S*.6,320*K,L+.2,.75,{ang:Math.PI,anc:.18,sx:1.2,core:.6,fin:.08,fout:.2});
-   for(let k=0;k<3;k++)kS(['twirl_01','twirl_02','twirl_03'][k],'#5fe0d0',x,y,(250-k*40)*K,L+.15+k*.04,.75,{ground:1,sy:.8,spin:-7,ang:k*2,s0:290*K,s1:60*K,ease:1.4,a:.75,fin:.1});
-   sgNear(900,40).filter(e=>{const r=Math.hypot(e.x-x,e.y-y);return r<160*K&&r>12}).slice(0,8).forEach(e=>{const r=Math.hypot(e.x-x,e.y-y);add({k:'kPush',e,x:e.x,y:e.y,dx:(x-e.x)/r,dy:(y-e.y)/r/.82,dist:r*.55,T:.6,dur:.65,delay:L+.2,noflash:1,t:3});kS('smoke_03','#5fe0d0',e.x,e.y,44,L+.2,.55,{follow:e,a:.5})});
-   kS('scorch_03','#79e3d6',x,y-S*.5,200*K,d+1.3,.45,{core:.6,s0:40});kS('flare_01','#ffffff',x,y-S*.5,160,d+1.3,.2,{s0:40});kEmit('spark_02','#9ff0e6',x,y-S*.5,4,d+1.3,{v:140,life:.3,s:40});
-   add({k:'kLater',dur:.05,delay:d+1.3,fn:()=>sgNear(900,40).filter(e=>Math.hypot(e.x-x,e.y-y)<110*K).forEach(e=>kHit(e,x,y,22,0)),t:3});
-   setTimeout(()=>{fuShake(1);hitStopFx(36)},L*1000)})},
+ // 블랙박스 봉인 상자(6차, 일러스트의 데이터 큐브): 청록 화소 조각이 표적 위로 모여 검은 블록 큐브가 맞물리며 짜임 → 큐브가 떠서 블록이 벌어지고 빠르게 돌며 청록 띠가 감싸고, 주변 적이 끌려오며 적에게서 화소가 빨려 듦 → 블록이 철컥 맞물려 닫히는 순간 틈새로 청록 섬광과 화소 폭발, 적이 튕겨 나감 → 큐브가 화소로 흩어짐
+ blackbox:lv=>{const K=SG_K[lv-1],ts=sgNear(320,lv>=4?2:1);(ts.length?ts:[sgAim()]).forEach((t,i)=>{const d=i*.3,x=t.x,y=t.y,S=54*K,Hh=70,cx=x,cy=y-Hh,A=.45,H=.7,C=d+A+H;
+   kPixTo(Array.from({length:34},()=>{const a=rnd(0,TAU),r=rnd(70,150)*K;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r*.8]}),cx,cy,d,.4,'#3fe0d0');
+   kS('circle_05','#2fd8c8',x,y,150*K,d+.1,C-d+.5,{ground:1,sy:.55,a:.45,s0:40,fin:.3,fout:.3});
+   add({k:'kCube',x,y,s:S*1.18,h:Hh,A,H,EX:.32,dur:C-d+.45,fin:.05,fout:.25,delay:d,seed:(Math.random()*1e5)|0,t:3});
+   for(let k=0;k<4;k++)kPixTo(Array.from({length:12},()=>{const an=rnd(0,TAU),r=rnd(120,190)*K;return [cx+Math.cos(an)*r,cy+Math.sin(an)*r*.7]}),cx,cy,d+A+.05+k*.16,.45,'#3fe0d0');
+   sgNear(900,40).filter(e=>{const r=Math.hypot(e.x-x,e.y-y);return r<170*K&&r>14}).slice(0,8).forEach(e=>{const r=Math.hypot(e.x-x,e.y-y);add({k:'kPush',e,x:e.x,y:e.y,dx:(x-e.x)/r,dy:(y-e.y)/r/.82,dist:r*.5,T:H,dur:H+.05,delay:d+A+.05,noflash:1,t:3});kPixTo(Array.from({length:6},()=>[e.x+rnd(-10,10),e.y-rnd(4,24)]),cx,cy,d+A+.1,.5,'#3fe0d0')});
+   kS('flare_01','#ffffff',cx,cy,170,C,.2,{s0:40});kS('scorch_03','#3fe0d0',cx,cy,210*K,C,.4,{core:.6,s0:50});kPixOut(cx,cy,40,260*K,C,'#3fe0d0');
+   add({k:'kLater',dur:.05,delay:C,fn:()=>sgNear(900,40).filter(e=>Math.hypot(e.x-x,e.y-y)<120*K).forEach(e=>kHit(e,cx,cy+40,24,0)),t:3});
+   kPixOut(cx,cy,26,90*K,C+.3,'#3fe0d0');
+   setTimeout(()=>{fuShake(1);hitStopFx(36)},C*1000)})},
  // 고스트 잔영 일섬(5차): 요원의 푸른 잔상이 표적을 꿰뚫고 지나간 길에 줄줄이 남음 + 빛 한 줄 → 한 박자 뒤 길 위의 적이 일제히 베이고 표적 자리에 X자가 터짐. Lv3부터 수직으로 한 번 더
  ghost:lv=>{const t=sgAim(),K=SG_K[lv-1],C=.45;
    const dash=(sx,sy,a,dl)=>{const cx=Math.cos(a),cy=Math.sin(a),L=Math.hypot(t.x-sx,t.y-sy)+90,ex=sx+cx*L,ey=sy+cy*L,N=6;
@@ -1504,6 +1527,29 @@ const KG={
    setTimeout(()=>{fuShake(1);hitStopFx(36)},I*1000)},
 };
 window.__sgCast=KG;
+// ===== 6차 1단계: 요원 14종 실제 피해 연결(게임의 damage 그대로: 피해 숫자, 흰 번쩍, 치명타가 기본 13종과 똑같이 뜸) =====
+// kPush가 시작할 때 o.dmg가 있으면 damage(e, 피해, 색)를 부름. 피해량은 기본 무기와 같은 범위(Lv별 power 배수)
+{const _push=R.kPush;R.kPush=(c,o,q,age)=>{if(!o.hit&&o.dmg&&o.e&&o.e.hp>0){o.hit=1;try{damage(o.e,o.dmg*((typeof CONFIG!=='undefined'&&CONFIG.damage)?p.damage/CONFIG.damage:1),o.col||'#ffffff')}catch(_){}}_push(c,o,q,age)}}
+const SGP=lv=>[1,1.25,1.55,1.9][lv-1];
+const kHitD=(e,fx,fy,dist,dl,dmg,col)=>{const a=Math.atan2(e.y-fy,e.x-fx);add({k:'kPush',e,x:e.x,y:e.y,dx:Math.cos(a),dy:Math.sin(a),dist,T:.18,dur:.2,delay:dl||0,dmg,col,t:3})};
+const kAreaHit=(x,y,r,dl,dmg,col,push,filt)=>add({k:'kLater',dur:.05,delay:dl,fn:()=>enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<r+(e.r||0)&&(!filt||filt(e))).forEach(e=>kHitD(e,x,y,push||0,0,dmg,col)),t:3});
+{const W=(id,hits)=>{const f=KG[id];KG[id]=lv=>{f(lv);try{hits(lv,SG_K[lv-1],SGP(lv))}catch(_){}}};
+ W('vesper',(lv,K,P)=>{const ts=sgNear(340,lv>=4?2:1);ts.forEach((t,i)=>{const d=i*.3;kHitD(t,p.x,p.y,10,d+.09,60*P,'#c9a6ff');const R=(95+8*lv)*K;for(let k=0;k<4;k++)kAreaHit(t.x,t.y,R*.85,d+.4+k*.45,12*P,'#b48cff',0)})});
+ W('requiem',(lv,K,P)=>{const ts=sgNear(420,[2,3,4,5][lv-1]);const F=.25+.12*ts.length,a=ts[0]?Math.atan2(ts[0].y-p.y,ts[0].x-p.x):0;ts.forEach((e,i)=>kHitD(e,e.x-Math.cos(a),e.y-Math.sin(a),18,F+.12+i*.03,110*P,'#ff7a9a'))});
+ W('judge',(lv,K,P)=>{const ts=sgTop(360,[1,1,2,3][lv-1]),sh=[3,4,4,5][lv-1];ts.forEach((e,i)=>{const d=i*.55;for(let k=0;k<sh;k++)kHitD(e,p.x,p.y,4,d+.31+k*.08,22*P,'#ffe2a0');kAreaHit(e.x,e.y,60*K,d+.31+sh*.08,40*P,'#ffcf6a',16)})});
+ W('ironside',(lv,K,P)=>{const t=sgAim(),a=t.a;kAreaHit(p.x,p.y,210*K,.46,55*P,'#e6f0ff',0,e=>Math.cos(Math.atan2(e.y-p.y,e.x-p.x)-a)>.45)});
+ W('aegis',(lv,K,P)=>{const R=[120,135,150,170][lv-1]*K;kAreaHit(p.x,p.y,R*1.05,.1,30*P,'#d8ecff',34)});
+ W('blackbox',(lv,K,P)=>{const ts=sgNear(320,lv>=4?2:1);(ts.length?ts:[sgAim()]).forEach((t,i)=>{const C=i*.3+.45+.7;for(let k=0;k<3;k++)kAreaHit(t.x,t.y,170*K,i*.3+.6+k*.2,10*P,'#5ff2e2',0);kAreaHit(t.x,t.y-70,130*K,C,80*P,'#7ff8ec',0)})});
+ W('ghost',(lv,K,P)=>{const t=sgAim();kAreaHit(t.x,t.y,60*K,.45+(lv>=3?.2:0),90*P,'#e6f6ff',0)});
+ W('reaper',(lv,K,P)=>{const t=sgAim(),R=170*K;kAreaHit(p.x,p.y,R*1.1,.12,45*P,'#7cf0c2',20,e=>Math.cos(Math.atan2(e.y-p.y,e.x-p.x)-t.a)>-.2)});
+ W('oracle',(lv,K,P)=>{const pts=[uTarget(380)];if(lv>=4){const e=sgNear(380,6).pop();if(e)pts.push({x:e.x,y:e.y})}pts.forEach((t,i)=>kAreaHit(t.x,t.y,120*K,i*.22+.42,70*P,'#8ff0e6',14))});
+ W('eclipse',(lv,K,P)=>{const t=uTarget(320);kAreaHit(t.x,t.y,40*K,.2,8*P,'#ffcf6a',0);kAreaHit(t.x,t.y,120*K,.85,85*P,'#ffd790',26)});
+ W('bolt',(lv,K,P)=>{const t=sgAim();kAreaHit(t.x,t.y,40*K,.41,70*P,'#cfe6ff',0)});
+ W('phantom',(lv,K,P)=>{const t=sgAim();kAreaHit(t.x,t.y,90*K,.48,(lv>=4?75:60)*P,'#ffd6f5',0)});
+ W('titan',(lv,K,P)=>{const t=sgAim(),x=p.x+Math.cos(t.a)*70,y=p.y+Math.sin(t.a)*56;kAreaHit(x,y,140*K,.36,95*P,'#ffe0b0',34)});
+ W('exorcist',(lv,K,P)=>{const R=150*K;enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R*1.1).forEach(e=>kHitD(e,p.x,p.y,22,.3+Math.hypot(e.x-p.x,e.y-p.y)/R*.35,40*P,'#fff2cc'))});}
+// 볼트, 고스트, 팬텀, 블랙박스, 아이언사이드의 기존 kHit(밀림만)는 피해가 위 kAreaHit로 따로 들어가므로 그대로 둠
+
 
 // 검수용(실험실 버튼 없음): 불기둥 하나, 용융 덩어리 하나
 window.__flCast.WP1=()=>{wPillar(p.x+90,p.y+70,170,44,0,{dur:1.7})};window.__flCast.WO1=()=>{wOrb(p.x+90,p.y+90,30,0,{F:.6,H:120})};
