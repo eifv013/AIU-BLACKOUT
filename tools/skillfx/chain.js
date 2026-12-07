@@ -894,7 +894,7 @@ R.wOrb=(c,o,q,age)=>{const F=o.F||.42,T=o.T||.26,S=SK.clock;SK.am=F9AM*(o.am||1)
     SK.am=1;const RR=R*1.7;c.save();c.translate(hx,yy);c.scale(1/Math.sqrt(st),st);glow(c,'#ff2a08',0,0,RR*2.4,.4);glow(c,'#ff6a1e',0,0,RR*1.5,.75);c.globalCompositeOperation='source-over';soft(c,'#5a1404',0,0,RR*.95,.55);c.globalCompositeOperation='lighter';glow(c,'#ff9a32',0,0,RR*1.0,.85);glow(c,'#ffd27a',0,RR*.08,RR*.62,.9);glow(c,'#fff4d8',-RR*.22,-RR*.26,RR*.3,.75);
     for(let j=0;j<3;j++){/* 덩어리 위로 타오르는 불길(떨어질 때는 위로 꼬리처럼 길어짐) */flameUp(c,(j-1)*RR*.45,RR*.35,RR*(j===1?1.7:1.2),RR*(j===1?2.3:1.6)*(1+.12*Math.sin(S*8+j*2))*(1+u*.6),.6,S*13+j*5)}c.restore();SK.am=F9AM*(o.am||1);
     if(age<F&&Math.random()<.5)part({kind:'mote',x:hx+rnd(-R,R),y:top+rnd(-R,R),vx:rnd(-20,20),vy:rnd(40,120),life:rnd(.25,.45),color:'#ffb066',size:rnd(1.3,2.2),drag:.5})}
-  else if(!o.hit){o.hit=1;const big=o.r>=30;add({t:3,k:'f9pool',x:hx,y:o.y,r:o.pool,boil:.35,dur:1.9,seed:o.seed,am:.6});add({t:3,k:'f9burst',x:hx,y:o.y,r:o.r*2.1,big,dur:1.05,am:.6});wPillar(hx,o.y,o.r*3.6,o.r*.85,0,{dur:1.1});
+  else if(!o.hit){o.hit=1;const big=o.r>=30;add({t:3,k:'f9pool',x:hx,y:o.y,r:o.pool,boil:.35,dur:1.9,seed:o.seed,am:.6});add({t:3,k:'f9burst',x:hx,y:o.y,r:o.r*2.1,big,dur:1.05,am:.6});wPillar(hx,o.y,o.r*3.6,o.r*.85,0,{dur:1.1});wRing(hx,o.y,o.pool*1.35,0,{R0:o.r*.6,T:.45,h:30,w:18,am:.8,dur:1.3});{const ng=big?5:3;for(let i=0;i<ng;i++){const a=rnd(0,TAU),d=o.pool*rnd(.25,.8);wPillar(hx+Math.cos(a)*d,o.y+Math.sin(a)*d*.75,o.r*rnd(2.4,3.4),o.r*.6,.35+i*.13,{dur:.95,T:.26})}}
     const n=big?6:4;for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-.3,.3),d=o.pool*rnd(.7,1.15),px=hx+Math.cos(a)*d,py=o.y+Math.sin(a)*d*.75;add({t:3,k:'wDrop',x:hx,y:o.y,x2:px,y2:py,T:rnd(.28,.4),s:rnd(5,8)*(big?1.2:1),dur:1.4})}
     for(let i=0;i<(big?14:9);i++){const b=-Math.PI/2+rnd(-1.3,1.3),v=rnd(120,260);part({kind:'mote',x:hx,y:o.y-6,vx:Math.cos(b)*v,vy:Math.sin(b)*v,life:rnd(.5,.9),color:Math.random()<.5?'#ffb066':'#ffe0a0',size:rnd(1.3,2.2),drag:1.6})}/* 각진 돌 조각은 보석처럼 보여서 불티로 바꿈 */shake=Math.max(shake,big?1.1:.7)}
   SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
@@ -930,6 +930,41 @@ Object.assign(WCAST,{
   C3:()=>{const a=jAim(),d=jSide();wLash(a,d,175,0,{K:1.15,sp:1.25,linger:0});wLash(a+.1*d,-d,205,.28,{K:1.15,sp:1.25,nohold:1,linger:0});wLash(a,d,235,.56,{K:1.2,sp:1.2,nohold:1,linger:0});
     const rows=[[95,5],[160,7],[225,9]],t0=.2,ig=1.05;rows.forEach(([r,n],ri)=>{const P=[];for(let i=0;i<n;i++){const an=a+(i/(n-1)-.5)*1.6;P.push({x:p.x+Math.cos(an)*r+rnd(-8,8),y:p.y+Math.sin(an)*r*.85+rnd(-8,8),s:1+ri*.12})}wGasLine(P,t0+ri*.18,ig+ri*.16,.03,32)});
     for(let i=0;i<3;i++){const an=a+(i-1)*.55,x=p.x+Math.cos(an)*285,y=p.y+Math.sin(an)*285*.85,dl=ig+.62+i*.08;add({k:'wGas',x,y,r:46,ig:dl-.2,dur:dl,delay:.2,seed:i,t:3});add({t:3,k:'f9burst',x,y,r:74,big:true,dur:1.25,delay:dl,am:.62});wPillar(x,y,165,38,dl+.03,{dur:1.35})}setTimeout(()=>{shake=Math.max(shake,1.2)},(ig+.7)*1000)}});
+Object.assign(window.__flCast,{...Object.fromEntries(Object.entries(WCAST).map(([k,f])=>['W'+k,f]))});
+
+// 화염 전선(컴버션 2차): 깔린 연기를 불길 앞머리가 타고 지나감. 앞머리가 지나간 자리마다 불꽃 덩이가 부풀며 솟고(sFlameP), 자연스러운 불길이 잠깐 남았다가 연기로 바뀜
+R.wFlash=(c,o,q,age)=>{const n=o.pts.length,S=SK.clock;SK.am=F9AM*(o.am||1);if(!o.kit){const rand=srand(o.seed||3);o.kit=o.pts.map(q=>({f:mkPuffs(rand,4,o.sz*(q.s||1),{d0:.05,d1:.85,r:.42,dl:.06,sw:.4,fy:.6}),sm:mkPuffs(rand,3,o.sz*(q.s||1)*1.2,{d0:.1,d1:.9,r:.45,dl:.1,sw:.4,fy:.6})}))}
+  o.pts.forEach((q,i)=>{const ti=i/(Math.max(1,n-1))*o.T,a=age-ti;if(a<0)return;const K=o.kit[i],sz=o.sz*(q.s||1)*(q.big?1.6:1);
+    snowDust(c,q.x,q.y,K.sm,clamp((a-.12)/1.3,0,1),1.6,sz*1.1,.42,sSoot);
+    snowDust(c,q.x,q.y,K.f,clamp(a/.6,0,1),1.55,sz*.7,.85,sFlameP,'lighter');
+    c.globalCompositeOperation='lighter';if(a<.25){const k=1-a/.25;glow(c,'#ffd27a',q.x,q.y,sz*1.1,.55*k);glow(c,'#ff7a2a',q.x,q.y,sz*2,.3*k)}
+    const tl=1-clamp((a-.1)/.6,0,1);if(tl>0&&(i%2===0||q.big))flameUp(c,q.x+Math.sin(S*3+i)*3,q.y+6,sz*2.1,sz*(1.25+.25*Math.sin(S*7+i))*Math.min(1,a/.12)*(q.big?1.5:1),.6*tl*SK.am*1.4,S*13+i*3)});
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function wFlash(pts,dl,T,sz,o={}){add({k:'wFlash',pts,T,sz,am:o.am||1,dur:T+1.6,delay:dl||0,seed:(Math.random()*99)|0,t:3})}
+// 가연성 연기 2차: 갈색 먼지 대신 어둡고 무거운 연기가 낮게 깔려 천천히 퍼지고, 안쪽이 가끔 붉게 달아오름
+R.wGas=(c,o,q,age)=>{const ig=o.ig,S=SK.clock,a=clamp(age/.3,0,1)*(age<ig?1:clamp(1-(age-ig)/.25,0,1));if(a<=.02)return;SK.am=1;const sp=1+.25*clamp(age/ig,0,1);
+  c.globalCompositeOperation='source-over';for(let i=0;i<3;i++){const v=(o.seed+i)%2,rr=o.r*sp*(1+.2*i),ox=Math.cos(S*.5+i*2.1+o.seed)*o.r*.18,oy=Math.sin(S*.4+i*1.7)*o.r*.08;img(c,sSoot(v,i===2?1:0),o.x+ox,o.y+oy,rr,.42*a*(1-i*.18),S*.15*(i%2?1:-1)+o.seed,.7)}
+  c.globalCompositeOperation='lighter';const sh=Math.max(0,Math.sin(S*5+o.seed*3));glow(c,'#ff5a1e',o.x,o.y,o.r*.7,.1*a*sh);
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function wGasLine(pts,t0,ig,dt,sz,o={}){pts.forEach((q,i)=>{const at=ig+i*dt;add({k:'wGas',x:q.x,y:q.y,r:sz*1.15*(q.s||1),ig:at-t0+.02,dur:at-t0+.3,delay:t0,seed:(i*7)%11,t:3})});wFlash(pts,ig,dt*(pts.length-1),sz);pts.forEach((q,i)=>{if(q.big){const at=ig+i*dt;add({t:3,k:'f9burst',x:q.x,y:q.y,r:sz*2*(q.s||1),big:true,dur:1.15,delay:at+.05,am:.62});wPillar(q.x,q.y,sz*3.6*(q.s||1),sz*.7*(q.s||1),at+.06,{dur:1.25})}})}
+Object.assign(WCAST,{
+  // 멜트 3차: 범위 키움(덩어리, 웅덩이, 튀는 쇳물 파동), 착지 뒤 웅덩이에서 용암이 몇 번 더 솟음
+  M1:()=>{const a=jAim();wLash(a-1.2,1,150,0,{K:1.15,sp:.7,T:.12,linger:.3});const tx=p.x+Math.cos(a)*175,ty=p.y+Math.sin(a)*150;wOrb(tx,ty,30,.22,{pool:92})},
+  M2:()=>{const a=jAim();wLash(a-1.2,1,160,0,{K:1.25,sp:.75,T:.12,linger:.35});const tx=p.x+Math.cos(a)*190,ty=p.y+Math.sin(a)*165;wOrb(tx,ty,38,.22,{pool:125,F:.5});const b=a+1.57;wOrb(tx+Math.cos(b)*120,ty+Math.sin(b)*100,22,.5,{pool:70,F:.4})},
+  M3:()=>{const a=jAim();wLash(a-1.3,1,165,0,{K:1.3,sp:.8,T:.12,linger:.3});wLash(a+1.3,-1,165,.2,{K:1.3,sp:.8,T:.12,nohold:1,linger:.3});const cx=p.x+Math.cos(a)*200,cy=p.y+Math.sin(a)*170;
+    for(let i=0;i<3;i++){const dx=Math.cos(a+Math.PI/2)*(i-1)*135,dy=Math.sin(a+Math.PI/2)*(i-1)*115;wOrb(cx+dx,cy+dy,30,.3+i*.16,{F:.5,pool:95})}
+    wOrb(cx,cy,50,1.05,{F:.55,T:.3,H:170,pool:175});setTimeout(()=>{try{for(let i=0;i<8;i++){const b=i/8*TAU;wPillar(cx+Math.cos(b)*165,cy+Math.sin(b)*135,140,30,i*.04,{dur:1.3})}wRing(cx,cy,300,.1,{R0:60,T:.6,h:40,w:26,dur:1.6})}catch(_){}},(1.05+.85)*1000)},
+  S1:()=>{const a=jAim(),d=jSide();wLash(a,d,155,0,{K:1.2,sp:.95,T:.2,linger:.5});wLash(a+3.14*d,d,180,.18,{K:.95,sp:.9,T:.18,nohold:1,linger:.4});const x=p.x,y=p.y,t=.42;wPillar(x,y,130,32,t,{dur:1.1});add({t:3,k:'f9burst',x,y,r:50,big:false,dur:.9,delay:t+.1,am:.5});wRing(x,y,250,t+.12,{T:.6,h:44})},
+  S2:()=>{const a=jAim(),d=jSide();for(let k=0;k<3;k++)wLash(a+k*2.09*d,d,150+k*30,k*.14,{K:1.15,sp:.9,T:.18,nohold:k>0,linger:.5});const x=p.x,y=p.y,t=.5;wPillar(x,y,155,38,t,{dur:1.25});add({t:3,k:'f9burst',x,y,r:60,big:true,dur:1,delay:t+.1,am:.52});wRing(x,y,305,t+.12,{T:.65,h:52,w:32});wRing(x,y,200,t+.34,{T:.5,h:36,w:24,am:.8})},
+  S3:()=>{const a=jAim(),d=jSide();for(let k=0;k<4;k++)wLash(a+k*1.57*d,d,140+k*30,k*.12,{K:1.3,sp:.9,T:.17,nohold:k>0,linger:.45});const x=p.x,y=p.y,t=.6;
+    for(let i=0;i<5;i++){const b=i/5*TAU;wPillar(x+Math.cos(b)*30,y+Math.sin(b)*24,130,26,t-.08+i*.02,{dur:1.3})}wPillar(x,y,200,46,t,{dur:1.5,T:.36});add({t:3,k:'f9burst',x,y,r:78,big:true,dur:1.2,delay:t+.12,am:.6});
+    wRing(x,y,400,t+.14,{T:.75,h:62,w:38,dur:2});wRing(x,y,290,t+.4,{T:.6,h:46,w:28,am:.85});setTimeout(()=>{shake=Math.max(shake,1.2)},(t+.14)*1000)},
+  // 컴버션 3차: 범위 키움, 불길 앞머리가 연기를 타고 지나가는 화염 전선(wFlash)
+  C1:()=>{const a=jAim(),d=jSide(),T=wLash(a,d,220,0,{K:1.15,sp:1.2,linger:0});const P=wArcPts(a,d,220,1.2,10,12);if(d<0)P.reverse();P[P.length-1].big=1;wGasLine(P,T*.6,T+.32,.04,34)},
+  C2:()=>{const a=jAim(),d=jSide(),T=wLash(a,d,230,0,{K:1.2,sp:1.25,linger:0});wLash(a+.1*d,-d,275,.3,{K:1.1,sp:1.25,nohold:1,linger:0});const P=[...wArcPts(a,d,230,1.25,10,12),...wArcPts(a+.1*d,-d,275,1.25,11,12).reverse()];P[9].big=1;P[P.length-1].big=1;P[P.length-1].s=1.3;wGasLine(P,T*.6,.75,.034,34)},
+  C3:()=>{const a=jAim(),d=jSide();wLash(a,d,200,0,{K:1.2,sp:1.25,linger:0});wLash(a+.1*d,-d,245,.28,{K:1.2,sp:1.25,nohold:1,linger:0});wLash(a,d,290,.56,{K:1.25,sp:1.2,nohold:1,linger:0});
+    const rows=[[120,6],[210,9],[300,12]],t0=.2,ig=1.05;rows.forEach(([r,n],ri)=>{const P=[];for(let i=0;i<n;i++){const an=a+(i/(n-1)-.5)*1.7;P.push({x:p.x+Math.cos(an)*r+rnd(-10,10),y:p.y+Math.sin(an)*r*.85+rnd(-10,10),s:1+ri*.12})}wGasLine(P,t0+ri*.18,ig+ri*.16,.026,36)});
+    for(let i=0;i<3;i++){const an=a+(i-1)*.6,x=p.x+Math.cos(an)*370,y=p.y+Math.sin(an)*370*.85,dl=ig+.62+i*.08;add({k:'wGas',x,y,r:58,ig:dl-.2,dur:dl,delay:.2,seed:i,t:3});add({t:3,k:'f9burst',x,y,r:90,big:true,dur:1.3,delay:dl,am:.62});wPillar(x,y,190,44,dl+.03,{dur:1.4});wRing(x,y,150,dl+.05,{R0:30,T:.45,h:34,w:20,am:.8,dur:1.3})}setTimeout(()=>{shake=Math.max(shake,1.2)},(ig+.7)*1000)}});
 Object.assign(window.__flCast,{...Object.fromEntries(Object.entries(WCAST).map(([k,f])=>['W'+k,f]))});
 // 검수용(실험실 버튼 없음): 불기둥 하나, 용융 덩어리 하나
 window.__flCast.WP1=()=>{wPillar(p.x+90,p.y+70,170,44,0,{dur:1.7})};window.__flCast.WO1=()=>{wOrb(p.x+90,p.y+90,30,0,{F:.6,H:120})};
