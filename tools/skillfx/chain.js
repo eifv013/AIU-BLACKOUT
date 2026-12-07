@@ -1064,7 +1064,7 @@ Object.assign(window.__flCast,{...Object.fromEntries(Object.entries(WCAST).map((
 /* ---------- 공명 짝 융합 4종(2026-12-07, 실험실 전용): 리프트, 생추어리, 아크, 이온화 ----------
    공명 네 개(퀘이사, 생텀, 크라이오스, 테르미트)의 짝이 되는 융합. 원칙: 두 재료의 다듬어 둔 진화 연출을 섞음, 선과 테두리 없음, 화면 어둡게 안 함, 흔들림 1.
    리프트 = 중력 구체가 적을 한 점으로 모음 → 차원 발도 일섬으로 모인 자리를 가름 → 엇갈려 한 번 더 베어 구체가 터짐.
-   생추어리 = 광휘 강림(빛기둥, 빛 구슬)이 내 둘레를 돌고, 탐지 비콘이 가까운 무리에 꽂혀 탐지 구체가 조여 듦 → 둘이 같이 터짐.
+   생추어리 = 발밑에 금빛 성역이 깔리고, 청록 탐지 물결이 밀려 나가며 닿은 적을 느리게 함, 성역 안 회복 빛(원래 스킬: 감속 파동과 회복).
    아크 = 전류가 실린 검을 방향 바꿔 세 번 휘두름 → 베인 적들 위로 벼락이 차례로 떨어지고 전류가 서로 이어짐.
    이온화 = 화염 채찍에 전기가 실려 휘둘러짐 → 맞은 적이 이온화되어 빛나고 → 적끼리 전류가 이어지며 맞은 자리마다 불기둥. */
 const ST_A=()=>sStreak('arcb',140,165,255,.4),ST_AW=()=>sStreak('arcw',225,235,255,.6);
@@ -1078,10 +1078,23 @@ function chainRift2(q,s){const rg=q.find(v=>v.kind==='ring')||q[0],R=clamp((rg.r
   add({k:'iai',x:tx-ca*Ri*.4,y:ty-sa*Ri*.4,ang,r:Ri,dir:1,dur:1.25,delay:.42,t:3,color:'#e6a1ff'});
   fuAdd({t:2,k:'sever',x:tx-Math.cos(ang+1.25)*R*.45,y:ty-Math.sin(ang+1.25)*R*.45,ang:ang+1.25,r:R*.62,dur:.95,delay:.8,color:'#e6a1ff'});
   setTimeout(()=>fuShake(1),800)}
-function chainSanct2(q,s){const rad=clamp((q[0].r||150),130,170),t=uTarget(rad*1.7),a0=rnd(0,TAU);
-  add({k:'hpillar',r:rad*.8,H:.1,T:.5,dur:1.1,x:p.x,y:p.y,t:3,color:'#e7d89d'});
-  add({k:'horb',r:rad,n:4,T1:.3,T2:.45,br:rad*.42,dur:1.35,x:p.x,y:p.y,seed:(Math.random()*99)|0,t:3,color:'#e7d89d'});
-  add({k:'sorbit',r:rad*.75,n:3,fl:.2,T:.7,br:rad*.26,er:rad*.55,a0,tx:t.x,ty:t.y,dur:1.6,delay:.05,x:p.x,y:p.y,seed:(Math.random()*99)|0,t:3,color:'#7bdfd9'})}
+// 생추어리(성역): 발밑에서 금빛 성역이 바닥에 번져 깔리고(광휘), 그 위로 청록 탐지 물결이 천천히 밀려 나가며 닿은 적을 붙잡아 느리게 함(탐지).
+// 성역 안에는 빛 알갱이가 피어오르고 요원은 회복 빛에 감쌈. 바닥 층에 깔림, 테두리 선 없음
+R0.sanct2=(c,o,q,age)=>{const R=o.r,T=o.dur,sp=ease(clamp(age/.45,0,1)),f=age<T-.5?1:clamp((T-age)/.5,0,1);c.globalCompositeOperation='lighter';
+  soft(c,'#e7d89d',o.x,o.y,R*sp,.5*f);soft(c,'#f3e2a6',o.x,o.y,R*.7*sp,.28*f*(.8+.2*Math.sin(age*7)));glow(c,'#fff1c4',o.x,o.y,R*.45*sp,.3*f);
+  const u=clamp((age-.15)/.85,0,1);if(u>0&&u<1)band(c,o.x,o.y,R*1.12*ease(u),R*.2,'#7bdfd9',.42*(1-u*u)*f,.15);
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.sanct2=(c,o,q,age)=>{const R=o.r,T=o.dur,f=age<T-.5?1:clamp((T-age)/.5,0,1);c.globalCompositeOperation='lighter';
+  if(!o.mt){const rd=srand(o.seed||5);o.mt=[...Array(40)].map(()=>({a:rd()*TAU,d:Math.sqrt(rd())*.92,v:30+rd()*40,s:1.2+rd()*1.6,ph:rd()}))}
+  for(const m of o.mt){const tt=(age*.9+m.ph)%1,x=o.x+Math.cos(m.a)*R*m.d,y=o.y+Math.sin(m.a)*R*m.d*.82-tt*m.v*1.4,al=Math.sin(tt*Math.PI)*f*clamp(age/.4,0,1);glow(c,'#ffe7a8',x,y,m.s*4,.55*al);glow(c,'#ffffff',x,y,m.s,.9*al)}
+  // 회복 빛(요원)
+  const h=clamp(age/.3,0,1)*f;glow(c,'#f6e2a0',p.x,p.y-14,34,.35*h);
+  // 탐지 물결이 지나간 적: 청록빛으로 드러남(느려짐 표시)
+  const u=clamp((age-.15)/.85,0,1),rr=R*1.12*ease(u);if(!o.seen)o.seen=new Map();
+  for(const e of enemies){if(!(e.hp>0))continue;const d=Math.hypot(e.x-o.x,(e.y-o.y)/.82);if(d<rr&&d<R*1.15&&!o.seen.has(e))o.seen.set(e,age)}
+  for(const [e,t0] of o.seen){if(!(e.hp>0))continue;const k=clamp((age-t0)/.15,0,1)*f;glow(c,'#7bdfd9',e.x,e.y,(e.r||10)*2.2,.45*k);glow(c,'#dffffb',e.x,e.y-2,(e.r||10)*.8,.4*k)}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function chainSanct2(q,s){const c=q[0]||p,rad=clamp((c.r||205),160,215);add({k:'sanct2',x:c.x,y:c.y,r:rad,dur:1.9,seed:(Math.random()*99)|0,t:3,color:'#e7d89d'})}
 function chainArc(q,s){const R=160,ts=fuNear(p.x,p.y,R*1.3,6),a=ts[0]?Math.atan2(ts[0].y-p.y,ts[0].x-p.x):rnd(0,TAU),L=R*1.9;
   [0,2.2,-2.2].forEach((da,k)=>{const an=a+da*.5+(k?Math.PI/2:0),sx=p.x-Math.cos(an)*L*.5+Math.cos(a)*40,sy=p.y-Math.sin(an)*L*.5*.82+Math.sin(a)*32;add({k:'aSlash',x:sx,y:sy,ang:an,len:L,w:22,T:.07,dur:.6,delay:k*.15,t:3})});
   const hit=ts.slice(0,4);hit.forEach((e,i)=>fuAdd({k:'thunder',x:e.x,y:e.y,r:44,dur:.6,delay:.5+i*.08,color:'#b1baff'}));
@@ -1124,5 +1137,96 @@ function chainShatter(q,s){const c=q.find(v=>v.kind==='slash')||q[0],R=clamp(c.r
   fuAdd({k:'blizzard',x:p.x+Math.cos(a)*R*.35,y:p.y+Math.sin(a)*R*.3,r:R*.7,dur:1.15,delay:.22,color:'#b7f4ff'});
   fuNear(p.x+Math.cos(a)*R*.35,p.y+Math.sin(a)*R*.3,R*.75,8).forEach((e,i)=>setTimeout(()=>{if(e.hp>0){sparks(e.x,e.y,'#dffaff',8,240,{life:.8,size:1.7});part({kind:'blob',x:e.x,y:e.y,vx:0,vy:0,life:.24,color:'#9fe6ff',size:9,grow:24})}},420+i*35))}
 FU.furnace=chainFurnace;FU.quake=chainQuake;FU.storm=chainStorm;FU.shatter=chainShatter;
+
+/* ---------- 요원 전용 기본 스킬 14종(2026-12-07, 실험실 전용): 지금까지 같은 계열 무기 연출을 빌려 쓰던 요원들 ----------
+   Lv1~4마다 크기, 수, 덧붙는 연출이 달라짐(SG_K). 선, 테두리 고리 없음. 흔들림 1. 피해 판정은 아직 연결 안 함(시안). */
+const SG_K=[.78,.9,1,1.15];
+const sgNear=(R,n)=>enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);
+const sgTop=(R,n)=>enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R).sort((a,b)=>((b.elite?2:0)+(b.type==='boss'?4:0))-((a.elite?2:0)+(a.type==='boss'?4:0))||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);
+const sgAim=()=>{const e=sgNear(320,1)[0];return e?{x:e.x,y:e.y,a:Math.atan2(e.y-p.y,e.x-p.x)}:{x:p.x,y:p.y-160,a:-Math.PI/2}};
+// 바닥 장판(공통 그리기): 부드러운 빛 덩이가 번져 깔림, 가장자리 선 없음
+R0.sgField=(c,o,q,age)=>{const T=o.dur,sp=ease(clamp(age/(o.sp||.35),0,1)),f=age<T-.45?1:clamp((T-age)/.45,0,1),R=o.r;c.globalCompositeOperation='lighter';
+  soft(c,o.c1,o.x,o.y,R*sp,(o.a1||.45)*f);soft(c,o.c2,o.x,o.y,R*.62*sp,(o.a2||.3)*f*(.85+.15*Math.sin(age*6)));if(o.dark){c.globalCompositeOperation='source-over';soft(c,o.dark,o.x,o.y,R*.5*sp,.35*f)}c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.sgField=(c,o,q,age)=>{const T=o.dur,f=age<T-.45?1:clamp((T-age)/.45,0,1),R=o.r;c.globalCompositeOperation='lighter';
+  if(!o.mt){const rd=srand(o.seed||3);o.mt=[...Array(o.n||18)].map(()=>({a:rd()*TAU,d:Math.sqrt(rd())*.9,v:(o.fall?-1:1)*(20+rd()*30),s:1+rd()*1.5,ph:rd()}))}
+  for(const m of o.mt){const tt=(age*.8+m.ph)%1,x=o.x+Math.cos(m.a)*R*m.d,y=o.y+Math.sin(m.a)*R*m.d*.82-tt*m.v,al=Math.sin(tt*Math.PI)*f*clamp(age/.3,0,1);glow(c,o.c1,x,y,m.s*4,.5*al);glow(c,'#ffffff',x,y,m.s,.75*al)}
+  if(o.tint)for(const e of enemies){if(!(e.hp>0))continue;if(Math.hypot(e.x-o.x,(e.y-o.y)/.82)<R*.95)glow(c,o.tint,e.x,e.y,(e.r||10)*2,.35*f)}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+const sgField=(x,y,r,dl,dur,o)=>add({k:'sgField',x,y,r,dur,delay:dl||0,seed:(Math.random()*99)|0,t:3,...o});
+// 부드러운 충격 띠(밀려 나가는 빛 띠, 선 아님)
+R0.sgBand=(c,o,q,age)=>{const u=clamp(age/o.T,0,1);if(u>=1)return;c.globalCompositeOperation='lighter';band(c,o.x,o.y,o.r*ease(u),o.r*(o.w||.22),o.col,(o.a||.45)*(1-u*u),.1);c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.sgBand=()=>{};
+const sgBand=(x,y,r,dl,T,col,o={})=>add({k:'sgBand',x,y,r,T,col,dur:T+.05,delay:dl||0,t:3,...o});
+// 빛 덩이 표식(적 머리 위에서 맥동)
+R.sgMark=(c,o,q,age)=>{const e=o.e,x=e&&e.hp>0?e.x:o.x,y=(e&&e.hp>0?e.y:o.y)-(o.h||0),f=1-clamp((age-o.dur+.2)/.2,0,1),k=clamp(age/.15,0,1);c.globalCompositeOperation='lighter';glow(c,o.col,x,y,o.r*(1.4-.4*k)*(1+.12*Math.sin(age*22)),.55*f*k);glow(c,'#ffffff',x,y,o.r*.35,.8*f*k);c.globalCompositeOperation='source-over';c.globalAlpha=1};
+const sgMark=(e,r,dl,dur,col,h=0)=>add({k:'sgMark',e,x:e.x,y:e.y,r,h,col,dur,delay:dl||0,t:3});
+// 칼자국(색 지정): 색별 줄무늬 그림을 한 번 만들어 씀
+const SGST={};const sgST=(k,r,g,b,w=.4)=>SGST[k]||(SGST[k]=sStreak('sg'+k,r,g,b,w));
+R.sgSlash=(c,o,q,age)=>{const dr=clamp(age/(o.T||.07),0,1),al=1-clamp((age-.12)/.38,0,1);if(al<=0)return;const L=o.len/2,cx=o.x+Math.cos(o.ang)*L,cy=o.y+Math.sin(o.ang)*L*.82,ang=Math.atan2(Math.sin(o.ang)*.82,Math.cos(o.ang)),C=o.rgb;SK.am=.8;
+  drawStreak(c,sgST(o.key,C[0],C[1],C[2]),cx,cy,ang,L*1.05,(o.w||16)*2,.55*al*(o.a||1),dr);drawStreak(c,sgST(o.key,C[0],C[1],C[2]),cx,cy,ang,L,(o.w||16)*.75,.85*al*(o.a||1),dr);if(age<.09)drawStreak(c,ST_AW(),cx,cy,ang,L,2,.5*(1-age/.09)*(o.a||1),dr);
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+const sgSlash=(x,y,ang,len,dl,key,rgb,o={})=>add({k:'sgSlash',x,y,ang,len,key,rgb,w:o.w||16,a:o.a||1,T:o.T||.07,dur:.6,delay:dl||0,t:3});
+
+
+// 탄알: 작은 빛 알갱이가 날아가며 짧은 빛 꼬리(선 아님, 빛 덩이 몇 개)
+R.sgPellet=(c,o,q,age)=>{const u=clamp(age/o.T,0,1);if(age>o.T+.05)return;c.globalCompositeOperation='lighter';for(let k=0;k<4;k++){const b=Math.max(0,u-k*.06),x=o.x+(o.x2-o.x)*b,y=o.y+(o.y2-o.y)*b;glow(c,o.col,x,y,o.s*(1-k*.2),.7*(1-k/4))}c.globalCompositeOperation='source-over';c.globalAlpha=1};
+const sgPellet=(x,y,x2,y2,dl,T,col,s=6)=>add({k:'sgPellet',x,y,x2,y2,T,col,s,dur:T+.06,delay:dl||0,t:3});
+// 총구 불빛(고리 없이 빛 덩이만)
+R.sgMuzzle=(c,o,q,age)=>{const f=1-clamp(age/o.dur,0,1);c.globalCompositeOperation='lighter';glow(c,o.col,o.x+Math.cos(o.a)*14,o.y+Math.sin(o.a)*12,o.r*(1+.4*(1-f)),.7*f);glow(c,'#ffffff',o.x+Math.cos(o.a)*12,o.y+Math.sin(o.a)*10,o.r*.35,.9*f);c.globalCompositeOperation='source-over';c.globalAlpha=1};
+const sgMuzzle=(a,dl,col,r=18)=>add({k:'sgMuzzle',x:p.x,y:p.y-10,a,col,r,dur:.14,delay:dl||0,t:3});
+// 터짐(고리 없이): 빛 덩이가 확 부풀었다 사라지고 불티
+R.sgBurst=(c,o,q,age)=>{const u=clamp(age/o.dur,0,1),f=1-u;if(!o.sp){o.sp=1;sparks(o.x,o.y,o.c2||'#ffffff',o.n||8,o.r*5,{life:.55,size:1.4})}c.globalCompositeOperation='lighter';glow(c,o.col,o.x,o.y,o.r*(1+1.2*ease(u)),.7*f*f);glow(c,o.c2||'#ffffff',o.x,o.y,o.r*.6*(1+.5*u),.85*f*f*f);c.globalCompositeOperation='source-over';c.globalAlpha=1};
+const sgBurst=(x,y,r,dl,col,c2,n)=>add({k:'sgBurst',x,y,r,col,c2,n,dur:.45,delay:dl||0,t:3});
+// 빛 방벽 판: 세로로 선 반투명 빛판(위로 갈수록 옅음)
+R.sgPanel=(c,o,q,age)=>{const T=o.dur,k=ease(clamp(age/.12,0,1)),f=age<T-.3?1:clamp((T-age)/.3,0,1),h=o.h*k;c.globalCompositeOperation='lighter';for(let j=0;j<5;j++){const y=o.y-h*(j/5)-h*.1;glow(c,o.col,o.x,y,o.w*(1.1-j*.12),.32*f*(1-j*.15))}glow(c,'#ffffff',o.x,o.y-h*.1,o.w*.45,.5*f);c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 떨어지는 봉인 핵: 그림자 → 위에서 검은 핵이 떨어져 박힘(청록 빛)
+R.sgDrop=(c,o,q,age)=>{const F=o.F,u=clamp(age/F,0,1),y=o.y-o.H*(1-u*u);c.globalCompositeOperation='source-over';soft(c,'#000000',o.x,o.y+4,o.r*(.6+.6*u),.45*u);if(age<F+.05){c.globalCompositeOperation='lighter';glow(c,'#7fe0d4',o.x,y,o.r*1.6,.55);c.globalCompositeOperation='source-over';soft(c,'#071412',o.x,y,o.r,.95);c.globalCompositeOperation='lighter';glow(c,'#c8fff6',o.x,y,o.r*.35,.8)}c.globalCompositeOperation='source-over';c.globalAlpha=1};
+const SGCAST={
+ // 베스퍼 황혼의 영역: 리볼버 특수탄 한 발(Lv4 두 발) → 맞은 자리에 황혼빛(보라 + 노을빛) 차원 억제장이 바닥에 번지고, 빛 알갱이가 천천히 내려앉으며 안의 적이 물듦
+ vesper:lv=>{const K=SG_K[lv-1],ts=sgNear(340,lv>=4?2:1);(ts.length?ts:[{x:p.x,y:p.y-170}]).forEach((t,i)=>{const d=i*.28;const a=Math.atan2(t.y-p.y,t.x-p.x);sgMuzzle(a,d,'#ffb27a',20);sgPellet(p.x,p.y-10,t.x,t.y,d,.1,'#ffd2a8',8);sgBurst(t.x,t.y,22*K,d+.1,'#b48cff','#ffe2c8',8);
+   sgField(t.x,t.y,95*K,d+.06,1.6+.3*lv,{c1:'#9a6bff',c2:'#ff9e6a',a1:.42,a2:.32,n:12+lv*4,fall:1,tint:'#b48cff',sp:.3})})},
+ // 레퀴엠 진혼 산탄: 부채꼴로 산탄을 퍼부음. 총구 불꽃이 크고, 탄이 짧게 꽂힌 자리마다 잿빛 연기. Lv마다 탄 수와 부채 폭, Lv4 연달아 두 번
+ requiem:lv=>{const t=sgAim(),n=[5,6,7,8][lv-1],sp=[.42,.48,.54,.6][lv-1],R=[170,185,200,215][lv-1];for(let k=0;k<(lv>=4?2:1);k++){const d=k*.2;
+   for(let j=0;j<n;j++){const a=t.a+sp*(j/(n-1)*2-1)+rnd(-.05,.05),L=R*rnd(.75,1.05),x2=p.x+Math.cos(a)*L,y2=p.y+Math.sin(a)*L*.82;fuAdd({k:'shot',x:p.x,y:p.y,x2,y2,r:14,dur:.3,delay:d+rnd(0,.03),color:'#e8e0ff'});sgBurst(x2,y2,16,d+.08,'#cfc6e6','#ffffff',4);if(j===0)sgMuzzle(t.a,d,'#fff0d0',30);
+     setTimeout(()=>{part({kind:'smoke',x:x2,y:y2,vx:rnd(-10,10),vy:-15,life:.7,color:'#3c3946',size:7,grow:12});sparks(x2,y2,'#ece6ff',2,120,{life:.4,size:1.1})},(d+.13)*1000)}}},
+ // 저지 심판 사격: 정예, 근원체부터 노림. 표적 위에 금빛 판결 표식이 맺힘 → 0.35초 뒤 무거운 한 발 → 표식이 터지며 금빛 불꽃. Lv마다 표적 수 1, 1, 2, 3
+ judge:lv=>{const ts=sgTop(360,[1,1,2,3][lv-1]),K=SG_K[lv-1];ts.forEach((e,i)=>{const d=i*.22;sgMark(e,22*K,d,.5,'#ffd27a',(e.r||10)+16);const a=Math.atan2(e.y-p.y,e.x-p.x);sgMuzzle(a,d+.38,'#ffd88a',22);fuAdd({k:'shot',x:p.x,y:p.y,x2:e.x,y2:e.y,r:22,dur:.4,delay:d+.38,color:'#ffd88a'});sgBurst(e.x,e.y,40*K,d+.46,'#ffcf6a','#fff6dc',16);sgField(e.x,e.y,50*K,d+.46,.7,{c1:'#ffcf6a',c2:'#fff1c4',a1:.3,a2:.25,n:8})})},
+ // 아이언사이드 철갑 반격: 몸에 강철빛이 두껍게 덮임(받아 냄) → 0.4초 뒤 발을 굴러 강철빛 충격 띠가 밀려 나가고 쇳조각 불꽃이 튐. Lv마다 띠 크기, Lv3부터 두 번
+ ironside:lv=>{const K=SG_K[lv-1];add({k:'sgMark',e:p,x:p.x,y:p.y,r:30*K,h:14,col:'#9fb6d8',dur:.5,t:3});for(let k=0;k<(lv>=3?2:1);k++){const d=.4+k*.24;sgBand(p.x,p.y,150*K*(1+.2*k),d,.45,'#a9c2e6',{w:.45,a:.38});setTimeout(()=>{sparks(p.x,p.y,'#e6eeff',10,260,{life:.5,size:1.3});dust(p.x,p.y,40,6);fuShake(1)},d*1000)}},
+ // 이지스 수호 방벽: 앞쪽에 반투명 빛 방벽이 촤라락 펼쳐짐(빛 조각이 차례로 켜짐) → 방벽에 닿은 적이 밀려남, 사라질 때 빛 조각이 흩어짐. Lv마다 방벽 길이
+ aegis:lv=>{const t=sgAim(),K=SG_K[lv-1],n=[5,6,7,9][lv-1],R=110*K,span=[.9,1,1.1,1.25][lv-1];for(let j=0;j<n;j++){const u=j/(n-1)*2-1,a=t.a+span*u*.5,x=p.x+Math.cos(a)*R,y=p.y+Math.sin(a)*R*.82,d=.03*Math.abs(j-(n-1)/2);
+   add({k:'sgPanel',x,y,w:22*K,h:78*K,col:'#bfe0ff',dur:1.2,delay:d,t:3})}sgField(p.x+Math.cos(t.a)*R,p.y+Math.sin(t.a)*R*.82,R*.7,0,1.2,{c1:'#bfe0ff',c2:'#ffffff',a1:.22,a2:.12,n:10})},
+ // 블랙박스 봉인 상자: 검은 상자가 포물선으로 날아가 떨어짐 → 상자 둘레로 사슬빛이 조이며 적을 끌어당김 → 봉인이 풀리며 터짐. Lv4 상자 둘
+ blackbox:lv=>{const K=SG_K[lv-1],ts=sgNear(320,lv>=4?2:1);(ts.length?ts:[sgAim()]).forEach((t,i)=>{const d=i*.25,x=t.x,y=t.y;add({k:'sgDrop',x,y,r:14*K,H:150,F:.32,dur:1.2,delay:d,t:3});add({k:'sgGather',x,y,r:110*K,dur:.6,delay:d+.34,col:'#7fe0d4',t:3});sgBurst(x,y,34*K,d+.95,'#7fe0d4','#e6fffb',14);sgBand(x,y,120*K,d+.95,.45,'#7fe0d4',{w:.4,a:.35})})},
+ // 고스트 잔영 일섬: 표적까지 순간 이동하며 한 줄로 가름 → 같은 줄 위로 옅은 칼자국 두 개가 시간차로 한 번 더 베어 지나감(잔영). Lv마다 길이, Lv3부터 잔영 둘
+ ghost:lv=>{const t=sgAim(),K=SG_K[lv-1],L=230*K,a=t.a,sx=p.x-Math.cos(a)*30,sy=p.y-Math.sin(a)*24;sgSlash(sx,sy,a,L,0,'gh',[150,210,255],{w:18});for(let k=1;k<=(lv>=3?2:1);k++)sgSlash(sx+Math.cos(a+1.57)*8*k,sy+Math.sin(a+1.57)*6*k,a,L,.12*k,'gh',[150,210,255],{w:14,a:.5});
+   setTimeout(()=>sgNear(L,8).forEach(e=>sparks(e.x,e.y,'#d8f0ff',4,160,{life:.4,size:1.2})),120)},
+ // 리퍼 수확 검격: 몸을 돌려 큰 낫질 두 바퀴(검푸른 반달) → 체력이 낮은 적에게서 넋 불빛이 빠져나와 요원에게 빨려 듦. Lv마다 반지름, 넋 수
+ reaper:lv=>{const K=SG_K[lv-1],R=150*K,a0=rnd(0,TAU);for(let k=0;k<2;k++)add({k:'sgCrescent',x:p.x,y:p.y,r:R*.85,a0:a0+k*Math.PI,dir:k?-1:1,dur:.55,delay:k*.16,t:3});
+   sgNear(R*1.1,[3,4,5,7][lv-1]).forEach((e,i)=>{const d=.35+i*.06;add({k:'sgSoul',x:e.x,y:e.y,dur:.7,delay:d,t:3})})},
+ // 오라클 예지 파동: 먼 무리 한가운데에 빛 알갱이가 모여들어 맺힘(미리 보임) → 맺힌 자리에서 청록 물결이 번지며 적을 느리게 하고 표식. Lv마다 크기, Lv4 두 곳
+ oracle:lv=>{const K=SG_K[lv-1],pts=[uTarget(380)];if(lv>=4){const e=sgNear(380,6).pop();if(e)pts.push({x:e.x,y:e.y})}pts.forEach((t,i)=>{const d=i*.2;add({k:'sgGather',x:t.x,y:t.y,r:70*K,dur:.5,delay:d,col:'#8ff0e6',t:3});sgBand(t.x,t.y,130*K,d+.45,.6,'#7bdfd9',{w:.26,a:.5});sgField(t.x,t.y,110*K,d+.45,1.2,{c1:'#7bdfd9',c2:'#c8fff8',a1:.22,a2:.16,n:10,tint:'#7bdfd9'})})},
+ // 이클립스 월식 구체: 표적 자리에 검은 구가 맺히고 둘레에 금빛 코로나가 타오름(월식) → 안쪽으로 오므라든 뒤 가운데가 번쩍 터짐. Lv마다 크기
+ eclipse:lv=>{const t=uTarget(320),K=SG_K[lv-1];add({k:'sgEclipse',x:t.x,y:t.y,r:58*K,dur:1.05,t:3});sgBurst(t.x,t.y,46*K,.82,'#ffd790','#fffaf0',18);setTimeout(()=>fuShake(1),820)},
+ // 볼트 폭주 전격: 표적에 전기가 몰려 부풀다(0.3초) 폭발하듯 사방으로 짧은 전류 가지가 터져 나가 주변 적을 때림. Lv마다 가지 수
+ bolt:lv=>{const t=sgAim(),K=SG_K[lv-1];add({k:'sgMark',e:null,x:t.x,y:t.y,r:24*K,h:0,col:'#9fd2ff',dur:.35,t:3});fuAdd({k:'thunder',x:t.x,y:t.y,r:40*K,dur:.5,mini:true,delay:.3,color:'#cfe6ff'});
+   const es=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-t.x,e.y-t.y)<170*K&&Math.hypot(e.x-t.x,e.y-t.y)>8).slice(0,[3,4,5,7][lv-1]);es.forEach((e,i)=>fuAdd({k:'chainflash',x:t.x,y:t.y,pts:[[t.x,t.y],[e.x,e.y]],r:400,dur:.3,delay:.32+i*.02,color:'#cfe6ff'}))},
+ // 팬텀 환영 타격: 표적 자리에 분홍빛 환영 파동이 두 번(첫 번 다음 0.25초 뒤 반 박자 엇갈려) 겹쳐 퍼지고, 파동 속 환영 불빛이 흩어짐. Lv4 세 번
+ phantom:lv=>{const t=sgAim(),K=SG_K[lv-1];for(let k=0;k<(lv>=4?3:2);k++){const d=k*.25,ox=rnd(-14,14),oy=rnd(-10,10);sgBand(t.x+ox,t.y+oy,120*K,d,.5,'#e7a1ff',{w:.3,a:.45});sgField(t.x+ox,t.y+oy,60*K,d,.6,{c1:'#e7a1ff',c2:'#ffd6f5',a1:.3,a2:.2,n:8})}},
+ // 타이탄 거신 강타: 몸 크기만 한 주먹으로 바닥을 내리침 → 먼지와 바위가 크게 솟고 흙빛 충격 띠. 근원체급 무거운 한 방. Lv마다 크기, Lv4 바위가 한 번 더
+ titan:lv=>{const t=sgAim(),K=SG_K[lv-1],x=p.x+Math.cos(t.a)*60,y=p.y+Math.sin(t.a)*48;fuAdd({k:'smash',x,y,r:70*K,power:1.2,dur:.9,color:'#d7a37a'});rocks(x,y,30*K,'#6e6474',8+lv*2,1.1);dust(x,y,60*K,10);sgBand(x,y,160*K,.05,.45,'#d8b48b',{w:.3,a:.4});if(lv>=4)setTimeout(()=>rocks(x,y,40,'#6e6474',8,1.4),300);hitStopFx(36);fuShake(1)},
+ // 엑소시스트 정화 파동: 흰 금빛 정화 물결이 발밑에서 번져 나가고, 닿은 적의 보호막이 유리처럼 깨져 흩어짐, 요원은 회복 빛. Lv마다 크기, Lv3부터 두 겹
+ exorcist:lv=>{const K=SG_K[lv-1];for(let k=0;k<(lv>=3?2:1);k++)sgBand(p.x,p.y,170*K,k*.22,.6,'#fff2cc',{w:.25,a:.5});sgField(p.x,p.y,120*K,0,.9,{c1:'#ffeab0',c2:'#ffffff',a1:.25,a2:.2,n:14});add({k:'sgMark',e:p,x:p.x,y:p.y,r:26,h:14,col:'#f6e2a0',dur:.6,t:3});
+   sgNear(170*K,8).forEach((e,i)=>setTimeout(()=>{if(e.hp>0)sparks(e.x,e.y,'#f4fbff',7,220,{life:.6,size:1.5})},(.2+Math.hypot(e.x-p.x,e.y-p.y)/(170*K)*.45)*1000))}};
+// 낫질 반달: 요원 둘레를 도는 검푸른 반달(빛 덩이를 호 모양으로 이음, 선 없음)
+R.sgCrescent=(c,o,q,age)=>{const u=clamp(age/(o.dur*.6),0,1),f=1-clamp((age-o.dur*.5)/(o.dur*.5),0,1);c.globalCompositeOperation='lighter';const n=70;for(let i=0;i<n;i++){const v=i/(n-1);if(v>u)break;const a=o.a0+o.dir*v*Math.PI*1.3,w=Math.sin(v*Math.PI),tail=clamp(1-(u-v)*2.2,0,1);for(const [dr,col,sz,al] of [[0,'#2fbf8c',14+22*w,.28],[-.04,'#7cf0c2',6+10*w,.4],[-.07,'#e8fff6',2+4*w,.6]]){const rr=o.r*(1+dr),x=o.x+Math.cos(a)*rr,y=o.y+Math.sin(a)*rr*.82;glow(c,col,x,y,sz,al*f*tail)}}c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 넋 불빛: 적 몸에서 빠져나와 요원에게 빨려 듦
+R.sgSoul=(c,o,q,age)=>{const u=ease(clamp(age/o.dur,0,1)),x=o.x+(p.x-o.x)*u,y=o.y-20*Math.sin(u*Math.PI)+(p.y-14-o.y)*u,f=1-clamp((u-.85)/.15,0,1);c.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const b=Math.max(0,u-k*.04),bx=o.x+(p.x-o.x)*b,by=o.y-20*Math.sin(b*Math.PI)+(p.y-14-o.y)*b;glow(c,'#7cf0c2',bx,by,9-k*1.4,.5*f*(1-k/5))}glow(c,'#eafff6',x,y,4,.9*f);c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 빛 알갱이가 한 점으로 모여듦
+R.sgGather=(c,o,q,age)=>{const u=clamp(age/o.dur,0,1);c.globalCompositeOperation='lighter';if(!o.pt)o.pt=[...Array(14)].map(()=>[rnd(0,TAU),rnd(.6,1.2)]);for(const [a,d] of o.pt){const r=o.r*d*(1-ease(u)),x=o.x+Math.cos(a+u*2)*r,y=o.y+Math.sin(a+u*2)*r*.82;glow(c,o.col,x,y,6,.6);glow(c,'#ffffff',x,y,2,.8)}glow(c,o.col,o.x,o.y,o.r*.5*u,.5*u);c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 월식: 검은 구 + 둘레 금빛 코로나(빛 덩이로, 선 없음) → 오므라듦
+R.sgEclipse=(c,o,q,age)=>{const g=age<.25?ease(age/.25):age<.75?1:1-ease((age-.75)/.25),r=o.r*(age<.75?1:1-.6*ease((age-.75)/.25));c.globalCompositeOperation='lighter';glow(c,'#ffb84a',o.x,o.y,r*2.4,.55*g);glow(c,'#fff0c8',o.x,o.y,r*1.45,.6*g);
+  c.globalCompositeOperation='source-over';for(let k=0;k<3;k++)soft(c,'#030206',o.x,o.y,r*1.0,.98*g);c.globalAlpha=1};
+window.__sgCast=SGCAST;
 // 검수용(실험실 버튼 없음): 불기둥 하나, 용융 덩어리 하나
 window.__flCast.WP1=()=>{wPillar(p.x+90,p.y+70,170,44,0,{dur:1.7})};window.__flCast.WO1=()=>{wOrb(p.x+90,p.y+90,30,0,{F:.6,H:120})};

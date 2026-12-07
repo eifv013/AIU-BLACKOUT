@@ -3016,3 +3016,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - (추가 2026-12-07) 기본 융합 4종 새 연출(실험실 전용, 사용자 "제대로 해라"): 파이로클라스트(chainFurnace: singular → wOrb 쇳물 덩어리가 게임 피해 시각 0.42초에 박힘 → wRing2 불의 벽 → wFloor), 텀블러(chainQuake: debris 돌 물결 → tide 두 번. 구덩이 금, 흰 빛살은 선이라 뺌), 오버로드(chainStorm: fireblast + thunder → chainflash로 주변 4마리 → 번진 자리마다 작은 thunder와 fireblast), 아이스릿(chainShatter: 얼음 sever X자 두 번 → blizzard → 얼음 조각). 리프트와 파이로클라스트는 게임이 피해를 주는 자리(표적)에 그리도록 고침. 실험실 FOCUS 8개.
   - 프레임(헤드리스, 적 60마리, 기준 16.7ms): 파이로클라스트 17.4, 텀블러 16.7, 오버로드 18.0, 아이스릿 18.4. TEST 미반영(허락 필요).
   - 참고: 실험실 캡처에서 파이로클라스트 때 화면이 붉게 보인 것은 끌려온 적이 요원에 닿아 나는 피격 붉은 화면(게임 원래 동작)이었음. 캡처에서는 꺼서 찍음.
+- (추가 2026-12-07) 요원 전용 기본 스킬 14종(실험실 전용, 사용자: 요원 27명인데 기본 스킬 연출은 13종 → "싹 다 만들어와"). SIGNATURES에 이름만 있고 같은 계열 무기 연출을 빌려 쓰던 14명: 베스퍼, 레퀴엠, 저지, 아이언사이드, 이지스, 블랙박스, 고스트, 리퍼, 오라클, 이클립스, 볼트, 팬텀, 타이탄, 엑소시스트. chain.js SGCAST[요원](Lv1~4), window.__sgCast. 새 부품: sgField(바닥 장판 R0), sgBand(부드러운 충격 띠), sgMark, sgSlash, sgPellet, sgMuzzle, sgBurst(고리 없는 터짐), sgPanel(빛 방벽 판), sgDrop, sgSoul, sgGather, sgEclipse, sgCrescent. 'shot' snipe와 fireblast는 고리 선이 나와서 안 씀.
+  - 실험실 FOCUS: 요원 14 + Lv1~4. 캡처 도구는 window.__noAuto로 자동 시전을 끔.
+  - 프레임(헤드리스, 적 60마리, Lv4 1.2초마다, 기준 16.7ms): 16.7~19.5ms. 피해 판정 미연결, TEST 미반영.
+  - 남은 것: 이 14명의 진화(갈래) 전용 연출, 갈래 융합 48종, 각성 6개.
