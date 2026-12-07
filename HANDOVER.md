@@ -2,6 +2,11 @@
 
 기준일: 2026-12-02. 새 대화 시작 시 이 파일과 최신 main 커밋을 먼저 확인한다. 매 패치 후 이 파일을 갱신한다. 완료된 개발 항목은 잔여 로드맵에서 제외하되 이력과 검증 기록은 보존한다.
 
+## 2026-12-07 GPT 보폭 완화 공개 TEST 및 캡처 검수
+- 공개 TEST blob ae6af0d6dc11b5480c26e8ae02606409f7a7e64e 일치 검증 run 47724710172 성공. Android TEST APK run 47724710237 성공.
+- 보폭 보정 후 artifact 16018363788: 27명 4방향 총 1,296개 샘플 프레임, 12개 시트 축소 종합 검토 완료. 모든 요원 렌더링 확인. 정지 이미지 샘플만으로 발 접지, 다리 교차 및 연속 동작 품질을 확정하지 않음.
+- 다음: 실제 연속 재생 및 기기 검수. 추가 결함 확인 시 TEST 수정. LIVE 미변경. visual_verified=false 유지.
+
 ## 2026-12-07 GPT 보폭 완화 TEST 배포
 - 본체 c6b430aab1ace4990420fec3935067860bdb82e9, TEST blob ae6af0d6dc11b5480c26e8ae02606409f7a7e64e. 수치/렌더 검사 run 47724236353 성공. 배포 촉발 커밋 90e970355dc9efd30d126b7f0603ed263bc95ea6.
 - 공개 배포 검증 상태(기록 시점): [{"id":47724710237,"name":"Android TEST APK","status":"in_progress","conclusion":null},{"id":47724710172,"name":"Verify TEST ankle and cloth deployment","status":"in_progress","conclusion":null}]. 최종 육안 및 실기기 검수 미완료. LIVE 미변경.
