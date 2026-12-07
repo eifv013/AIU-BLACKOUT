@@ -1,0 +1,118 @@
+name: TEST edge-to-edge artwork
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-edge-to-edge-art.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: test-edge-to-edge-art
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install chromium
+      - name: Patch TEST artwork without altering original aspect ratio or LIVE
+        shell: bash
+        run: |
+          set -euo pipefail
+          git pull --ff-only origin main
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('docs/test/index.html')
+          s=p.read_text()
+          changes=[
+            ('<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">','<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'),
+            ('#aiuBoot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}', '#aiuBoot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'),
+            ('#aiuBoot .bootArt{position:absolute;left:50%;top:50%;width:min(100vw,calc(100dvh*.5625));', '#aiuBoot .bootArt{position:absolute;left:50%;top:50%;width:max(100vw,calc(100dvh*.5625));'),
+            ('#panel.loginScreen .loginArt img{width:min(100vw,calc(100dvh*.5625));', '#panel.loginScreen .loginArt img{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100vw,calc(100dvh*.5625));max-width:none;'),
+            ('#panel .uiwrap.hqRedesign .hqBrand::before{background-size:auto,auto,100% auto;', '#panel .uiwrap.hqRedesign .hqBrand::before{background-size:auto,auto,cover;'),
+            ('#panel.loginScreen .loginCard{position:absolute;left:50%;bottom:', '#panel.loginScreen .loginCard{position:absolute;left:50%;max-height:calc(100dvh - 36px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;bottom:')
+          ]
+          for old,new in changes:
+              if s.count(old)==1: s=s.replace(old,new,1)
+              else: assert old not in s and s.count(new)==1, old
+          p.write_text(s)
+          q=Path('.github/android-test/launcher.html')
+          a=q.read_text()
+          old='#aiuBoot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}'
+          new=old.replace('contain','cover')
+          if a.count(old)==1: a=a.replace(old,new,1)
+          else: assert old not in a and a.count(new)==1
+          q.write_text(a)
+          PY
+      - name: Verify actual CSS in Chromium at five viewport sizes
+        shell: bash
+        run: |
+          node --input-type=commonjs <<'JS'
+          const fs=require('fs'), {chromium}=require('playwright'), assert=require('assert/strict');
+          (async()=>{
+            const s=fs.readFileSync('docs/test/index.html','utf8');
+            const selectors=['#aiuBoot{','#aiuBoot img{','#aiuBoot .bootArt{','#aiuBoot .bootArt img{','#panel.loginScreen{','#panel.loginScreen .loginArt{','#panel.loginScreen .loginArt img{'];
+            const css=selectors.map(k=>{const i=s.indexOf(k);assert(i>=0,k);return s.slice(i,s.indexOf('}',i)+1)}).join('\n');
+            const b=await chromium.launch({headless:true});
+            try {
+              const p=await b.newPage();
+              const img='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="810" height="1440"%3E%3Crect width="810" height="1440" fill="purple"/%3E%3C/svg%3E';
+              fs.mkdirSync('edge-review',{recursive:true});
+              for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1280,720]]){
+                await p.setViewportSize({width:w,height:h});
+                for(const mode of ['boot','login','launcher']){
+                  const launcher=fs.readFileSync('.github/android-test/launcher.html','utf8').match(/#aiuBoot img\{[^}]+\}/)[0];
+                  const body=mode==='login'?'<div id="panel" class="loginScreen"><div class="loginArt"><img src="'+img+'"></div></div>':mode==='launcher'?'<div id="aiuBoot"><img src="'+img+'"></div>':'<div id="aiuBoot"><div class="bootArt"><img src="'+img+'"></div></div>';
+                  await p.setContent('<style>body{margin:0}#panel{position:fixed;inset:0}'+css+launcher+'</style>'+body);
+                  const r=await p.locator('img').evaluate(e=>{const r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,w:r.width,h:r.height,fit:getComputedStyle(e).objectFit}});
+                  assert(r.left<=1&&r.top<=1&&r.right>=w-1&&r.bottom>=h-1,JSON.stringify({w,h,mode,r}));
+                  assert.equal(r.fit,'cover');
+                  if(mode!=='launcher')assert(Math.abs(r.w/r.h-810/1440)<.005,JSON.stringify(r));
+                  await p.screenshot({path:'edge-review/'+mode+'-'+w+'x'+h+'.png'});
+                }
+              }
+              console.log('15 CSS fixture viewport checks passed; not live-game visual review');
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: edge-to-edge-css-review
+          path: edge-review/
+          if-no-files-found: warn
+      - name: Commit TEST patch and update receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/test/index.html .github/android-test/launcher.html
+          if git diff --cached --quiet; then echo 'Already patched'; exit 0; fi
+          git commit -m "TEST: edge-to-edge boot login and HQ artwork"
+          export AIU_SOURCE_COMMIT="$(git rev-parse HEAD)"
+          export AIU_GAME_BLOB="$(git hash-object docs/test/index.html)"
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path('docs/test/build.json')
+          r=json.loads(p.read_text())
+          r.update(channel='TEST',source_commit=os.environ['AIU_SOURCE_COMMIT'],game_blob=os.environ['AIU_GAME_BLOB'],patch='edge-to-edge-artwork',viewport_css_cases=15,visual_verified=False)
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
+          p=Path('HANDOVER.md')
+          s=p.read_text()
+          anchor=s.index('\n## ')
+          note='\n## 2026-12-07 GPT 전체 화면 아트 대응\n- TEST 로딩/로그인/아지트 배경 및 Android TEST 초기 로딩의 고정 비율 여백 수정. 원본 비율 유지, 로딩 FX 좌표계 보존, safe-area 적용. 5개 화면 크기 × 3개 CSS 구성 검증 통과.\n- 실제 게임 화면 및 공개 TEST 접속 검증, 다른 메뉴/일러스트 여백 검수 필요. LIVE 미변경.\n'
+          p.write_text(s[:anchor]+note+s[anchor:])
+          PY
+          git add docs/test/build.json HANDOVER.md
+          git commit -m "Record TEST edge-to-edge artwork verification"
+          git push origin HEAD:main
