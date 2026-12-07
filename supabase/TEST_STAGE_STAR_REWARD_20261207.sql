@@ -62,3 +62,10 @@ begin
   a:=' UNION ALL SELECT target_user_id,(result_data->>''old_save_version'')::bigint,(result_data->>''new_save_version'')::bigint,(SELECT jsonb_object_agg(';
   if position('aiu_stage_star_receipts' in d)=0 then d:=replace(d,a,' UNION ALL SELECT user_id,old_save_version,new_save_version,jsonb_build_object(''credits'',credits,''cores'',0,''alloy'',0,''tacticalData'',0,''residualCore'',0,''prisms'',0),NULL,NULL FROM public.aiu_stage_star_receipts'||a); execute d; end if;
 end $$;
+
+-- ===== 2026-12-07 추가: 별 목표 서버 판정 (TEST만) =====
+-- 작전 승리 보고(reported)된 campaign run에 대해 클라이언트가 별 기록을 보내면 서버가 지역 목표표(aiu_stage_goal)로 별 계산.
+-- run당 1회만 기록(같은 run으로 더 좋은 값 재전송 불가). 말이 안 되는 값은 별 2, 3 없음(flags 기록):
+--   임무 > 작전초/20+1, 상자 > 작전초/8+10, 정예 > 처치 수, 진화 > 14, 융합 > 10, 보급관 > 6, 체력 > 100, 도주 > 1, 정수 아님/음수.
+-- 지역별 최고 별 aiu_stage_stars. 별 3개 보상(aiu_claim_stage_star_v2)은 서버 저장 별 3개가 있어야 지급.
+-- 실제 적용 SQL은 마이그레이션 test_stage_star_server_judge_20261207 (Supabase TEST)와 같음.
