@@ -1964,8 +1964,8 @@ function applyFieldCrate(chest){const opts=['heal','magnet','bomb','drive'].filt
 function drawCrateFloats(){if(!crateFloats.length)return;const now=performance.now();crateFloats=crateFloats.filter(f=>now-f.t0<1300);ctx.save();ctx.textAlign='center';ctx.font='900 15px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
  crateFloats.forEach((f,i)=>{const q=(now-f.t0)/1300,y=H/2-46-q*34-i*20;ctx.globalAlpha=q<.15?q/.15:1-Math.max(0,(q-.6)/.4);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillText(f.text,W/2+1,y+1);ctx.fillStyle='#ffe2a8';ctx.fillText(f.text,W/2,y)});ctx.restore();ctx.globalAlpha=1}
 function sourceChestRewards(count){const out=[];
- for(let k=0;k<count;k++){let pool=[];try{pool=[...skillChoices(),...fusionChoices()].flat().filter(u=>u&&(String(u[0]).startsWith('★ 진화: ')||((u[2]==='skill'||u[2]==='trait')&&(p.weapons[u[3]]||p.fusions[u[3]]))))}catch(_){}
-  let pas=[];try{pas=passiveChoices().filter(Boolean)}catch(_){}
+ for(let k=0;k<count;k++){let pool=[];try{pool=[...skillChoices(),...fusionChoices()].flat().filter(u=>u&&(p.weapons[u[3]]||p.fusions[u[3]])&&(String(u[0]).startsWith('★ 진화: ')||u[2]==='skill'||u[2]==='trait'))}catch(_){}
+  let pas=[];try{pas=passiveChoices().filter(u=>u&&p.passives[u[3]])}catch(_){}/* 2026-12-07 사용자: 보유하지 않은 것은 상자에서 나오면 안 됨 → 보유 패시브만 */
   const evo=pool.filter(u=>String(u[0]).startsWith('★ 진화: ')),list=evo.length?evo:(pool.length&&(!pas.length||Math.random()<.7)?pool:pas);
   if(!list.length){awardCombatXp(10,false);out.push({kind:'경험치',label:'+10',id:null,evo:false});continue}
   const u=list[Math.floor(Math.random()*list.length)],isEvo=String(u[0]).startsWith('★ 진화: ');let label=String(u[0]).replace(/^★ 진화: /,'').replace(/^[◇◆★Ω◈□■●○]\s*/u,'').split(' / ')[0],kind=isEvo?'진화':u[2]==='passive'?'패시브':'무기';
