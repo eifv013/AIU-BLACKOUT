@@ -7,5 +7,6 @@
   "real_canvas_frames_verified": 1296,
   "real_canvas_run": 47732666653,
   "visual_verified": false,
-  "viewport_css_cases": 15
+  "viewport_css_cases": 15,
+  "public_deployment_verification_requested": true
 }
