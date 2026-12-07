@@ -34,9 +34,9 @@ jobs:
           css="""/* responsive composition r103 */
           #aiuBoot{overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 26%,#3d1c67,#100b20 55%,#080710 90%)}
           #aiuBoot::before,#panel.loginScreen .loginArt::before{content:"";position:absolute;inset:-24px;background:linear-gradient(#10091a80,#080710a6),var(--aiu-art-backdrop,radial-gradient(ellipse at 50% 30%,#512878,#100b20 65%)) center/cover no-repeat;filter:blur(18px);pointer-events:none}
-          #aiuBoot .bootArt{width:min(100vw,calc(100dvh*.5625));height:min(100dvh,calc(100vw * 1.7777777778));max-width:100vw;max-height:100dvh;animation:none;overflow:hidden;mask-image:linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent)}
-          #aiuBoot.entering .bootArt{animation:bootBlackout 1.05s steps(1,end) forwards}
-          #panel.loginScreen .loginArt img{width:min(100vw,calc(100dvh*.5625));height:min(100dvh,calc(100vw * 1.7777777778));object-fit:contain;animation:none;mask-image:linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent)}
+           #aiuBoot .bootArt{position:absolute!important;left:50%!important;top:50%!important;width:min(100vw,calc(100dvh * .5625))!important;height:min(100dvh,calc(100vw * 1.7777777778))!important;min-width:0!important;min-height:0!important;max-width:100vw!important;max-height:100dvh!important;aspect-ratio:810/1440!important;transform:translate(-50%,-50%)!important;animation:none!important;overflow:hidden;mask-image:linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent)}
+          #aiuBoot.entering .bootArt{animation:bootBlackout 1.05s steps(1,end) forwards!important}
+          #panel.loginScreen .loginArt img{width:min(100vw,calc(100dvh * .5625))!important;height:min(100dvh,calc(100vw * 1.7777777778))!important;object-fit:contain!important;animation:none!important;mask-image:linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent)}
           #aiuBoot .bootTap{font-size:15px;letter-spacing:.16em;font-weight:800}
           #aiuBoot .bootTap small{font-size:10px;letter-spacing:.3em}
           #panel:has(>.hqRedesign){inset:0!important;padding:0!important;justify-content:flex-start!important;align-items:stretch!important;background:radial-gradient(ellipse at 75% 10%,#32234b,#090b13 72%)!important}
@@ -91,8 +91,8 @@ jobs:
                 await art.waitFor({state:'visible'});
                 await art.locator('img').first().evaluate(e=>e.decode());
                 const br=await art.boundingBox();assert(br&&br.x>=-1&&br.y>=-1&&br.x+br.width<=w+1&&br.y+br.height<=h+1,JSON.stringify({w,h,br}));
-                assert(Math.abs(br.width/br.height-810/1440)<.005,'original ratio');
-                assert(Math.abs(br.height-Math.min(h,w*1440/810))<2,'original composition scale');
+                assert(Math.abs(br.width/br.height-810/1440)<.005,JSON.stringify({error:'original ratio',w,h,br,style:await art.evaluate(e=>({width:getComputedStyle(e).width,height:getComputedStyle(e).height,transform:getComputedStyle(e).transform,animation:getComputedStyle(e).animationName}))}));
+                assert(Math.abs(br.height-Math.min(h,w*1440/810))<2,JSON.stringify({error:'original composition scale',w,h,br}));
                 await p.screenshot({path:'responsive-review/boot-'+w+'x'+h+'.png'});
                 await p.goto(url+'/hq',{waitUntil:'domcontentloaded'});
                 await p.locator('.hqRedesign').waitFor({state:'visible',timeout:20000});
