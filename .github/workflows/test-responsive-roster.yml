@@ -1,0 +1,121 @@
+name: TEST responsive agent roster
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-responsive-roster.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: test-responsive-roster
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install chromium
+      - name: Expand agent roster viewport
+        run: |
+          git pull --ff-only origin main
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('docs/test/index.html')
+          s=p.read_text()
+          marker='/* responsive roster r106 */'
+          assert marker not in s
+          css="""/* responsive roster r106 */
+          #panel:has(>.rosterV5){align-items:stretch!important}
+          #panel .uiwrap.rosterV5{width:100%!important;max-width:none!important;box-sizing:border-box;padding-inline:max(9px,env(safe-area-inset-left,0px)) max(9px,env(safe-area-inset-right,0px))}
+          body:has(#panel:not([hidden])>.rosterV5) #aiuTestBadge{width:calc(100% - 18px)!important;max-width:none!important}
+          @media(min-width:700px) and (orientation:landscape){
+            #panel .uiwrap.rosterV5{padding-inline:clamp(12px,2vw,32px);gap:8px}
+            #panel .rosterV5 .rosterBody{gap:8px}
+            #panel .rosterV5 .rosterHero{grid-template-columns:clamp(112px,13vw,145px) minmax(0,1fr);padding:10px;gap:8px 14px}
+            #panel .rosterV5 .rosterPortrait{width:100%;height:100%;max-height:145px;object-fit:cover}
+            #panel .rosterV5 .rosterGrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+            #panel .rosterV5 .rosterGrid .rosterTile{aspect-ratio:2.05/1;min-height:72px;max-height:132px}
+            #panel .rosterV5 .rosterGrid .rosterTile b{font-size:15px}
+            #panel .rosterV5 .rosterDock button{min-height:48px}
+          }
+          """
+          assert '</style>' in s
+          s=s.replace('</style>',css+'</style>',1)
+          p.write_text(s)
+          PY
+      - name: Real roster viewport and navigation checks
+        run: |
+          node <<'JS'
+          const fs=require('fs'),http=require('http'),assert=require('assert/strict'),{chromium}=require('playwright');
+          const src=fs.readFileSync('docs/test/index.html','utf8'),marker='bootCloud();requestAnimationFrame(frame);',pos=src.lastIndexOf(marker);
+          assert(pos>=0);
+          const html=src.slice(0,pos)+"window.aiuPatchBootOK=true;window.aiuBoot?.finish();menu();"+src.slice(pos+marker.length);
+          const server=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html)});
+          (async()=>{
+            await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/';
+            const b=await chromium.launch({headless:true});fs.mkdirSync('responsive-review',{recursive:true});
+            try{
+              for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[844,390],[1280,720],[1649,784],[1920,1080]]){
+                const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:1});
+                await p.route('**/*',route=>{const u=route.request().url(),m=u.match(/^https:\/\/eifv013\.github\.io\/AIU-BLACKOUT\/test\/agent-art\/([a-z]+)\.json$/);if(m)return route.fulfill({contentType:'application/json',path:'docs/test/agent-art/'+m[1]+'.json',headers:{'access-control-allow-origin':'*'}});return u.startsWith(url)||u.startsWith('data:')?route.continue():route.abort()});
+                await p.goto(url,{waitUntil:'domcontentloaded'});
+                await p.locator('.hqRedesign').waitFor({state:'visible'});
+                await p.locator('.hqSwap').click();
+                await p.locator('.rosterV5').waitFor({state:'visible'});
+                assert.equal(await p.locator('.rosterTile').count(),27);
+                const r=await p.evaluate(()=>{const q=s=>document.querySelector(s),rect=s=>{const a=q(s).getBoundingClientRect();return {x:a.x,y:a.y,w:a.width,h:a.height,right:a.right,bottom:a.bottom}};const body=q('.rosterBody');body.scrollTop=body.scrollHeight;return {root:rect('.rosterV5'),body:rect('.rosterBody'),brand:rect('.rosterBrand'),dock:rect('.rosterDock'),footer:rect('.rosterV5 footer'),last:rect('.rosterTile:last-child'),columns:getComputedStyle(q('.rosterGrid')).gridTemplateColumns.split(' ').length,overflow:body.scrollWidth>body.clientWidth+1}});
+                assert(Math.abs(r.root.w-w)<2&&r.root.x>=-1&&r.root.right>=w-1&&!r.overflow,JSON.stringify({w,h,r}));
+                assert(r.brand.y>=-1&&r.brand.y<=12&&r.body.bottom<=r.dock.y+1&&r.footer.bottom<=h+1&&r.last.bottom<=r.body.bottom+1,JSON.stringify({w,h,r}));
+                if(w>=700&&w>=h)assert(r.columns>=4,JSON.stringify({w,h,r}));
+                else assert.equal(r.columns,3);
+                await p.locator('.rosterRoleFilters button[data-role="defense"]').click();
+                assert((await p.locator('.rosterTile').count())<27);
+                await p.locator('.rosterRoleFilters button[data-role="all"]').click();
+                assert.equal(await p.locator('.rosterTile').count(),27);
+                await p.evaluate(()=>document.querySelector('.rosterBody').scrollTop=0);
+                await p.screenshot({path:'responsive-review/roster-'+w+'x'+h+'.png'});
+                fs.writeFileSync('responsive-review/'+w+'x'+h+'.json',JSON.stringify(r,null,2));
+                await p.locator('.rosterDock button').filter({hasText:'본부'}).click();
+                await p.locator('.hqRedesign').waitFor({state:'visible'});
+                await p.close();
+              }
+            }finally{await b.close();server.close()}
+          })().catch(e=>{console.error(e);server.close();process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: responsive-roster-review
+          path: responsive-review/
+          if-no-files-found: warn
+      - name: Publish verified TEST only
+        run: |
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/test/index.html
+          git commit -m "TEST: full-width responsive roster"
+          export SOURCE_COMMIT="$(git rev-parse HEAD)"
+          export GAME_BLOB="$(git hash-object docs/test/index.html)"
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,json
+          p=Path('docs/test/build.json')
+          r=json.loads(p.read_text())
+          r.update(source_commit=os.environ['SOURCE_COMMIT'],game_blob=os.environ['GAME_BLOB'],patch='responsive-roster-r106',roster_viewport_cases=8,visual_verified=False,public_deployment_verification_requested=True)
+          p.write_text(json.dumps(r,indent=2)+'\n')
+          p=Path('HANDOVER.md')
+          s=p.read_text();i=s.index('\n## ')
+          note='\n## 2026-12-07 GPT 요원 도감 전체 화면 대응 R106\n- R105 공개 TEST 파일 일치 및 Android TEST APK 성공(47845687701, 47845687707). 기존 요원 화면 620px 폭 제한 제거, PC 가변 열 배치 및 모바일 기존 3열 유지. 8개 실제 화면에서 27명 목록·필터·스크롤·하단 메뉴 복귀 검사. 기존 원화 보존. LIVE 미변경.\n'
+          p.write_text(s[:i]+note+s[i:])
+          PY
+          git add docs/test/build.json HANDOVER.md
+          git commit -m "Record responsive roster verification"
+          git push origin HEAD:main
