@@ -696,3 +696,67 @@ window.__flCast.J=flCastJ;
 
 // 뱀이 지나간 자리의 바닥 불빛(불꽃 혀 사이를 이어 톱니처럼 보이지 않게)
 R.xSeaF=(c,o,q,age)=>{const a=clamp(age/.12,0,1)*clamp((o.dur-age)/.5,0,1);if(a<=.02)return;c.globalCompositeOperation='lighter';SK.am=.7;glow(c,FLC.deep,o.x,o.y,o.r*1.6,.3*a);glow(c,FLC.mid,o.x,o.y,o.r*.8,.3*a*(.85+.15*Math.sin(SK.clock*9+o.x)));SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+
+/* ---------- 인페르노 새 기본 무기(J 채찍 + 뱀) 레벨별 효과와 갈래 진화 시안(2026-12-07) ----------
+   레벨 체계는 기존 무기와 같음: Lv1~4 기본, Lv5에 갈래 선택(Lv5~6 1단), Lv7~8 2단, 진화 3단. 갈래 이름은 기존 화염방사 갈래 이름(멜트, 파이어스톰, 컴버션) 그대로.
+   Lv1 채찍 한 번 + 불뱀 1 / Lv2 불뱀 2 / Lv3 불뱀 3, 채찍 길어짐 / Lv4 채찍 왕복 두 번, 휘두를 때마다 불뱀 2(총 4)
+   멜트(고열 집중): 불뱀 수를 줄이고 크고 뜨거운 푸른 불뱀, 문 자리가 쇳물처럼 녹아 끓음 → 2단 문 자리에서 푸른 불기둥 → 진화 거대한 푸른 불뱀 하나가 땅을 녹이며 적 무리를 꿰뚫고 끝에서 터짐
+   파이어스톰(확산): 채찍을 몸 둘레로 한 바퀴 휘돌려 불뱀이 사방으로 → 2단 문 뒤 작은 불뱀 둘로 갈라짐 → 진화 두 바퀴 휘돌려 불뱀 떼가 사방으로 쏟아짐
+   컴버션(지속 연소): 불뱀이 지나간 불길이 오래 타고, 문 뒤 다음 적으로 옮겨 감 → 2단 세 번까지 옮겨 감 → 진화 마지막 적을 휘감아 돌며 태우다 크게 폭발 */
+const FLB={core:'#f2fbff',hot:'#c8ecff',mid:'#5aa8ff',deep:'#1c48c8'};
+R.jWhip=(c,o,q,age)=>{const T=o.T,u=clamp(age/T,0,1),fade=clamp((o.dur-age)/.25,0,1);if(fade<=0)return;const P=p||o,C=o.pal||FLC,sw=ease(u),cur=o.a0+(o.a1-o.a0)*sw,sg=o.a1>o.a0?-1:1,S=o.s||1;c.globalCompositeOperation='lighter';SK.am=.75;
+  for(let i=1;i<=60;i++){const v=i/60,a=cur+v*v*.35*sg,d=o.L*v,x=P.x+Math.cos(a)*d,y=P.y-10+Math.sin(a)*d*.82,w=(11-v*6)*S;glow(c,C.deep,x,y,w*2,.14*fade);glow(c,C.mid,x,y,w,.22*fade);if(i%3===0)glow(c,C.hot,x,y,w*.4,.3*fade);if(u<1&&Math.random()<.1&&!o.pal)part({kind:'fire',x,y,vx:rnd(-20,20),vy:rnd(-50,-20),life:rnd(.25,.45),size:w*.5,grow:w*.9,drag:2})}
+  {const a=cur+.35*sg,x=P.x+Math.cos(a)*o.L,y=P.y-10+Math.sin(a)*o.L*.82;glow(c,C.hot,x,y,10*S,.6*fade);glow(c,C.core,x,y,4*S,.8*fade)}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.jTongueB=(c,o,q,age)=>{const up=clamp(age/.14,0,1),dn=clamp((o.dur-age)/.35,0,1),k=ease(up)*dn;if(k<=.02)return;const t=SK.clock,H=o.h*(.55+.45*ease(up));c.globalCompositeOperation='lighter';SK.am=.7;glow(c,FLB.deep,o.x,o.y,o.h*.5,.3*k);glow(c,FLB.mid,o.x,o.y-H*.15,o.h*.3,.25*k);
+  for(let j=0;j<2;j++){const fr=(Math.floor(t*14)+o.seed*3+j*4)&7;c.save();c.translate(o.x,o.y+H*.08);c.rotate(-Math.PI/2+(j?.12:-.1)*Math.sin(t*3+o.seed));c.scale(1,(o.wr||.85));c.globalAlpha=clamp((j?.35:.62)*k,0,1);c.drawImage(sFireBlue(fr),0,-H/2,H,H);c.restore()}SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.jPoolB=(c,o,q,age)=>{const a=clamp(age/.15,0,1)*clamp((o.dur-age)/.45,0,1);if(a<=.02)return;const t=SK.clock;c.globalCompositeOperation='source-over';soft(c,'#060a18',o.x,o.y,o.r*1.1,.5*a);c.globalCompositeOperation='lighter';SK.am=.75;
+  for(let i=0;i<6;i++){const an=i/6*TAU+o.x,d=o.r*.45,w=1+.12*Math.sin(t*7+i);glow(c,FLB.deep,o.x+Math.cos(an)*d,o.y+Math.sin(an)*d*.45,o.r*.5*w,.35*a);glow(c,FLB.mid,o.x+Math.cos(an)*d*.6,o.y+Math.sin(an)*d*.27,o.r*.3*w,.35*a)}glow(c,FLB.hot,o.x,o.y,o.r*.3,.4*a);
+  if(Math.random()<.3*a)part({kind:'mote',x:o.x+rnd(-o.r,o.r)*.6,y:o.y+rnd(-o.r,o.r)*.25,vx:rnd(-20,20),vy:rnd(-90,-40),life:rnd(.3,.5),color:'#c8ecff',size:rnd(1.2,2),drag:3});SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+R.jSeaF=(c,o,q,age)=>{const a=clamp(age/.12,0,1)*clamp((o.dur-age)/.5,0,1);if(a<=.02)return;const C=o.pal||FLC;c.globalCompositeOperation='lighter';SK.am=.7;glow(c,C.deep,o.x,o.y,o.r*1.6,.3*a);glow(c,C.mid,o.x,o.y,o.r*.8,.3*a*(.85+.15*Math.sin(SK.clock*9+o.x)));SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1;
+  if(o.persist&&Math.random()<.04)add({k:'f9tongue',x:o.x+rnd(-5,5),y:o.y,h:rnd(18,30),dur:.6,seed:(Math.random()*9)|0,t:3})};
+// 불뱀(색, 크기, 문 뒤 옮겨 가기, 휘감기)
+R.jSnake=(c,o,q,age)=>{const T=o.T,u=clamp(age/T,0,1),t=SK.clock;if(age>T+.05)return;const C=o.pal||FLC,S=o.s||1,dx=o.x2-o.x,dy=o.y2-o.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,P=v=>{const w=Math.sin(v*TAU*1.5+o.ph)*o.amp*Math.sin(v*Math.PI);return[o.x+dx*v+nx*w,o.y+dy*v+ny*w]};
+  SK.am=.75;c.globalCompositeOperation='lighter';for(let j=40;j>=0;j--){const v=u-j*.012;if(v<0)continue;const[x,y]=P(v),f=1-j/40;glow(c,C.deep,x,y,(16*f+4)*S,.22*f);glow(c,C.mid,x,y,(9*f+3)*S,.28*f)}
+  const[hx,hy]=P(u);glow(c,C.mid,hx,hy,26*S,.55);glow(c,C.hot,hx,hy,13*S,.7);glow(c,C.core,hx,hy,5*S,.8);{const fr=Math.floor(t*14)&7,[bx,by]=P(Math.max(0,u-.03)),an=Math.atan2(hy-by,hx-bx);c.save();c.translate(hx,hy);c.rotate(an+Math.PI);c.globalAlpha=.8;c.drawImage(o.pal?sFireBlue(fr):sFire(fr,0),-6*S,-16*S,40*S,32*S);c.restore()}
+  if(!o.lt||u-o.lt>(o.gap||(o.gap=rnd(.05,.11)))){o.lt=u;o.gap=0;add({k:'jSeaF',x:hx,y:hy+2,r:16*S,pal:o.pal,persist:o.persist,dur:o.persist?3:1.1,t:3});if(o.pal)add({k:'jTongueB',x:hx+rnd(-5,5),y:hy+2,h:(22+Math.random()*20)*S,dur:rnd(.6,.9),seed:(Math.random()*9)|0,t:3});else add({k:'f9tongue',x:hx+rnd(-5,5),y:hy+2+rnd(-3,3),h:(20+Math.random()*22)*S,wr:rnd(.7,1.1),dur:rnd(.6,.95),seed:(Math.random()*9)|0,t:3})}
+  if(!o.done&&u>=1){o.done=1;o.onBite&&o.onBite(o.x2,o.y2)}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+// 휘감기(컴버션 진화): 불뱀 머리가 적 둘레를 꼬리를 끌며 돌다가 조여들어 폭발
+R.jCoil=(c,o,q,age)=>{const u=clamp(age/o.dur,0,1),e=o.e,x0=e&&e.hp>0?e.x:o.x,y0=(e&&e.hp>0?e.y:o.y)-4,rr=o.r*(1-.55*u*u),t=SK.clock;SK.am=.75;c.globalCompositeOperation='lighter';
+  for(let j=36;j>=0;j--){const a=age*9-j*.09,f=1-j/36,r2=rr*(1+.04*j/36),x=x0+Math.cos(a)*r2,y=y0+Math.sin(a)*r2*.6-Math.sin(a*.5)*4;glow(c,FLC.deep,x,y,15*f+4,.24*f);glow(c,FLC.mid,x,y,8*f+3,.3*f)}
+  {const a=age*9,x=x0+Math.cos(a)*rr,y=y0+Math.sin(a)*rr*.6;glow(c,FLC.hot,x,y,13,.75);glow(c,FLC.core,x,y,5,.85)}glow(c,FLC.deep,x0,y0,rr*1.3,.25*u);SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function jBiteFX(x,y,cfg){if(cfg.pal){add({k:'jPoolB',x,y,r:30*(cfg.s||1),dur:cfg.T2?1.6:1.2,t:3});add({k:'jTongueB',x,y:y+3,h:60*(cfg.s||1),dur:.8,seed:(Math.random()*9)|0,t:3});if(cfg.T2>=1){add({k:'jTongueB',x,y:y+2,h:120,wr:.7,dur:1,delay:.3,seed:3,t:3});add({k:'jTongueB',x:x+rnd(-8,8),y:y+4,h:95,wr:.6,dur:.9,delay:.36,seed:6,t:3})}}
+  else{add({t:3,k:'f9burst',x,y,r:38*(cfg.s||1),dur:.85,am:.6});add({k:'f9tongue',x,y:y+4,h:58*(cfg.s||1),dur:.8,seed:(Math.random()*9)|0,t:3})}}
+// 한 번 휘둘러 불뱀을 풀어놓는 공통 동작
+function jSwing(a0,a1,L,n,dl,cfg){const T=Math.abs(a1-a0)>4?.5:.26;add({k:'jWhip',x:p.x,y:p.y,a0,a1,L,T,pal:cfg.pal,s:cfg.ws||1,dur:T+.3,delay:dl,t:3});const used=new Set();
+  for(let i=0;i<n;i++){const u=n===1?.75:.25+.7*i/(n-1),aa=a0+(a1-a0)*u,sg=a1>a0?-1:1,r0=L*(.6+.2*((i*7)%3)/2),sx=p.x+Math.cos(aa+.2*sg)*r0,sy=p.y-2+Math.sin(aa+.2*sg)*r0*.82,d0=dl+T*u+.02;
+    const cand=enemies.filter(e=>e.hp>0&&!used.has(e)&&Math.hypot(e.x-p.x,e.y-p.y)<340).sort((x,y)=>Math.hypot(x.x-sx,x.y-sy)-Math.hypot(y.x-sx,y.y-sy))[0];if(cand)used.add(cand);
+    const g=cand?{x:cand.x,y:cand.y,e:cand}:{x:sx+Math.cos(aa)*120,y:sy+Math.sin(aa)*100};jLaunch(sx,sy,g,d0,cfg,cfg.hops||0,i)}}
+function jLaunch(sx,sy,g,d0,cfg,hops,i){const S=cfg.s||1,TT=(.5+Math.hypot(g.x-sx,g.y-sy)/720)*(cfg.slow||1);add({t:3,k:'f9burst',x:sx,y:sy,r:20,dur:.55,delay:d0,am:.45});
+  add({k:'jSnake',x:sx,y:sy,x2:g.x,y2:g.y,T:TT,amp:cfg.amp??26,ph:i*2.1,pal:cfg.pal,s:S,persist:cfg.persist,dur:TT+.1,delay:d0+.04,t:3,onBite:(x,y)=>{
+    if(cfg.coil&&hops===0){add({k:'jCoil',e:g.e,x,y,r:34,dur:.9,t:3});add({t:3,k:'f9burst',x,y,r:58,big:true,dur:1.1,delay:.9,am:.65});for(let k=0;k<5;k++){const an=k/5*TAU;add({k:'f9tongue',x:x+Math.cos(an)*16,y:y+Math.sin(an)*8,h:rnd(60,80),dur:.9,delay:.92,seed:k,t:3})}return}
+    jBiteFX(x,y,cfg);
+    if(cfg.split){const es=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<170&&Math.hypot(e.x-x,e.y-y)>20).slice(0,2);for(let k=0;k<2;k++){const t2=es[k]?{x:es[k].x,y:es[k].y}:{x:x+Math.cos(k*Math.PI+rnd(-.6,.6))*90,y:y+Math.sin(k*Math.PI+rnd(-.6,.6))*70};jLaunch(x,y,t2,.02,{...cfg,s:S*.7,split:cfg.split>1?cfg.split-1:0,hops:0},0,k+3)}}
+    if(hops>0){const nx=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<220&&Math.hypot(e.x-x,e.y-y)>25&&e!==g.e).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];const t2=nx?{x:nx.x,y:nx.y,e:nx}:{x:x+rnd(-100,100),y:y+rnd(-80,80)};jLaunch(x,y,t2,.05,cfg,hops-1,i+5)}
+    else if(cfg.coilEnd){add({k:'jCoil',e:g.e,x,y,r:34,dur:.9,t:3});add({t:3,k:'f9burst',x,y,r:60,big:true,dur:1.1,delay:.9,am:.65});for(let k=0;k<5;k++){const an=k/5*TAU;add({k:'f9tongue',x:x+Math.cos(an)*16,y:y+Math.sin(an)*8,h:rnd(60,80),dur:.9,delay:.92,seed:k,t:3})}}}})}
+function jAim(){const ne=fuNear(p.x,p.y,300,1)[0];return ne?Math.atan2(ne.y-p.y,ne.x-p.x):rnd(0,TAU)}
+let jDir=1;function jSide(){jDir=-jDir;return jDir}
+const JCAST={
+  L1:()=>{const a=jAim(),d=jSide();jSwing(a-1.2*d,a+1.2*d,140,1,0,{})},
+  L2:()=>{const a=jAim(),d=jSide();jSwing(a-1.2*d,a+1.2*d,145,2,0,{})},
+  L3:()=>{const a=jAim(),d=jSide();jSwing(a-1.25*d,a+1.25*d,165,3,0,{})},
+  L4:()=>{const a=jAim();jSwing(a-1.25,a+1.25,165,2,0,{});jSwing(a+1.15,a-1.15,175,2,.42,{})},
+  M1:()=>{const a=jAim(),d=jSide();jSwing(a-1.1*d,a+1.1*d,170,2,0,{pal:FLB,s:1.35,ws:1.2,amp:18})},
+  M2:()=>{const a=jAim();jSwing(a-1.1,a+1.1,175,2,0,{pal:FLB,s:1.4,ws:1.25,amp:18,T2:1});jSwing(a+1,a-1,180,1,.42,{pal:FLB,s:1.5,ws:1.25,amp:16,T2:1})},
+  M3:()=>{const a=jAim(),d=jSide();add({k:'jWhip',x:p.x,y:p.y,a0:a-1.3*d,a1:a+.2*d,L:190,T:.3,pal:FLB,s:1.5,dur:.6,t:3});const L=520,x2=p.x+Math.cos(a)*L,y2=p.y+Math.sin(a)*L*.82;
+    add({k:'jSnake',x:p.x+Math.cos(a)*40,y:p.y+Math.sin(a)*30,x2,y2,T:1.0,amp:22,ph:0,pal:FLB,s:2.3,dur:1.1,delay:.28,t:3,onBite:()=>{}});
+    for(let i=1;i<=6;i++){const u=i/7,x=p.x+Math.cos(a)*L*u,y=p.y+Math.sin(a)*L*u*.82;add({k:'jPoolB',x,y,r:34,dur:1.8,delay:.28+u,t:3});add({k:'jTongueB',x,y:y+3,h:90,wr:.7,dur:.9,delay:.32+u,seed:i,t:3})}
+    const ex=p.x+Math.cos(a)*L*.85,ey=p.y+Math.sin(a)*L*.85*.82;add({k:'jPoolB',x:ex,y:ey,r:60,dur:1.8,delay:1.15,t:3});for(let k=0;k<5;k++)add({k:'jTongueB',x:ex+rnd(-20,20),y:ey+rnd(-6,6),h:rnd(100,140),wr:.65,dur:1,delay:1.18+k*.04,seed:k,t:3})},
+  S1:()=>{const a=jAim(),d=jSide();jSwing(a,a+TAU*d,150,5,0,{})},
+  S2:()=>{const a=jAim(),d=jSide();jSwing(a,a+TAU*d,160,6,0,{split:1})},
+  S3:()=>{const a=jAim(),d=jSide();jSwing(a,a+TAU*d,165,6,0,{split:1});jSwing(a+.5,a+.5+TAU*d,185,6,.5,{split:1})},
+  C1:()=>{const a=jAim(),d=jSide();jSwing(a-1.2*d,a+1.2*d,160,2,0,{persist:1,hops:1,slow:1.15})},
+  C2:()=>{const a=jAim(),d=jSide();jSwing(a-1.2*d,a+1.2*d,165,3,0,{persist:1,hops:2,slow:1.15})},
+  C3:()=>{const a=jAim(),d=jSide();jSwing(a-1.25*d,a+1.25*d,170,3,0,{persist:1,hops:2,slow:1.15,coilEnd:1})}};
+Object.assign(window.__flCast,{...Object.fromEntries(Object.entries(JCAST).map(([k,f])=>['J'+k,f]))});
