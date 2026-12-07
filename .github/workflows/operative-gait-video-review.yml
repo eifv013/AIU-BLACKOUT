@@ -12,6 +12,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+      - name: Verify capture source matches TEST receipt
+        run: |
+          expected=$(python3 -c 'import json; print(json.load(open("docs/test/build.json"))["game_blob"])')
+          test "$(git hash-object docs/test/index.html)" = "$expected"
+          echo "Verified video source: $expected"
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
