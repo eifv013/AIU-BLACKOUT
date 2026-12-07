@@ -1,10 +1,10 @@
 {
   "channel": "TEST",
-  "source_commit": "b8a4cb2562492b893a8530d51b3dbd0a17ab9331",
-  "game_blob": "61f955e91e3d61141138ac1d400f0d39ad31deec",
-  "patch": "operative-gait-knee-continuity",
+  "source_commit": "c6b430aab1ace4990420fec3935067860bdb82e9",
+  "game_blob": "ae6af0d6dc11b5480c26e8ae02606409f7a7e64e",
+  "patch": "operative-ground-stride-reduction",
   "numerical_cases_passed": 216000,
   "real_canvas_frames_verified": 1296,
-  "real_canvas_run": 47684894712,
+  "real_canvas_run": 47724236353,
   "visual_verified": false
 }
