@@ -9,6 +9,8 @@ s='\n// ===== 요원 전용 기본 스킬(실험실 chain.js에서 잘라 옴): 
 s+='\n'.join([L[iu]]+L[ik:ik+4]+L[ik+5:ie+1]+L[ib:iw])+'\n'
 a="damage(o.e,o.dmg*((typeof CONFIG!=='undefined'&&CONFIG.damage)?p.damage/CONFIG.damage:1),o.col||'#ffffff')"
 assert s.count(a)==1
-s=s.replace(a,"damage(o.e,o.dmg*(window.__sgPow??((typeof CONFIG!=='undefined'&&CONFIG.damage)?p.damage/CONFIG.damage:1)),o.col||'#ffffff')")
+s=s.replace(a,"damage(o.e,o.dmg*(window.__sgPow!=null?window.__sgPow*(window.__sgMul??1):((typeof CONFIG!=='undefined'&&CONFIG.damage)?p.damage/CONFIG.damage:1)),o.col||'#ffffff')")
 s+="window.__SIG_ON=new Set(['vesper','ironside','aegis','blackbox','ghost','reaper','oracle','eclipse','bolt','phantom','titan','exorcist']);\n"
+# 요원마다 무기 쿨다운이 달라 같은 한 번 피해라도 초당 피해가 크게 갈림 → 원래 기본 스킬(TEST 실측) 대비 비슷한 배율이 되도록 요원별 배수
+s+="window.__SIG_MUL="+open('/home/claude/cand_sk/sig_mul.json').read().strip()+";\nfor(const id of window.__SIG_ON){const f=KG[id];if(typeof f==='function')KG[id]=lv=>{window.__sgMul=window.__SIG_MUL[id]??1;return f(lv)}}\n"
 open('/home/claude/cand_sk/sig14_test.js','w').write(s)
