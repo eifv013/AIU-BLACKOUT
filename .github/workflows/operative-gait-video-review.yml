@@ -1,0 +1,27 @@
+name: TEST continuous operative gait video review
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/operative-gait-video-review.yml', 'tests/operative-gait-video-review.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: node tests/operative-gait-video-review.cjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: operative-gait-video-review
+          path: gait-review-results/
+          if-no-files-found: warn
