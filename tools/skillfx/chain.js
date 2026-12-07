@@ -793,3 +793,48 @@ const KCAST={
   C3:()=>{const a=jAim(),d=jSide(),T=kWhip(a-1.3*d,a+1.3*d,170,0,{s:1.1});const es=kNear(p.x,p.y,320,5);let last=0;es.forEach((e,i)=>{const T2=.3+Math.hypot(e.x-p.x,e.y-p.y)/900,t0=T+i*.07+T2;last=Math.max(last,t0);add({k:'jSnake',x:p.x,y:p.y-4,x2:e.x,y2:e.y,T:T2,amp:20,ph:i*2,dur:T2+.1,delay:T+i*.07,t:3})});
     const boomAt=last+.55;es.forEach((e,i)=>{const t0=T+i*.07+.3+Math.hypot(e.x-p.x,e.y-p.y)/900;kMark(e,t0,boomAt-t0,true)});setTimeout(()=>{shake=Math.max(shake,1)},boomAt*1000)}};
 Object.assign(window.__flCast,{...Object.fromEntries(Object.entries(KCAST).map(([k,f])=>['K'+k,f]))});
+
+// ===== 2026-12-07 인페르노 새 무기 W안(처음부터 다시): 화염 채찍이 주인공, 차원 검격처럼 3박자(모으기 → 타격 → 여파) =====
+// 타격은 굵은 불꽃 초승달(채찍 궤적)과 흰 심, 채찍 끝에서 '딱' 터짐, 여파로 궤적을 따라 불꽃이 피어올랐다 사그라듦.
+// 단계: 같은 채찍질이 길어지고, 왕복하고, 끝 폭발이 커짐. 갈래: 멜트(내리쳐 앞으로 용암 줄기) / 파이어스톰(연속 회전, 불길이 퍼져 나감) / 컴버션(맞은 적에 불씨 → 시간차 폭발).
+const W_H=.14;
+function sSlashFire(key,R,G,B,span){return tex('slashfire_'+key+span,256,(u,w,o)=>{const x=u*2-1,y=w*2-1,r=Math.hypot(x,y),a=Math.atan2(y,x),ta=Math.abs(a/span);o[0]=R;o[1]=G;o[2]=B;o[3]=0;if(ta>=1||r>1)return;const ro=.86-.06*ta*ta,th=.3*(1-Math.pow(ta,1.5))+.01,v=(r-(ro-th))/th;if(v<-.1)return;const core=Math.exp(-Math.pow((v-.9)/.075,2)),body=v>0&&v<=1?Math.pow(v,1.5)*(.5+1.1*fbm(a*9+2,r*22,3)):0,halo=v>1?Math.exp(-(v-1)*9)*.45:0,tp=Math.pow(1-ta*ta,1.6),al=clamp(core*.9+body*.75+halo,0,1)*tp*clamp((1-r)*14,0,1);o[0]=R+(255-R)*core;o[1]=G+(226-G)*core*.85;o[2]=B+(150-B)*core*.6;o[3]=al})}
+const SQ_FI=(sp=1)=>sSlashFire('fi'+sp,255,118,36,sp),SQ_FD=(sp=1)=>sSlash2('fd'+sp,196,52,14,sp),ST_FI=()=>sStreak('fi3',255,120,40,.35);
+R.wLash=(c,o,q,age)=>{const P=p||o,x=P.x,y=P.y-6,K=o.K||1,R0=o.r,dir=o.dir||1,sp=o.sp||1.05,T=o.T||.16;
+  if(age<W_H){if(o.nohold)return;const k=age/W_H;c.globalCompositeOperation='lighter';glow(c,FLC.mid,x+Math.cos(o.ang)*10,y+Math.sin(o.ang)*10,26*K*(1-.4*k),.25+.5*k);for(let i=0;i<2;i++){const a=rnd(0,TAU),d=rnd(30,60)*K;part({kind:'mote',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,vx:-Math.cos(a)*d*6,vy:-Math.sin(a)*d*6,life:.14,color:'#ffcf8a',size:1.4,drag:.5})}c.globalCompositeOperation='source-over';c.globalAlpha=1;return}
+  const t=age-W_H,kk=clamp(t/T,0,1),tipA=o.ang+dir*sp*.92,tx=x+Math.cos(tipA)*R0*.95,ty=y+Math.sin(tipA)*R0*.95;
+  if(!o.kit){const rand=srand(o.seed||((Math.random()*999)|0));o.kit={fl:[],sc:[]};const n=Math.round(7*K+3);for(let i=0;i<n;i++){const u=(i+.5)/n,a=o.ang+dir*sp*(u*2-1)*.9;o.kit.fl.push({x:Math.cos(a)*R0*.88,y:Math.sin(a)*R0*.88,u,s:rnd(.8,1.2),v:(rand()*6)|0})}}
+  // 타격: 불꽃 초승달이 쓸고 지나감 + 흰 심
+  const fade=1-easeIn(clamp((t-T-.05)/.32,0,1));
+  if(fade>0){drawSlash(c,SQ_FD(sp),x,y,R0*1.08,o.ang,kk,.55*fade*K,1,dir);drawSlash(c,SQ_FI(sp),x,y,R0,o.ang,kk,.72*fade,2,dir);if(t<T+.05)drawSlash(c,SQ_W(),x,y,R0*.985,o.ang,kk,(1-clamp((t-T)/.05,0,1))*.32,0,dir)}
+  // 채찍 끝 '딱'
+  if(t>=T&&!o.snap){o.snap=true;sparks(tx,ty,'#ffe0a0',Math.round(8*K),320*K,{life:.7,size:1.5});if(o.tip)add({t:3,k:'f9burst',x:tx,y:ty,r:o.tip,big:o.tip>50,dur:.9,am:.6});shake=Math.max(shake,o.tip>50?1:.6)}
+  if(t>=T&&t<T+.14){const g=1-(t-T)/.14;c.globalCompositeOperation='lighter';glow(c,'#ffffff',tx,ty,14*K,g*.85);glow(c,FLC.mid,tx,ty,40*K,g*.55);drawStreak(c,ST_FI(),tx,ty,tipA+Math.PI/2*dir,36*K*(1+g),6*K,g*.6)}
+  // 여파: 궤적을 따라 불꽃이 피었다 사그라듦(스치는 순서대로)
+  if(o.linger!==0&&!o.lit){o.lit=true;const L=o.linger??1;for(const f of o.kit.fl)add({k:'f9tongue',x:x+f.x,y:y+f.y+4,h:(22+20*K)*f.s*L,dur:.6+.15*L,delay:T*f.u+.02,seed:f.v,t:3})}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function wLash(ang,dir,r,dl,o={}){add({k:'wLash',x:p.x,y:p.y,ang,dir,r,sp:o.sp||1.05,T:o.T||.16,K:o.K||1,tip:o.tip||0,linger:o.linger,nohold:o.nohold,dur:W_H+(o.T||.16)+.9,delay:dl||0,seed:(Math.random()*999)|0,t:3});return W_H+(o.T||.16)}
+function wTipPt(ang,dir,r,sp=1.05){const a=ang+dir*sp*.92;return {x:p.x+Math.cos(a)*r*.95,y:p.y-6+Math.sin(a)*r*.95}}
+function wMarkPop(e,dl,boom,r,big){add({k:'flEmber',e,x:e.x,y:e.y,seed:(Math.random()*9)|0,dur:boom,delay:dl,t:3});add({t:3,k:'f9burst',x:e.x,y:e.y,r,big:!!big,dur:big?1.1:.8,delay:dl+boom,am:big?.62:.52});if(big)f9cluster(e.x,e.y,22,5,90,dl+boom)}
+function wHitArc(ang,dir,r,sp=1.05){return enemies.filter(e=>{if(!(e.hp>0))return false;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d>r*1.15||d<r*.35)return false;const da=Math.atan2(Math.sin(Math.atan2(dy,dx)-ang),Math.cos(Math.atan2(dy,dx)-ang));return Math.abs(da)<sp})}
+const WCAST={
+  L1:()=>{const a=jAim(),d=jSide();wLash(a,d,130,0,{K:.85})},
+  L2:()=>{const a=jAim(),d=jSide();wLash(a,d,150,0,{K:.95,tip:26,sp:1.15})},
+  L3:()=>{const a=jAim(),d=jSide();wLash(a,d,155,0,{K:1,tip:28,sp:1.15});wLash(a+.15*d,-d,155,.34,{K:.62,tip:16,sp:1,nohold:1,linger:0})},
+  L4:()=>{const a=jAim(),d=jSide();wLash(a,d,165,0,{K:1,tip:26,sp:1.2});wLash(a+.15*d,-d,168,.34,{K:.7,tip:24,sp:1.05,nohold:1,linger:.35})},
+  // 멜트: 채찍을 앞으로 내리침 → 앞으로 용암 줄기가 이어서 터짐(푸른 불꽃은 쓰지 않음, 짙은 주황과 붉은 용암)
+  M1:()=>{const a=jAim();const T=wLash(a,1,160,0,{K:1.3,sp:.6,T:.12,linger:.7,tip:30});const L=250,x=p.x,y=p.y;for(let i=1;i<=7;i++){const u=i/7,px=x+Math.cos(a)*(60+L*u),py=y+Math.sin(a)*(60+L*u)*.82;add({k:'f9pool',x:px,y:py,r:26,boil:.4,dur:1.4,delay:T+i*.05,seed:i,t:3});f9cluster(px,py,12,3,66,T+i*.05)}add({t:3,k:'f9burst',x:x+Math.cos(a)*(60+L),y:y+Math.sin(a)*(60+L)*.82,r:44,dur:.85,delay:T+.32,am:.55})},
+  M2:()=>{const a=jAim();const T=wLash(a,1,165,0,{K:1.4,sp:.6,T:.12,linger:.7,tip:34});const L=290,x=p.x,y=p.y;for(let i=1;i<=7;i++){const u=i/7,px=x+Math.cos(a)*(60+L*u),py=y+Math.sin(a)*(60+L*u)*.82;add({k:'f9pool',x:px,y:py,r:30,boil:.4,dur:1.5,delay:T+i*.045,seed:i,t:3});f9cluster(px,py,14,3,72,T+i*.045);if(i%2===0)for(const s of [-1,1]){const qx=px+Math.cos(a+s*1.57)*42,qy=py+Math.sin(a+s*1.57)*42*.82;f9cluster(qx,qy,8,2,50,T+i*.045+.08)}}add({t:3,k:'f9burst',x:x+Math.cos(a)*(60+L),y:y+Math.sin(a)*(60+L)*.82,r:46,dur:.9,delay:T+.36,am:.6})},
+  M3:()=>{const a=jAim();wLash(a+.7,-1,150,0,{K:1.2,sp:.8,T:.13,linger:.4});const T=wLash(a,1,175,.22,{K:1.5,sp:.55,T:.12,tip:44,nohold:1})+.22;const L=320,x=p.x,y=p.y;
+    for(let i=1;i<=8;i++){const u=i/8,px=x+Math.cos(a)*(60+L*u),py=y+Math.sin(a)*(60+L*u)*.82;add({k:'f9pool',x:px,y:py,r:32,boil:.5,dur:1.7,delay:T+i*.05,seed:i,t:3});f9cluster(px,py,14,3,80+30*u,T+i*.05);if(i%2===0)for(const s of [-1,1]){const qx=px+Math.cos(a+s*1.57)*48,qy=py+Math.sin(a+s*1.57)*48*.82;f9cluster(qx,qy,10,2,56,T+i*.05+.07)}}
+    const ex=x+Math.cos(a)*(60+L),ey=y+Math.sin(a)*(60+L)*.82;add({k:'f9pool',x:ex,y:ey,r:66,boil:.3,dur:1.8,delay:T+.45,seed:9,t:3});add({t:3,k:'f9burst',x:ex,y:ey,r:70,big:true,dur:1.1,delay:T+.47,am:.62});f9cluster(ex,ey,40,8,140,T+.47);setTimeout(()=>{shake=Math.max(shake,1)},(T+.47)*1000)},
+  // 파이어스톰: 연속 회전 채찍. 한 바퀴마다 불길이 고리 모양으로 바깥으로 퍼짐(테두리 없는 불꽃들)
+  S1:()=>{const a=jAim(),d=jSide();wLash(a,d,145,0,{K:1.15,sp:.95,T:.2,linger:.8});wLash(a+3.14*d,d,175,.18,{K:.9,sp:.9,T:.18,nohold:1,linger:.6});wWave(a,150,14,.36,54)},
+  S2:()=>{const a=jAim(),d=jSide();for(let k=0;k<3;k++)wLash(a+k*2.09*d,d,140+k*30,k*.14,{K:1.1,sp:.9,T:.18,nohold:k>0,linger:.7});wWave(a,150,14,.42,58);wWave(a+.3,215,12,.62,46)},
+  S3:()=>{const a=jAim(),d=jSide();for(let k=0;k<4;k++)wLash(a+k*1.57*d,d,130+k*30,k*.12,{K:1.25,sp:.9,T:.17,nohold:k>0,tip:k===3?40:0,linger:.8});wWave(a,150,14,.45,66);wWave(a+.3,220,16,.68,60);wWave(a+.6,290,18,.9,52)},
+  // 컴버션: 채찍에 맞은 적에 불씨 → 시간차로 펑. Lv7은 옆으로 옮겨 붙음, 진화는 표식이 많이 붙은 뒤 한꺼번에 대폭발
+  C1:()=>{const a=jAim(),d=jSide(),T=wLash(a,d,165,0,{K:1.1,sp:1.2});const hit=wHitArc(a,d,165,1.2).slice(0,5);hit.forEach((e,i)=>wMarkPop(e,T+i*.05,.65,46,true))},
+  C2:()=>{const a=jAim(),d=jSide(),T=wLash(a,d,170,0,{K:1.15,sp:1.25});const hit=wHitArc(a,d,170,1.25).slice(0,5),used=[...hit];hit.forEach((e,i)=>{wMarkPop(e,T+i*.05,.6,52,true);const n=kNear(e.x,e.y,170,1,used)[0];if(n){used.push(n);wMarkPop(n,T+i*.05+.75,.45,42,false)}})},
+  C3:()=>{const a=jAim(),d=jSide();wLash(a,d,175,0,{K:1.2,sp:1.3});const T=wLash(a+.1*d,-d,185,.32,{K:1.25,sp:1.3,nohold:1})+.32;const hit=[...new Set([...wHitArc(a,d,175,1.3),...wHitArc(a,-d,185,1.3)])].slice(0,7);const boom=T+.75;hit.forEach((e,i)=>wMarkPop(e,T-.2+i*.04,boom-(T-.2+i*.04),54,true));setTimeout(()=>{shake=Math.max(shake,1)},boom*1000)}};
+function wWave(a,r,n,dl,h){for(let i=0;i<n;i++){const an=a+i/n*TAU,x=p.x+Math.cos(an)*r,y=p.y+Math.sin(an)*r*.82;add({k:'f9tongue',x,y,h:rnd(h*.8,h),dur:.75,delay:dl+i*.012,seed:i%9,t:3})}}
+Object.assign(window.__flCast,{...Object.fromEntries(Object.entries(WCAST).map(([k,f])=>['W'+k,f]))});
