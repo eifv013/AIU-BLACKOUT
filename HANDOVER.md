@@ -3000,3 +3000,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
   - 프레임(헤드리스, 적 60마리, 기준 17.1ms): Lv4 17.1, 멜트 진화 20.8, 파이어스톰 진화 20.7, 컴버션 진화 23.3.
   - 글: 무기 이름 '화염 채찍', 설명 '불붙은 채찍으로 앞쪽 적을 휩쓸어 벰', 진화 이름 '불지옥 채찍', 인페르노 패시브 '화염 채찍 피해 +10%', 갈래 설명 3개 새로.
   - 예전 화염방사 코드(p.flameStream, tickFlame)는 다른 곳에서 참조할 수 있어 지우지 않고 남김(새 무기는 flameStream을 만들지 않음).
+- (추가 2026-12-07) 공명 짝 융합 4종 시안(실험실 전용, 사용자: "다음 스킬들 가져오라고"). 공명 4개의 짝 융합: 리프트(chainRift2: 중력 구체 → 차원 발도 iai 일섬 → 엇갈린 sever), 생추어리(chainSanct2: 광휘 강림 hpillar + horb, 탐지 비콘 sorbit), 아크(chainArc: 새 전류 칼자국 R.aSlash 세 번 + thunder + chainflash), 이온화(chainIon: wLash 화염 채찍 + 호를 따라 전류 + zap, 작은 thunder, chainflash, wPillar). FU.rift/sanctum/thunderblade/ionflame을 chain.js에서 덮어씀. 실험실 FOCUS를 네 버튼(u_rift 등)으로.
+  - 프레임(헤드리스, 적 60마리, 기준 16.8ms): 리프트 18.6, 생추어리 17.0, 아크 16.7, 이온화 16.8. TEST 미반영(허락 필요).
+  - 도구 정리: tools/skillfx/skillfx.js를 현재 TEST 모듈과 맞춤(지역 위험 지대 수정이 빠져 있었음). 인페르노 화염 채찍 TEST 부분은 infer_test.js로 떼고 build.py apply가 TEST에만 붙임(실험실은 chain.js에 같은 코드가 있어 중복 방지).

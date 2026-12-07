@@ -2084,14 +2084,23 @@ function hzDecor(c,h,O,k,st,T,key){const P=hzPts(O),rand=srand(h.fxSeed),C=HZC[k
   else if(st===19){/* 별무리: 별이 하나둘 켜지며 성운이 짙어짐 */c.globalCompositeOperation='lighter';img(c,sHzCloud(key),s.x,s.y,s.r,.12+.35*k,T*.25);const n=3+Math.round(8*k);for(let i=0;i<11;i++){const a=rand()*TAU,d=Math.sqrt(rand())*s.r*.85,ph=rand()*7;if(i>=n)continue;const tw=.5+.5*Math.sin(T*8+ph),px=s.x+Math.cos(a)*d,py=s.y+Math.sin(a)*d*.8;glow(c,col,px,py,6+9*tw,.5+.3*tw);glow(c,'#ffffff',px,py,2.5+3*tw,.95)}}
  }c.globalAlpha=1;c.globalCompositeOperation='source-over'}
 const HZ_DEFKEY=['r','r','r','m','r','f','r','g','g','f','m','g','r','o','x','l','f','w','r','z'];
-function hzPick(h){if(h.fxSt!==undefined)return h.fxSt;let st,key;if(SK.hzStyle>=0){st=SK.hzStyle|0;key=SK.hzKey||HZ_DEFKEY[st]||'r'}else{const si=SK.hzStage??(typeof stageIndex==='number'?stageIndex:0),e=HZ_STAGE[((si%HZ_STAGE.length)+HZ_STAGE.length)%HZ_STAGE.length],set=e[0];key=e[1];if(h.owner&&h.group!==undefined){h.owner.fxSeed??=(Math.random()*997)|0;st=hsh(h.group*3+1,h.owner.fxSeed)<.5?set[0]:set[Math.floor(hsh(h.group*7+5,h.owner.fxSeed)*set.length)%set.length]}else st=Math.random()<.5?set[0]:set[(Math.random()*set.length)|0];if(h.slowZone){if(key==='i')st=4;else{key='b';st=7}}}h.fxSeed=(Math.random()*1e9)|0;h.fxKey=key;return h.fxSt=st}
+// 2026-12-07: 지역 위험 지대(env)는 보스 공격과 헷갈리지 않게 종류마다 고정 모양과 색
+const HZ_ENV={water:[7,'b'],ice:[4,'i'],curse:[10,'p'],fire:[5,'f'],fall:[13,'o'],pressure:[7,'t'],rift:[10,'n']},HZ_ENV_LAB={water:'감속 수역',ice:'빙결 지대',curse:'저주 폭발',fire:'화염 지대',fall:'낙하 범위',pressure:'압력 충격파',rift:'공간 균열'};
+function hzPick(h){if(h.fxSt!==undefined)return h.fxSt;let st,key;if(h.env&&HZ_ENV[h.env]&&!(SK.hzStyle>=0)){h.fxSeed=(Math.random()*1e9)|0;h.fxKey=HZ_ENV[h.env][1];return h.fxSt=HZ_ENV[h.env][0]}if(SK.hzStyle>=0){st=SK.hzStyle|0;key=SK.hzKey||HZ_DEFKEY[st]||'r'}else{const si=SK.hzStage??(typeof stageIndex==='number'?stageIndex:0),e=HZ_STAGE[((si%HZ_STAGE.length)+HZ_STAGE.length)%HZ_STAGE.length],set=e[0];key=e[1];if(h.owner&&h.group!==undefined){h.owner.fxSeed??=(Math.random()*997)|0;st=hsh(h.group*3+1,h.owner.fxSeed)<.5?set[0]:set[Math.floor(hsh(h.group*7+5,h.owner.fxSeed)*set.length)%set.length]}else st=Math.random()<.5?set[0]:set[(Math.random()*set.length)|0];if(h.slowZone){if(key==='i')st=4;else{key='b';st=7}}}h.fxSeed=(Math.random()*1e9)|0;h.fxKey=key;return h.fxSt=st}
+// 지역 위험 지대 시인성: 터지는 순간까지 안쪽에서 바깥으로 차오르는 빛(테두리 없음) + 위에 이름표
+function hzEnvCue(c,h,k,key){const C=HZC[key],e=k*k*(3-2*k);c.save();c.globalCompositeOperation='lighter';
+ if(h.kind==='annulus'){const w=h.r-h.inner,R=h.inner+w*e;band(c,h.x,h.y,R,w*.55,C[3],.35+.35*e)}
+ else{img(c,sHzDisc(key),h.x,h.y,h.r*Math.max(.08,e),.38+.42*e);glow(c,C[4],h.x,h.y,h.r*.5*e,.25*e)}
+ c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+function hzEnvLabel(c,h,k,key){const lab=HZ_ENV_LAB[h.env];if(!lab||h.noLab)return;const z=typeof cameraZoom==='number'&&cameraZoom>0?cameraZoom:1,C=HZC[key],al=clamp(k*6,0,1)*(k>.92?clamp((1-k)/.08,0,1):1);if(al<=.02)return;
+ c.save();c.globalAlpha=al;c.font='800 '+(14/z)+'px system-ui,sans-serif';c.textAlign='center';c.textBaseline='bottom';c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=6/z;c.fillStyle=C[4];c.fillText(lab,h.x,h.y-h.r-8/z);c.restore()}
 SK.hazard=(c,h)=>{if(SK.layerUnder&&!SK.hzNow)return;  // 보스 예고는 스킬 연출 위에서 한 번만 그림
 const k=clamp(1-h.t/h.max,0,1),st=hzPick(h),key=h.fxKey,C=HZC[key],col=C[3],hot=C[4],kind=h.kind||'circle',T=SK.clock,pul=.9+.1*Math.sin(T*9+h.x*.05),late=clamp((k-.8)/.2,0,1),sd=((h.x*7+h.y*13)|0)&255,mote=(x,y)=>part({kind:'mote',x,y,vx:rnd(-10,10),vy:rnd(-100,-45),life:rnd(.4,.75),color:Math.random()<.3?hot:col,size:rnd(1.3,2.2),drag:.6});
  if(st>=3){const O=(h.track||!h.fxO)?(h.fxO={hk:kind,x:h.x,y:h.y,r:h.r,x2:h.x2,y2:h.y2,inner:h.inner}):h.fxO;c.save();c.globalCompositeOperation='source-over';
   if(kind==='line'){const dx=h.x2-h.x,dy=h.y2-h.y,L=Math.hypot(dx,dy)||1,W=L+2*h.r,HH=h.r*1.25,LN=sHzLane(key);c.translate(h.x,h.y);c.rotate(Math.atan2(dy,dx));c.globalAlpha=.42;c.drawImage(sSoft('#08020a'),-h.r*1.5,-HH*1.3,W+h.r,HH*2.6);c.globalAlpha=.55*pul;c.drawImage(LN,-h.r,-HH,W,HH*2);if(late>0){c.globalCompositeOperation='lighter';c.globalAlpha=.6*late;c.drawImage(LN,-h.r,-HH,W,HH*2)}}
   else if(kind==='annulus'){const w=h.r-h.inner;band(c,h.x,h.y,h.r+w*.25,w*1.5,'#08020a',.5,.6);img(c,sHzRing(key),h.x,h.y,h.r,.6*pul);if(late>0){c.globalCompositeOperation='lighter';img(c,sHzRing(key),h.x,h.y,h.r,.6*late)}}
   else{soft(c,'#08020a',h.x,h.y,h.r*1.3,.5);img(c,sHzDisc(key),h.x,h.y,h.r,.6*pul);if(late>0){c.globalCompositeOperation='lighter';img(c,sHzDisc(key),h.x,h.y,h.r,.5*late)}}
-  c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over';hzDecor(c,h,O,k,st,T,key);return}
+  c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over';if(h.env)hzEnvCue(c,h,k,key);hzDecor(c,h,O,k,st,T,key);if(h.env)hzEnvLabel(c,h,k,key);return}
  c.save();c.globalCompositeOperation='source-over';
  if(kind==='line'){const dx=h.x2-h.x,dy=h.y2-h.y,L=Math.hypot(dx,dy)||1,ang=Math.atan2(dy,dx),LN=sHzLane(key),W=L+2*h.r,HH=h.r*1.25;
   c.save();c.translate(h.x,h.y);c.rotate(ang);
