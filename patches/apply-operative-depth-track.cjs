@@ -20,7 +20,7 @@ const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x)),ease=x=>{x=clamp(x);retur
 const heavy=new Set([4,7,11,15,19,25]),hover=new Set([5,13,20]);
 const {foot,knee}=new Function('fieldLandmarks','fieldHeavyRows','fieldHoverRows','fieldRigFloor','visual','reducedCombatMotion','time','motionClamp','motionEase',src.slice(a,b)+'\nreturn {foot:fieldFootTarget,knee:fieldKnee};')(landmarks,heavy,hover,140,{reducedUnlock:false},{matches:false},1,clamp,ease);
 const oldA=original.indexOf('function fieldFootTarget('),oldB=original.indexOf('function fieldBone(',oldA);
-const oldFoot=new Function('fieldLandmarks','fieldHeavyRows','fieldHoverRows','fieldRigFloor','visual','reducedCombatMotion','time','motionClamp','motionEase',original.slice(oldA,oldB)+'\\nreturn fieldFootTarget;')(landmarks,heavy,hover,140,{reducedUnlock:false},{matches:false},1,clamp,ease);
+const oldFoot=new Function('fieldLandmarks','fieldHeavyRows','fieldHoverRows','fieldRigFloor','visual','reducedCombatMotion','time','motionClamp','motionEase',original.slice(oldA,oldB)+'\nreturn fieldFootTarget;')(landmarks,heavy,hover,140,{reducedUnlock:false},{matches:false},1,clamp,ease);
 let improved=0,before=0,after=0;
 for(let row=0;row<27;row++)for(let j=0;j<100;j++)for(const [dirX,dirY] of [[0,1],[0,-1],[1,0],[-1,0]])for(const face of [-1,1]){
  const state={phase:j/100,dirX,dirY,face,walk:1};
