@@ -1,0 +1,45 @@
+name: TEST vertical foot track correction
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/operative-depth-track.yml']
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: node patches/apply-operative-depth-track.cjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/operative-gait-long-review.cjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: operative-depth-track-review
+          path: gait-review-results/
+          if-no-files-found: warn
+      - name: Commit verified TEST patch
+        run: |
+          git diff --check
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('HANDOVER.md')
+          s=p.read_text()
+          anchor='## 2026-12-07 GPT 연속 보행 영상 생성 성공 및 프레임 검토'
+          assert s.count(anchor)==1
+          note='## 2026-12-07 GPT 상하 보행 발 간격 보정\n- 상하 이동 발 궤적 간격 확대, 기존 좌우 이동 및 부유 요원 목표 좌표 동일성 검사, 216,000건 관절 검사 및 실제 렌더 검증 통과 시 TEST 반영.\n- 공개 배포 및 연속 영상 재검수 필요. LIVE 미변경.\n\n'
+          p.write_text(s.replace(anchor,note+anchor,1))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/test/index.html HANDOVER.md
+          git commit -m "TEST: correct vertical foot tracks after regression checks"
+          git push origin HEAD:main
