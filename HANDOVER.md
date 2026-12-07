@@ -2908,3 +2908,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 상태 저장: p.opg(g, kv, dens, mission, seq, done, fled, returnAt). 보스 체력, 적 성장 곡선 기준은 missionDuration()=600(campaign). 지역 선택 표시 '10~15분'.
 - TEST DB: aiu_run_report_internal 승리 검사 작전 길이 campaign → 600초(supabase/TEST_CAMPAIGN_GAUGE_20261207.sql). LIVE 미적용. LIVE 반영 시 같은 SQL 필요.
 - (추가 2026-12-07) 정규 격리 시간 표시 제거: 지역 선택 '10~15분' → '목표 정화 완료', 출격 요약 '보스 등장 시각' → '근원체 정화 33%, 66%, 100%', 일시정지 '경과 / 목표 시간' → '오염 정화 NN% / 정화 완료 100%'. 다른 작전 종류는 그대로.
+
+## 2026-12-07 Claude: 보급 상자 개편(S1, S3) + 지역별 별 목표 (TEST)
+- S3 일반 상자(정예, 돌발 임무 상자: source 없음, artifact 아님): 메뉴 없이 줍는 즉시 효과 1개(체력 25% 회복 / 경험치 자석 collectXpBeacon / 정화 폭탄: 화면 안 일반 적 처치, 정예 최대 체력 35% / 과부하 8초). 머리 위 글씨(drawCrateFloats) + 입자, 테두리 링 없음.
+- S1 근원체 상자(source): openSourceChest. 고르기 없음, 등급 0~4 → 1~5개 자동 지급. 우선순위 진화 > 보유 무기 레벨업과 Lv5 갈래(autoTraitIndex로 자동 결정) > 패시브. 줄 것이 없으면 경험치 +10. 슬롯이 돌다 하나씩 멈춤(칸당 약 0.4초), 화면 누르면 즉시 전부 공개, '작전 복귀'로 재개. 아이콘은 skillGlyph, 도형 글자 제거. 기존 openSpecialChest(목록에서 고르기)는 호출하지 않음(코드는 남김).
+- 별 목표: 별1 정화 완료 + 지역마다 목표 2개(8종 순환 배치: 돌발 임무 성공, 보급 상자 획득, 정예 처치, 스킬 진화, 체력 N% 이상 완료, 보급관 이용, 융합 완성, 최종 근원체 도주 후 처치). 장(5지역)마다 수치 상승. 기록 p.runStats(elites, crates, missions, taken).
+  - 표시: 지역 선택 '목표 정화 완료 ★☆☆', 출격 화면 '별 목표' 칸, 일시정지 작전 현황에 진행도, 승리 결과 화면에 이번 결과(.rcStars).
+  - 저장: 현재 기기 localStorage 'aiu-stage-stars-v1:<uid>'만(한 번 딴 별 유지). 첫 달성 보상과 서버 저장은 다음 단계(서버 검증 필요).
