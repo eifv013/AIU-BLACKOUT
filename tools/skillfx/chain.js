@@ -613,7 +613,7 @@ function flCastA(){add({k:'flOrbit',x:p.x,y:p.y,r:92,n:3,sp:2.8,dur:3.2,t:3})}
 R.flSnake=(c,o,q,age)=>{const T=o.T,u=clamp(age/T,0,1),t=SK.clock;if(age>T+.05)return;const dx=o.x2-o.x,dy=o.y2-o.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,P=v=>{const w=Math.sin(v*TAU*1.5+o.ph)*o.amp*Math.sin(v*Math.PI);return[o.x+dx*v+nx*w,o.y+dy*v+ny*w]};
   SK.am=.75;c.globalCompositeOperation='lighter';for(let j=40;j>=0;j--){const v=u-j*.012;if(v<0)continue;const[x,y]=P(v),f=1-j/40;glow(c,FLC.deep,x,y,16*f+4,.22*f);glow(c,FLC.mid,x,y,9*f+3,.28*f)}
   const[hx,hy]=P(u);glow(c,FLC.mid,hx,hy,26,.55);glow(c,FLC.hot,hx,hy,13,.7);glow(c,FLC.core,hx,hy,5,.8);{const fr=Math.floor(t*14)&7,[bx,by]=P(Math.max(0,u-.03)),an=Math.atan2(hy-by,hx-bx);c.save();c.translate(hx,hy);c.rotate(an+Math.PI);c.globalAlpha=.8;c.drawImage(sFire(fr,0),-6,-16,40,32);c.restore()}
-  if(!o.lt||u-o.lt>.07){o.lt=u;add({k:'f9tongue',x:hx,y:hy+2,h:38+Math.random()*14,dur:.9,seed:(Math.random()*9)|0,t:3})}
+  if(!o.lt||u-o.lt>(o.gap||(o.gap=rnd(.05,.11)))){o.lt=u;o.gap=0;add({k:'xSeaF',x:hx,y:hy+2,r:16,dur:1.1,t:3});add({k:'f9tongue',x:hx+rnd(-5,5),y:hy+2+rnd(-3,3),h:20+Math.random()*22,wr:rnd(.7,1.1),dur:rnd(.6,.95),seed:(Math.random()*9)|0,t:3})}
   SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
 function flCastB(){const es=fuNear(p.x,p.y,320,3);const ts=es.length?es.map(e=>({x:e.x,y:e.y})):[0,1,2].map(i=>{const a=i*TAU/3;return{x:p.x+Math.cos(a)*150,y:p.y+Math.sin(a)*120}});
   ts.forEach((g,i)=>{const T=.8+Math.hypot(g.x-p.x,g.y-p.y)/600;add({k:'flSnake',x:p.x,y:p.y,x2:g.x,y2:g.y,T,amp:34,ph:i*2,dur:T+.1,delay:i*.08,t:3});add({t:3,k:'f9burst',x:g.x,y:g.y,r:34,dur:.8,delay:i*.08+T,am:.6})})}
@@ -679,3 +679,20 @@ R.flWhip=(c,o,q,age)=>{const T=o.T,u=clamp(age/T,0,1),fade=clamp((o.dur-age)/.25
   SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
 function flCastI(){const ne=fuNear(p.x,p.y,260,1)[0],a=ne?Math.atan2(ne.y-p.y,ne.x-p.x):rnd(0,TAU);add({k:'flWhip',x:p.x,y:p.y,a0:a-1.3,a1:a+1.3,L:150,T:.28,dur:.6,t:3});add({k:'flWhip',x:p.x,y:p.y,a0:a+1.1,a1:a-1.1,L:165,T:.26,dur:.6,delay:.42,t:3})}
 Object.assign(window.__flCast,{G:flCastG,H:flCastH,I:flCastI});
+
+/* ---------- 인페르노 기본 무기 후보 J: I(불꽃 채찍) + B(화염 뱀)(2026-12-07) ----------
+   불꽃 채찍을 크게 한 번 후려치면, 채찍이 땅에 닿는 순간 불꽃이 뱀 셋으로 풀려나 땅을 기어 가까운 적을 물고 터짐.
+   채찍 끝은 뱀 머리처럼 밝게, 뱀이 지나간 자리에 불길이 남음. 시전마다 휘두르는 방향이 번갈아 바뀜. */
+let flJdir=1;
+function flCastJ(){const ne=fuNear(p.x,p.y,280,1)[0],a=ne?Math.atan2(ne.y-p.y,ne.x-p.x):rnd(0,TAU),d=flJdir;flJdir=-flJdir;const a0=a-1.25*d,a1=a+1.25*d,L=160,T=.26;
+  add({k:'flWhip',x:p.x,y:p.y,a0,a1,L,T,dur:.55,t:3});
+  // 채찍이 지나간 자리 셋에서 불뱀이 풀려남
+  const es=fuNear(p.x,p.y,320,3);[.35,.65,.95].forEach((u,i)=>{const aa=a0+(a1-a0)*u,lag=(.35*.6)*(a1>a0?-1:1),r0=L*(.55+.15*i),sx=p.x+Math.cos(aa+lag)*r0,sy=p.y-10+Math.sin(aa+lag)*r0*.82,dl=T*u+.02;
+    const g=es[i]?{x:es[i].x,y:es[i].y}:{x:sx+Math.cos(aa)*110,y:sy+Math.sin(aa)*90},TT=.55+Math.hypot(g.x-sx,g.y-sy)/700;
+    add({t:3,k:'f9burst',x:sx,y:sy+8,r:22,dur:.6,delay:dl,am:.5});
+    add({k:'flSnake',x:sx,y:sy+8,x2:g.x,y2:g.y,T:TT,amp:26,ph:i*2.1,dur:TT+.1,delay:dl+.04,t:3});
+    add({t:3,k:'f9burst',x:g.x,y:g.y,r:40,dur:.85,delay:dl+.04+TT,am:.6});add({k:'f9tongue',x:g.x,y:g.y+4,h:62,dur:.8,delay:dl+.04+TT,seed:i,t:3})})}
+window.__flCast.J=flCastJ;
+
+// 뱀이 지나간 자리의 바닥 불빛(불꽃 혀 사이를 이어 톱니처럼 보이지 않게)
+R.xSeaF=(c,o,q,age)=>{const a=clamp(age/.12,0,1)*clamp((o.dur-age)/.5,0,1);if(a<=.02)return;c.globalCompositeOperation='lighter';SK.am=.7;glow(c,FLC.deep,o.x,o.y,o.r*1.6,.3*a);glow(c,FLC.mid,o.x,o.y,o.r*.8,.3*a*(.85+.15*Math.sin(SK.clock*9+o.x)));SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
