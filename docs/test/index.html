@@ -2858,7 +2858,7 @@ function fieldFootTarget(s,row,pose,side){
   // Match velocity at toe-off and landing. Limit the reach to this sprite's leg length.
   const sweep=phase<stance?stance*.5-phase:-stance*.5+motionEase(swing)-(1-stance)*swing;
   const distance=(fieldRigFloor-rest[2])*(fieldHeavyRows.has(row)?.83:1.02),hover=fieldHoverRows.has(row);
-  const amplitude=hover?.13:row===1?.70:row===14?.72:1;
+  const amplitude=hover?.13:row===1?.52:row===16?.64:row===14?.72:fieldHeavyRows.has(row)?.92:.84;
   const track=rest[index];
   // Nightfall keeps the same ground-space foot targets while walking and slashing.
   const homeX=m[index]+(track-m[index])*walk*(row===0?1:.91);
