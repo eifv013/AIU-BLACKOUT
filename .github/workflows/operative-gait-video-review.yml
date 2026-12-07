@@ -12,11 +12,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - name: Verify capture source matches TEST receipt
+      - name: Pin capture to verified TEST receipt without altering main
         run: |
+          set -euo pipefail
           expected=$(python3 -c 'import json; print(json.load(open("docs/test/build.json"))["game_blob"])')
+          source=$(python3 -c 'import json; print(json.load(open("docs/test/build.json"))["source_commit"])')
+          if [ "$(git hash-object docs/test/index.html)" != "$expected" ]; then
+            git fetch --no-tags --depth=1 origin "$source"
+            git show "$source:docs/test/index.html" > /tmp/aiu-verified-test.html
+            test "$(git hash-object /tmp/aiu-verified-test.html)" = "$expected"
+            cp /tmp/aiu-verified-test.html docs/test/index.html
+          fi
           test "$(git hash-object docs/test/index.html)" = "$expected"
-          echo "Verified video source: $expected"
+          echo "Verified capture source: $source / $expected"
+          mkdir -p gait-review-results
+          printf 'source_commit=%s\ngame_blob=%s\n' "$source" "$expected" > gait-review-results/source.txt
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
