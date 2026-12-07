@@ -742,21 +742,21 @@ function jLaunch(sx,sy,g,d0,cfg,hops,i){const S=cfg.s||1,TT=(.5+Math.hypot(g.x-s
     else if(cfg.coilEnd){add({k:'jCoil',e:g.e,x,y,r:34,dur:.9,t:3});add({t:3,k:'f9burst',x,y,r:60,big:true,dur:1.1,delay:.9,am:.65});for(let k=0;k<5;k++){const an=k/5*TAU;add({k:'f9tongue',x:x+Math.cos(an)*16,y:y+Math.sin(an)*8,h:rnd(60,80),dur:.9,delay:.92,seed:k,t:3})}}}})}
 function jAim(){const ne=fuNear(p.x,p.y,300,1)[0];return ne?Math.atan2(ne.y-p.y,ne.x-p.x):rnd(0,TAU)}
 let jDir=1;function jSide(){jDir=-jDir;return jDir}
-const JCAST={
+const JCAST={  // 2026-12-07 재조정: 기본 Lv4 < 갈래 Lv5 < Lv7 < 진화, 진화는 레이즈(9.7) 이하, 이중 융합(방벽 10.9, 레일 14.4) 미만
   L1:()=>{const a=jAim(),d=jSide();jSwing(a-1.2*d,a+1.2*d,140,1,0,{})},
-  L2:()=>{const a=jAim(),d=jSide();jSwing(a-1.2*d,a+1.2*d,145,2,0,{})},
-  L3:()=>{const a=jAim(),d=jSide();jSwing(a-1.25*d,a+1.25*d,165,3,0,{})},
-  L4:()=>{const a=jAim();jSwing(a-1.25,a+1.25,165,2,0,{});jSwing(a+1.15,a-1.15,175,2,.42,{})},
-  M1:()=>{const a=jAim(),d=jSide();jSwing(a-1.1*d,a+1.1*d,170,2,0,{pal:FLB,s:1.35,ws:1.2,amp:18})},
-  M2:()=>{const a=jAim();jSwing(a-1.1,a+1.1,175,2,0,{pal:FLB,s:1.4,ws:1.25,amp:18,T2:1});jSwing(a+1,a-1,180,1,.42,{pal:FLB,s:1.5,ws:1.25,amp:16,T2:1})},
-  M3:()=>{const a=jAim(),d=jSide();add({k:'jWhip',x:p.x,y:p.y,a0:a-1.3*d,a1:a+.2*d,L:190,T:.3,pal:FLB,s:1.5,dur:.6,t:3});const L=520,x2=p.x+Math.cos(a)*L,y2=p.y+Math.sin(a)*L*.82;
-    add({k:'jSnake',x:p.x+Math.cos(a)*40,y:p.y+Math.sin(a)*30,x2,y2,T:1.0,amp:22,ph:0,pal:FLB,s:2.3,dur:1.1,delay:.28,t:3,onBite:()=>{}});
-    for(let i=1;i<=6;i++){const u=i/7,x=p.x+Math.cos(a)*L*u,y=p.y+Math.sin(a)*L*u*.82;add({k:'jPoolB',x,y,r:34,dur:1.8,delay:.28+u,t:3});add({k:'jTongueB',x,y:y+3,h:90,wr:.7,dur:.9,delay:.32+u,seed:i,t:3})}
-    const ex=p.x+Math.cos(a)*L*.85,ey=p.y+Math.sin(a)*L*.85*.82;add({k:'jPoolB',x:ex,y:ey,r:60,dur:1.8,delay:1.15,t:3});for(let k=0;k<5;k++)add({k:'jTongueB',x:ex+rnd(-20,20),y:ey+rnd(-6,6),h:rnd(100,140),wr:.65,dur:1,delay:1.18+k*.04,seed:k,t:3})},
-  S1:()=>{const a=jAim(),d=jSide();jSwing(a,a+TAU*d,150,5,0,{})},
-  S2:()=>{const a=jAim(),d=jSide();jSwing(a,a+TAU*d,160,6,0,{split:1})},
-  S3:()=>{const a=jAim(),d=jSide();jSwing(a,a+TAU*d,165,6,0,{split:1});jSwing(a+.5,a+.5+TAU*d,185,6,.5,{split:1})},
-  C1:()=>{const a=jAim(),d=jSide();jSwing(a-1.2*d,a+1.2*d,160,2,0,{persist:1,hops:1,slow:1.15})},
-  C2:()=>{const a=jAim(),d=jSide();jSwing(a-1.2*d,a+1.2*d,165,3,0,{persist:1,hops:2,slow:1.15})},
-  C3:()=>{const a=jAim(),d=jSide();jSwing(a-1.25*d,a+1.25*d,170,3,0,{persist:1,hops:2,slow:1.15,coilEnd:1})}};
+  L2:()=>{const a=jAim(),d=jSide();jSwing(a-1.25*d,a+1.25*d,155,1,0,{s:1.1})},
+  L3:()=>{const a=jAim(),d=jSide();jSwing(a-1.25*d,a+1.25*d,155,2,0,{})},
+  L4:()=>{const a=jAim(),d=jSide();jSwing(a-1.3*d,a+1.3*d,170,2,0,{s:1.15})},
+  M1:()=>{const a=jAim(),d=jSide();jSwing(a-1.15*d,a+1.15*d,178,3,0,{pal:FLB,s:1.4,ws:1.2,amp:18})},
+  M2:()=>{const a=jAim();jSwing(a-1.1,a+1.1,175,2,0,{pal:FLB,s:1.3,ws:1.2,amp:18,T2:1});jSwing(a+1,a-1,180,1,.42,{pal:FLB,s:1.3,ws:1.2,amp:16,T2:1})},
+  M3:()=>{const a=jAim(),d=jSide();add({k:'jWhip',x:p.x,y:p.y,a0:a-1.4*d,a1:a+.25*d,L:215,T:.3,pal:FLB,s:1.8,dur:.65,t:3});{const nx=p.x+Math.cos(a)*110,ny=p.y+Math.sin(a)*110*.82;add({k:'jPoolB',x:nx,y:ny,r:58,dur:1.9,delay:.26,t:3});for(let k=0;k<4;k++)add({k:'jTongueB',x:nx+rnd(-24,24),y:ny+rnd(-8,8),h:rnd(90,120),wr:.7,dur:.9,delay:.28+k*.05,seed:k+9,t:3})}const L=520,x2=p.x+Math.cos(a)*L,y2=p.y+Math.sin(a)*L*.82;
+    add({k:'jSnake',x:p.x+Math.cos(a)*40,y:p.y+Math.sin(a)*30,x2,y2,T:1.0,amp:22,ph:0,pal:FLB,s:2.4,dur:1.1,delay:.28,t:3,onBite:()=>{}});
+    for(let i=1;i<=6;i++){const u=i/7,x=p.x+Math.cos(a)*L*u,y=p.y+Math.sin(a)*L*u*.82;add({k:'jPoolB',x,y,r:36,dur:1.8,delay:.28+u,t:3});add({k:'jTongueB',x,y:y+3,h:94,wr:.72,dur:.9,delay:.32+u,seed:i,t:3})}
+    const ex=p.x+Math.cos(a)*L*.85,ey=p.y+Math.sin(a)*L*.85*.82;add({k:'jPoolB',x:ex,y:ey,r:62,dur:1.8,delay:1.15,t:3});for(let k=0;k<5;k++)add({k:'jTongueB',x:ex+rnd(-20,20),y:ey+rnd(-6,6),h:rnd(96,130),wr:.65,dur:1,delay:1.18+k*.04,seed:k,t:3})},
+  S1:()=>{const a=jAim(),d=jSide();jSwing(a,a+TAU*d,140,4,0,{})},
+  S2:()=>{const a=jAim(),d=jSide();jSwing(a,a+TAU*d,155,5,0,{})},
+  S3:()=>{const a=jAim(),d=jSide();jSwing(a,a+TAU*d,170,4,0,{split:1,s:1.05})},
+  C1:()=>{const a=jAim(),d=jSide();jSwing(a-1.2*d,a+1.2*d,165,1,0,{persist:1,hops:2,slow:1.15})},
+  C2:()=>{const a=jAim(),d=jSide();jSwing(a-1.2*d,a+1.2*d,165,2,0,{persist:1,hops:1,slow:1.15,s:.9})},
+  C3:()=>{const a=jAim(),d=jSide();jSwing(a-1.25*d,a+1.25*d,175,3,0,{persist:1,hops:2,slow:1.15,coilEnd:1,s:1})}};
 Object.assign(window.__flCast,{...Object.fromEntries(Object.entries(JCAST).map(([k,f])=>['J'+k,f]))});
