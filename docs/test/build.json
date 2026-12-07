@@ -1,8 +1,8 @@
 {
   "channel": "TEST",
-  "source_commit": "13d9ee22709d6bae5e39aba4eaf79ed72c858197",
-  "game_blob": "7f37a37e5458a3df873f7f1829ed7ee4f486fce2",
-  "patch": "responsive-roster-r106",
+  "source_commit": "94fec563d773a7c4719fd64356d91ae05b97650e",
+  "game_blob": "7790ae0ed32a0a64e85732f4d91396d400973918",
+  "patch": "responsive-submenus-r107",
   "numerical_cases_passed": 216000,
   "real_canvas_frames_verified": 1296,
   "real_canvas_run": 47732666653,
@@ -11,5 +11,6 @@
   "public_deployment_verification_requested": true,
   "real_viewport_cases": 14,
   "public_deployment_verification_revision": "responsive-roster-r106",
-  "roster_viewport_cases": 8
+  "roster_viewport_cases": 8,
+  "submenu_viewport_cases": 21
 }
