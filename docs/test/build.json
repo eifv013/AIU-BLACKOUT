@@ -1,12 +1,13 @@
 {
   "channel": "TEST",
-  "source_commit": "38d6172fdeb3b2f92c8e52b162a9d91d15189441",
-  "game_blob": "a89e0573df3722746fc03dc354498712d0dd3883",
-  "patch": "edge-to-edge-artwork",
+  "source_commit": "1dbc2b86a4fd7505d5a2b4ce5bbf5870a831ca83",
+  "game_blob": "815d31f7f41e8d4d5fc0d1960160e78ba0932d57",
+  "patch": "responsive-composition",
   "numerical_cases_passed": 216000,
   "real_canvas_frames_verified": 1296,
   "real_canvas_run": 47732666653,
   "visual_verified": false,
   "viewport_css_cases": 15,
-  "public_deployment_verification_requested": true
+  "public_deployment_verification_requested": true,
+  "real_viewport_cases": 14
 }
