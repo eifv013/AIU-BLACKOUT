@@ -2870,6 +2870,12 @@ function fieldFootTarget(s,row,pose,side){
   const homeY=m[index+1]+(rest[index+1]-m[index+1])*walk*(row===0?1:.80);
   const lift=Math.pow(Math.sin(swing*Math.PI),1.45)*(fieldHeavyRows.has(row)?8:11);
   let x=homeX+walk*amplitude*sweep*distance*s.dirX*s.face;
+  if(!hover&&walk>0){
+    const depth=motionEase((Math.abs(s.dirY)-.55)/.45);
+    const order=m[5]>=m[3]?1:-1;
+    const separation=(row===1||row===16)?1.8:fieldHeavyRows.has(row)?.8:1.1;
+    x+=(side?1:-1)*order*walk*depth*separation;
+  }
   let y=homeY-(hover?5.2+(moving?2.5*Math.sin(time*2.65+row*.73):0):0)+walk*amplitude*(sweep*distance*s.dirY*.55-lift);
   // Limit the ankle to the two-bone reach; shadows and skin use the same target.
   if(!hover&&walk>0){
