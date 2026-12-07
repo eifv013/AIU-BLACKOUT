@@ -7116,7 +7116,7 @@ if(typeof damage==='function'){
 function dmgName(id){try{if(id==='_other')return '기타 (아이템, 장비, 환경)';if(WEAPONS[id])return weaponName(id);if(FUSIONS[id])return (p.awakened&&p.awakened[id]&&typeof AWAKENINGS!=='undefined'&&AWAKENINGS[id])?AWAKENINGS[id]:FUSIONS[id].name}catch(_){}return id}
 const nfmt=v=>Math.round(v||0).toLocaleString('ko-KR');
 // 2026-12-07 전투 기록 개편: 수치와 비율이 작고 한 줄에 붙어 읽기 어려웠음 → 표처럼 칸을 나눔(뱀파이어 서바이버즈 결과표 방식: 무기 | 피해 | 비율, 아래 줄에 DPS 타격 처치)
-// 비율은 오른쪽 큰 글씨 칸, 피해는 만/억 단위로 줄여 크게, 정확한 값은 아래 줄. 같은 내용을 팝업과 결과 화면(항상 고정)에서 함께 씀
+// 비율은 오른쪽 큰 글씨 칸, 피해는 만/억 단위로 줄여 크게, 정확한 값은 아래 줄. 팝업에서 위쪽(요약, 그래프, 표 머리)은 고정하고 스킬 목록만 스크롤(사용자 지시: 스크롤하면 위 내용이 같이 올라가서 불편)
 function dpsShort(v){v=Math.round(v||0);if(v>=1e8)return (v/1e8).toFixed(v>=1e9?0:1).replace(/\.0$/,'')+'억';if(v>=1e4)return (v/1e4).toFixed(v>=1e5?0:1).replace(/\.0$/,'')+'만';return v.toLocaleString('ko-KR')}
 function ensureDpsStyle(){if(document.getElementById('dpsKStyle'))return;const st=document.createElement('style');st.id='dpsKStyle';st.textContent=`
 .dpsK{color:#efe7f7;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -7141,9 +7141,9 @@ function ensureDpsStyle(){if(document.getElementById('dpsKStyle'))return;const s
 function buildDpsBody(){ensureDpsStyle();
   const d=DMG,dur=Math.max(1,time-d.from),rows=Object.entries(d.src).sort((a,b)=>b[1].total-a[1].total),peak=Array.from(d.buckets,x=>x||0).reduce((m,v)=>Math.max(m,v),0)/5;  // 2026-12-06: 빈 칸이 있으면 최고 DPS가 0으로 나오던 문제(Array.from으로 채움)
   const box=document.createElement('div');box.className='dpsK';
-  box.innerHTML=`<div class="sum"><div><small>총 피해</small><strong>${dpsShort(d.total)}</strong></div><div><small>평균 DPS</small><strong>${dpsShort(d.total/dur)}</strong></div><div><small>최고 DPS</small><strong>${dpsShort(peak)}</strong></div></div>
+  box.innerHTML=`<div class="top"><div class="sum"><div><small>총 피해</small><strong>${dpsShort(d.total)}</strong></div><div><small>평균 DPS</small><strong>${dpsShort(d.total/dur)}</strong></div><div><small>최고 DPS</small><strong>${dpsShort(peak)}</strong></div></div>
 <div class="chartBox"><div class="chart"></div><div class="cap"><span>${fmt(Math.floor(d.from))}</span><span>시간별 피해</span><span>${fmt(Math.floor(time))}</span></div></div>
-<div class="th"><span></span><span>스킬</span><span>피해</span><span>비율</span></div><div class="list"></div>`;
+<div class="th"><span></span><span>스킬</span><span>피해</span><span>비율</span></div></div><div class="list"></div>`;
   const chart=box.querySelector('.chart'),list=box.querySelector('.list');
   // 그래프: 5초 칸을 최대 60개 막대로 묶음
   const n=Math.max(1,Math.ceil(dur/5)),step=Math.max(1,Math.ceil(n/60)),vals=[];for(let i=0;i<n;i+=step){let v=0;for(let k=i;k<Math.min(n,i+step);k++)v+=d.buckets[k]||0;vals.push(v)}
@@ -7161,21 +7161,16 @@ function openDpsPopup(){
   wrap.innerHTML=`<style>
 .dpsPop{position:fixed;inset:0;z-index:9600;background:rgba(4,3,8,.72);display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;animation:dpsFade .2s ease}
 @keyframes dpsFade{from{opacity:0}to{opacity:1}}@keyframes dpsUp{from{transform:translateY(24px)}to{transform:none}}
-.dpsPop .sheet{width:min(440px,100%);max-height:86vh;overflow:auto;background:#120f1a;border:1px solid #3d3150;border-bottom:0;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));color:#efe7f7;animation:dpsUp .25s ease;box-sizing:border-box}
+.dpsPop .sheet{width:min(440px,100%);max-height:86vh;overflow:hidden;display:flex;flex-direction:column;background:#120f1a;border:1px solid #3d3150;border-bottom:0;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));color:#efe7f7;animation:dpsUp .25s ease;box-sizing:border-box}
 .dpsPop .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
 .dpsPop .hd small{display:block;color:#9f90b5;font-size:11px;letter-spacing:.12em;font-weight:700}.dpsPop .hd b{font-size:19px}
+.dpsPop .hd{flex:none}.dpsPop .dpsK{display:flex;flex-direction:column;min-height:0;flex:1}.dpsPop .dpsK .top{flex:none;border-bottom:1px solid #2e2540}.dpsPop .dpsK .list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.dpsPop .dpsK .list .row:first-child{border-top:0}
 .dpsPop .x{all:unset;cursor:pointer;padding:8px 14px;border-radius:10px;background:#231c31;color:#e5dcf2;font-size:13px;font-weight:700}
 </style><div class="sheet"><div class="hd"><div><small>COMBAT RECORD</small><b>전투 기록</b>${d.partial?'<small>복귀 이후 기록 / 이전 피해 미포함</small>':''}</div><button class="x" type="button">닫기</button></div></div>`;
   wrap.querySelector('.sheet').append(buildDpsBody());
   const close=()=>wrap.remove();wrap.querySelector('.x').onclick=close;wrap.addEventListener('click',ev=>{if(ev.target===wrap)close()});
   document.body.append(wrap);
 }
-// 2026-12-07: 작전이 끝나면 결과 화면 안에 전투 기록(그래프 + 스킬별 표)을 항상 펼쳐 둠(버튼을 눌러야만 보이던 방식 → 고정)
-function mountResultDps(root){if(!root||root.querySelector('.rcDpsInline')||!hasCurrentDamageRecord(DMG,p))return;
-  const sec=document.createElement('div');sec.className='rcDpsInline';sec.style.cssText='margin:12px 0 96px;padding:12px;background:#120f1a;border:1px solid #2e2540;border-radius:14px';
-  sec.innerHTML='<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px"><b style="font-size:15px;color:#efe7f7">전투 기록</b>'+(DMG.partial?'<small style="font-size:11px;color:#9f90b5">복귀 이후 기록</small>':'')+'</div>';
-  sec.append(buildDpsBody());
-  const anchor=root.querySelector('.rcActions')||root.querySelector(':scope > button');if(anchor)root.insertBefore(sec,anchor);else root.append(sec)}
 /* ---------- 결과 화면 개편 ----------
    기존 결과 화면(로컬, 서버 정산 모두)의 3칸 격자를 읽어 다시 배치한다. 값과 계산은 그대로, 보여 주는 모양만 바꾼다.
    순서: 제목 카드(작게) → 작전 기록 한 줄(아이콘) → 획득 재화(재화 아이콘 칩) → 요원 성장 한 줄 → 전투 분석 목록(+ 전투 기록 버튼) → 근원체 보고 → 버튼 */
@@ -7264,7 +7259,7 @@ function rebuildResult(root){
 }
 
 // 결과 화면이 그려지면 바로 개편 (로컬, 서버 정산 모두). 개편이 안 되는 화면이면 첫 버튼 앞에 '전투 기록' 버튼만 넣는다
-function rcTick(){try{const root=document.querySelector('#panel .combatResult');if(!root)return;rebuildResult(root);mountResultDps(root);if(!hasCurrentDamageRecord(DMG,p)||root.querySelector('.rcDps,.dpsOpen'))return;const first=root.querySelector(':scope > button');const box=document.createElement('div');box.className='dpsOpen';box.style.display='contents';if(first)root.insertBefore(box,first);else root.append(box);uiButton(box,'전투 기록','스킬별 피해와 DPS 보기',openDpsPopup)}catch(err){console.warn(err)}}
+function rcTick(){try{const root=document.querySelector('#panel .combatResult');if(!root)return;rebuildResult(root);if(!hasCurrentDamageRecord(DMG,p)||root.querySelector('.rcDps,.dpsOpen'))return;const first=root.querySelector(':scope > button');const box=document.createElement('div');box.className='dpsOpen';box.style.display='contents';if(first)root.insertBefore(box,first);else root.append(box);uiButton(box,'전투 기록','스킬별 피해와 DPS 보기',openDpsPopup)}catch(err){console.warn(err)}}
 {const pn=document.querySelector('#panel');if(pn&&window.MutationObserver)new MutationObserver(()=>rcTick()).observe(pn,{childList:true,subtree:false});setInterval(rcTick,500)}
 
 })();
