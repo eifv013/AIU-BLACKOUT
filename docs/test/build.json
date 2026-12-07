@@ -1,8 +1,8 @@
 {
   "channel": "TEST",
-  "source_commit": "1dbc2b86a4fd7505d5a2b4ce5bbf5870a831ca83",
-  "game_blob": "815d31f7f41e8d4d5fc0d1960160e78ba0932d57",
-  "patch": "responsive-composition",
+  "source_commit": "23eff57eb60e38834026ffe0e1a218d614e4be5f",
+  "game_blob": "9de10a457d8b08d676ed7df647a89f815efa33ce",
+  "patch": "fullbleed-layout",
   "numerical_cases_passed": 216000,
   "real_canvas_frames_verified": 1296,
   "real_canvas_run": 47732666653,
