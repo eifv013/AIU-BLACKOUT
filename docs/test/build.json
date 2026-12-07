@@ -1,10 +1,10 @@
 {
   "channel": "TEST",
-  "source_commit": "c6b430aab1ace4990420fec3935067860bdb82e9",
-  "game_blob": "ae6af0d6dc11b5480c26e8ae02606409f7a7e64e",
-  "patch": "operative-ground-stride-reduction",
+  "source_commit": "f7522830c431b6ac7d9014b539e452039f60d828",
+  "game_blob": "b341f8a3335dda54bcd9c856613a1ce47018acc3",
+  "patch": "operative-vertical-foot-track",
   "numerical_cases_passed": 216000,
   "real_canvas_frames_verified": 1296,
-  "real_canvas_run": 47724236353,
+  "real_canvas_run": 47732666653,
   "visual_verified": false
 }
