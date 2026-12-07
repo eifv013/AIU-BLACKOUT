@@ -3020,3 +3020,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
   - 실험실 FOCUS: 요원 14 + Lv1~4. 캡처 도구는 window.__noAuto로 자동 시전을 끔.
   - 프레임(헤드리스, 적 60마리, Lv4 1.2초마다, 기준 16.7ms): 16.7~19.5ms. 피해 판정 미연결, TEST 미반영.
   - 남은 것: 이 14명의 진화(갈래) 전용 연출, 갈래 융합 48종, 각성 6개.
+- (추가 2026-12-07) 요원 전용 기본 스킬 14종 다시(사용자: 이미지 돌려쓰지 말고 다 새로 만들 것, 레퀴엠은 세계관대로 저격총). 기존 부품(shot, thunder, chainflash, singular, smash, sever, fireblast, rocks, dust)을 SGCAST에서 모두 뺌.
+  - tools/skillfx/sgbake.py: 72칸 격자 유체 시뮬레이션(burst, plume, swirl, ring, curtain, gather, slash) + 입자 덩이 폭발(puff) + 번개 가지(bolt)로 장면 묶음을 구워 webp로 저장. 설정은 tools/skillfx/sgbake_spec.py(24종: vesFlash, vesDusk, reqFlash, reqAsh, reqTrail, judBurst, judMark, ironRing, aegWall, bbLeak, bbPull, ghSlash, rpVortex, rpWisp, orGather, orWave, ecCorona, ecBurst, btBolt, phRipple, tiDust, tiBurst, exWave, exShard). chain.js에 SG_SHEETS로 내장(약 1.7MB).
+  - 그리기: R.sgS(장면 묶음, 앞뒤 장면 섞기, 회전, 납작하게, 대상 따라가기), 바닥 층 R0.sgSg. 그 밖에 새로 그린 것: 탄알 빛(sgPellet), 봉인 상자(sgBox), 넋 불빛(sgSoul), 월식 핵(sgCore).
+  - 레퀴엠: 산탄 → 저격(SIGNATURES 데이터에는 아직 '진혼 산탄 / 근거리 부채꼴 산탄'으로 적혀 있음, 사용자 확인 필요).
+  - 프레임(헤드리스, 적 60마리, Lv4 1.2초마다, 기준 16.7ms): 16.7~19.0ms. 피해 판정 미연결, TEST 미반영.
