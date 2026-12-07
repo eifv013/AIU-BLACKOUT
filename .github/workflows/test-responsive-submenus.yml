@@ -1,0 +1,107 @@
+name: TEST responsive HQ submenus
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-responsive-submenus.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: test-responsive-submenus
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install chromium
+      - name: Expand HQ submenu viewport
+        run: |
+          git pull --ff-only origin main
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('docs/test/index.html')
+          s=p.read_text()
+          marker='/* responsive submenus r107 */'
+          assert marker not in s
+          css="""/* responsive submenus r107 */
+          #panel.shell:has(>.uiwrap>.navTop):not(:has(>.hqRedesign,>.rosterHQ,>.rosterV5,>.combatMenuUnified,>.runPauseCompact)){padding:max(8px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))!important;justify-content:flex-start!important;align-items:stretch!important}
+          #panel.shell>.uiwrap:has(>.navTop):not(.hqRedesign,.rosterHQ,.rosterV5,.combatMenuUnified,.runPauseCompact){width:100%!important;max-width:none!important;box-sizing:border-box;margin:0!important;min-height:0;align-content:start}
+          @media(min-width:700px) and (orientation:landscape){
+            #panel.shell>.uiwrap:has(>.navTop):not(.hqRedesign,.rosterHQ,.rosterV5,.combatMenuUnified,.runPauseCompact){padding-inline:clamp(0px,1vw,24px)}
+            #panel.shell>.uiwrap:has(>.navTop):not(.hqRedesign,.rosterHQ,.rosterV5,.combatMenuUnified,.runPauseCompact)>section>.choicegrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+          }
+          """
+          assert '</style>' in s
+          s=s.replace('</style>',css+'</style>',1)
+          p.write_text(s)
+          PY
+      - name: Real HQ submenu navigation and layout checks
+        run: |
+          node <<'JS'
+          const fs=require('fs'),http=require('http'),assert=require('assert/strict'),{chromium}=require('playwright');
+          const src=fs.readFileSync('docs/test/index.html','utf8'),marker='bootCloud();requestAnimationFrame(frame);',pos=src.lastIndexOf(marker);
+          assert(pos>=0);
+          const html=src.slice(0,pos)+"window.aiuPatchBootOK=true;window.aiuBoot?.finish();menu();"+src.slice(pos+marker.length);
+          const server=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html)});
+          (async()=>{
+            await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/';
+            const b=await chromium.launch({headless:true});fs.mkdirSync('responsive-review',{recursive:true});
+            try{
+              for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1280,720],[1649,784],[1920,1080]]){
+                const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:1});
+                await p.route('**/*',route=>{const u=route.request().url();return u.startsWith(url)||u.startsWith('data:')?route.continue():route.abort()});
+                for(const tab of ['연구개발','보급','전술']){
+                  await p.goto(url,{waitUntil:'domcontentloaded'});
+                  await p.locator('.hqRedesign').waitFor({state:'visible'});
+                  await p.locator('.hqDock button').filter({hasText:tab}).click();
+                  await p.locator('#panel.shell>.uiwrap>.navTop').waitFor({state:'visible'});
+                  const r=await p.evaluate(()=>{const q=s=>document.querySelector(s),a=q('#panel'),root=q('#panel>.uiwrap'),nav=q('#panel>.uiwrap>.navTop'),rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};return {root:rect(root),nav:rect(nav),overflow:a.scrollWidth>a.clientWidth+1,title:nav.textContent,buttons:root.querySelectorAll('button').length}});
+                  assert(r.root.w>=w-32&&r.root.right<=w+1&&!r.overflow,JSON.stringify({w,h,tab,r}));
+                  assert(r.nav.y>=-1&&r.nav.y<=20&&r.nav.bottom<=h&&r.buttons>=2,JSON.stringify({w,h,tab,r}));
+                  await p.screenshot({path:'responsive-review/'+tab+'-'+w+'x'+h+'.png'});
+                  await p.locator('.navHome').click();
+                  await p.locator('.hqRedesign').waitFor({state:'visible'});
+                }
+                await p.close();
+              }
+            }finally{await b.close();server.close()}
+          })().catch(e=>{console.error(e);server.close();process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: responsive-submenu-review
+          path: responsive-review/
+          if-no-files-found: warn
+      - name: Publish verified TEST only
+        run: |
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/test/index.html
+          git commit -m "TEST: full-width HQ submenus"
+          export SOURCE_COMMIT="$(git rev-parse HEAD)"
+          export GAME_BLOB="$(git hash-object docs/test/index.html)"
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,json
+          p=Path('docs/test/build.json')
+          r=json.loads(p.read_text())
+          r.update(source_commit=os.environ['SOURCE_COMMIT'],game_blob=os.environ['GAME_BLOB'],patch='responsive-submenus-r107',submenu_viewport_cases=21,visual_verified=False,public_deployment_verification_requested=True)
+          p.write_text(json.dumps(r,indent=2)+'\n')
+          p=Path('HANDOVER.md')
+          s=p.read_text();i=s.index('\n## ')
+          note='\n## 2026-12-07 GPT 본부 하위 메뉴 전체 화면 대응 R107\n- R106 공개 TEST 배포 검증 성공(47847279795). 연구개발·보급·전술 메뉴의 680px 고정 폭 및 중앙 정렬 여백 제거. 전투 팝업과 기존 요원/본부 전용 화면은 변경하지 않음. 7개 화면 크기에서 3개 메뉴 진입/상단 정렬/본부 복귀 확인 후 TEST 반영. LIVE 미변경.\n'
+          p.write_text(s[:i]+note+s[i:])
+          PY
+          git add docs/test/build.json HANDOVER.md
+          git commit -m "Record responsive submenu verification"
+          git push origin HEAD:main
