@@ -2,6 +2,10 @@
 
 기준일: 2026-12-02. 새 대화 시작 시 이 파일과 최신 main 커밋을 먼저 확인한다. 매 패치 후 이 파일을 갱신한다. 완료된 개발 항목은 잔여 로드맵에서 제외하되 이력과 검증 기록은 보존한다.
 
+## 2026-12-07 GPT 상하 보행 보정 TEST 배포
+- 실제 본체 f7522830c431b6ac7d9014b539e452039f60d828, blob b341f8a3335dda54bcd9c856613a1ce47018acc3. 검증 run 47732666653 성공. TEST 배포 촉발 b4835f170da2091e37ef63dbca1090cd71704c25.
+- 배포 검증 상태(기록 시점): [{"id":47732880988,"name":"Android TEST APK","status":"in_progress","conclusion":null},{"id":47732880923,"name":"Verify TEST ankle and cloth deployment","status":"in_progress","conclusion":null}]. 다음: 공개 파일 일치 확인 및 보정 후 연속 영상 재검수. 실기기 미확인. LIVE 미변경.
+
 ## 2026-12-07 GPT 상하 보행 발 간격 보정
 - 상하 이동 발 궤적 간격 확대, 기존 좌우 이동 및 부유 요원 목표 좌표 동일성 검사, 216,000건 관절 검사 및 실제 렌더 검증 통과 시 TEST 반영.
 - 공개 배포 및 연속 영상 재검수 필요. LIVE 미변경.
