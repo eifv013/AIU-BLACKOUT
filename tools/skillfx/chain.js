@@ -888,12 +888,13 @@ R.wRing=(c,o,q,age)=>{const T=o.T||.6,u=clamp(age/T,0,1),e=1-Math.pow(1-u,3),r=o
 function wRing(x,y,R,dl,o={}){add({k:'wRing',x,y,R0:o.R0||24,R,T:o.T||.6,w:o.w||26,h:o.h||46,am:o.am||1,dur:o.dur||1.6,delay:dl||0,seed:(Math.random()*997)|0,t:3})}
 // 용융 덩어리(멜트): 채찍이 하늘로 끌어올린 쇳물이 공중에서 끓는 덩어리로 뭉침 → 떨어짐(아래로 길게 늘어남) → 철퍽 튀며 용암 웅덩이와 작은 불기둥
 R.wOrb=(c,o,q,age)=>{const F=o.F||.42,T=o.T||.26,S=SK.clock;SK.am=F9AM*(o.am||1);const hx=o.x,top=o.y-o.H;
-  if(age<F+T){const fk=ease(clamp(age/F,0,1)),u=clamp((age-F)/T,0,1),yy=top+(o.y-top)*u*u,R=o.r*(.35+.65*fk),st=1+u*.9;
+  if(age<F+T){const fk=ease(clamp(age/F,0,1)),u=clamp((age-F)/T,0,1),yy=top+(o.y-top)*u*u,hx=o.x+(o.dx||0)*(1-u*u),R=o.r*(.35+.65*fk),st=1+u*.9;
     c.globalCompositeOperation='source-over';soft(c,'#1a0600',hx,o.y,o.r*(1.2+1.4*u),.25+.45*u);
     c.globalCompositeOperation='lighter';if(u>0){for(let i=1;i<8;i++){const v=i/8,ty=yy-(yy-top)*v*.45;glow(c,'#ff5a1e',hx,ty,R*(1-v*.6),.12*(1-v))}}
     SK.am=1;const RR=R*1.7;c.save();c.translate(hx,yy);c.scale(1/Math.sqrt(st),st);glow(c,'#ff2a08',0,0,RR*2.4,.4);glow(c,'#ff6a1e',0,0,RR*1.5,.75);c.globalCompositeOperation='source-over';soft(c,'#5a1404',0,0,RR*.95,.55);c.globalCompositeOperation='lighter';glow(c,'#ff9a32',0,0,RR*1.0,.85);glow(c,'#ffd27a',0,RR*.08,RR*.62,.9);glow(c,'#fff4d8',-RR*.22,-RR*.26,RR*.3,.75);
     for(let j=0;j<3;j++){/* 덩어리 위로 타오르는 불길(떨어질 때는 위로 꼬리처럼 길어짐) */flameUp(c,(j-1)*RR*.45,RR*.35,RR*(j===1?1.7:1.2),RR*(j===1?2.3:1.6)*(1+.12*Math.sin(S*8+j*2))*(1+u*.6),.6,S*13+j*5)}c.restore();SK.am=F9AM*(o.am||1);
     if(age<F&&Math.random()<.5)part({kind:'mote',x:hx+rnd(-R,R),y:top+rnd(-R,R),vx:rnd(-20,20),vy:rnd(40,120),life:rnd(.25,.45),color:'#ffb066',size:rnd(1.3,2.2),drag:.5})}
+  else if(!o.hit&&o.lite){o.hit=1;add({t:3,k:'f9burst',x:hx,y:o.y,r:o.r*2.2,big:true,dur:1.1,am:.6});for(let i=0;i<12;i++){const b=-Math.PI/2+rnd(-1.4,1.4),v=rnd(140,300);part({kind:'mote',x:hx,y:o.y-6,vx:Math.cos(b)*v,vy:Math.sin(b)*v,life:rnd(.5,.9),color:Math.random()<.5?'#ffb066':'#ffe0a0',size:rnd(1.3,2.2),drag:1.6})}shake=Math.max(shake,1.1)}
   else if(!o.hit){o.hit=1;const big=o.r>=30;add({t:3,k:'f9pool',x:hx,y:o.y,r:o.pool,boil:.35,dur:1.9,seed:o.seed,am:.6});add({t:3,k:'f9burst',x:hx,y:o.y,r:o.r*2.1,big,dur:1.05,am:.6});wPillar(hx,o.y,o.r*3.6,o.r*.85,0,{dur:1.1});wRing(hx,o.y,o.pool*1.35,0,{R0:o.r*.6,T:.45,h:30,w:18,am:.8,dur:1.3});{const ng=big?5:3;for(let i=0;i<ng;i++){const a=rnd(0,TAU),d=o.pool*rnd(.25,.8);wPillar(hx+Math.cos(a)*d,o.y+Math.sin(a)*d*.75,o.r*rnd(2.4,3.4),o.r*.6,.35+i*.13,{dur:.95,T:.26})}}
     const n=big?6:4;for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-.3,.3),d=o.pool*rnd(.7,1.15),px=hx+Math.cos(a)*d,py=o.y+Math.sin(a)*d*.75;add({t:3,k:'wDrop',x:hx,y:o.y,x2:px,y2:py,T:rnd(.28,.4),s:rnd(5,8)*(big?1.2:1),dur:1.4})}
     for(let i=0;i<(big?14:9);i++){const b=-Math.PI/2+rnd(-1.3,1.3),v=rnd(120,260);part({kind:'mote',x:hx,y:o.y-6,vx:Math.cos(b)*v,vy:Math.sin(b)*v,life:rnd(.5,.9),color:Math.random()<.5?'#ffb066':'#ffe0a0',size:rnd(1.3,2.2),drag:1.6})}/* 각진 돌 조각은 보석처럼 보여서 불티로 바꿈 */shake=Math.max(shake,big?1.1:.7)}
@@ -903,7 +904,7 @@ R.wDrop=(c,o,q,age)=>{const u=clamp(age/o.T,0,1);SK.am=F9AM;c.globalCompositeOpe
   if(u<1){const x=o.x+(o.x2-o.x)*u,y=o.y+(o.y2-o.y)*u-Math.sin(u*Math.PI)*70;glow(c,'#ff6a24',x,y,o.s*2.2,.45);glow(c,'#ffd27a',x,y,o.s,.8)}
   else{if(!o.land){o.land=1;add({t:3,k:'f9pool',x:o.x2,y:o.y2,r:o.s*3.2,boil:.3,dur:1.1,seed:(Math.random()*9)|0});wPillar(o.x2,o.y2,o.s*7,o.s*1.3,0,{dur:.8,T:.24})}}
   SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
-function wOrb(x,y,r,dl,o={}){add({k:'wOrb',x,y,r,H:o.H||120,F:o.F||.42,T:o.T||.26,pool:o.pool||r*2.4,dur:(o.F||.42)+(o.T||.26)+.1,delay:dl||0,seed:(Math.random()*9)|0,t:3})}
+function wOrb(x,y,r,dl,o={}){add({k:'wOrb',x,y,r,lite:!!o.lite,dx:o.dx||0,H:o.H||120,F:o.F||.42,T:o.T||.26,pool:o.pool||r*2.4,dur:(o.F||.42)+(o.T||.26)+.1,delay:dl||0,seed:(Math.random()*9)|0,t:3})}
 // 폭연(컴버션): 채찍이 지나간 자리에 짙은 가연성 연기가 깔림 → 불씨 하나에 불길이 연기를 타고 '화르륵' 번짐 → 끝에서 불덩이
 R.wGas=(c,o,q,age)=>{const ig=o.ig,S=SK.clock,a=clamp(age/.25,0,1)*(age<ig?1:clamp(1-(age-ig)/.18,0,1));if(a<=.02)return;SK.am=1;
   c.globalCompositeOperation='source-over';for(let i=0;i<3;i++){const v=(o.seed+i)%2,rr=o.r*(1+.25*i)*(1+.05*Math.sin(S*2+i+o.seed));img(c,sSoot(v,i===2?1:0),o.x+Math.cos(S*.7+i*2+o.seed)*o.r*.15,o.y-o.r*.1*i,rr,.5*a*(1-i*.2),S*.2*(i%2?1:-1)+o.seed)}
@@ -965,6 +966,42 @@ Object.assign(WCAST,{
   C3:()=>{const a=jAim(),d=jSide();wLash(a,d,200,0,{K:1.2,sp:1.25,linger:0});wLash(a+.1*d,-d,245,.28,{K:1.2,sp:1.25,nohold:1,linger:0});wLash(a,d,290,.56,{K:1.25,sp:1.2,nohold:1,linger:0});
     const rows=[[120,6],[210,9],[300,12]],t0=.2,ig=1.05;rows.forEach(([r,n],ri)=>{const P=[];for(let i=0;i<n;i++){const an=a+(i/(n-1)-.5)*1.7;P.push({x:p.x+Math.cos(an)*r+rnd(-10,10),y:p.y+Math.sin(an)*r*.85+rnd(-10,10),s:1+ri*.12})}wGasLine(P,t0+ri*.18,ig+ri*.16,.026,36)});
     for(let i=0;i<3;i++){const an=a+(i-1)*.6,x=p.x+Math.cos(an)*370,y=p.y+Math.sin(an)*370*.85,dl=ig+.62+i*.08;add({k:'wGas',x,y,r:58,ig:dl-.2,dur:dl,delay:.2,seed:i,t:3});add({t:3,k:'f9burst',x,y,r:90,big:true,dur:1.3,delay:dl,am:.62});wPillar(x,y,190,44,dl+.03,{dur:1.4});wRing(x,y,150,dl+.05,{R0:30,T:.45,h:34,w:20,am:.8,dur:1.3})}setTimeout(()=>{shake=Math.max(shake,1.2)},(ig+.7)*1000)}});
+Object.assign(window.__flCast,{...Object.fromEntries(Object.entries(WCAST).map(([k,f])=>['W'+k,f]))});
+
+// ===== 2026-12-07 W안 4차: 파이어스톰 = 불덩이가 가운데로 떨어져 폭발 기둥 → 파동 / 컴버션 = 불씨 비가 내려 땅 곳곳에 불이 붙고 번지다 한꺼번에 확 타오름 =====
+// 파동 앞머리: 둥근 불꽃 덩이(솜뭉치처럼 보임) 대신 자연스러운 불길 혀가 촘촘히 서서 퍼져 나감 + 뒤로 열기, 끝에서 연기
+R.wRing2=(c,o,q,age)=>{const T=o.T||.6,u=clamp(age/T,0,1),e=1-Math.pow(1-u,3),r=o.R0+(o.R-o.R0)*e,S=SK.clock;SK.am=F9AM*(o.am||1);
+  if(!o.kit){const rand=srand(o.seed||5),n=Math.round(o.R/4.5);o.kit={f:[...Array(n)].map((_,i)=>({a:i/n*TAU+(rand()-.5)*.03,s:.45+rand()*.75,ph:rand()*16,dr:(rand()-.5)*.08})),sm:mkPuffs(rand,Math.round(o.R/10),o.R,{d0:.9,d1:1.2,r:.06,dl:.1,sw:.12,fy:.82})}}
+  const fa=1-clamp((u-.45)/.55,0,1);
+  if(fa>0){c.globalCompositeOperation='lighter';const w=o.w*(.7+.6*(1-u));c.save();c.translate(o.x,o.y);c.scale(1,.82);const g=c.createRadialGradient(0,0,Math.max(0,r-w*2.6),0,0,r+w*.3);g.addColorStop(0,'rgba(255,90,30,0)');g.addColorStop(.6,'rgba(255,100,35,'+(.13*fa*SK.am)+')');g.addColorStop(.92,'rgba(255,170,80,'+(.36*fa*SK.am)+')');g.addColorStop(1,'rgba(255,170,80,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,r+w*.3,0,TAU);c.fill();c.restore();
+    const L=o.kit.f.map(f=>({f,x:o.x+Math.cos(f.a)*r,y:o.y+Math.sin(f.a)*r*.82})).sort((A,B)=>A.y-B.y);const sp=TAU*r/o.kit.f.length;for(const {f,x,y} of L){const hh=o.h*f.s*(.45+.55*fa)*(1+.25*Math.sin(S*(7+f.ph*.3)+f.ph));flameUp(c,x+Math.cos(f.a)*r*f.dr,y+6+Math.sin(f.a)*r*f.dr*.82,Math.max(sp*3.2,hh*.9),hh*1.15,.56*fa*SK.am*1.4,S*14+f.ph)}}
+  snowDust(c,o.x,o.y,o.kit.sm,clamp((age-T*.5)/(o.dur-T*.5),0,1),1.8,26,.6,sSoot);
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function wRing2(x,y,R,dl,o={}){add({k:'wRing2',x,y,R0:o.R0||30,R,T:o.T||.6,w:o.w||26,h:o.h||46,am:o.am||1,dur:o.dur||1.6,delay:dl||0,seed:(Math.random()*997)|0,t:3})}
+// 불씨 하나: 하늘에서 빛 꼬리를 끌며 떨어짐 → 닿은 자리에 작은 불이 붙어 점점 커지고 → flare 시각에 확 타오름 → 연기
+R.wEmber=(c,o,q,age)=>{const S=SK.clock,F=o.F,L=o.flare;SK.am=F9AM;c.globalCompositeOperation='lighter';
+  if(age<F){const u=age/F,yy=o.y-o.H*(1-u*u),xx=o.x+o.dx*(1-u);for(let i=0;i<7;i++){const v=i/7,ty=yy-o.H*.18*v,tx=xx+o.dx*.18*v;glow(c,'#ff7a2a',tx,ty,5*(1-v*.6),.35*(1-v))}glow(c,'#ffe2a0',xx,yy,5,.9);glow(c,'#ff9a3a',xx,yy,11,.5)}
+  else{const a=age-F;if(!o.hit){o.hit=1;for(let i=0;i<4;i++)part({kind:'mote',x:o.x,y:o.y,vx:rnd(-60,60),vy:rnd(-140,-40),life:rnd(.3,.55),color:'#ffd9a0',size:rnd(1.2,1.9),drag:2})}
+    const grow=clamp(a/.5,0,1),fl=clamp((age-L)/.18,0,1)*(1-clamp((age-L-.5)/.45,0,1)),die=clamp((age-L-.45)/.5,0,1),h=o.s*(18+22*grow)*(1+1.5*fl)*(1-die)*(1+.12*Math.sin(S*9+o.seed));
+    soft(c,'#ff5a1e',o.x,o.y,o.s*(14+10*grow+20*fl),(.25+.2*fl)*(1-die));if(fl>0)glow(c,'#ffd27a',o.x,o.y-h*.3,o.s*18*fl,.4*fl);
+    if(h>2){flameUp(c,o.x,o.y+5,h*1.1,h,.9*SK.am*1.4,S*14+o.seed);flameUp(c,o.x+o.s*7,o.y+6,h*.8,h*.7,.7*SK.am*1.4,S*14+o.seed+5)}
+    if(!o.sm)o.sm=mkPuffs(srand(o.seed+3),3,o.s*26,{d0:.1,d1:.8,r:.5,dl:.1,sw:.4,fy:.6});if(die>0)snowDust(c,o.x,o.y-h*.5,o.sm,die,1.5,30,.45,sSoot)}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function emberPts(R,n,r0=50){const P=[],en=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R&&Math.hypot(e.x-p.x,e.y-p.y)>r0).sort(()=>Math.random()-.5);for(const e of en){if(P.length>=n*.5)break;if(P.every(q=>Math.hypot(q.x-e.x,q.y-e.y)>R*.16))P.push({x:e.x,y:e.y})}let tries=0;while(P.length<n&&tries++<400){const a=rnd(0,TAU),d=r0+Math.sqrt(Math.random())*(R-r0),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d*.82;if(P.every(q=>Math.hypot(q.x-x,q.y-y)>R*.16))P.push({x,y})}return P}
+function wEmberRain(R,n,t0,span,flare,s=1){const P=emberPts(R,n);P.forEach((q,i)=>{const dl=t0+Math.random()*span;add({k:'wEmber',x:q.x,y:q.y,H:rnd(240,330),dx:rnd(-60,60),F:rnd(.28,.38),flare:flare-dl,s:s*rnd(.85,1.2),dur:flare-dl+1.1,delay:dl,seed:(i*7)%16,t:3})});return P}
+Object.assign(WCAST,{
+  // 파이어스톰 4차: 회전 채찍 → 하늘에서 큰 불덩이가 가운데(시전 자리)로 떨어짐 → 폭발 기둥 → 파동(불길 혀) → 끝에서 연기
+  S1:()=>{const a=jAim(),d=jSide();wLash(a,d,155,0,{K:1.2,sp:.95,T:.2,linger:.5});wLash(a+3.14*d,d,180,.18,{K:.95,sp:.9,T:.18,nohold:1,linger:.4});const x=p.x,y=p.y+4,t=.3,F=.42,T=.24,hit=t+F+T;wOrb(x,y,26,t,{lite:1,F,T,H:200,dx:150*(Math.random()<.5?-1:1)});wPillar(x,y,135,32,hit,{dur:1.1});wRing2(x,y,250,hit+.04,{T:.6,h:44})},
+  S2:()=>{const a=jAim(),d=jSide();for(let k=0;k<3;k++)wLash(a+k*2.09*d,d,150+k*30,k*.14,{K:1.15,sp:.9,T:.18,nohold:k>0,linger:.5});const x=p.x,y=p.y+4,t=.36,F=.45,T=.24,hit=t+F+T;wOrb(x,y,32,t,{lite:1,F,T,H:230,dx:170*(Math.random()<.5?-1:1)});wPillar(x,y,160,38,hit,{dur:1.25});wRing2(x,y,305,hit+.04,{T:.65,h:52,w:32});wRing2(x,y,200,hit+.26,{T:.5,h:36,w:24,am:.8})},
+  S3:()=>{const a=jAim(),d=jSide();for(let k=0;k<4;k++)wLash(a+k*1.57*d,d,140+k*30,k*.12,{K:1.3,sp:.9,T:.17,nohold:k>0,linger:.45});const x=p.x,y=p.y+4,t=.42,F=.55,T=.28,hit=t+F+T;
+    wOrb(x,y,46,t,{lite:1,F,T,H:260,dx:190*(Math.random()<.5?-1:1)});for(let i=0;i<3;i++){const b=rnd(0,TAU);wOrb(x+Math.cos(b)*rnd(120,200),y+Math.sin(b)*rnd(100,160),20,t+.25+i*.12,{lite:1,F:.4,T:.22,H:220})}
+    for(let i=0;i<5;i++){const b=i/5*TAU;wPillar(x+Math.cos(b)*30,y+Math.sin(b)*24,130,26,hit-.02+i*.02,{dur:1.3})}wPillar(x,y,205,46,hit,{dur:1.5,T:.36});
+    wRing2(x,y,400,hit+.05,{T:.75,h:62,w:38,dur:2});wRing2(x,y,290,hit+.3,{T:.6,h:46,w:28,am:.85});setTimeout(()=>{shake=Math.max(shake,1.3)},hit*1000)},
+  // 컴버션 4차: 채찍을 머리 위로 크게 휘둘러 불씨를 흩뿌림 → 불씨 비가 내 주변 넓게 떨어져 땅 곳곳에 불이 붙고 커짐 → 한꺼번에 확 타오름(연소) → 연기
+  C1:()=>{const a=-Math.PI/2,d=jSide();wLash(a,d,150,0,{K:1.1,sp:1.3,T:.18,linger:.3});wEmberRain(230,12,.25,.35,1.35,1)},
+  C2:()=>{const d=jSide();wLash(-Math.PI/2,d,155,0,{K:1.15,sp:1.3,T:.18,linger:.3});wLash(-Math.PI/2+.3*d,-d,175,.28,{K:1.1,sp:1.3,T:.18,nohold:1,linger:.3});wEmberRain(290,18,.3,.5,1.55,1.1)},
+  C3:()=>{const d=jSide();for(let k=0;k<3;k++)wLash(-Math.PI/2+k*2.09*d,d,155+k*20,k*.16,{K:1.2,sp:1.2,T:.18,nohold:k>0,linger:.3});const P=wEmberRain(360,28,.35,.6,1.75,1.25);
+    setTimeout(()=>{try{shake=Math.max(shake,1.3);P.slice(0,6).forEach((q,i)=>{add({t:3,k:'f9burst',x:q.x,y:q.y,r:58,big:true,dur:1.1,delay:i*.04,am:.55});wPillar(q.x,q.y,150,34,i*.04,{dur:1.2})})}catch(_){}},1750)}});
 Object.assign(window.__flCast,{...Object.fromEntries(Object.entries(WCAST).map(([k,f])=>['W'+k,f]))});
 // 검수용(실험실 버튼 없음): 불기둥 하나, 용융 덩어리 하나
 window.__flCast.WP1=()=>{wPillar(p.x+90,p.y+70,170,44,0,{dur:1.7})};window.__flCast.WO1=()=>{wOrb(p.x+90,p.y+90,30,0,{F:.6,H:120})};
