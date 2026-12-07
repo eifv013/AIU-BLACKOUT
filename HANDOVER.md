@@ -3007,3 +3007,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - (추가 2026-12-07) 공명 짝 융합 4종 시안(실험실 전용, 사용자: "다음 스킬들 가져오라고"). 공명 4개의 짝 융합: 리프트(chainRift2: 중력 구체 → 차원 발도 iai 일섬 → 엇갈린 sever), 생추어리(chainSanct2: 광휘 강림 hpillar + horb, 탐지 비콘 sorbit), 아크(chainArc: 새 전류 칼자국 R.aSlash 세 번 + thunder + chainflash), 이온화(chainIon: wLash 화염 채찍 + 호를 따라 전류 + zap, 작은 thunder, chainflash, wPillar). FU.rift/sanctum/thunderblade/ionflame을 chain.js에서 덮어씀. 실험실 FOCUS를 네 버튼(u_rift 등)으로.
   - 프레임(헤드리스, 적 60마리, 기준 16.8ms): 리프트 18.6, 생추어리 17.0, 아크 16.7, 이온화 16.8. TEST 미반영(허락 필요).
   - 도구 정리: tools/skillfx/skillfx.js를 현재 TEST 모듈과 맞춤(지역 위험 지대 수정이 빠져 있었음). 인페르노 화염 채찍 TEST 부분은 infer_test.js로 떼고 build.py apply가 TEST에만 붙임(실험실은 chain.js에 같은 코드가 있어 중복 방지).
+- (추가 2026-12-07) 기본 융합 4종 새 연출(실험실 전용, 사용자 "제대로 해라"): 파이로클라스트(chainFurnace: singular → wOrb 쇳물 덩어리가 게임 피해 시각 0.42초에 박힘 → wRing2 불의 벽 → wFloor), 텀블러(chainQuake: debris 돌 물결 → tide 두 번. 구덩이 금, 흰 빛살은 선이라 뺌), 오버로드(chainStorm: fireblast + thunder → chainflash로 주변 4마리 → 번진 자리마다 작은 thunder와 fireblast), 아이스릿(chainShatter: 얼음 sever X자 두 번 → blizzard → 얼음 조각). 리프트와 파이로클라스트는 게임이 피해를 주는 자리(표적)에 그리도록 고침. 실험실 FOCUS 8개.
+  - 프레임(헤드리스, 적 60마리, 기준 16.7ms): 파이로클라스트 17.4, 텀블러 16.7, 오버로드 18.0, 아이스릿 18.4. TEST 미반영(허락 필요).
+  - 참고: 실험실 캡처에서 파이로클라스트 때 화면이 붉게 보인 것은 끌려온 적이 요원에 닿아 나는 피격 붉은 화면(게임 원래 동작)이었음. 캡처에서는 꺼서 찍음.
