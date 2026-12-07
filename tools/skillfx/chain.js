@@ -868,7 +868,7 @@ let FLUT=-1,FLUC=0;
 function flameUp(c,x,y,w,h,al,f,gk=1){if(h<2||al<=.02)return;if(SK.clock!==FLUT){FLUT=SK.clock;FLUC=0}FLUC++;const op=c.globalCompositeOperation;al=clamp(al,0,1);
   if(FIRE_OK){const ff=f*1.85,fi=Math.floor(ff),fr=ff-fi,i0=((fi%48)+48)%48,i1=(i0+1)%48,dh=h*1.3,dw=dh*.5*clamp(w/(h*.7),.85,1.5),dx=x-dw/2,dy=y-dh+dh*.03,src=i=>[(i%8)*96,((i/8)|0)*192];
     const [ax,ay]=src(i0);c.globalCompositeOperation='source-over';
-    if(FLUC>28){c.globalAlpha=al*.95;c.drawImage(FIRE_SHEET,ax,ay,96,192,dx,dy,dw,dh);if(FLUC<60){c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,al*.2*gk);c.drawImage(FIRE_SHEET,ax,ay,96,192,dx,dy,dw,dh)}c.globalCompositeOperation=op;return}
+    if(FLUC>18){c.globalAlpha=al*.95;c.drawImage(FIRE_SHEET,ax,ay,96,192,dx,dy,dw,dh);if(FLUC<40){c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,al*.2*gk);c.drawImage(FIRE_SHEET,ax,ay,96,192,dx,dy,dw,dh)}c.globalCompositeOperation=op;return}
     const [bx,by]=src(i1);c.globalAlpha=al*.95*(1-fr);c.drawImage(FIRE_SHEET,ax,ay,96,192,dx,dy,dw,dh);c.globalAlpha=al*.95*fr;c.drawImage(FIRE_SHEET,bx,by,96,192,dx,dy,dw,dh);
     c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,al*.24*gk);c.drawImage(FIRE_SHEET,fr<.5?ax:bx,fr<.5?ay:by,96,192,dx,dy,dw,dh);c.globalCompositeOperation=op;return}
   const fi=Math.floor(f),a=sFlameUp(((fi%FL_N)+FL_N)%FL_N);c.globalCompositeOperation='source-over';c.globalAlpha=al*.85;c.drawImage(a,x-w/2,y-h,w,h);c.globalCompositeOperation=op}
