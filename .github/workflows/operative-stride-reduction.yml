@@ -1,0 +1,45 @@
+name: TEST ground stride reduction
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/operative-stride-reduction.yml']
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: node patches/apply-operative-stride-reduction.cjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/operative-gait-long-review.cjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: operative-stride-reduction-review
+          path: gait-review-results/
+          if-no-files-found: warn
+      - name: Commit verified TEST patch
+        run: |
+          git diff --check
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('HANDOVER.md')
+          s=p.read_text()
+          anchor='## 2026-12-07 GPT 장시간 보행 검증 추가'
+          assert s.count(anchor)==1
+          note='## 2026-12-07 GPT 과도한 보폭 완화\n- 기존 장시간 검사 run 47723669929 성공. 베스퍼/블랙박스 및 지상 요원의 보폭 계수를 완화하고 부유 요원과 기존 무릎 가동 범위 보정을 유지. 216,000건 수치 검사 및 1,296프레임 장시간 렌더 검사 통과 시 TEST 게임에 적용.\n- 공개 TEST 배포 및 보정 후 육안/실기기 검증 필요. LIVE 미변경.\n\n'
+          p.write_text(s.replace(anchor,note+anchor,1))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/test/index.html HANDOVER.md
+          git commit -m "TEST: reduce exaggerated ground agent stride after verification"
+          git push origin HEAD:main
