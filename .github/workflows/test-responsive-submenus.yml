@@ -32,8 +32,8 @@ jobs:
           marker='/* responsive submenus r107 */'
           assert marker not in s
           css="""/* responsive submenus r107 */
-          #panel.shell:has(>.uiwrap>.navTop):not(:has(>.hqRedesign,>.rosterHQ,>.rosterV5,>.combatMenuUnified,>.runPauseCompact)){padding:max(8px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))!important;justify-content:flex-start!important;align-items:stretch!important}
-          #panel.shell>.uiwrap:has(>.navTop):not(.hqRedesign,.rosterHQ,.rosterV5,.combatMenuUnified,.runPauseCompact){width:100%!important;max-width:none!important;box-sizing:border-box;margin:0!important;min-height:0;align-content:start}
+          #panel.shell:has(>.uiwrap>.navTop):not(:has(>.hqRedesign,>.rosterHQ,>.rosterV5,>.combatMenuUnified,>.runPauseCompact)){padding:max(8px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))!important;justify-content:flex-start!important;align-items:stretch!important;display:block!important;place-content:normal!important}
+          #panel.shell>.uiwrap:has(>.navTop):not(.hqRedesign,.rosterHQ,.rosterV5,.combatMenuUnified,.runPauseCompact){width:100%!important;max-width:none!important;box-sizing:border-box;margin:0!important;min-height:0;align-content:start;align-self:stretch!important;flex:0 0 auto!important;position:relative!important;top:auto!important;transform:none!important}
           @media(min-width:700px) and (orientation:landscape){
             #panel.shell>.uiwrap:has(>.navTop):not(.hqRedesign,.rosterHQ,.rosterV5,.combatMenuUnified,.runPauseCompact){padding-inline:clamp(0px,1vw,24px)}
             #panel.shell>.uiwrap:has(>.navTop):not(.hqRedesign,.rosterHQ,.rosterV5,.combatMenuUnified,.runPauseCompact)>section>.choicegrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
