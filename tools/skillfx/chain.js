@@ -851,18 +851,18 @@ Object.assign(window.__flCast,{...Object.fromEntries(Object.entries(WCAST).map((
 // 위로 타오르는 불꽃 그림 8장면: 아래는 둥글고 넓게, 위로 갈수록 가늘어지며 혀처럼 갈라짐(잡음이 위로 흘러 올라감). 기존 sFire는 꼭짓점에서 퍼지는 부채라 세우면 거꾸로 선 원뿔처럼 보였음
 // 위로 타오르는 불꽃 그림 2차(2026-12-07, 사용자: 불 이펙트만 더 자연스럽게): 16장면이 끊김 없이 이어지는 흐름(두 잡음을 섞어 처음과 끝이 맞물림),
 // 뿌리는 희고 노랗게 → 위로 주황 → 붉게 → 끝은 거의 투명한 검붉은 빛. 가장자리는 부드럽게 흐려짐. 그리는 쪽에서 앞뒤 장면을 섞어 매끄럽게 흔들림
-const FL_N=16,FL_RAMP=[[0,110,18,6],[.28,200,52,12],[.5,255,118,30],[.7,255,178,72],[.86,255,222,140],[1,255,248,226]];
+const FL_N=16,FL_RAMP=[[0,58,6,6],[.22,118,16,9],[.4,178,36,12],[.58,228,78,20],[.74,252,138,42],[.88,255,196,96],[1,255,236,186]];/* 2026-12-07 사용자: 너무 밝음 → 검붉은 색을 넓게 */
 function flN(x,y){return fbm(x,y,3)}
-const sFlameUp=f=>tex('flameup7_'+f,128,(u,v,o)=>{const h=1-v,x=u*2-1,ph=f/FL_N,sp=1.9,
+const sFlameUp=f=>tex('flameup8_'+f,128,(u,v,o)=>{const h=1-v,x=u*2-1,ph=f/FL_N,sp=1.9,
   N=(yy,xx)=>(1-ph)*flN(xx,yy-sp*ph)+ph*flN(xx,yy-sp*(ph-1)),
   sway=(N(h*1.6+3,4.1)-.5)*.6*h*h,xx=x-sway,wd=.6*Math.pow(1-h,.55)*(.85+.3*N(h*2.2,7.3))*sm(h,0,.08)+.015,d=Math.abs(xx)/wd;o[3]=0;if(d>=1.4)return;
   const n=N(h*3.6,xx*2.6+9),n2=N(h*7.5+2,xx*5.5+1);
   let I=(1-sm(d,.0,1.15))*(1.1-h*.6)+(n-.5)*1.15*(.3+h)+(n2-.5)*.32;I*=(1-sm(h,.8,1));I=clamp(I,0,1);
-  const T=clamp(I*(1.05-.7*h)+.08,0,1);ramp(T,FL_RAMP,o);o[3]=sm(I,.04,.42)*(1-.45*h)*sm(h,0,.13)});
+  const T=clamp(I*(1.0-.75*h)+.02,0,1);ramp(T,FL_RAMP,o);const bn=N(xx*3+7,1.3),hb=.03+.2*d*d+.08*bn;o[3]=sm(I,.03,.38)*(1-.4*h)*sm(h,hb-.03,hb+.12)});/* 2026-12-07 바닥이 일직선으로 잘려 보이던 것: 가장자리일수록, 잡음에 따라 바닥이 더 일찍 흐려져 둥글고 들쭉날쭉한 밑동 */
 // 앞뒤 장면을 섞어 그림. 몸통은 보통 섞기(색이 하얗게 날아가지 않게) + 위에 더하기 빛을 살짝
 function flameUp(c,x,y,w,h,al,f){if(h<2||al<=.02)return;const fi=Math.floor(f),fr=f-fi,a=sFlameUp(((fi%FL_N)+FL_N)%FL_N),b=sFlameUp((((fi+1)%FL_N)+FL_N)%FL_N),op=c.globalCompositeOperation;al=clamp(al,0,1);
-  c.globalCompositeOperation='source-over';c.globalAlpha=al*.55*(1-fr);c.drawImage(a,x-w/2,y-h,w,h);c.globalAlpha=al*.55*fr;c.drawImage(b,x-w/2,y-h,w,h);
-  c.globalCompositeOperation='lighter';c.globalAlpha=al*.5*(1-fr);c.drawImage(a,x-w/2,y-h,w,h);c.globalAlpha=al*.5*fr;c.drawImage(b,x-w/2,y-h,w,h);c.globalCompositeOperation=op}
+  c.globalCompositeOperation='source-over';c.globalAlpha=al*.72*(1-fr);c.drawImage(a,x-w/2,y-h,w,h);c.globalAlpha=al*.72*fr;c.drawImage(b,x-w/2,y-h,w,h);
+  c.globalCompositeOperation='lighter';c.globalAlpha=al*.32*(1-fr);c.drawImage(a,x-w/2,y-h,w,h);c.globalAlpha=al*.32*fr;c.drawImage(b,x-w/2,y-h,w,h);c.globalCompositeOperation=op}
 R.wPillar=(c,o,q,age)=>{const t=age,G=.07,T=o.T||.32,up=clamp((t-G)/T,0,1),fall=clamp((t-(o.dur-.5))/.5,0,1),S=SK.clock;SK.am=F9AM*(o.am||1);
   if(!o.kit){const rand=srand(o.seed*7+3);o.kit={w:[...Array(5)].map(()=>({ph:rand(),sp:1.4+rand()*1.2,dx:(rand()-.5)*o.w})),sm:mkPuffs(rand,5,o.w*1.5,{d0:.1,d1:.75,r:.55,dl:.2,sw:.4,fy:.5})}}
   c.globalCompositeOperation='lighter';
@@ -991,17 +991,55 @@ function emberPts(R,n,r0=50){const P=[],en=enemies.filter(e=>e.hp>0&&Math.hypot(
 function wEmberRain(R,n,t0,span,flare,s=1){const P=emberPts(R,n);P.forEach((q,i)=>{const dl=t0+Math.random()*span;add({k:'wEmber',x:q.x,y:q.y,H:rnd(240,330),dx:rnd(-60,60),F:rnd(.28,.38),flare:flare-dl,s:s*rnd(.85,1.2),dur:flare-dl+1.1,delay:dl,seed:(i*7)%16,t:3})});return P}
 Object.assign(WCAST,{
   // 파이어스톰 4차: 회전 채찍 → 하늘에서 큰 불덩이가 가운데(시전 자리)로 떨어짐 → 폭발 기둥 → 파동(불길 혀) → 끝에서 연기
-  S1:()=>{const a=jAim(),d=jSide();wLash(a,d,155,0,{K:1.2,sp:.95,T:.2,linger:.5});wLash(a+3.14*d,d,180,.18,{K:.95,sp:.9,T:.18,nohold:1,linger:.4});const x=p.x,y=p.y+4,t=.3,F=.42,T=.24,hit=t+F+T;wOrb(x,y,26,t,{lite:1,F,T,H:200,dx:150*(Math.random()<.5?-1:1)});wPillar(x,y,135,32,hit,{dur:1.1});wRing2(x,y,250,hit+.04,{T:.6,h:44})},
-  S2:()=>{const a=jAim(),d=jSide();for(let k=0;k<3;k++)wLash(a+k*2.09*d,d,150+k*30,k*.14,{K:1.15,sp:.9,T:.18,nohold:k>0,linger:.5});const x=p.x,y=p.y+4,t=.36,F=.45,T=.24,hit=t+F+T;wOrb(x,y,32,t,{lite:1,F,T,H:230,dx:170*(Math.random()<.5?-1:1)});wPillar(x,y,160,38,hit,{dur:1.25});wRing2(x,y,305,hit+.04,{T:.65,h:52,w:32});wRing2(x,y,200,hit+.26,{T:.5,h:36,w:24,am:.8})},
+  S1:()=>{const a=jAim(),d=jSide();wLash(a,d,155,0,{K:1.2,sp:.95,T:.2,linger:.5});wLash(a+3.14*d,d,180,.18,{K:.95,sp:.9,T:.18,nohold:1,linger:.4});const x=p.x,y=p.y+4,t=.3,F=.42,T=.24,hit=t+F+T;wOrb(x,y,26,t,{lite:1,F,T,H:200,dx:150*(Math.random()<.5?-1:1)});wPillar(x,y,135,32,hit,{dur:1.1});wRing2(x,y,190,hit+.04,{T:.55,h:42})},
+  S2:()=>{const a=jAim(),d=jSide();for(let k=0;k<3;k++)wLash(a+k*2.09*d,d,150+k*30,k*.14,{K:1.15,sp:.9,T:.18,nohold:k>0,linger:.5});const x=p.x,y=p.y+4,t=.36,F=.45,T=.24,hit=t+F+T;wOrb(x,y,32,t,{lite:1,F,T,H:230,dx:170*(Math.random()<.5?-1:1)});wPillar(x,y,160,38,hit,{dur:1.25});wRing2(x,y,235,hit+.04,{T:.6,h:48,w:30});wRing2(x,y,155,hit+.26,{T:.48,h:34,w:22,am:.8})},
   S3:()=>{const a=jAim(),d=jSide();for(let k=0;k<4;k++)wLash(a+k*1.57*d,d,140+k*30,k*.12,{K:1.3,sp:.9,T:.17,nohold:k>0,linger:.45});const x=p.x,y=p.y+4,t=.42,F=.55,T=.28,hit=t+F+T;
-    wOrb(x,y,46,t,{lite:1,F,T,H:260,dx:190*(Math.random()<.5?-1:1)});for(let i=0;i<3;i++){const b=rnd(0,TAU);wOrb(x+Math.cos(b)*rnd(120,200),y+Math.sin(b)*rnd(100,160),20,t+.25+i*.12,{lite:1,F:.4,T:.22,H:220})}
+    wOrb(x,y,46,t,{lite:1,F,T,H:260,dx:190*(Math.random()<.5?-1:1)});for(let i=0;i<3;i++){const b=rnd(0,TAU);wOrb(x+Math.cos(b)*rnd(100,160),y+Math.sin(b)*rnd(80,130),20,t+.25+i*.12,{lite:1,F:.4,T:.22,H:220})}
     for(let i=0;i<5;i++){const b=i/5*TAU;wPillar(x+Math.cos(b)*30,y+Math.sin(b)*24,130,26,hit-.02+i*.02,{dur:1.3})}wPillar(x,y,205,46,hit,{dur:1.5,T:.36});
-    wRing2(x,y,400,hit+.05,{T:.75,h:62,w:38,dur:2});wRing2(x,y,290,hit+.3,{T:.6,h:46,w:28,am:.85});setTimeout(()=>{shake=Math.max(shake,1.3)},hit*1000)},
+    wRing2(x,y,300,hit+.05,{T:.7,h:58,w:36,dur:1.9});wRing2(x,y,215,hit+.3,{T:.55,h:44,w:26,am:.85});setTimeout(()=>{shake=Math.max(shake,1.3)},hit*1000)},
   // 컴버션 4차: 채찍을 머리 위로 크게 휘둘러 불씨를 흩뿌림 → 불씨 비가 내 주변 넓게 떨어져 땅 곳곳에 불이 붙고 커짐 → 한꺼번에 확 타오름(연소) → 연기
-  C1:()=>{const a=-Math.PI/2,d=jSide();wLash(a,d,150,0,{K:1.1,sp:1.3,T:.18,linger:.3});wEmberRain(230,12,.25,.35,1.35,1)},
-  C2:()=>{const d=jSide();wLash(-Math.PI/2,d,155,0,{K:1.15,sp:1.3,T:.18,linger:.3});wLash(-Math.PI/2+.3*d,-d,175,.28,{K:1.1,sp:1.3,T:.18,nohold:1,linger:.3});wEmberRain(290,18,.3,.5,1.55,1.1)},
-  C3:()=>{const d=jSide();for(let k=0;k<3;k++)wLash(-Math.PI/2+k*2.09*d,d,155+k*20,k*.16,{K:1.2,sp:1.2,T:.18,nohold:k>0,linger:.3});const P=wEmberRain(360,28,.35,.6,1.75,1.25);
+  C1:()=>{const a=-Math.PI/2,d=jSide();wLash(a,d,150,0,{K:1.1,sp:1.3,T:.18,linger:.3});wEmberRain(170,10,.25,.35,1.35,1)},
+  C2:()=>{const d=jSide();wLash(-Math.PI/2,d,155,0,{K:1.15,sp:1.3,T:.18,linger:.3});wLash(-Math.PI/2+.3*d,-d,175,.28,{K:1.1,sp:1.3,T:.18,nohold:1,linger:.3});wEmberRain(215,14,.3,.5,1.55,1.1)},
+  C3:()=>{const d=jSide();for(let k=0;k<3;k++)wLash(-Math.PI/2+k*2.09*d,d,155+k*20,k*.16,{K:1.2,sp:1.2,T:.18,nohold:k>0,linger:.3});const P=wEmberRain(265,22,.35,.6,1.75,1.25);
     setTimeout(()=>{try{shake=Math.max(shake,1.3);P.slice(0,6).forEach((q,i)=>{add({t:3,k:'f9burst',x:q.x,y:q.y,r:58,big:true,dur:1.1,delay:i*.04,am:.55});wPillar(q.x,q.y,150,34,i*.04,{dur:1.2})})}catch(_){}},1750)}});
+Object.assign(window.__flCast,{...Object.fromEntries(Object.entries(WCAST).map(([k,f])=>['W'+k,f]))});
+
+// ===== 2026-12-07 W안 5차(사용자: 멜트 연출이 압도적, 파이어스톰과 컴버션은 연출 더): =====
+// 불 회오리: 불길 혀 여러 개가 내 둘레를 돌며 점점 넓어지고 높아짐(파이어스톰의 '폭풍'), 끝에 위로 풀려 올라가며 사그라듦
+R.wVortex=(c,o,q,age)=>{const u=clamp(age/o.dur,0,1),S=SK.clock;SK.am=F9AM*(o.am||1);const n=o.n||10,grow=ease(clamp(age/.45,0,1)),fade=1-clamp((u-.7)/.3,0,1);if(fade<=0)return;
+  c.globalCompositeOperation='lighter';glow(c,'#ff6a1e',o.x,o.y,o.R*(.6+.5*grow),.22*fade);
+  const L=[];for(let i=0;i<n;i++){const a=o.a0+i/n*TAU+age*(o.spin||5)*(1-.3*u),r=o.R*(.35+.65*grow)*(.85+.15*Math.sin(i*2.3)),x=o.x+Math.cos(a)*r,y=o.y+Math.sin(a)*r*.62,lift=u*o.h*.5;L.push({x,y,i,lift})}L.sort((A,B)=>A.y-B.y);
+  for(const f of L){const hh=o.h*(.55+.45*grow)*(.8+.3*Math.sin(S*8+f.i))*fade;flameUp(c,f.x,f.y+4-f.lift,hh*1.45,hh,.75*SK.am*1.4,S*14+f.i*3)}
+  if(Math.random()<.6*fade){const a=rnd(0,TAU),r=o.R*rnd(.4,1);part({kind:'mote',x:o.x+Math.cos(a)*r,y:o.y+Math.sin(a)*r*.62,vx:-Math.sin(a)*160,vy:Math.cos(a)*100-90,life:rnd(.4,.7),color:Math.random()<.5?'#ffb066':'#ff7a2a',size:rnd(1.3,2.1),drag:1.2})}
+  SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function wVortex(x,y,R,h,dl,o={}){add({k:'wVortex',x,y,R,h,n:o.n||10,spin:o.spin||5,a0:rnd(0,TAU),am:o.am||1,dur:o.dur||1.2,delay:dl||0,t:3})}
+// 그을린 바닥: 타고 난 자리에 검게 그을린 얼룩과 깜빡이는 불씨가 잠시 남음
+R.wScorch=(c,o,q,age)=>{const a=clamp(age/.25,0,1)*(1-clamp((age-(o.dur-.8))/.8,0,1));if(a<=.02)return;const S=SK.clock;
+  if(!o.kit){const rand=srand(o.seed||3);o.kit=[...Array(o.n||10)].map(()=>{const an=rand()*TAU,d=Math.sqrt(rand())*o.r;return {x:Math.cos(an)*d,y:Math.sin(an)*d*.6,ph:rand()*9,s:.6+rand()*.8}})}
+  c.globalCompositeOperation='source-over';c.save();c.translate(o.x,o.y);c.scale(1,.6);soft(c,'#140603',0,0,o.r*1.15,.55*a);soft(c,'#2a0c04',0,0,o.r*.8,.4*a);c.restore();
+  c.globalCompositeOperation='lighter';for(const k of o.kit){const fl=.5+.5*Math.sin(S*(5+k.ph)+k.ph);glow(c,'#ff5a1e',o.x+k.x,o.y+k.y,5*k.s,.6*a*fl);glow(c,'#ffc060',o.x+k.x,o.y+k.y,2.2*k.s,.7*a*fl)}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1};
+function wScorch(x,y,r,dl,dur=2.2,n=12){add({k:'wScorch',x,y,r,n,dur,delay:dl||0,seed:(Math.random()*99)|0,t:3})}
+// 불길이 땅을 타고 번짐: 두 불 자리 사이를 작은 불길이 차례로 이어 붙음(번지는 불)
+R.wCrawl=(c,o,q,age)=>{const n=o.n,S=SK.clock;SK.am=F9AM;for(let i=1;i<n;i++){const ti=i/n*o.T,a=age-ti;if(a<0)break;const l=1-clamp((a-.25)/.55,0,1);if(l<=0)continue;const u=i/n,x=o.x+(o.x2-o.x)*u+Math.sin(i*2.1)*4,y=o.y+(o.y2-o.y)*u+Math.cos(i*1.7)*3,hh=o.h*(.6+.4*Math.sin(S*9+i))*Math.min(1,a/.1)*l;flameUp(c,x,y+4,hh*1.3,hh,.75*SK.am*1.4,S*14+i*3)}SK.am=1;c.globalAlpha=1;c.globalCompositeOperation='source-over'};
+function wCrawl(a,b,dl,T=.35,h=26){const L=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(3,Math.round(L/16));add({k:'wCrawl',x:a.x,y:a.y,x2:b.x,y2:b.y,n,T,h,dur:T+.9,delay:dl,t:3})}
+// 불씨 비 + 번짐 + 연소 폭발: 불씨가 떨어져 불이 붙고 → 가까운 불끼리 땅을 타고 이어 번짐 → 같은 순간 각 자리가 펑 터지며 작은 불의 벽이 퍼짐 → 그을린 바닥
+function wCombust(R,n,flare,s,o={}){const P=wEmberRain(R,n,.25,o.span||.4,flare,s);const used=new Set();P.forEach((q,i)=>{let best=null,bd=1e9;P.forEach((r,j)=>{if(j===i)return;const d=Math.hypot(q.x-r.x,q.y-r.y),k=i<j?i+'-'+j:j+'-'+i;if(d<bd&&d<R*.75&&!used.has(k)){bd=d;best=[r,k]}});if(best){used.add(best[1]);wCrawl(q,best[0],flare-.55+Math.random()*.15,.4,22*s)}});
+  P.forEach((q,i)=>{const dl=flare+.02+Math.random()*.06;add({t:3,k:'f9burst',x:q.x,y:q.y,r:30*s,big:false,dur:.8,delay:dl,am:.5});wRing2(q.x,q.y,46*s,dl,{R0:8,T:.32,h:20*s,w:12,am:.7,dur:1});wScorch(q.x,q.y,30*s,dl+.1,2.2,6)});
+  setTimeout(()=>{try{shake=Math.max(shake,o.big?1.3:.8);for(const q of P.slice(0,o.big?10:5))for(let k=0;k<3;k++){const b=-Math.PI/2+rnd(-.6,.6),v=rnd(160,300);part({kind:'mote',x:q.x,y:q.y-10,vx:Math.cos(b)*v,vy:Math.sin(b)*v,life:rnd(.5,.9),color:Math.random()<.5?'#ffb066':'#ffe0a0',size:rnd(1.3,2.2),drag:1.5})}}catch(_){}},flare*1000);return P}
+Object.assign(WCAST,{
+  // 파이어스톰 5차: 회전 채찍 → 불덩이 낙하 → 폭발 기둥 + 불 회오리가 둘레를 돌며 커짐 → 회오리가 풀리며 불의 벽 파동 → 그을린 바닥과 연기
+  S1:()=>{const a=jAim(),d=jSide();wLash(a,d,155,0,{K:1.2,sp:.95,T:.2,linger:.5});wLash(a+3.14*d,d,180,.18,{K:.95,sp:.9,T:.18,nohold:1,linger:.4});const x=p.x,y=p.y+4,t=.3,F=.42,T=.24,hit=t+F+T;wOrb(x,y,26,t,{lite:1,F,T,H:200,dx:150*(Math.random()<.5?-1:1)});wPillar(x,y,135,32,hit,{dur:1.2});wVortex(x,y,90,78,hit,{n:16,dur:1,spin:6*d});wRing2(x,y,190,hit+.6,{T:.55,h:42});wScorch(x,y,90,hit+.2,2.4,10)},
+  S2:()=>{const a=jAim(),d=jSide();for(let k=0;k<3;k++)wLash(a+k*2.09*d,d,150+k*30,k*.14,{K:1.15,sp:.9,T:.18,nohold:k>0,linger:.5});const x=p.x,y=p.y+4,t=.36,F=.45,T=.24,hit=t+F+T;wOrb(x,y,32,t,{lite:1,F,T,H:230,dx:170*(Math.random()<.5?-1:1)});wPillar(x,y,160,38,hit,{dur:1.35});wVortex(x,y,112,90,hit,{n:18,dur:1.1,spin:6*d});wRing2(x,y,235,hit+.65,{T:.6,h:48,w:30});wRing2(x,y,155,hit+.85,{T:.48,h:34,w:22,am:.8});wScorch(x,y,115,hit+.2,2.6,14)},
+  S3:()=>{const a=jAim(),d=jSide();for(let k=0;k<4;k++)wLash(a+k*1.57*d,d,140+k*30,k*.12,{K:1.3,sp:.9,T:.17,nohold:k>0,linger:.45});const x=p.x,y=p.y+4,t=.42,F=.55,T=.28,hit=t+F+T;
+    wOrb(x,y,46,t,{lite:1,F,T,H:260,dx:190*(Math.random()<.5?-1:1)});for(let i=0;i<3;i++){const b=rnd(0,TAU);wOrb(x+Math.cos(b)*rnd(100,160),y+Math.sin(b)*rnd(80,130),20,t+.25+i*.12,{lite:1,F:.4,T:.22,H:220})}
+    wPillar(x,y,210,48,hit,{dur:1.7,T:.36});wVortex(x,y,95,105,hit,{n:18,dur:1.25,spin:7*d});wVortex(x,y,160,80,hit+.15,{n:22,dur:1.1,spin:-5*d,am:.9});
+    wRing2(x,y,300,hit+.75,{T:.7,h:58,w:36,dur:1.9});wRing2(x,y,215,hit+.95,{T:.55,h:44,w:26,am:.85});wScorch(x,y,160,hit+.25,2.8,20);setTimeout(()=>{shake=Math.max(shake,1.3)},hit*1000);setTimeout(()=>{shake=Math.max(shake,1)},(hit+.75)*1000)},
+  // 컴버션 5차: 불씨 비 → 불이 붙어 커짐 → 가까운 불끼리 땅을 타고 이어 번짐 → 각 자리가 펑 터지며 작은 불의 벽 → 그을린 바닥, 불티
+  C1:()=>{const a=-Math.PI/2,d=jSide();wLash(a,d,150,0,{K:1.1,sp:1.3,T:.18,linger:.3});wCombust(170,10,1.35,1)},
+  C2:()=>{const d=jSide();wLash(-Math.PI/2,d,155,0,{K:1.15,sp:1.3,T:.18,linger:.3});wLash(-Math.PI/2+.3*d,-d,175,.28,{K:1.1,sp:1.3,T:.18,nohold:1,linger:.3});wCombust(215,14,1.55,1.1,{span:.5})},
+  C3:()=>{const d=jSide();for(let k=0;k<3;k++)wLash(-Math.PI/2+k*2.09*d,d,155+k*20,k*.16,{K:1.2,sp:1.2,T:.18,nohold:k>0,linger:.3});const P=wCombust(265,22,1.75,1.25,{span:.6,big:1});
+    setTimeout(()=>{try{P.slice(0,6).forEach((q,i)=>{add({t:3,k:'f9burst',x:q.x,y:q.y,r:58,big:true,dur:1.1,delay:i*.04,am:.55});wPillar(q.x,q.y,150,34,i*.04,{dur:1.2})})}catch(_){}},1750)}});
 Object.assign(window.__flCast,{...Object.fromEntries(Object.entries(WCAST).map(([k,f])=>['W'+k,f]))});
 // 검수용(실험실 버튼 없음): 불기둥 하나, 용융 덩어리 하나
 window.__flCast.WP1=()=>{wPillar(p.x+90,p.y+70,170,44,0,{dur:1.7})};window.__flCast.WO1=()=>{wOrb(p.x+90,p.y+90,30,0,{F:.6,H:120})};
