@@ -26,7 +26,7 @@
 <button type="button" id="aiuBootRetry" hidden>다시 시도</button>
 <button type="button" id="aiuBootOffline" hidden>저장된 버전으로 시작</button>
 </div>
-</section><script>(()=>{const img=document.querySelector('#aiuBoot .bootArt>img:first-child')||document.querySelector('#aiuBoot>img');if(!img)return;const mobile=img.src,wide=img.dataset.aiuWide,m=matchMedia('(orientation:landscape)');function select(){const src=m.matches?wide:mobile;img.src=src;window.aiuBootArt=src;document.querySelectorAll('#panel.loginScreen .loginArt img').forEach(e=>e.src=src)}select();m.addEventListener('change',select)})();</script>
+</section><script id="aiuLauncherArt">(()=>{try{const m=localStorage.getItem('aiu.bootArt.m');const img=document.querySelector('#aiuBoot>img');if(m&&img&&m.startsWith('data:image')){img.src=m;img.dataset.aiuWide=m}}catch(_){}})();</script><script>(()=>{const img=document.querySelector('#aiuBoot .bootArt>img:first-child')||document.querySelector('#aiuBoot>img');if(!img)return;const mobile=img.src,wide=img.dataset.aiuWide,m=matchMedia('(orientation:landscape)');function select(){const src=m.matches?wide:mobile;img.src=src;window.aiuBootArt=src;document.querySelectorAll('#panel.loginScreen .loginArt img').forEach(e=>e.src=src)}select();m.addEventListener('change',select)})();</script>
 <script>
 (()=>{
  const bar=document.querySelector("#aiuBootBar"),status=document.querySelector("#aiuBootStatus"),percent=document.querySelector("#aiuBootPercent"),retry=document.querySelector("#aiuBootRetry"),offline=document.querySelector("#aiuBootOffline");

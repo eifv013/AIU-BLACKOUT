@@ -8,6 +8,14 @@
 
 
 
+
+## 2026-12-08 앱 앞 로딩 화면이 예전 그림으로 나오던 문제
+- 지적(영상 4초부터 프레임별): 앱을 켜면 "게임 시작 준비 중 / APK v1.0" 화면에 예전 그림이 잠깐 나오고, 그 뒤 "최신 버전 확인 중 / TEST ART-03 R105" 화면부터 새 그림
+- 원인: 앞 화면은 앱 파일 안의 launcher.html(https://localhost/index.html), 뒤 화면은 받아 온 게임(game.html). 게임은 실행할 때마다 최신으로 받지만 launcher.html은 앱 파일에 박혀 있어서, 12-07 23:45(R105) 이전에 설치한 앱은 계속 예전 그림을 보여 줌. 오늘 빌드한 앱 파일의 launcher는 R105(파일 지문 확인)
+- 수정: 게임이 로딩 그림(세로)을 localStorage aiu.bootArt.m에 저장(바뀌었을 때만, aiuBootArtCache), launcher가 시작할 때 저장된 그림이 있으면 그걸 씀(aiuLauncherArt). 두 페이지는 같은 출처(https://localhost)라 저장 공간을 같이 씀. 앞으로 로딩 그림을 바꾸면 앱을 다시 설치하지 않아도 두 번째 실행부터 앞 화면도 새 그림
+- 단, 지금 휴대폰에 설치된 예전 앱에는 이 코드가 없어서 새 TEST 앱으로 한 번은 다시 설치해야 함
+- 검증: 예전 그림을 박은 launcher로 시험 → 게임을 한 번 연 뒤 다시 열면 새 그림으로 나옴. tools/bootfx/apply_bootfx.py가 TEST와 launcher를 함께 고침
+
 ## 2026-12-08 TEST 앱 시작 화면(안드로이드 시스템 스플래시) R105 + 오브젝트 공격 복구
 - 지적(영상): 앱을 켤 때 처음에 예전 사진이 나옴 → 안드로이드 12 이상은 로딩 화면 전에 시스템 시작 화면에 앱 아이콘(mobile/native/vesper-icon.png, 12-01 베스퍼 그림)을 크게 띄움
 - 수정: .github/workflows/android-test.yml에 "Apply R105 launch splash" 단계 추가. 시작 화면 아이콘 = .github/android-test/aiu_splash_icon.png(R105 검은 태양 + 로고, 가운데 2/3 원 안), 배경 #080710(values-v31/aiu_splash.xml). 안드로이드 12 미만 전체 화면 그림 splash도 R105 세로 그림(aiu_splash_full.webp)으로. APK에 aiu_splash_icon이 없으면 빌드 실패하도록 검사. 홈 화면 아이콘(베스퍼)과 LIVE 앱(android.yml)은 그대로

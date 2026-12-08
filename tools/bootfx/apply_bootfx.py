@@ -23,9 +23,22 @@ def patch(path):
     s=s.replace("g.save();g.translate(.5*w,.75*h);g.scale(.6,1.6);g.translate(-.5*w,-.75*h);g.fillRect(.28*w,.53*h,.44*w,.44*h);g.restore();","g.save();g.translate(RP[0]*w,RP[1]*h);g.scale(.6,1.6);g.translate(-RP[0]*w,-RP[1]*h);g.fillRect((RP[0]-.22)*w,(RP[1]-.22)*h,.44*w,.44*h);g.restore();")
     # 왼쪽 아래 TEST 표시: 그림은 R105인데 R102로 남아 있어 예전 그림처럼 보였음
     s=s.replace('>TEST ART-02 R102<','>TEST ART-03 R105<')
+    # 앱 앞 로딩 화면(설치된 앱 파일 안 그림)이 예전 그림으로 남지 않게: 게임이 최신 로딩 그림을 저장해 두면 다음 실행 때 앱 앞 화면이 그 그림을 씀
+    s=re.sub(r'<script id="aiuBootArtCache">.*?</script>\n?','',s,flags=re.S)
+    cache='<script id="aiuBootArtCache">(()=>{try{const img=document.querySelector(\'#aiuBoot .bootArt>img:first-child\');if(!img)return;const m=img.getAttribute(\'src\')||\'\';if(!m.startsWith(\'data:image\'))return;const sig=m.length+\':\'+m.slice(-48);if(localStorage.getItem(\'aiu.bootArt.sig\')!==sig){localStorage.setItem(\'aiu.bootArt.m\',m);localStorage.setItem(\'aiu.bootArt.sig\',sig)}}catch(_){}})();</script>\n'
+    k2=s.index("<script>(()=>{const img=document.querySelector('#aiuBoot .bootArt>img:first-child')")
+    s=s[:k2]+cache+s[k2:]
     # 새 연출
     s=re.sub(r'<script id="aiuBootFx2">.*?</script>\n?','',s,flags=re.S)
     k=s.index("<script>(()=>{const img=document.querySelector('#aiuBoot .bootArt>img:first-child')")
     s=s[:k]+fx+s[k:]
     path.write_text(s);print(path.name,n0,'->',len(s))
 patch(ROOT/'docs/test/index.html')
+def patch_launcher(path):
+    s=path.read_text()
+    s=re.sub(r'<script id="aiuLauncherArt">.*?</script>','',s,flags=re.S)
+    use='<script id="aiuLauncherArt">(()=>{try{const m=localStorage.getItem(\'aiu.bootArt.m\');const img=document.querySelector(\'#aiuBoot>img\');if(m&&img&&m.startsWith(\'data:image\')){img.src=m;img.dataset.aiuWide=m}}catch(_){}})();</script>'
+    k=s.index('</section><script>(()=>{const img=')+len('</section>')
+    s=s[:k]+use+s[k:]
+    path.write_text(s);print(path.name,'ok')
+patch_launcher(ROOT/'.github/android-test/launcher.html')
