@@ -1,14 +1,10 @@
 import base64,io,json
 from PIL import Image
-im=Image.open('/home/claude/aiu-main/tools/ui/ref/gpt_menu_icons6.jpg').convert('RGB')
-cells=[(25,170),(440,170),(855,170),(25,695),(440,695),(855,695)]
-U=[]
-for x,y in cells:
-  t=im.crop((x,y,x+380,y+380)).resize((128,128),Image.LANCZOS);b=io.BytesIO();t.save(b,'WEBP',quality=84);U.append('data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode())
+U=json.load(open('/home/claude/aiu-main/tools/ui/ref/menu_icons6.json'))
 B='html body #panel#panel.shell.bf2';P='html body #panel#panel.shell.bf2'
 BG='#0d0b16'
 css=f'''<style id="briefingFit">
-/* 2026-12-09 작전 준비: 한 화면(스크롤 없이), 여백 없이 위 그림이 화면에 녹아들게. 칸은 선 없이 면으로, 고른 것만 보라 빛. 아이콘은 GPT 그림(tools/ui/ref/gpt_menu_icons6.jpg) */
+/* 2026-12-09 작전 준비: 한 화면(스크롤 없이), 여백 없이 위 그림이 화면에 녹아들게. 칸은 선 없이 면으로, 고른 것만 보라 빛. 아이콘은 GPT 그림(tools/ui/ref/gpt_menu_icons5.jpg) */
 {P}{{padding:0!important;overflow:hidden!important;background:{BG}!important}}
 {B} .uiwrap.uiwrap{{padding:0!important;margin:0!important;width:100%!important;position:relative;height:100%;max-width:none!important}}
 {B} .uiwrap.uiwrap nav.navTop{{position:absolute!important;top:0;left:0;right:0;z-index:8;margin:0!important;background:linear-gradient(180deg,#0b0812e6 0%,#0b081200 100%)!important;min-height:0!important;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 18px!important}}
@@ -38,7 +34,7 @@ css=f'''<style id="briefingFit">
 {B} .b2D{{flex-direction:row!important;justify-content:flex-start!important;gap:7px!important;padding:6px 8px!important;opacity:1!important}}
 {B} .b2D:not(.on){{opacity:.7!important}}
 {B} .b2D>svg{{display:none!important}}
-{B} .b2D .b2Ico{{width:34px;height:34px;flex:none;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}}
+{B} .b2D .b2Ico{{width:38px;height:38px;flex:none}}
 {B} .b2D .b2DT{{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}}
 {B} .b2D b{{font-size:14px!important}}
 {B} .b2D small{{font-size:11px!important}}
@@ -51,7 +47,7 @@ css=f'''<style id="briefingFit">
 {B} .b2Bar{{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;gap:5px!important}}
 {B} .b2Rd{{width:58px!important;height:62px!important;padding:4px 0!important}}
 {B} .b2Rd>svg{{display:none!important}}
-{B} .b2Rd .b2Ico{{width:34px;height:34px;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}}
+{B} .b2Rd .b2Ico{{width:36px;height:36px}}
 {B} .b2Rd small{{font-size:10px!important;color:#d9c8f2!important}}{B} .b2Rd{{opacity:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important}}
 {B} .b2Go{{height:62px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:22px!important}}
 body .b2Got{{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(6,4,12,.55);animation:b2gi .18s ease-out}}body .b2Got .in{{min-width:220px;padding:16px 22px;background:radial-gradient(120% 140% at 0% 0%,#6a3fb0f2,#2c1c4ae6 60%,#1d1530f2);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);text-align:center;box-shadow:0 0 30px #a45cff80}}body .b2Got b{{display:block;color:#fff;font-size:17px;font-weight:900;margin-bottom:10px}}body .b2Got .g{{display:flex;justify-content:center;gap:14px}}body .b2Got i{{font-style:normal;display:inline-flex;align-items:center;gap:5px;color:#fff;font-weight:900;font-size:18px}}body .b2Got svg,body .b2Got .resIcon,body .b2Got img{{width:22px!important;height:22px!important}}@keyframes b2gi{{from{{opacity:0}}to{{opacity:1}}}}

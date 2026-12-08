@@ -3522,3 +3522,4 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - aiuKit 다시: 바깥 여백 0(화면 전체), 테두리 선 없음, 칸은 면. 고른 것은 보라 면+흰 글자. 켜짐/꺼짐 줄은 오른쪽 스위치(aiuKitJs가 small '켜짐/꺼짐'을 찾아 kitToggle 클래스). kitScreens도 선 없이 면만(출격/작전 복귀/모두 받기만 메인 작전 시작과 같은 빛 테두리).
 - 작전 준비: flex로 한 화면(위 그림이 남는 높이를 채움), 챕터 줄(◀ CHAPTER n 이름 ▶) 다시 넣음, 별 옆에 작전 유형과 요원 변경(agentRoster) 단추, 정규 격리 외 유형은 작전 시간/특징/보상 배율 칸과 무한 격리 도달 기록 칸, 상자 보상 글자 가운데 정렬, 코인 아이콘 흔들림 제거, 상자 보상 받으면 '보상 획득' 표시(claimStageStar 감쌈).
 - growthIconsJs: 레벨업 진화/융합/공명/각성 문장과 패시브 12종 아이콘(GPT tools/ui/ref/gpt_icons16_growth_passive.jpg). skillGlyph 감싸서 kind==='passive'면 PASSIVE_ICONS.
+- 작전 준비 위험도(일반/위험/Ω급), 장비, 자동(켜짐/꺼짐) 아이콘을 문장형 GPT 그림으로 다시 교체(tools/ui/ref/gpt_menu_icons5.jpg → menu_icons6.json, 검은 배경 투명 처리, 꺼짐은 회색).
