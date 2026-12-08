@@ -3485,3 +3485,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 새 블록 `<style id="briefingArt">` (index.html에서 missionStyle 바로 앞, tools/ui/briefing.html 끝). 오린 그림은 webp data URI.
 - 다시 만들 때: tools/ui/ref/build_briefing_art.py (원본 오림 좌표, 글자 지우기는 cv2 inpaint).
 - 상자 상태: 잠김 어둡게, 받을 수 있음 보라 빛+흔들림, 받음 회색. 위험도는 고른 것만 밝게.
+
+## 2026-12-09 기본 스킬 아이콘 13종 GPT 그림으로 교체
+- ChatGPT가 그린 시트 tools/ui/ref/gpt_icons13.jpg(4칸 격자, 313.5px 간격)에서 잘라 128px webp로 WEAPON_ICONS 13개 전부 교체(index.html, tools/ui/weapon_icons.js).
+- 순서: 정밀 사격, 방패 충격, 광휘 파동, 탐지 파동, 파쇄 강타, 반향 파동, 화염 채찍, 앵커 드롭, 화염탄, 연쇄 번개, 빙결 파동, 차원 검격, 중력구체.
