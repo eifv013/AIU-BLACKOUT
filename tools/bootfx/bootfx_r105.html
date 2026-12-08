@@ -1,8 +1,8 @@
-<script id="aiuBootFx2">/* 2026-12-08 시작 화면 연출(R105 새 그림 기준): 검은 태양 둘레 보랏빛 숨쉬기, 구름 속 번개 번쩍임(가끔), 아래에서 떠오르는 불티, 로고 위를 훑는 빛(가끔). 선과 고리 테두리 없음, 화면 어둡게 하지 않음. 시작 화면이 닫히면 멈춤 */
-(()=>{const root=document.getElementById('aiuBoot');if(!root)return;const img=root.querySelector('.bootArt>img:first-child')||root.querySelector(':scope>img');if(!img)return;
+<script id="aiuBootFx2">/* 2026-12-08 시작 화면, 로그인 화면 공용 연출(R105 새 그림 기준, window.aiuArtFx): 검은 태양 둘레 보랏빛 숨쉬기, 구름 속 번개 번쩍임(가끔), 아래에서 떠오르는 불티, 로고 위를 훑는 빛(가끔). 선과 고리 테두리 없음, 화면 어둡게 하지 않음. 시작 화면이 닫히면 멈춤 */
+window.aiuArtFx=function(root,img,opt){opt=opt||{};if(!root||!img)return;if(root.querySelector(':scope>canvas.aiuBootFx2,:scope .bootArt>canvas.aiuBootFx2'))return;
  // 그림 안 위치(가로, 세로 비율). 세로 그림 887x1774, 가로 그림 1672x941
  const SPOT={m:{sun:[.49,.222,.19],logo:[.12,.33,.88,.49],cloud:[.03,.02,.97,.36],mote:[.62,1],bolt0:[.5,.487],bolt1:[.502,.512],refl:[.5,.76]},w:{sun:[.493,.198,.083],logo:[.3,.33,.72,.62],cloud:[.02,.0,.98,.32],mote:[.66,1],bolt0:[.497,.585],bolt1:[.496,.612],refl:[.5,.82]}};
- const cv=document.createElement('canvas');cv.className='aiuBootFx2';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';(img.parentElement||root).insertBefore(cv,img.nextSibling);
+ const cv=document.createElement('canvas');cv.className='aiuBootFx2';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';(img.parentElement||root).insertBefore(cv,img.nextSibling);if(opt.z!=null)cv.style.zIndex=opt.z;
  const g=cv.getContext('2d');let W=0,H=0,dpr=1,map=null,logoMask=null,lastSrc='',motes=[],flash=null,nextFlash=1.6,nextShine=2.4,shine=-1,t0=performance.now();
  const glow=(x,y,r,col,a)=>{if(a<=0||r<=0)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col.replace('A',a));gr.addColorStop(1,col.replace('A',0));g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)};
  function layout(){const r=(img.parentElement||root).getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;if(!W||!H||!img.naturalWidth)return false;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
@@ -12,12 +12,12 @@
    for(let i=0;i<p.length;i+=4){const r0=p[i],g0=p[i+1],b0=p[i+2],lum=(r0*.3+g0*.59+b0*.11)/255,warm=(r0+g0)/2-b0;let a=clamp01((lum-.5)/.3)*(warm>-10?1:.25);p[i]=255;p[i+1]=246;p[i+2]=220;p[i+3]=a*255}mg.putImageData(d,0,0);logoMask={c:m,x:ox+sx*s,y:oy+sy*s,w:sw*s,h:sh*s}}catch(_){logoMask=null}
   motes=[];for(let i=0;i<26;i++)motes.push(newMote(true));
   // 입장 연출(번개, 빛 덮개)이 새 그림 위치를 쓰도록 화면 비율 좌표를 알려 줌
-  window.aiuBootPt=k=>{const q=map.P[k];return q?[X(q[0])/W,Y(q[1])/H]:null};const warp=root.querySelector('.bootWarp');if(warp){const q=window.aiuBootPt('sun');warp.style.background=`radial-gradient(circle at ${(q[0]*100).toFixed(1)}% ${(q[1]*100).toFixed(1)}%,#fff 0,#e6ccff 12%,rgba(160,90,255,.85) 32%,rgba(20,10,40,.0) 70%)`}
+  if(opt.boot)window.aiuBootPt=k=>{const q=map.P[k];return q?[X(q[0])/W,Y(q[1])/H]:null};const warp=opt.boot&&root.querySelector('.bootWarp');if(warp){const q=window.aiuBootPt('sun');warp.style.background=`radial-gradient(circle at ${(q[0]*100).toFixed(1)}% ${(q[1]*100).toFixed(1)}%,#fff 0,#e6ccff 12%,rgba(160,90,255,.85) 32%,rgba(20,10,40,.0) 70%)`}
   return true}
  let X,Y;const clamp01=v=>v<0?0:v>1?1:v;X=u=>map.ox+u*map.iw*map.s;Y=v=>map.oy+v*map.ih*map.s;
  function newMote(init){const M=map.P.mote,y0=Y(M[0]),y1=Math.min(H,Y(M[1]));return{x:Math.random()*W,y:init?y0+Math.random()*(y1-y0):y1+10,vy:-(8+Math.random()*16),vx:(Math.random()-.5)*6,r:1+Math.random()*1.8,ph:Math.random()*6.28,life:0,max:5+Math.random()*5,col:Math.random()<.75?'rgba(200,140,255,A)':'rgba(255,205,130,A)'}}
  let last=performance.now();
- function frame(now){if(!root.isConnected||root.hidden||getComputedStyle(root).display==='none'){cv.remove();return}
+ function frame(now){if(!cv.isConnected||!root.isConnected||root.hidden||getComputedStyle(root).display==='none'){cv.remove();return}
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
   if(!map||img.src!==lastSrc||Math.abs((img.parentElement||root).getBoundingClientRect().width-W)>1){if(!layout()){requestAnimationFrame(frame);return}}
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
@@ -39,4 +39,5 @@
   requestAnimationFrame(frame)}
  let bootFxOff=null;
  if(img.complete)requestAnimationFrame(frame);else img.addEventListener('load',()=>requestAnimationFrame(frame),{once:true});
-})();</script>
+};
+(()=>{const root=document.getElementById('aiuBoot');if(!root)return;const img=root.querySelector('.bootArt>img:first-child')||root.querySelector(':scope>img');window.aiuArtFx(root,img,{boot:true})})();</script>
