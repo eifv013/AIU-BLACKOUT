@@ -22,6 +22,11 @@
 
 
 
+
+## 2026-12-08 스킬 아이콘 가-3 스타일 27종 TEST 반영
+- 사용자 지시로 반영. 기본 스킬 13종(WEAPON_ICONS) + 요원 전용 14종(AGENT_ICONS, 현재 요원의 기본 스킬 칸에 표시). 무기 그림 없이 스킬 효과로 그림, 역광 + 보랏빛 연기 + 불티
+- tools/ui/apply_weapon_icons.py, tools/ui/weapon_icons.js(webp 128px, 약 129KB). 그림 원본 생성: 실험실 /home/claude/sicon(real.py, newmotif.py)
+
 ## 2026-12-08 아이콘 되돌림
 - 사용자 반려("다"): 기본 스킬 칠한 아이콘 13종(f01b9d4) 되돌림, 융합 전용 아이콘 64종 표시 끔(재료 두 개 겹친 원래 아이콘으로). 도감 개편과 잠긴 칸 수정은 유지
 
