@@ -6,7 +6,8 @@ def rep(a,b,mark):
     assert s.count(a)==1,a[:80]; s=s.replace(a,b)
 G=open('tools/ui/fusion_glyphs.js',encoding='utf-8').read()
 rep("function skillVisual(id,kind){",G+"\nfunction skillVisual(id,kind){","const FUSION_GLYPHS=")
-rep("if(f)return {keys:[f.a,f.b,...(tr?[FUSIONS[tr.partner].a]:[])],color:f.color,","if(f)return {keys:FUSION_GLYPHS[id]?[id]:[f.a,f.b,...(tr?[FUSIONS[tr.partner].a]:[])],color:f.color,","keys:FUSION_GLYPHS[id]?[id]")
+# 2026-12-08 사용자 반려로 융합 전용 아이콘 표시는 끔(잠긴 칸 수정만 유지)
+#rep("if(f)return {keys:[f.a,f.b,...(tr?[FUSIONS[tr.partner].a]:[])],color:f.color,","if(f)return {keys:FUSION_GLYPHS[id]?[id]:[f.a,f.b,...(tr?[FUSIONS[tr.partner].a]:[])],color:f.color,","keys:FUSION_GLYPHS[id]?[id]")
 rep("part.style.color=WEAPONS[k]?.color||v.color;part.innerHTML='<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">'+(SKILL_GLYPHS[k]||SKILL_GLYPHS.supply)",
     "part.style.color=(FUSION_GLYPHS[k]?v.color:WEAPONS[k]?.color)||v.color;part.innerHTML='<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">'+(SKILL_GLYPHS[k]||FUSION_GLYPHS[k]||SKILL_GLYPHS.supply)","SKILL_GLYPHS[k]||FUSION_GLYPHS[k]")
 rep("#skillHud .skillTile.skillClosed svg{width:16px;height:16px}",
