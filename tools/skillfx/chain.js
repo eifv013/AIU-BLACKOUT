@@ -2235,13 +2235,29 @@ const jHalo=(c,x,y,rad,al,rot)=>{if(al<=.02)return;c.save();c.translate(x,y);c.s
 // 레퀴엠 전용: 굵은 보랏빛 빛줄기(가로 방향 띠, 흐름 무늬), 검은 보랏빛 연기
 const sRqBeam=()=>tex('rqbeam16',256,(u,w,o)=>{const y=Math.abs(w*2-1),n=fbm(u*5+2,w*3,3),core=Math.exp(-Math.pow(y/.16,2)),hal=Math.exp(-Math.pow(y/.5,2))*(.35+.4*n),a=(core+hal)*clamp(u*14,0,1)*clamp((1-u)*6,0,1);o[0]=190+65*core;o[1]=140+110*core;o[2]=255;o[3]=clamp(a,0,1)});
 function sRqSmoke(v,l){const thr=[.12,.3,.5][l];return tex('rqsmk16_'+v+'_'+l,128,(u,w,o)=>{const x=u*2-1,y=w*2-1,wx=x+(fbm(u*2.2+v*5.1,w*2.2+3.7,2)-.5)*.5,wy=y+(fbm(u*2.2+9.3,w*2.2+v*4.2,2)-.5)*.5,d=Math.hypot(wx,wy),n=fbm(u*3.2+v*7.3,w*3.2+v*3.1,4),f=fbm(u*9+v*2.7,w*9+1.3,3);let a=clamp(((1-d)*1.25+(n-.5)*1.25+(f-.5)*.45-thr)*2.1,0,1);a=a*a*(3-2*a)*clamp((1-d)*4,0,1)*clamp((1-Math.hypot(x,y))*6,0,1);const lit=clamp(.5+(n-.5)*1.1+(f-.5)*.5-(x+y)*.16,0,1);o[0]=16+lit*50;o[1]=10+lit*26;o[2]=28+lit*68;o[3]=a*.8})}
-// 검은 깃털: 가는 깃대 + 결이 파인 깃털판, 빛남 없음, 천천히 흔들리며 떨어짐
-R.rqFeather=(c,o,q,age)=>{c.globalCompositeOperation='source-over';for(const s of o.ps){const a=age-s.d;if(a<0||a>s.T)continue;const u=a/s.T,mv=(1-Math.exp(-3*a))/3,sw=Math.sin(a*3+s.ph);
-  const x=s.x+s.vx*mv+sw*14*Math.min(1,a*2),y=s.y+s.vy*mv+18*a*a+6*a,al=Math.min(1,a/.06)*(1-Math.pow(u,2.5))*.95*SK.am,L=s.sz,W=L*.2;
-  c.save();c.translate(x,y);c.rotate(s.rot+sw*.6);c.globalAlpha=al;const g=c.createLinearGradient(-W,0,W,0);g.addColorStop(0,'#05030a');g.addColorStop(.45,'#1e1430');g.addColorStop(.55,'#2a1c40');g.addColorStop(1,'#07040c');c.fillStyle=g;
-  c.beginPath();c.moveTo(0,-L*.5);c.bezierCurveTo(W*1.1,-L*.32,W*1.05,L*.2,W*.15,L*.42);c.lineTo(-W*.15,L*.42);c.bezierCurveTo(-W*1.05,L*.2,-W*1.1,-L*.32,0,-L*.5);c.fill();
-  c.globalCompositeOperation='destination-out';c.lineWidth=Math.max(.6,L*.035);c.strokeStyle='rgba(0,0,0,.55)';c.beginPath();for(let k=0;k<4;k++){const yy=-L*.25+k*L*.17;c.moveTo(W*.15,yy);c.lineTo(W*.95,yy-L*.1);c.moveTo(-W*.15,yy+L*.05);c.lineTo(-W*.95,yy-L*.05)}c.stroke();c.globalCompositeOperation='source-over';
-  c.strokeStyle='rgba(150,120,190,.55)';c.lineWidth=Math.max(.7,L*.03);c.beginPath();c.moveTo(0,-L*.46);c.quadraticCurveTo(W*.12,0,0,L*.6);c.stroke();c.restore()}c.globalAlpha=1};
+// 레퀴엠 검은 깃털 그림(한 번만 그려 두고 돌려 그림): 휘어진 깃대, 양쪽으로 촘촘한 깃가지(한 올씩), 깃가지가 갈라진 틈, 아래쪽 솜털, 까마귀 깃처럼 은은한 보랏빛 윤기
+const rqFeatherTex=(seed)=>{const W=130,H=260,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');let s=seed*9301+49297;const rr=()=>((s=(s*9301+49297)%233280)/233280);
+  const cx=W/2,top=8,bot=H-8,bend=(rr()-.5)*10;
+  const rach=t=>({x:cx+bend*Math.sin(t*Math.PI)+ (t-.5)*4,y:bot-(bot-top)*t});
+  const gaps=[];for(let k=0;k<3;k++)gaps.push({side:rr()<.5?-1:1,t:.32+rr()*.55,w:.008+rr()*.014});
+  g.lineCap='round';
+  // 깃가지: 아래에서 위로, 양쪽
+  const N=170;
+  for(const side of [-1,1]){for(let i=0;i<N;i++){const t=.07+i/N*.93;if(gaps.some(q=>q.side===side&&Math.abs(t-q.t)<q.w))continue;
+    const r=rach(t),tt=(t-.04)/.98,shape=Math.pow(Math.sin(Math.PI*Math.min(1,tt)),.5)*(1-.25*Math.pow(tt,6))*(side<0?1:.78),len=(W*.46)*shape*(t<.16?.7+2*(t-.07):1);if(len<2)continue;
+    const down=t<.16,ang=-Math.PI/2+side*(down?1.05:.62+.25*(1-t)),cur=side*(.18+rr()*.08),ex=r.x+Math.cos(ang)*len,ey=r.y+Math.sin(ang)*len*.9+len*.12,mx=r.x+Math.cos(ang-cur)*len*.55,my=r.y+Math.sin(ang-cur)*len*.55;
+    const lg=g.createLinearGradient(r.x,r.y,ex,ey),sh=Math.exp(-Math.pow((t-.55)/.25,2));
+    lg.addColorStop(0,`rgba(${46+44*sh},${36+26*sh},${70+64*sh},${down?.4:.98})`);lg.addColorStop(.55,`rgba(${26+38*sh},${20+18*sh},${46+60*sh},${down?.3:.95})`);lg.addColorStop(.9,`rgba(14,10,24,${down?.15:.9})`);lg.addColorStop(1,`rgba(8,6,16,0)`);
+    g.strokeStyle=lg;g.lineWidth=down?.9:1.3;g.beginPath();g.moveTo(r.x,r.y);g.quadraticCurveTo(mx,my,ex,ey);g.stroke()}}
+  // 깃대: 아래는 굵고 밝은 회보라, 위로 갈수록 가늘고 어둡게
+  {const a0=rach(0),a1=rach(1),rg=g.createLinearGradient(a0.x,a0.y,a1.x,a1.y);rg.addColorStop(0,'rgba(190,172,225,.9)');rg.addColorStop(1,'rgba(110,95,150,.45)');g.strokeStyle=rg;g.lineWidth=2;g.beginPath();g.moveTo(a0.x,a0.y);for(let i=1;i<=24;i++){const q=rach(i/24);g.lineTo(q.x,q.y)}g.stroke()}
+  const c0=rach(0);g.strokeStyle='rgba(150,135,180,.8)';g.lineWidth=2.4;g.beginPath();g.moveTo(c0.x,c0.y);g.lineTo(c0.x-.5,c0.y+6);g.stroke();
+  return cv};
+const RQF=[];const rqF=i=>RQF[i]||(RQF[i]=rqFeatherTex(i+1));
+// 검은 깃털(17차): 미리 그린 깃털 그림 6종을 돌려 가며, 천천히 흔들리고 빙글 뒤집히며(가로 폭이 줄었다 늘었다) 떨어짐
+R.rqFeather=(c,o,q,age)=>{c.globalCompositeOperation='source-over';o.ps.forEach((s,n)=>{const a=age-s.d;if(a<0||a>s.T)return;const u=a/s.T,mv=(1-Math.exp(-3*a))/3,sw=Math.sin(a*2.6+s.ph);
+  const x=s.x+s.vx*mv+sw*16*Math.min(1,a*2),y=s.y+s.vy*mv+16*a*a+8*a,al=Math.min(1,a/.06)*(1-Math.pow(u,2.5))*SK.am,L=s.sz*1.2,Wd=L*.78,flip=Math.cos(a*3.2+s.ph);
+  c.save();c.translate(x,y);c.rotate(s.rot+sw*.55);c.scale(.72+.28*Math.abs(flip),1);if(flip<0)c.scale(-1,1);c.globalAlpha=al;c.drawImage(rqF(n%6),-Wd/2,-L/2,Wd,L);c.restore()});c.globalAlpha=1};
 // 저지 심판: ① 요원에게서 금빛 한 줄기가 하늘로 솟음(심판 요청) ② 리볼버 박자로 표적마다 금빛 벼락: 떨어지는 줄기 → 빛기둥 + 함께 내려오는 빛 고리 → 바닥 왕관 물보라, 번쩍, 먼지 ③ 판결: 큰 벼락(고리 3겹), 바닥 금빛 자국과 오르는 불티 ④ 3단계부터 판결 자리 둘레로 작은 벼락 여진
 R.jSmite=(c,o,q,age)=>{const K=o.K;c.globalCompositeOperation='lighter';
   if(age<o.c0+.15){const k=clamp(age/o.c0,0,1),f=age<o.c0?1:1-(age-o.c0)/.15,sx=p.x,sy=p.y-22;glow(c,'#ffd27a',sx,sy,(22+12*k)*K,(.3+.5*k)*f);drawStreak(c,sJStreak(),sx,sy-120*K*k,Math.PI/2,120*K*k+1,(5+8*k)*K,.7*f);
@@ -2286,7 +2302,7 @@ Object.assign(KG,{
      const L=Math.min(780,td+420);
      add({k:'rqRail',x:t.x,y:t.y,tg:t,tx:t.x,ty:t.y,F,K,r:62*K,L,lv,delay:d0,pierce:line.map(e=>({e,x:e.x,y:e.y,dl:.05+Math.hypot(e.x-t.x,e.y-t.y)/2600})),dur:F+1.15,t:3});
      const hitD=d0+F+.05;kDmg(t,hitD,180*P,'#d8b0ff',p.x,p.y,24);line.forEach(e=>kDmg(e,hitD+Math.hypot(e.x-t.x,e.y-t.y)/2600,55*P,'#d8b0ff',p.x,p.y,12));
-     const bf=[];for(let k=0;k<6;k++){const an=ang+rnd(-1.1,1.1),v=rnd(50,120);bf.push({x:t.x,y:t.y-14,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.7-60,d:hitD,T:rnd(1.1,1.6),sz:rnd(20,26)*K,rot:rnd(-.8,.8),ph:rnd(0,6)})}add({k:'rqFeather',x:t.x,y:t.y,ps:bf,dur:hitD+1.7,t:3})});
+     const bf=[];for(let k=0;k<8;k++){const an=ang+(k/7-.5)*3.2+rnd(-.2,.2),v=rnd(110,200);bf.push({x:t.x,y:t.y-24,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.7-80,d:hitD,T:rnd(1.3,1.9),sz:rnd(24,32)*K,rot:rnd(-1.7,1.7),ph:rnd(0,6)})}add({k:'rqFeather',x:t.x,y:t.y,ps:bf,dur:hitD+1.7,t:3})});
    if(lv>=4){const t=pool[0];for(let k=0;k<4;k++)kAreaHit(t.x,t.y,100*K,.37+(pool.length-1)*.36+.25+k*.18,14*P,'#c8a0ff',4)}},
 });
 // 실험실: 요원 전용 스킬을 쓸 때 화면의 요원을 그 스킬의 주인으로 바꿔, 그 요원이 손에 든 무기에서 쏘이게 함
