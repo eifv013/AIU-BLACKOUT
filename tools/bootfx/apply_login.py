@@ -70,7 +70,7 @@ CSS = '''<style id="aiuLogin2">
 /* 5차: 어두운 그림 위에 버튼 두 개만. 실제 게임 로그인 버튼처럼 밝은 면 버튼(왼쪽 아이콘) + 어두운 면 버튼, 선과 상자 없음 */
 #panel.loginScreen .loginArt img{filter:brightness(.55) saturate(.95)!important}
 #panel.loginScreen .loginArt:after{background:linear-gradient(180deg,#06050c55,transparent 30%,transparent 62%,#06050cdd)!important}
-#panel.loginScreen .loginCard{width:min(80%,320px)!important;bottom:19%!important;gap:10px!important}
+#panel.loginScreen .loginCard{position:absolute!important;left:50%!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(84%,330px)!important;padding:20px!important;background:rgba(14,11,24,.94)!important;border-radius:6px!important;box-shadow:0 20px 50px #000c!important;gap:10px!important;animation:none!important}
 #panel.loginScreen button.loginGo,#panel.loginScreen .loginMail>summary.loginOld{position:relative;min-height:50px!important;padding:0 16px 0 48px!important;border-radius:6px!important;box-shadow:0 4px 14px #0008!important;justify-items:center;align-content:center}
 #panel.loginScreen button.loginGo{background:#f2eef8!important}
 #panel.loginScreen button.loginGo b{color:#16111f!important;font-size:16px!important;letter-spacing:.02em!important;text-shadow:none!important}
