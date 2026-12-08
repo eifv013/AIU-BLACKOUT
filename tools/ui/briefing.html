@@ -40,6 +40,7 @@
 #panel.briefing .bfClaim{all:unset;box-sizing:border-box;margin-left:auto;padding:9px 18px;border-radius:10px;font-size:14px;font-weight:900;background:rgba(255,255,255,.06);color:#6c607e}
 #panel.briefing .bfClaim.go{background:#e8c783;color:#1a1028;cursor:pointer}
 #panel.briefing .bfReward *{border:0!important;box-shadow:none!important;background:transparent!important}#panel.briefing .bfReward .bfClaim.go{background:#e8c783!important}#panel.briefing .bfReward .bfClaim{background:rgba(255,255,255,.06)!important}
+#panel.briefing .bfRs{color:#ffd38a;font-size:14px;letter-spacing:1px;width:44px;flex:none}#panel.briefing .bfRi{display:inline-flex;align-items:center;gap:3px}#panel.briefing .bfRi b{font-size:14px}#panel.briefing .bfReward{margin-top:4px!important;padding-top:6px!important;flex-wrap:nowrap}
 #panel.briefing .bfMsg{font-size:12px;color:#ffb2c2;margin-top:6px;min-height:0}
 #panel.briefing .bfSup{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #panel.briefing .bfSupB{all:unset;box-sizing:border-box;padding:10px 12px;border-radius:12px;background:#15111f;cursor:pointer;position:relative}
@@ -73,11 +74,12 @@ const baseRecord=stageStarsRecord;
 stageStarsRecord=function(){const goals=stageGoals(stageIndex),got=[true,...goals.map(g=>g.max?g.v()<=g.need:g.v()>=g.need)],all=loadStars(),k=skey(stageIndex),old=stageStars(stageIndex),merged=old.map((x,j)=>x||got[j]);all[k]=merged;try{localStorage.setItem(starsKey(),JSON.stringify(all))}catch(_){}
  lastStageStars={stage:stageIndex,diff:dOf(),got,merged,goals:goals.map(g=>g.text),run:p};
  try{if(serverStarMode()&&runAudit?.id){const rs=runStat(),stats={missions:rs.missions|0,fails:rs.fails|0,combo:p.comboBest|0,elites:rs.elites|0,evo:runEvolutions|0,hp:Math.max(0,Math.min(100,Math.floor(p.hp/p.maxHp*100))),fusion:Object.keys(p.fusions||{}).filter(k=>p.fusions[k]).length,flee:opg().fled?1:0,bossHits:rs.bossHits|0,envHits:rs.envHits|0,bossTime:Math.ceil(rs.bossTime)|0,fogElites:rs.fogElites|0,surgeKills:rs.surgeKills|0,runners:rs.runners|0,revived:rs.revived|0};localStorage.setItem(starPendingKey(),JSON.stringify({run:runAudit.id,stats,at:Date.now()}))}}catch(_){}};
-stageStarReward=function(i,d){return Math.round(100*(1+Math.min(3,Math.floor(i/5)))*[1,1.5,2][dOf(d)])};
-try{V2_TX.stagestar={rpc:'aiu_claim_stage_star_v3',label:'별 보상',args:(r,q)=>({p_request:r.request,p_expected_version:r.version,p_sector:q.sector,p_diff:q.diff|0})}}catch(_){}
-claimStageStar=async function(i,d){if(currentCombatServerMode()!=='server')throw Error('서버 연결 계정에서 받을 수 있어요');return await v2Transaction('stagestar',{sector:i,diff:dOf(d)})};
-const claimedOf=(i,d)=>!!progression.stageStarClaims?.[skey(i,d)];
-const ERR=m=>m.includes('Stage clear not verified')?'이 난이도로 정화한 기록이 서버에 없어요':m.includes('Stage stars not verified')?'서버에 별 3개 기록이 아직 없어요':m.includes('combat')||m.includes('Combat')?'진행 중인 작전이 끝난 뒤 받을 수 있어요':m.includes('version')||m.includes('Version')?'저장이 바뀌었어요. 다시 눌러 주세요':(m||'받기에 실패했어요');
+// 별마다 보상(서버 aiu_stage_star_reward와 같은 표): 장 단계 T, 난이도 배수 m(1/2/3)
+stageStarReward=function(i,d,star=3){const t=Math.min(3,Math.floor(i/5))+1,m=[1,2,3][dOf(d)];return star===1?{credits:300*t*m}:star===2?{credits:500*t*m,cores:3*t*m}:{credits:800*t*m,alloy:2*t*m,prisms:20*m}};
+try{V2_TX.stagestar={rpc:'aiu_claim_stage_star_v4',label:'별 보상',args:(r,q)=>({p_request:r.request,p_expected_version:r.version,p_sector:q.sector,p_diff:q.diff|0,p_star:q.star|0})}}catch(_){}
+claimStageStar=async function(i,d,star){if(currentCombatServerMode()!=='server')throw Error('서버 연결 계정에서 받을 수 있어요');return await v2Transaction('stagestar',{sector:i,diff:dOf(d),star})};
+const claimedOf=(i,d,star)=>!!progression.stageStarClaims?.[skey(i,d)+'*'+star];
+const ERR=m=>m.includes('Stage clear not verified')?'이 난이도로 정화한 기록이 서버에 없어요':m.includes('Stage stars not verified')?'서버에 별 기록이 아직 없어요':m.includes('combat')||m.includes('Combat')?'진행 중인 작전이 끝난 뒤 받을 수 있어요':m.includes('version')||m.includes('Version')?'저장이 바뀌었어요. 다시 눌러 주세요':(m||'받기에 실패했어요');
 const show0=show;show=function(){try{panel.classList.remove('briefing')}catch(_){}return show0.apply(this,arguments)};
 const CH=['최초의 블랙아웃','침식의 확산','도시의 종말','현실의 경계'];
 setup=function(){let a=restoreAgent();if(!stageOpen(stageIndex))stageIndex=0;mode='setup';const root=shell('<div class="eyebrow">MISSION BRIEFING</div><h2>작전 준비</h2>');panel.classList.add('briefing');
@@ -100,11 +102,14 @@ setup=function(){let a=restoreAgent();if(!stageOpen(stageIndex))stageIndex=0;mod
  if(gaugeMode()){void loadServerStars();void sendPendingStars();
   const goals=stageGoals(stageIndex),st=stageStars(stageIndex),box=el('div','bfStars');box.innerHTML='<div class="tt"><b>별 목표</b><span></span></div>';box.querySelector('.tt span').textContent=stageStarText(stageIndex);
   [['정화 완료',st[0]],[goals[0].text,st[1]],[goals[1].text,st[2]]].forEach(([t,ok])=>{const r=el('div','bfGoal'+(ok?' ok':''),'<i>'+(ok?'★':'☆')+'</i><span></span>');r.querySelector('span').textContent=t;box.append(r)});
-  const reward=stageStarReward(stageIndex),claimed=claimedOf(stageIndex),all=st.every(Boolean),rw=el('div','bfReward');rw.innerHTML='<span>별 3개 보상</span>'+resourceIcon('credits')+'<b>'+reward.toLocaleString('ko-KR')+'</b>';
-  const cb=el('button','bfClaim'+(all&&!claimed?' go':''));cb.type='button';cb.textContent=claimed?'받음':all?'받기':'별 3개 필요';rw.append(cb);box.append(rw);const msg=el('div','bfMsg');box.append(msg);
-  if(all&&!claimed)cb.onclick=async ev=>{ev.stopPropagation();if(cb.dataset.busy)return;cb.dataset.busy='1';cb.textContent='받는 중';msg.textContent='';
-   try{for(let k=0;k<6&&typeof v2TxBusy!=='undefined'&&v2TxBusy;k++)await new Promise(r=>setTimeout(r,500));await claimStageStar(stageIndex);progression.stageStarClaims=progression.stageStarClaims||{};progression.stageStarClaims[skey(stageIndex)]=true;try{sound('ui-reward')}catch(_){}const y=panel.scrollTop;setup();panel.scrollTop=y}
-   catch(e){console.warn('stage star claim',e);delete cb.dataset.busy;cb.textContent='받기';msg.textContent=ERR(String(e?.message||''))}};
+  const have=st.filter(Boolean).length,msg=el('div','bfMsg');
+  for(const star of [1,2,3]){const rw=stageStarReward(stageIndex,diffIndex,star),claimed=claimedOf(stageIndex,diffIndex,star),ok=have>=star,row=el('div','bfReward');
+   row.innerHTML='<span class="bfRs">'+'★'.repeat(star)+'</span>'+Object.entries(rw).map(([k,v])=>'<span class="bfRi">'+resourceIcon(k)+'<b>'+v.toLocaleString('ko-KR')+'</b></span>').join('');
+   const cb=el('button','bfClaim'+(ok&&!claimed?' go':''));cb.type='button';cb.textContent=claimed?'받음':ok?'받기':'미달성';row.append(cb);box.append(row);
+   if(ok&&!claimed)cb.onclick=async ev=>{ev.stopPropagation();if(cb.dataset.busy)return;cb.dataset.busy='1';cb.textContent='받는 중';msg.textContent='';
+    try{for(let k=0;k<6&&typeof v2TxBusy!=='undefined'&&v2TxBusy;k++)await new Promise(r=>setTimeout(r,500));await claimStageStar(stageIndex,diffIndex,star);progression.stageStarClaims=progression.stageStarClaims||{};progression.stageStarClaims[skey(stageIndex)+'*'+star]=true;try{sound('ui-reward')}catch(_){}const y=panel.scrollTop;setup();panel.scrollTop=y}
+    catch(e){console.warn('stage star claim',e);delete cb.dataset.busy;cb.textContent='받기';msg.textContent=ERR(String(e?.message||''))}}}
+  box.append(msg);
   W.append(box)}
  // 출격 지원 장비
  if(currentCombatServerMode()==='server'){const stock=progression.shop?.stock||{};for(const k of selectedSupplies)if(!Number.isSafeInteger(stock[k])||stock[k]<1)selectedSupplies.delete(k);

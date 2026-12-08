@@ -3453,3 +3453,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
   - TEST DB 마이그레이션 test_stage_stars_by_difficulty_20261209(supabase/TEST_STAGE_STARS_BY_DIFFICULTY_20261209.sql): 목표표, 별, 별 기록, 영수증에 diff. aiu_record_stage_stars가 run의 difficulty로 판정. 새 보상 함수 aiu_claim_stage_star_v3(p_request,p_expected_version,p_sector,p_diff). 기존 기록은 run 난이도 기준으로 다시 계산
   - 클라이언트 키: 일반은 '지역', 그 외 '지역_난이도'(별 저장, 서버 별, progression.stageStarClaims)
 - 작전 준비 화면(setup) 새로 씀(tools/ui/briefing.html, 파일 끝 briefingStyle/briefingJs): 요원 줄(초상, 스킬, 숙련) → 작전 유형 칩 → 장 탭 + 지역 목록(고른 난이도 별, 잠김) → 위험도 탭(탭마다 그 난이도 별) + 체력, 보상 배수 → 별 목표와 보상 → 지원 장비 2칸 → 자동 성장 칩 → 아래 고정 출격 버튼. 테두리, 구분선, 긴 요약 줄, 작전 경제 안내, 지원품 안내 문장 없앰
+
+## 2026-12-09 별 보상을 별마다 따로, 난이도에 맞게 (TEST)
+- 사용자 지적: 별 3개에 크레딧 100은 아무도 안 함 → 1별, 2별, 3별 보상을 따로 1회씩, 난이도 배수 일반 1 / 위험 2 / Ω급 3, 장 단계 T(1~4)
+  - 1별: 크레딧 300×T×m / 2별: 크레딧 500×T×m + 에테르 3×T×m / 3별: 크레딧 800×T×m + 변칙 합금 2×T×m + 프리즘 20×m
+  - 예) 1장 일반 3별: 크레딧 800, 합금 2, 프리즘 20 / 4장 Ω급 3별: 크레딧 9,600, 합금 24, 프리즘 60
+- TEST DB 마이그레이션 test_stage_star_rewards_per_star_20261209: 영수증에 star, cores, alloy, prisms(지역 × 난이도 × 별 1회), aiu_stage_star_reward(표), aiu_claim_stage_star_v4(p_request,p_expected_version,p_sector,p_diff,p_star: 서버 별 개수 ≥ star일 때). v2, v3 실행 권한 회수. 관리자 지갑 금액 검사에 에테르, 합금, 프리즘 근거 추가. 롤백 시험: 1별 +300, 3별 +800/합금 2/프리즘 20 정상
+- 클라이언트(briefing.html): 별 목표 칸 아래 1별, 2별, 3별 보상 줄과 각자 받기 버튼. 받은 기록 키 '지역(_난이도)*별'
