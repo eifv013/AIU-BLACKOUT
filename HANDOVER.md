@@ -3499,3 +3499,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - ChatGPT 그림 tools/ui/ref/gpt_chest.jpg에서 열린 AIU 격리 케이스, 보상 판, 작전 복귀 단추를 오려 씀. 배경은 같은 그림을 흐리게.
 - 새 블록 `<style id="chestArt">` (index.html growthCleanJs 앞, 사본 tools/ui/chest_art.html). 다시 만들기: tools/ui/ref/build_chest_art.py
 - 보상 판의 설명 줄(진화까지, 융합 후보)과 '화면을 누르면 바로 열림' 안내는 숨김. 닫힌 상태는 케이스를 어둡게, 열리면 밝게.
+
+## 2026-12-09 스킬 아이콘 27종 전부 GPT 그림으로 다시 교체 (세계관 맞춤)
+- 13종만 바꾼 것(gpt_icons13, 판타지 폐허 배경)은 버리고, 기본 13 + 요원 전용 14를 한 장으로 다시 요청(tools/ui/ref/gpt_icons27.jpg: 비 오는 밤 도시, 검은 일식, 보랏빛 안개, 무기 없이 효과만).
+- 6칸 x 5줄 격자에서 정사각형으로 잘라 128px webp. WEAPON_ICONS 13개, AGENT_ICONS 14개 교체(index.html, tools/ui/weapon_icons.js).
