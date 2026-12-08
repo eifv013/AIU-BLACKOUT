@@ -3503,3 +3503,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-09 스킬 아이콘 27종 전부 GPT 그림으로 다시 교체 (세계관 맞춤)
 - 13종만 바꾼 것(gpt_icons13, 판타지 폐허 배경)은 버리고, 기본 13 + 요원 전용 14를 한 장으로 다시 요청(tools/ui/ref/gpt_icons27.jpg: 비 오는 밤 도시, 검은 일식, 보랏빛 안개, 무기 없이 효과만).
 - 6칸 x 5줄 격자에서 정사각형으로 잘라 128px webp. WEAPON_ICONS 13개, AGENT_ICONS 14개 교체(index.html, tools/ui/weapon_icons.js).
+
+## 2026-12-09 모든 메뉴 틀 통일 (메인, 요원 화면 기준)
+- 사용자 지시: 메인 화면, 요원 화면과 통일성 있게 모든 메뉴를 바꿀 것. 녹슨 철판(GPT 판 그림) 방식은 메인과 안 맞아 걷어냄(briefingArt, growthArt, chestArt 블록 삭제).
+- 새 블록 `<style id="aiuKit">`(공통 메뉴: 머리띠에 메인 본부 그림, 칸/탭/수치 칸/목록 줄을 메인의 hqStatus(어두운 보라) 테두리, 선택은 hqIdentity(밝은 보라 빛) 테두리, 모서리 잘린 판)와 `<style id="kitScreens">`(작전 준비, 레벨업, Ω급 상자, 작전 임무, 환경 설정). 둘 다 index.html 맨 끝, 사본 tools/ui/aiu_kit.html.
+- 출격, 작전 복귀, 모두 받기는 메인의 작전 시작 단추와 같은 그림/테두리.
+- 상자(청동/은/금)와 격리 케이스는 GPT 그림 유지. 작전 준비 상자 칸은 CHEST() SVG 대신 span.b2Ch 그림.
+- 다시 만들기: tools/ui/ref/build_aiu_kit.py, build_kit_screens.py (/tmp/hqframes.json, /tmp/hqart.json은 index.html의 hq 테두리/그림에서 뽑음)
