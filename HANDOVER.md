@@ -3510,3 +3510,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 출격, 작전 복귀, 모두 받기는 메인의 작전 시작 단추와 같은 그림/테두리.
 - 상자(청동/은/금)와 격리 케이스는 GPT 그림 유지. 작전 준비 상자 칸은 CHEST() SVG 대신 span.b2Ch 그림.
 - 다시 만들기: tools/ui/ref/build_aiu_kit.py, build_kit_screens.py (/tmp/hqframes.json, /tmp/hqart.json은 index.html의 hq 테두리/그림에서 뽑음)
+
+## 2026-12-09 작전 준비 한 화면 맞춤
+- 새 블록 `<style id="briefingFit">` + `<script id="briefingFitJs">` (index.html 맨 끝, 사본 tools/ui/briefing_fit.html, 만들기 tools/ui/ref/build_briefing_fit.py).
+- 여백 없음: 패널 여백 0, 위 요원 그림을 화면 끝까지, 머리띠(뒤로/홈)는 그림 위에 겹침, 그림 아래는 바탕색으로 자연스럽게 사라짐.
+- 위 그림: 작은 HQ_PORTRAITS(159x109) 대신 agent-art 고해상도 프로필(480x640) 사용(loadAgentArtPack).
+- 스크롤 없음: 위 그림 높이 = clamp(230px, 100dvh - 414px, 480px). 360x740, 390x844, 412x915에서 출격 줄과 안 겹침 확인.
+- 칸은 선 없이 면만, 고른 칸만 보라 빛. 위험도(일반/위험/Ω급), 장비, 자동(켜짐/꺼짐) 아이콘은 GPT 그림 tools/ui/ref/gpt_menu_icons6.jpg.
