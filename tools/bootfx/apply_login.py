@@ -67,6 +67,27 @@ CSS = '''<style id="aiuLogin2">
 #panel.loginScreen .loginForgot{color:#e6d3a6!important;text-shadow:0 1px 3px #000}
 #panel.loginScreen .loginFoot{position:absolute;z-index:5;right:14px;top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;margin:0!important}
 #panel.loginScreen .loginVer{color:#cbbfe0aa!important;text-shadow:0 1px 2px #000}
+/* 4차: 시작 화면은 그림 + 터치 안내만, 로그인은 터치하면 뜨는 작은 창 */
+#panel.loginScreen .loginArt img{filter:brightness(.55) saturate(.95)!important}
+#panel.loginScreen .loginArt:after{background:linear-gradient(180deg,#06050c55,transparent 30%,transparent 70%,#06050ccc)!important}
+#panel.loginScreen .loginTap{position:absolute;z-index:5;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));text-align:center;font:700 15px/1 system-ui;letter-spacing:.14em;color:#f2e8ff;text-shadow:0 0 12px #b87bff,0 1px 3px #000;animation:loginTapBlink 2.2s ease-in-out infinite;pointer-events:none}
+@keyframes loginTapBlink{0%,100%{opacity:.35}50%{opacity:1}}
+#panel.loginScreen.loginOpen .loginTap{display:none}
+#panel.loginScreen .loginShade{position:absolute;inset:0;z-index:6;display:none;background:rgba(4,3,10,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#panel.loginScreen.loginOpen .loginShade{display:block;animation:loginShadeIn .18s ease-out}
+@keyframes loginShadeIn{from{opacity:0}}
+#panel.loginScreen .loginShade .loginCard{position:absolute!important;left:50%!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(84%,330px)!important;padding:22px 20px 18px!important;background:rgba(14,11,24,.96)!important;border-radius:6px!important;box-shadow:0 20px 50px #000c!important;gap:10px!important;animation:none!important}
+#panel.loginScreen .loginShade .loginCard:before{content:"로그인";display:block!important;position:static!important;height:auto!important;background:none!important;font:900 17px/1 system-ui;color:#f3ecff;text-align:center;margin-bottom:6px}
+#panel.loginScreen .loginCard:has(.loginMail[open]):before{content:"기존 요원 인증"}
+#panel.loginScreen .loginCard:has(.loginMail[open]) button.loginGo,#panel.loginScreen .loginCard:has(.loginMail[open]) .loginMail>summary.loginOld{display:none!important}
+#panel.loginScreen .loginShade button.loginGo,#panel.loginScreen .loginShade .loginMail>summary.loginOld{min-height:50px!important;border-radius:4px!important;box-shadow:none!important}
+#panel.loginScreen .loginShade .loginMail>summary.loginOld{background:#2a2140!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+#panel.loginScreen .loginShade .loginMailBox{padding-top:0!important}
+#panel.loginScreen .loginShade .loginMailBox .authfield,#panel.loginScreen .loginShade .loginMailBox input{background:#0a0812!important}
+#panel.loginScreen .loginShade .loginRow button{background:#2a2140!important}
+#panel.loginScreen .loginShade .loginRow button:first-child{background:linear-gradient(180deg,#f4e0ae,#c99c55)!important;color:#1b1424!important}
+#panel.loginScreen .loginBack{background:none!important;border:0!important;box-shadow:none!important;color:#a99cbf!important;font-size:13px!important;min-height:0!important;padding:6px!important;justify-self:center}
+#panel.loginScreen .loginShade .authmsg,#panel.loginScreen .loginShade .authMessage{text-align:center}
 /* 설명 글 삭제(사용자 지시): 버튼 아래 작은 글, 안내 문장 */
 #panel.loginScreen button.loginGo small,#panel.loginScreen .loginMail>summary.loginOld small,#panel.loginScreen .loginWarn,#panel.loginScreen .loginNote{display:none!important}
 #panel.loginScreen button.loginGo,#panel.loginScreen .loginMail>summary.loginOld{min-height:54px!important;align-content:center}
@@ -83,6 +104,11 @@ rep("warn.textContent='신규 요원은 기기를 바꾸기 전에 계정 관리
 s=s.replace('비밀번호 (8자 이상 권장)','비밀번호')
 # 버전 표시를 창 밖으로 빼서 화면 오른쪽 위에(창에 transform이 있어 창 안에서는 fixed가 창 기준이 됨)
 rep("const foot=document.createElement('div');foot.className='loginFoot';card.append(foot);","const foot=document.createElement('div');foot.className='loginFoot';panel.append(foot);")
+# 4차(2026-12-08): 실제 게임 구조(넷마블 게스트/ID 로그인, 가디언 테일즈 설정 → 계정 연동)대로
+#  시작 화면 = 그림 + "화면을 터치하세요"만 → 터치하면 작은 로그인 창(신규 요원 등록 / 기존 요원 인증) → 기존 요원 인증은 이메일 창으로 넘어감(뒤로)
+rep("const foot=document.createElement('div');foot.className='loginFoot';panel.append(foot);",
+    "const foot=document.createElement('div');foot.className='loginFoot';panel.append(foot);try{const shade=document.createElement('div');shade.className='loginShade';panel.insertBefore(shade,card);shade.append(card);const tap=document.createElement('div');tap.className='loginTap';tap.textContent='화면을 터치하세요';panel.append(tap);const open=()=>{panel.classList.add('loginOpen')};if(msg)open();panel.addEventListener('pointerup',e=>{if(!panel.classList.contains('loginOpen')){open();return}if(e.target===shade){panel.classList.remove('loginOpen');const d=card.querySelector('.loginMail');if(d)d.open=false}});const mail=card.querySelector('.loginMail'),box=card.querySelector('.loginMailBox');if(mail&&box){const backB=document.createElement('button');backB.type='button';backB.className='loginBack';backB.textContent='뒤로';backB.onclick=()=>{mail.open=false};box.append(backB)}}catch(_){}",
+    mark="shade.className='loginShade'")
 # 3) 환경 설정에 계정 칸(전투 중에는 숨김)
 rep("g=uiSection(root,'정보');uiButton(g,'만든 사람들','제작과 음원 출처',()=>creditsRoll());",
     "if(prev!=='play'&&prev!=='pause'&&typeof cloud!=='undefined'&&cloud){g=uiSection(root,'계정');uiButton(g,cloudUser?(cloudUser.is_anonymous?'게스트 계정':(cloudUser.email||'연동 계정')):'로그인 안 됨','계정 관리 / 이메일 연동 / 로그아웃',()=>{mode=prev;settingsAudioMode=null;accountMenu()})}g=uiSection(root,'정보');uiButton(g,'만든 사람들','제작과 음원 출처',()=>creditsRoll());", mark="g=uiSection(root,'계정')")
