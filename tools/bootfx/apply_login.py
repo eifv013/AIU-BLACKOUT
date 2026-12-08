@@ -52,6 +52,21 @@ CSS = '''<style id="aiuLogin2">
 #panel.loginScreen .loginWarn{display:block;font-size:10px;color:#8b819d;text-align:center;line-height:1.4;margin-top:2px}
 #panel.loginScreen .loginForgot{background:none!important;border:0!important;box-shadow:none!important;color:#cdb98f!important;font-size:12px!important;padding:4px!important;min-height:0!important;text-decoration:none;justify-self:center}
 #panel.loginScreen .loginFoot{margin-top:-4px}
+/* 3차(2026-12-08): 그림을 로딩 화면과 같은 밝기로(아래 절반을 검게 덮던 것 삭제), 버튼은 폭을 줄여 그림 위에 얹힘 */
+#panel.loginScreen .loginArt img{filter:none!important}
+#panel.loginScreen .loginArt:after{background:linear-gradient(180deg,transparent 78%,#06050c8c 92%,#06050cd9)!important}
+#panel.loginScreen .loginCard{width:min(74%,300px)!important;gap:9px!important;bottom:calc(46px + env(safe-area-inset-bottom,0px))!important}
+#panel.loginScreen button.loginGo,#panel.loginScreen .loginMail>summary.loginOld{min-height:48px!important;padding:10px 14px!important;border-radius:3px!important}
+#panel.loginScreen button.loginGo{background:linear-gradient(180deg,#f4e0ae 0%,#dcb46c 46%,#b98a43 100%)!important;box-shadow:0 6px 18px #0009!important}
+#panel.loginScreen button.loginGo b{font-size:16px!important;letter-spacing:.06em;text-shadow:0 1px 0 #fff5}
+#panel.loginScreen .loginMail>summary.loginOld{background:linear-gradient(180deg,rgba(150,120,200,.42),rgba(70,50,110,.5))!important;box-shadow:0 6px 18px #0009!important;-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2)}
+#panel.loginScreen .loginMail>summary.loginOld b{font-size:16px!important;letter-spacing:.06em;color:#fff!important;text-shadow:0 1px 3px #0008}
+#panel.loginScreen .loginMail[open]>summary.loginOld{background:linear-gradient(180deg,rgba(170,140,220,.5),rgba(80,58,124,.58))!important}
+#panel.loginScreen .loginMailBox .authfield,#panel.loginScreen .loginMailBox input{background:rgba(8,6,14,.78)!important}
+#panel.loginScreen .loginRow button{background:rgba(20,15,32,.86)!important}
+#panel.loginScreen .loginForgot{color:#e6d3a6!important;text-shadow:0 1px 3px #000}
+#panel.loginScreen .loginFoot{position:absolute;z-index:5;right:14px;top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;margin:0!important}
+#panel.loginScreen .loginVer{color:#cbbfe0aa!important;text-shadow:0 1px 2px #000}
 /* 설명 글 삭제(사용자 지시): 버튼 아래 작은 글, 안내 문장 */
 #panel.loginScreen button.loginGo small,#panel.loginScreen .loginMail>summary.loginOld small,#panel.loginScreen .loginWarn,#panel.loginScreen .loginNote{display:none!important}
 #panel.loginScreen button.loginGo,#panel.loginScreen .loginMail>summary.loginOld{min-height:54px!important;align-content:center}
@@ -66,8 +81,10 @@ rep("warn.textContent='신규 요원은 기기를 바꾸기 전에 계정 관리
     "warn.textContent='신규 요원은 기기를 바꾸기 전에 계정 관리에서 이메일을 연동하세요';card.append(warn);const forgot=document.createElement('button');forgot.type='button';forgot.className='loginForgot';forgot.textContent='비밀번호를 잊었어요';forgot.onclick=()=>authAction(async()=>{const em=email.value.trim();if(!em){email.focus();throw Error('이메일을 먼저 입력하세요.')}let {error}=await cloud.auth.resetPasswordForEmail(em,{redirectTo:CLOUD_REDIRECT});if(error)throw error;loginMenu('비밀번호 재설정 메일을 보냈어요. 메일의 링크로 접속한 뒤 계정 관리에서 새 비밀번호를 설정하세요.')},loginMenu);box.append(forgot)}")
 # 비밀번호 칸 안내 글 줄임(설명 삭제 지시)
 s=s.replace('비밀번호 (8자 이상 권장)','비밀번호')
+# 버전 표시를 창 밖으로 빼서 화면 오른쪽 위에(창에 transform이 있어 창 안에서는 fixed가 창 기준이 됨)
+rep("const foot=document.createElement('div');foot.className='loginFoot';card.append(foot);","const foot=document.createElement('div');foot.className='loginFoot';panel.append(foot);")
 # 3) 환경 설정에 계정 칸(전투 중에는 숨김)
 rep("g=uiSection(root,'정보');uiButton(g,'만든 사람들','제작과 음원 출처',()=>creditsRoll());",
-    "if(prev!=='play'&&prev!=='pause'&&typeof cloud!=='undefined'&&cloud){g=uiSection(root,'계정');uiButton(g,cloudUser?(cloudUser.is_anonymous?'게스트 계정':(cloudUser.email||'연동 계정')):'로그인 안 됨','계정 관리 / 이메일 연동 / 로그아웃',()=>{mode=prev;settingsAudioMode=null;accountMenu()})}g=uiSection(root,'정보');uiButton(g,'만든 사람들','제작과 음원 출처',()=>creditsRoll());")
+    "if(prev!=='play'&&prev!=='pause'&&typeof cloud!=='undefined'&&cloud){g=uiSection(root,'계정');uiButton(g,cloudUser?(cloudUser.is_anonymous?'게스트 계정':(cloudUser.email||'연동 계정')):'로그인 안 됨','계정 관리 / 이메일 연동 / 로그아웃',()=>{mode=prev;settingsAudioMode=null;accountMenu()})}g=uiSection(root,'정보');uiButton(g,'만든 사람들','제작과 음원 출처',()=>creditsRoll());", mark="g=uiSection(root,'계정')")
 
 P.write_text(s); print('index.html', n0, '->', len(s))
