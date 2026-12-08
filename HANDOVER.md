@@ -3494,3 +3494,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - ChatGPT에 요청해 받은 tools/ui/ref/gpt_levelup.jpg에서 제목 판, 선택 판(3번째 판을 공통으로), 재추첨/건너뛰기/봉인 단추를 오려 씀. 글자와 숫자는 cv2 inpaint로 지우고 게임 글자를 얹음.
 - 새 블록 `<style id="growthArt">` (index.html에서 growthCleanJs 바로 앞, tools/ui/growth_clean.html 끝). 다시 만들기: tools/ui/ref/build_levelup_art.py
 - 융합(20/40/60)/각성(30/50/70) 표시와 진화/융합/공명/각성 문장은 손대지 않음.
+
+## 2026-12-09 근원체 격리 보상(Ω급 상자 등) 화면 그림 교체
+- ChatGPT 그림 tools/ui/ref/gpt_chest.jpg에서 열린 AIU 격리 케이스, 보상 판, 작전 복귀 단추를 오려 씀. 배경은 같은 그림을 흐리게.
+- 새 블록 `<style id="chestArt">` (index.html growthCleanJs 앞, 사본 tools/ui/chest_art.html). 다시 만들기: tools/ui/ref/build_chest_art.py
+- 보상 판의 설명 줄(진화까지, 융합 후보)과 '화면을 누르면 바로 열림' 안내는 숨김. 닫힌 상태는 케이스를 어둡게, 열리면 밝게.
