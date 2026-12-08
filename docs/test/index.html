@@ -365,7 +365,7 @@ body:has(#panel:not([hidden])>.rosterV5) #aiuTestBadge{left:50%!important;right:
 #aiuBoot{overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 26%,#3d1c67,#100b20 55%,#080710 90%)}
 #aiuBoot::before,#panel.loginScreen .loginArt::before{content:"";position:absolute;inset:-24px;background:linear-gradient(#10091a80,#080710a6),var(--aiu-art-backdrop,radial-gradient(ellipse at 50% 30%,#512878,#100b20 65%)) center/cover no-repeat;filter:blur(18px);pointer-events:none}
  #aiuBoot .bootArt{position:absolute!important;left:50%!important;top:50%!important;width:min(100vw,calc(100dvh * .5625))!important;height:min(100dvh,calc(100vw * 1.7777777778))!important;min-width:0!important;min-height:0!important;max-width:100vw!important;max-height:100dvh!important;aspect-ratio:810/1440!important;transform:translate(-50%,-50%)!important;animation:none!important;overflow:hidden;mask-image:linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent)}
-#aiuBoot.entering .bootArt{animation:bootBlackout 1.05s steps(1,end) forwards!important}
+/* aiuSoftEnter */#aiuBoot.entering .bootArt{animation:none!important}#aiuBoot.entering .bootFlash,#aiuBoot.entering .bootWarp{display:none!important}#aiuBoot.leaving{animation:aiuSoftOut .6s ease-in-out forwards!important}body.aiuEntering #panel{animation:aiuSoftIn .6s ease-in-out both!important}@keyframes aiuSoftOut{from{opacity:1}to{opacity:0}}@keyframes aiuSoftIn{from{opacity:0}to{opacity:1}}
 #panel.loginScreen .loginArt img{width:min(100vw,calc(100dvh * .5625))!important;height:min(100dvh,calc(100vw * 1.7777777778))!important;object-fit:contain!important;animation:none!important;mask-image:linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent)}
 #aiuBoot .bootTap{font-size:15px;letter-spacing:.16em;font-weight:800}
 #aiuBoot .bootTap small{font-size:10px;letter-spacing:.3em}
@@ -765,8 +765,8 @@ window.aiuArtFx=function(root,img,opt){opt=opt||{};if(!root||!img)return;if(root
  function stopFx(){fxOn=false;cancelAnimationFrame(fxRaf)}
  window.aiuBoot={step(n,label){bar.value=n;percent.textContent=(n*25)+"%";status.textContent=label},finish(){clearInterval(tipTimer);stopFx();root.remove()},fail(){status.textContent="게임 시작에 실패했습니다.";retry.hidden=false},
   // 로딩 끝: 터치를 기다렸다가 일식 속으로 빨려 들어가는 연출 뒤 입장
-  ready(){clearInterval(tipTimer);return new Promise(res=>{root.classList.add('ready','fxlive');let done=false;const go=e=>{if(done)return;if(e&&e.target===retry)return;done=true;root.removeEventListener('pointerdown',go);removeEventListener('keydown',go);root.classList.remove('ready');root.classList.add('entering');strike(true);nextBolt=performance.now()+1e9;try{navigator.vibrate&&navigator.vibrate([30,60,20])}catch(_){}
-   setTimeout(()=>{document.body.classList.add('aiuEntering');root.classList.add('leaving');res()},1050);setTimeout(()=>{stopFx();root.remove();setTimeout(()=>document.body.classList.remove('aiuEntering'),900)},1450)};root.addEventListener('pointerdown',go);addEventListener('keydown',go)})}};
+  ready(){clearInterval(tipTimer);return new Promise(res=>{root.classList.add('ready','fxlive');let done=false;const go=e=>{if(done)return;if(e&&e.target===retry)return;done=true;root.removeEventListener('pointerdown',go);removeEventListener('keydown',go);root.classList.remove('ready');root.classList.add('entering');nextBolt=performance.now()+1e9;try{navigator.vibrate&&navigator.vibrate([30,60,20])}catch(_){}
+   setTimeout(()=>{document.body.classList.add('aiuEntering');root.classList.add('leaving');res()},120);setTimeout(()=>{stopFx();root.remove();setTimeout(()=>document.body.classList.remove('aiuEntering'),700)},760)};root.addEventListener('pointerdown',go);addEventListener('keydown',go)})}};
  retry.onclick=()=>location.reload();
  addEventListener("error",event=>{if(event instanceof ErrorEvent&&!window.aiuPatchBootOK)window.aiuBoot.fail()});
 })();
