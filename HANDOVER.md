@@ -3489,3 +3489,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-09 기본 스킬 아이콘 13종 GPT 그림으로 교체
 - ChatGPT가 그린 시트 tools/ui/ref/gpt_icons13.jpg(4칸 격자, 313.5px 간격)에서 잘라 128px webp로 WEAPON_ICONS 13개 전부 교체(index.html, tools/ui/weapon_icons.js).
 - 순서: 정밀 사격, 방패 충격, 광휘 파동, 탐지 파동, 파쇄 강타, 반향 파동, 화염 채찍, 앵커 드롭, 화염탄, 연쇄 번개, 빙결 파동, 차원 검격, 중력구체.
+
+## 2026-12-09 레벨업 화면 그림 교체 (GPT 그림)
+- ChatGPT에 요청해 받은 tools/ui/ref/gpt_levelup.jpg에서 제목 판, 선택 판(3번째 판을 공통으로), 재추첨/건너뛰기/봉인 단추를 오려 씀. 글자와 숫자는 cv2 inpaint로 지우고 게임 글자를 얹음.
+- 새 블록 `<style id="growthArt">` (index.html에서 growthCleanJs 바로 앞, tools/ui/growth_clean.html 끝). 다시 만들기: tools/ui/ref/build_levelup_art.py
+- 융합(20/40/60)/각성(30/50/70) 표시와 진화/융합/공명/각성 문장은 손대지 않음.
