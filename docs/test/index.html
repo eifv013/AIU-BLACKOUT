@@ -9328,20 +9328,20 @@ end=function(win){try{if(mode==='play'&&p&&!p.cineDone&&!p.extract&&!p.down){if(
 #panel.briefing .bfChips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 #panel.briefing .bfChips::-webkit-scrollbar{display:none}
 #panel.briefing .bfChip{all:unset;box-sizing:border-box;flex:0 0 auto;padding:10px 14px;border-radius:11px;background:#1a1527;color:#cbbfdc;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
-#panel.briefing .bfChip.on{background:#e8c783;color:#1a1028}
+#panel.briefing .bfChip.on{background:linear-gradient(180deg,#4a3672,#2e2148);color:#fff}
 #panel.briefing .bfChip:disabled,#panel.briefing .bfChip.off{opacity:.35;cursor:default}
 #panel.briefing .bfTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #panel.briefing .bfTabs.three{grid-template-columns:repeat(3,1fr)}
 #panel.briefing .bfTab{all:unset;box-sizing:border-box;text-align:center;padding:10px 4px;border-radius:11px;background:#1a1527;color:#cbbfdc;font-size:14px;font-weight:900;cursor:pointer}
 #panel.briefing .bfTab small{display:block;font-size:12px;color:#ffd38a;margin-top:3px;letter-spacing:1px}
-#panel.briefing .bfTab.on{background:#e8c783;color:#1a1028}#panel.briefing .bfTab.on small{color:#5a3a10}
+#panel.briefing .bfTab.on{background:linear-gradient(180deg,#4a3672,#2e2148);color:#fff}#panel.briefing .bfTab.on small{color:#ffd38a}
 #panel.briefing .bfChapName{font-size:13px;color:#8f86a6;margin:-8px 2px 0}
 #panel.briefing .bfSectors{display:flex;flex-direction:column;gap:6px}
 #panel.briefing .bfSec{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:#15111f;cursor:pointer}
 #panel.briefing .bfSec i{font-style:normal;font-size:20px;font-weight:900;color:#6f6589;width:28px}
 #panel.briefing .bfSec b{font-size:16px;color:#efe7f7;font-weight:900}
 #panel.briefing .bfSec span{margin-left:auto;font-size:15px;color:#ffd38a;letter-spacing:2px}
-#panel.briefing .bfSec.on{background:linear-gradient(90deg,#4a3418,#241a2e 75%)}#panel.briefing .bfSec.on i{color:#ffd38a}
+#panel.briefing .bfSec.on{background:linear-gradient(90deg,#3e2c62,#1c1629 80%)}#panel.briefing .bfSec.on i{color:#fff}
 #panel.briefing .bfSec.lock{opacity:.4;cursor:default}#panel.briefing .bfSec.lock span{color:#8f86a6;letter-spacing:0;font-size:13px}
 #panel.briefing .bfDiffInfo{display:flex;gap:14px;font-size:13px;color:#a99bb6;margin:-8px 4px 0}#panel.briefing .bfDiffInfo b{color:#efe7f7}
 #panel.briefing .bfStars{padding:14px;border-radius:14px;background:linear-gradient(180deg,#221a33,#15111f)}
@@ -9354,8 +9354,8 @@ end=function(win){try{if(mode==='play'&&p&&!p.cineDone&&!p.extract&&!p.down){if(
 #panel.briefing .bfReward .resIcon,#panel.briefing .bfReward svg{width:22px;height:22px}
 #panel.briefing .bfReward b{font-size:17px}
 #panel.briefing .bfClaim{all:unset;box-sizing:border-box;margin-left:auto;padding:9px 18px;border-radius:10px;font-size:14px;font-weight:900;background:rgba(255,255,255,.06);color:#6c607e}
-#panel.briefing .bfClaim.go{background:#e8c783;color:#1a1028;cursor:pointer}
-#panel.briefing .bfReward *{border:0!important;box-shadow:none!important;background:transparent!important}#panel.briefing .bfReward .bfClaim.go{background:#e8c783!important}#panel.briefing .bfReward .bfClaim{background:rgba(255,255,255,.06)!important}
+#panel.briefing .bfClaim.go{background:linear-gradient(180deg,#8a5cf0,#5d36b8);color:#fff;cursor:pointer}
+#panel.briefing .bfReward *{border:0!important;box-shadow:none!important;background:transparent!important}#panel.briefing .bfReward .bfClaim.go{background:linear-gradient(180deg,#8a5cf0,#5d36b8)!important}#panel.briefing .bfReward .bfClaim{background:rgba(255,255,255,.06)!important}
 #panel.briefing .bfRs{color:#ffd38a;font-size:14px;letter-spacing:1px;width:44px;flex:none}#panel.briefing .bfRi{display:inline-flex;align-items:center;gap:3px}#panel.briefing .bfRi b{font-size:14px}#panel.briefing .bfReward{margin-top:4px!important;padding-top:6px!important;flex-wrap:nowrap}
 #panel.briefing .bfMsg{font-size:12px;color:#ffb2c2;margin-top:6px;min-height:0}
 #panel.briefing .bfSup{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -9365,7 +9365,7 @@ end=function(win){try{if(mode==='play'&&p&&!p.cineDone&&!p.extract&&!p.down){if(
 #panel.briefing .bfSupB em{position:absolute;right:10px;top:10px;font-style:normal;font-size:12px;color:#8f86a6}
 #panel.briefing .bfSupB.on{background:linear-gradient(90deg,#3c4a2a,#15111f 80%)}#panel.briefing .bfSupB.on b{color:#d9f5b0}
 #panel.briefing .bfSupB:disabled{opacity:.35;cursor:default}
-#panel.briefing .bfGo{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;all:unset;box-sizing:border-box;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;text-align:center;padding:17px;border-radius:16px;background:linear-gradient(90deg,#e8c783,#f6dca5);color:#1a1028;font-size:19px;font-weight:900;letter-spacing:.06em;box-shadow:0 10px 30px rgba(0,0,0,.55);cursor:pointer}
+#panel.briefing .bfGo{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;all:unset;box-sizing:border-box;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;text-align:center;padding:17px;border-radius:16px;background:linear-gradient(180deg,#8a5cf0,#5a33b4);color:#fff;font-size:19px;font-weight:900;letter-spacing:.06em;box-shadow:0 10px 30px rgba(0,0,0,.55);cursor:pointer}
 #panel.briefing .bfEndless>section{margin:0}
 #panel.briefing .navTop{border:0!important;box-shadow:none!important;background:transparent!important}#panel.briefing .navTop button{border:0!important;box-shadow:none!important;background:#1a1527!important}
 </style>
@@ -9391,7 +9391,7 @@ stageStarsRecord=function(){const goals=stageGoals(stageIndex),got=[true,...goal
  lastStageStars={stage:stageIndex,diff:dOf(),got,merged,goals:goals.map(g=>g.text),run:p};
  try{if(serverStarMode()&&runAudit?.id){const rs=runStat(),stats={missions:rs.missions|0,fails:rs.fails|0,combo:p.comboBest|0,elites:rs.elites|0,evo:runEvolutions|0,hp:Math.max(0,Math.min(100,Math.floor(p.hp/p.maxHp*100))),fusion:Object.keys(p.fusions||{}).filter(k=>p.fusions[k]).length,flee:opg().fled?1:0,bossHits:rs.bossHits|0,envHits:rs.envHits|0,bossTime:Math.ceil(rs.bossTime)|0,fogElites:rs.fogElites|0,surgeKills:rs.surgeKills|0,runners:rs.runners|0,revived:rs.revived|0};localStorage.setItem(starPendingKey(),JSON.stringify({run:runAudit.id,stats,at:Date.now()}))}}catch(_){}};
 // 별마다 보상(서버 aiu_stage_star_reward와 같은 표): 장 단계 T, 난이도 배수 m(1/2/3)
-stageStarReward=function(i,d,star=3){const t=Math.min(3,Math.floor(i/5))+1,m=[1,2,3][dOf(d)];return star===1?{credits:300*t*m}:star===2?{credits:500*t*m,cores:3*t*m}:{credits:800*t*m,alloy:2*t*m,prisms:20*m}};
+stageStarReward=function(i,d,star=3){const t=Math.min(3,Math.floor(i/5))+1,dd=dOf(d),m=[1,2.5,5][dd];const o=star===1?{credits:Math.round(200*t*m)}:star===2?{credits:Math.round(400*t*m),cores:Math.ceil(t*m)}:{credits:Math.round(800*t*m),alloy:Math.ceil(t*m)};if(star===3&&dd)o.prisms=[0,3,8][dd];return o};
 try{V2_TX.stagestar={rpc:'aiu_claim_stage_star_v4',label:'별 보상',args:(r,q)=>({p_request:r.request,p_expected_version:r.version,p_sector:q.sector,p_diff:q.diff|0,p_star:q.star|0})}}catch(_){}
 claimStageStar=async function(i,d,star){if(currentCombatServerMode()!=='server')throw Error('서버 연결 계정에서 받을 수 있어요');return await v2Transaction('stagestar',{sector:i,diff:dOf(d),star})};
 const claimedOf=(i,d,star)=>!!progression.stageStarClaims?.[skey(i,d)+'*'+star];
@@ -9435,5 +9435,90 @@ setup=function(){let a=restoreAgent();if(!stageOpen(stageIndex))stageIndex=0;mod
  if(operationMode==='endless'){const ew=el('div','bfEndless');W.append(ew);renderEndlessMilestones(ew)}
  const go=btn('bfGo','출격',()=>start());root.append(go);
  back(root,menu)};
+})();
+</script>
+<style id="missionStyle">
+/* 2026-12-09 작전 임무 개편: 일일, 주간, 월간, 반복 + 모두 받기. 선, 테두리 없이 */
+#panel.missions2 .uiwrap{padding-bottom:96px;overflow-x:hidden}
+#panel.missions2 .navTop{border:0!important;box-shadow:none!important;background:transparent!important}#panel.missions2 .navTop button{border:0!important;box-shadow:none!important;background:#1a1527!important}
+#panel.missions2 .msWrap{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;grid-column:1/-1;margin-top:6px}
+#panel.missions2 .msWallet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#panel.missions2 .msWallet div{display:flex;align-items:center;gap:5px;padding:8px 6px;border-radius:11px;background:#15111f;font-size:13px;font-weight:900;color:#efe7f7;min-width:0}
+#panel.missions2 .msWallet svg,#panel.missions2 .msWallet .resIcon{width:20px;height:20px;flex:none}
+#panel.missions2 .msWallet *{border:0!important;box-shadow:none!important;background:transparent}
+#panel.missions2 .msTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#panel.missions2 .msTab{all:unset;box-sizing:border-box;position:relative;text-align:center;padding:11px 4px;border-radius:11px;background:#1a1527;color:#cbbfdc;font-size:15px;font-weight:900;cursor:pointer}
+#panel.missions2 .msTab.on{background:linear-gradient(180deg,#4a3672,#2e2148);color:#fff}
+#panel.missions2 .msTab i{position:absolute;right:8px;top:7px;width:8px;height:8px;border-radius:50%;background:#ff5c7a}
+#panel.missions2 .msReset{font-size:12px;color:#8f86a6;margin:-4px 2px 0}
+#panel.missions2 .msRow{display:flex;align-items:center;gap:10px;padding:12px;border-radius:13px;background:#15111f}
+#panel.missions2 .msRow.ready{background:linear-gradient(90deg,#33255a,#15111f 75%)}
+#panel.missions2 .msRow.done{opacity:.45}
+#panel.missions2 .msMain{flex:1;min-width:0}
+#panel.missions2 .msMain b{display:block;font-size:15px;color:#efe7f7}
+#panel.missions2 .msMain b em{font-style:normal;color:#ffd38a;margin-left:6px;font-size:13px}
+#panel.missions2 .msBar{height:6px;border-radius:3px;background:#2a2340;margin-top:7px;overflow:hidden}
+#panel.missions2 .msBar i{display:block;height:100%;background:linear-gradient(90deg,#6d45d6,#c4a6ff)}
+#panel.missions2 .msNum{font-size:12px;color:#a99bb6;margin-top:4px;font-variant-numeric:tabular-nums}
+#panel.missions2 .msRw{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+#panel.missions2 .msRw span{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:900;color:#efe7f7}
+#panel.missions2 .msRw svg,#panel.missions2 .msRw .resIcon{width:18px;height:18px}
+#panel.missions2 .msRw *{border:0!important;box-shadow:none!important;background:transparent}
+#panel.missions2 .msBtn{all:unset;box-sizing:border-box;flex:none;width:58px;text-align:center;padding:9px 0;border-radius:10px;font-size:14px;font-weight:900;background:rgba(255,255,255,.06);color:#6c607e}
+#panel.missions2 .msBtn.go{background:linear-gradient(180deg,#8a5cf0,#5d36b8);color:#fff;cursor:pointer}
+#panel.missions2 .msBonus{background:linear-gradient(90deg,#2a1d3e,#15111f 80%)}
+#panel.missions2 .msMsg{font-size:12px;color:#ffb2c2;min-height:0}
+#panel.missions2 .msAll{all:unset;box-sizing:border-box;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;text-align:center;padding:16px;border-radius:16px;background:linear-gradient(180deg,#8a5cf0,#5a33b4);color:#fff;font-size:18px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.55);cursor:pointer}
+#panel.missions2 .msAll:disabled{background:#2a2340;color:#6c607e;cursor:default}
+</style>
+<script id="missionJs">
+/* 2026-12-09 작전 임무(사용자 지시: 일일, 주간, 월간, 반복 + 모두 받기). 서버 aiu_mission_table과 같은 표.
+   진행 기록: 일일/주간/월간은 progression.daily/weekly/monthly(전투 정산 aiu_sync_combat_growth가 쌓음), 반복은 누적 기록(progression.kills 등, profile.clears) - 받은 횟수(progression.repeatClaims) × 목표 */
+(function(){
+const MT={
+ daily:[['kills','이상 개체 제거',300,{credits:300}],['seconds','작전 시간',900,{credits:300}],['bosses','근원체 격리',2,{cores:2}],['clears','격리 성공',1,{credits:500}]],
+ weekly:[['kills','이상 개체 제거',3000,{credits:2000}],['seconds','작전 시간',9000,{credits:2000}],['bosses','근원체 격리',20,{cores:10}],['clears','격리 성공',10,{alloy:5}]],
+ monthly:[['kills','이상 개체 제거',15000,{credits:10000}],['seconds','작전 시간',36000,{cores:30}],['bosses','근원체 격리',80,{alloy:15}],['clears','격리 성공',40,{credits:10000}]],
+ repeat:[['kills','이상 개체 제거',5000,{credits:500}],['bosses','근원체 격리',10,{cores:2}],['seconds','작전 시간',3600,{credits:500}],['clears','격리 성공',5,{alloy:1}]]};
+const BONUS={daily:{prisms:1},weekly:{prisms:5},monthly:{prisms:15}};
+const TABS=[['daily','일일'],['weekly','주간'],['monthly','월간'],['repeat','반복']];
+const kst=()=>new Date(gameNow()+9*3600000);
+const monthId=()=>kst().toISOString().slice(0,7);
+const basePeriods=periods;
+periods=function(){const r=basePeriods();const id=monthId();if(!progression.monthly||progression.monthly.id!==id)progression.monthly={id,kills:0,seconds:0,bosses:0,clears:0,claims:{}};return {...r,month:id}};
+const fmtV=(id,v)=>id==='seconds'?(v>=3600?Math.floor(v/3600)+'시간 '+(Math.floor(v%3600/60)?Math.floor(v%3600/60)+'분':''):Math.floor(v/60)+'분').trim():resourceNumber(v);
+function rows(tab){periods();if(tab==='repeat'){const rc=progression.repeatClaims||{};return MT.repeat.map(([id,name,goal,rw])=>{const total=id==='clears'?Number(profile.clears||0):Number(progression[id]||0),done=Number(rc[id]||0),have=Math.max(0,Math.floor(total/goal)-done),cur=Math.max(0,total-(done+have)*goal);return {id,name,goal,rw,value:have?goal:cur,times:Math.min(50,have),ready:have>0,done:false}})}
+ const st=progression[tab]||{},cl=st.claims||{};const list=MT[tab].map(([id,name,goal,rw])=>({id,name,goal,rw,value:Number(st[id]||0),ready:!cl[id]&&Number(st[id]||0)>=goal,done:!!cl[id],times:1}));
+ const n=list.filter(r=>r.done).length;list.push({id:'all',name:'모두 완료',goal:4,rw:BONUS[tab],value:n,ready:!cl.all&&n>=4,done:!!cl.all,times:1,bonus:true});return list}
+missionRewardCount=function(tab){if(!clockUsable())return 0;const tabs=tab&&tab!=='daily'?[tab]:TABS.map(t=>t[0]);return tabs.reduce((s,t)=>s+rows(t).filter(r=>r.ready).length,0)};
+const periodOf=tab=>{const p=periods();return tab==='daily'?p.day:tab==='weekly'?p.week:tab==='monthly'?p.month:'lifetime'};
+async function claimOne(tab,id){if(currentCombatServerMode()!=='server'||!cloudUser)throw Error('서버 연결 계정에서 받을 수 있어요');for(let k=0;k<6&&typeof v2TxBusy!=='undefined'&&v2TxBusy;k++)await new Promise(r=>setTimeout(r,500));if(!await flushCloud()||cloudDirty)throw Error('저장 중이에요. 잠시 후 다시 눌러 주세요');return await v2Transaction('mission',{category:tab,reward:id,period:periodOf(tab)})}
+const ERR=m=>m.includes('Goal not met')?'아직 목표를 채우지 못했어요':m.includes('period')?'임무 기간이 바뀌었어요. 다시 열어 주세요':m.includes('combat')||m.includes('Combat')?'진행 중인 작전이 끝난 뒤 받을 수 있어요':m.includes('version')||m.includes('Version')?'저장이 바뀌었어요. 다시 눌러 주세요':(m||'받기에 실패했어요');
+const RESET={daily:'매일 0시 초기화',weekly:'매주 월요일 0시 초기화',monthly:'매달 1일 0시 초기화',repeat:'목표를 채울 때마다 계속 받을 수 있어요'};
+let busy=false;
+missionMenu=function(tab='daily'){if(!clockGuard())return;void v2RecoverAll().then(ok=>{if(ok&&mode==='missions')missionMenu(tab)});mode='missions';periods();if(tab==='achievement')tab='repeat';
+ const root=shell('<div class="eyebrow">MISSION CONTROL</div><h2>작전 임무</h2>');panel.classList.add('missions2');
+ const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+ const W=el('div','msWrap');root.append(W);
+ const wal=el('div','msWallet');for(const [k,v] of [['credits',profile.credits],['cores',progression.cores],['alloy',progression.alloy],['prisms',progression.prisms]])wal.append(el('div','',resourceIcon(k)+'<span>'+resourceNumber(Number(v||0))+'</span>'));W.append(wal);
+ const tb=el('div','msTabs');for(const [id,label] of TABS){const b=el('button','msTab'+(id===tab?' on':''),label+(missionRewardCount(id)?'<i></i>':''));b.type='button';b.onclick=ev=>{ev.stopPropagation();missionMenu(id)};tb.append(b)}W.append(tb);
+ W.append(el('div','msReset',RESET[tab]));
+ const msg=el('div','msMsg');const list=rows(tab);
+ for(const r of list){const row=el('div','msRow'+(r.ready?' ready':r.done?' done':'')+(r.bonus?' msBonus':''));
+  const pct=Math.min(100,Math.floor(100*r.value/r.goal));
+  row.innerHTML='<div class="msMain"><b></b><div class="msBar"><i style="width:'+pct+'%"></i></div><div class="msNum"></div></div><div class="msRw">'+Object.entries(r.rw).map(([k,v])=>'<span>'+resourceIcon(k)+resourceNumber(v*(r.times||1))+'</span>').join('')+'</div>';
+  row.querySelector('b').textContent=r.name;if(r.times>1){const x=el('em','','×'+r.times);row.querySelector('b').append(x)}
+  row.querySelector('.msNum').textContent=r.bonus?r.value+' / 4':fmtV(r.id,Math.min(r.value,r.goal))+' / '+fmtV(r.id,r.goal);
+  const b=el('button','msBtn'+(r.ready?' go':''));b.type='button';b.textContent=r.done?'완료':r.ready?'받기':'진행';row.append(b);
+  if(r.ready)b.onclick=async ev=>{ev.stopPropagation();if(busy)return;busy=true;b.textContent='…';msg.textContent='';try{await claimOne(tab,r.id);try{sound('ui-reward')}catch(_){}missionMenu(tab)}catch(e){console.warn('mission claim',e);b.textContent='받기';msg.textContent=ERR(String(e?.message||''))}finally{busy=false}};
+  W.append(row)}
+ W.append(msg);
+ // 모두 받기: 모든 탭의 받을 수 있는 보상을 차례로(일반 임무 먼저, 모두 완료 보너스는 그다음)
+ const total=missionRewardCount();const all=el('button','msAll','모두 받기'+(total?' '+total:''));all.type='button';all.disabled=!total;
+ all.onclick=async ev=>{ev.stopPropagation();if(busy)return;busy=true;all.disabled=true;all.textContent='받는 중';let got=0,err='';
+  try{for(let pass=0;pass<2;pass++)for(const [t] of TABS)for(const r of rows(t))if(r.ready&&(pass===1||!r.bonus)){try{await claimOne(t,r.id);got++}catch(e){err=ERR(String(e?.message||''))}}}finally{busy=false}
+  if(got)try{sound('ui-reward')}catch(_){}missionMenu(tab);if(err){const m=panel.querySelector('.msMsg');if(m)m.textContent=err}};
+ root.append(all);back(root,menu)};
+const show1=show;show=function(){try{panel.classList.remove('missions2')}catch(_){}return show1.apply(this,arguments)};
 })();
 </script>

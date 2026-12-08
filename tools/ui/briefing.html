@@ -12,20 +12,20 @@
 #panel.briefing .bfChips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 #panel.briefing .bfChips::-webkit-scrollbar{display:none}
 #panel.briefing .bfChip{all:unset;box-sizing:border-box;flex:0 0 auto;padding:10px 14px;border-radius:11px;background:#1a1527;color:#cbbfdc;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
-#panel.briefing .bfChip.on{background:#e8c783;color:#1a1028}
+#panel.briefing .bfChip.on{background:linear-gradient(180deg,#4a3672,#2e2148);color:#fff}
 #panel.briefing .bfChip:disabled,#panel.briefing .bfChip.off{opacity:.35;cursor:default}
 #panel.briefing .bfTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #panel.briefing .bfTabs.three{grid-template-columns:repeat(3,1fr)}
 #panel.briefing .bfTab{all:unset;box-sizing:border-box;text-align:center;padding:10px 4px;border-radius:11px;background:#1a1527;color:#cbbfdc;font-size:14px;font-weight:900;cursor:pointer}
 #panel.briefing .bfTab small{display:block;font-size:12px;color:#ffd38a;margin-top:3px;letter-spacing:1px}
-#panel.briefing .bfTab.on{background:#e8c783;color:#1a1028}#panel.briefing .bfTab.on small{color:#5a3a10}
+#panel.briefing .bfTab.on{background:linear-gradient(180deg,#4a3672,#2e2148);color:#fff}#panel.briefing .bfTab.on small{color:#ffd38a}
 #panel.briefing .bfChapName{font-size:13px;color:#8f86a6;margin:-8px 2px 0}
 #panel.briefing .bfSectors{display:flex;flex-direction:column;gap:6px}
 #panel.briefing .bfSec{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:#15111f;cursor:pointer}
 #panel.briefing .bfSec i{font-style:normal;font-size:20px;font-weight:900;color:#6f6589;width:28px}
 #panel.briefing .bfSec b{font-size:16px;color:#efe7f7;font-weight:900}
 #panel.briefing .bfSec span{margin-left:auto;font-size:15px;color:#ffd38a;letter-spacing:2px}
-#panel.briefing .bfSec.on{background:linear-gradient(90deg,#4a3418,#241a2e 75%)}#panel.briefing .bfSec.on i{color:#ffd38a}
+#panel.briefing .bfSec.on{background:linear-gradient(90deg,#3e2c62,#1c1629 80%)}#panel.briefing .bfSec.on i{color:#fff}
 #panel.briefing .bfSec.lock{opacity:.4;cursor:default}#panel.briefing .bfSec.lock span{color:#8f86a6;letter-spacing:0;font-size:13px}
 #panel.briefing .bfDiffInfo{display:flex;gap:14px;font-size:13px;color:#a99bb6;margin:-8px 4px 0}#panel.briefing .bfDiffInfo b{color:#efe7f7}
 #panel.briefing .bfStars{padding:14px;border-radius:14px;background:linear-gradient(180deg,#221a33,#15111f)}
@@ -38,8 +38,8 @@
 #panel.briefing .bfReward .resIcon,#panel.briefing .bfReward svg{width:22px;height:22px}
 #panel.briefing .bfReward b{font-size:17px}
 #panel.briefing .bfClaim{all:unset;box-sizing:border-box;margin-left:auto;padding:9px 18px;border-radius:10px;font-size:14px;font-weight:900;background:rgba(255,255,255,.06);color:#6c607e}
-#panel.briefing .bfClaim.go{background:#e8c783;color:#1a1028;cursor:pointer}
-#panel.briefing .bfReward *{border:0!important;box-shadow:none!important;background:transparent!important}#panel.briefing .bfReward .bfClaim.go{background:#e8c783!important}#panel.briefing .bfReward .bfClaim{background:rgba(255,255,255,.06)!important}
+#panel.briefing .bfClaim.go{background:linear-gradient(180deg,#8a5cf0,#5d36b8);color:#fff;cursor:pointer}
+#panel.briefing .bfReward *{border:0!important;box-shadow:none!important;background:transparent!important}#panel.briefing .bfReward .bfClaim.go{background:linear-gradient(180deg,#8a5cf0,#5d36b8)!important}#panel.briefing .bfReward .bfClaim{background:rgba(255,255,255,.06)!important}
 #panel.briefing .bfRs{color:#ffd38a;font-size:14px;letter-spacing:1px;width:44px;flex:none}#panel.briefing .bfRi{display:inline-flex;align-items:center;gap:3px}#panel.briefing .bfRi b{font-size:14px}#panel.briefing .bfReward{margin-top:4px!important;padding-top:6px!important;flex-wrap:nowrap}
 #panel.briefing .bfMsg{font-size:12px;color:#ffb2c2;margin-top:6px;min-height:0}
 #panel.briefing .bfSup{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -49,7 +49,7 @@
 #panel.briefing .bfSupB em{position:absolute;right:10px;top:10px;font-style:normal;font-size:12px;color:#8f86a6}
 #panel.briefing .bfSupB.on{background:linear-gradient(90deg,#3c4a2a,#15111f 80%)}#panel.briefing .bfSupB.on b{color:#d9f5b0}
 #panel.briefing .bfSupB:disabled{opacity:.35;cursor:default}
-#panel.briefing .bfGo{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;all:unset;box-sizing:border-box;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;text-align:center;padding:17px;border-radius:16px;background:linear-gradient(90deg,#e8c783,#f6dca5);color:#1a1028;font-size:19px;font-weight:900;letter-spacing:.06em;box-shadow:0 10px 30px rgba(0,0,0,.55);cursor:pointer}
+#panel.briefing .bfGo{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;all:unset;box-sizing:border-box;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;text-align:center;padding:17px;border-radius:16px;background:linear-gradient(180deg,#8a5cf0,#5a33b4);color:#fff;font-size:19px;font-weight:900;letter-spacing:.06em;box-shadow:0 10px 30px rgba(0,0,0,.55);cursor:pointer}
 #panel.briefing .bfEndless>section{margin:0}
 #panel.briefing .navTop{border:0!important;box-shadow:none!important;background:transparent!important}#panel.briefing .navTop button{border:0!important;box-shadow:none!important;background:#1a1527!important}
 </style>
@@ -75,7 +75,7 @@ stageStarsRecord=function(){const goals=stageGoals(stageIndex),got=[true,...goal
  lastStageStars={stage:stageIndex,diff:dOf(),got,merged,goals:goals.map(g=>g.text),run:p};
  try{if(serverStarMode()&&runAudit?.id){const rs=runStat(),stats={missions:rs.missions|0,fails:rs.fails|0,combo:p.comboBest|0,elites:rs.elites|0,evo:runEvolutions|0,hp:Math.max(0,Math.min(100,Math.floor(p.hp/p.maxHp*100))),fusion:Object.keys(p.fusions||{}).filter(k=>p.fusions[k]).length,flee:opg().fled?1:0,bossHits:rs.bossHits|0,envHits:rs.envHits|0,bossTime:Math.ceil(rs.bossTime)|0,fogElites:rs.fogElites|0,surgeKills:rs.surgeKills|0,runners:rs.runners|0,revived:rs.revived|0};localStorage.setItem(starPendingKey(),JSON.stringify({run:runAudit.id,stats,at:Date.now()}))}}catch(_){}};
 // 별마다 보상(서버 aiu_stage_star_reward와 같은 표): 장 단계 T, 난이도 배수 m(1/2/3)
-stageStarReward=function(i,d,star=3){const t=Math.min(3,Math.floor(i/5))+1,m=[1,2,3][dOf(d)];return star===1?{credits:300*t*m}:star===2?{credits:500*t*m,cores:3*t*m}:{credits:800*t*m,alloy:2*t*m,prisms:20*m}};
+stageStarReward=function(i,d,star=3){const t=Math.min(3,Math.floor(i/5))+1,dd=dOf(d),m=[1,2.5,5][dd];const o=star===1?{credits:Math.round(200*t*m)}:star===2?{credits:Math.round(400*t*m),cores:Math.ceil(t*m)}:{credits:Math.round(800*t*m),alloy:Math.ceil(t*m)};if(star===3&&dd)o.prisms=[0,3,8][dd];return o};
 try{V2_TX.stagestar={rpc:'aiu_claim_stage_star_v4',label:'별 보상',args:(r,q)=>({p_request:r.request,p_expected_version:r.version,p_sector:q.sector,p_diff:q.diff|0,p_star:q.star|0})}}catch(_){}
 claimStageStar=async function(i,d,star){if(currentCombatServerMode()!=='server')throw Error('서버 연결 계정에서 받을 수 있어요');return await v2Transaction('stagestar',{sector:i,diff:dOf(d),star})};
 const claimedOf=(i,d,star)=>!!progression.stageStarClaims?.[skey(i,d)+'*'+star];

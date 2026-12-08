@@ -3460,3 +3460,13 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
   - 예) 1장 일반 3별: 크레딧 800, 합금 2, 프리즘 20 / 4장 Ω급 3별: 크레딧 9,600, 합금 24, 프리즘 60
 - TEST DB 마이그레이션 test_stage_star_rewards_per_star_20261209: 영수증에 star, cores, alloy, prisms(지역 × 난이도 × 별 1회), aiu_stage_star_reward(표), aiu_claim_stage_star_v4(p_request,p_expected_version,p_sector,p_diff,p_star: 서버 별 개수 ≥ star일 때). v2, v3 실행 권한 회수. 관리자 지갑 금액 검사에 에테르, 합금, 프리즘 근거 추가. 롤백 시험: 1별 +300, 3별 +800/합금 2/프리즘 20 정상
 - 클라이언트(briefing.html): 별 목표 칸 아래 1별, 2별, 3별 보상 줄과 각자 받기 버튼. 받은 기록 키 '지역(_난이도)*별'
+
+## 2026-12-09 작전 임무 일일/주간/월간/반복 + 모두 받기, 보상 균형, 노란 선택 칸 제거 (TEST)
+- 사용자 지적: 업적 4개는 업적이 아님, 일일/주간/월간/반복을 만들라고 했음, 모두 받기 없음 / 3별 프리즘 과다(과금 재화) / 쉬우면 적게 어려우면 많이 / 노란 선택 칸 AI 티
+- TEST DB:
+  - test_missions_daily_weekly_monthly_repeat_20261209: aiu_mission_table(분류, id, 목표, 크레딧/에테르/합금/프리즘). aiu_claim_mission 새로(일일, 주간, 월간, 반복. '모두 완료' 보너스 id 'all'). 반복은 누적 기록 ÷ 목표 - 받은 횟수(progression.repeatClaims)만큼 한 번에(최대 50). 실행기(aiu_execute_supply_mission_request)가 monthly/repeat 허용, 지갑 검사를 결과 delta(크레딧, 에테르, 합금, 프리즘) 기준으로. 전투 정산(aiu_sync_combat_growth)이 월간 기록(progression.monthly, id 'YYYY-MM')도 쌓음
+  - test_repeat_mission_baseline_20261209: 반복 목표 제거 5,000(크레딧 500), 근원체 10(에테르 2), 작전 1시간(크레딧 500), 격리 성공 5(합금 1). 기존 누적 기록은 소급하지 않게 repeatClaims를 현재 값으로 채움
+  - test_reward_balance_20261209: 별 보상 배수 일반 1 / 위험 2.5 / Ω급 5, 장 T 1~4. 1별 크레딧 200×T×m, 2별 크레딧 400×T×m + 에테르 T×m, 3별 크레딧 800×T×m + 합금 T×m, 프리즘은 위험 3별 3, Ω급 3별 8만. 임무 프리즘은 모두 완료 보너스에만(일일 1, 주간 5, 월간 15 → 한 달 약 65)
+  - 기준: 1장 일반 승리 1판 크레딧 약 1,200
+- 클라이언트 tools/ui/missions.html(파일 끝 missionStyle/missionJs): 재화 4칸, 탭 4개(받을 것 있으면 빨간 점), 임무 줄(진행 막대, 보상 아이콘, 받기), 모두 완료 줄, 아래 고정 '모두 받기'(모든 탭 차례로, 보너스는 마지막). 실패는 화면 글자로
+- 작전 준비, 임무 화면의 노란(금색) 선택 칸과 버튼을 어두운 보라 계열로. 별 글자만 금색
