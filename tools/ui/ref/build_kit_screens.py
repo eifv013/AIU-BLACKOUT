@@ -3,7 +3,7 @@ from PIL import Image
 F=json.load(open('/tmp/hqframes.json'));ART=json.load(open('/tmp/hqart.json'))
 LO=F['button.hqStatus::after']['url'];HI=F['button.hqIdentity::after,#panel .uiwrap.hqRedesign button.hqOperation::after']['url']
 OCT='polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)'
-FILL='linear-gradient(112deg,#251b38e6,#141322 85%)';FILLHI='linear-gradient(112deg,#3a2658f0,#1a1530 85%)'
+FILL='linear-gradient(100deg,#1e1830e6,#16121fd9)';FILLHI='radial-gradient(120% 140% at 0% 0%,#6a3fb0f2,#2c1c4ae6 60%,#1d1530e6)';SELF=FILLHI;OCT6='polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)'
 GLOW='drop-shadow(0 0 2px #ead2ff) drop-shadow(0 0 5px #a45cff)'
 def fea(im,f):
   w,h=im.size;y,x=np.mgrid[0:h,0:w];dx=np.minimum(x,w-1-x)/(w*f);dy=np.minimum(y,h-1-y)/(h*f)
@@ -16,11 +16,15 @@ def uri(p,w,q=80,f=0):
 C0=uri('/tmp/ga/c0.png',200,80,.16);C1=uri('/tmp/ga/c1.png',200,80,.16);C2=uri('/tmp/ga/c2.png',210,80,.16)
 CASE=uri('/tmp/gc/chest.png',620,78,.12);BG=uri('/tmp/gc/bg.png',360,60)
 def frame(sel,hi=False,fill=None):
+  if fill and 'url(' in fill:  # 큰 주 단추(출격, 작전 복귀, 모두 받기): 메인 작전 시작과 같은 그림 + 빛 테두리
+    return (f'{sel}{{position:relative!important;isolation:isolate!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}}'
+          f'{sel}::before{{content:""!important;display:block!important;position:absolute!important;inset:0;z-index:-1;background:{fill};clip-path:{OCT};pointer-events:none}}'
+          f'{sel}::after{{content:""!important;display:block!important;position:absolute!important;inset:0;z-index:3;pointer-events:none;background:{HI} center/100% 100% no-repeat;filter:{GLOW}}}')
   return (f'{sel}{{position:relative!important;isolation:isolate!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}}'
-          f'{sel}::before{{content:""!important;display:block!important;position:absolute!important;inset:0;z-index:-1;background:{fill or (FILLHI if hi else FILL)};clip-path:{OCT};pointer-events:none}}'
-          f'{sel}::after{{content:""!important;display:block!important;position:absolute!important;inset:0;z-index:3;pointer-events:none;background:{HI if hi else LO} center/100% 100% no-repeat;{"filter:"+GLOW if hi else ""}}}')
+          f'{sel}::before{{content:""!important;display:block!important;position:absolute!important;inset:0;z-index:-1;background:{FILLHI if hi else FILL};clip-path:{OCT6};pointer-events:none}}'
+          f'{sel}::after{{display:none!important}}')
 def hi(sel):
-  return f'{sel}::before{{background:{FILLHI}}}{sel}::after{{background-image:{HI}!important;filter:{GLOW}}}'
+  return f'{sel}::before{{background:{SELF}!important}}{sel}{{color:#fff!important}}'
 OPBG=f'linear-gradient(90deg,#1c102bf0 0%,#241437cc 35%,#24143733 70%),url("{ART["op"]}") right center/cover no-repeat'
 B='.bf2';G='#panel.growthScreen';S='.srcChest';P='#panel.srcChestPanel'
 css='<style id="kitScreens">\n/* 2026-12-09 작전 준비, 레벨업, 상자 화면을 메인/요원 화면과 같은 틀(모서리 잘린 판 + 보라 빛 테두리)로 통일. 상자, 격리 케이스 그림은 GPT 그림 */\n'
