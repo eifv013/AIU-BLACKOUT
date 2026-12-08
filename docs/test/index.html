@@ -9314,3 +9314,121 @@ end=function(win){try{if(mode==='play'&&p&&!p.cineDone&&!p.extract&&!p.down){if(
 (function(){if(typeof decorateLevelChoice!=='function')return;const base=decorateLevelChoice;
  decorateLevelChoice=function(b,u){const r=base.apply(this,arguments);try{for(const sm of b.querySelectorAll('.levelChoiceText small:not(.choiceStage):not(.choicePreview)')){const t=sm.textContent;if(t.startsWith('신규 습득')){const parts=t.split(' / ');sm.textContent=parts[1]||'';const nm=b.querySelector('.levelChoiceText b');if(nm&&!nm.querySelector('.brNew')){const n=document.createElement('span');n.className='brNew';n.textContent='NEW';nm.append(n)}}}}catch(_){}return r}})();
 </script>
+<style id="briefingStyle">
+/* 2026-12-09 작전 준비 화면 개편(사용자 지시: 탭 전체를 싹 다). 선, 테두리, 긴 설명 줄 없이 고르는 것만 한눈에 */
+#panel.briefing .uiwrap{padding-bottom:96px;overflow-x:hidden}
+#panel.briefing .uiwrap>*:not(.bfWrap):not(.eyebrow):not(h2):not(.commonMenuBar):not(.commonTopBar){}
+#panel.briefing .bfWrap{display:flex;flex-direction:column;gap:16px;margin-top:8px;width:100%;min-width:0;max-width:100%;grid-column:1/-1}#panel.briefing .bfWrap>*{min-width:0;max-width:100%}
+#panel.briefing .bfAgent{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--ag) 28%,#120e1b),#120e1b 70%)}
+#panel.briefing .bfAgent img{width:52px;height:52px;border-radius:12px;object-fit:cover;object-position:50% 15%}
+#panel.briefing .bfAgent b{display:block;font-size:19px;color:#fff}
+#panel.briefing .bfAgent span{display:block;font-size:13px;color:#cfc3e4;margin-top:2px}
+#panel.briefing .bfAgent em{margin-left:auto;font-style:normal;font-size:12px;color:#ffd38a;font-weight:800}
+#panel.briefing .bfH{font-size:13px;font-weight:900;color:#a993d6;letter-spacing:.04em;margin:0 2px -8px}
+#panel.briefing .bfChips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#panel.briefing .bfChips::-webkit-scrollbar{display:none}
+#panel.briefing .bfChip{all:unset;box-sizing:border-box;flex:0 0 auto;padding:10px 14px;border-radius:11px;background:#1a1527;color:#cbbfdc;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+#panel.briefing .bfChip.on{background:#e8c783;color:#1a1028}
+#panel.briefing .bfChip:disabled,#panel.briefing .bfChip.off{opacity:.35;cursor:default}
+#panel.briefing .bfTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#panel.briefing .bfTabs.three{grid-template-columns:repeat(3,1fr)}
+#panel.briefing .bfTab{all:unset;box-sizing:border-box;text-align:center;padding:10px 4px;border-radius:11px;background:#1a1527;color:#cbbfdc;font-size:14px;font-weight:900;cursor:pointer}
+#panel.briefing .bfTab small{display:block;font-size:12px;color:#ffd38a;margin-top:3px;letter-spacing:1px}
+#panel.briefing .bfTab.on{background:#e8c783;color:#1a1028}#panel.briefing .bfTab.on small{color:#5a3a10}
+#panel.briefing .bfChapName{font-size:13px;color:#8f86a6;margin:-8px 2px 0}
+#panel.briefing .bfSectors{display:flex;flex-direction:column;gap:6px}
+#panel.briefing .bfSec{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:#15111f;cursor:pointer}
+#panel.briefing .bfSec i{font-style:normal;font-size:20px;font-weight:900;color:#6f6589;width:28px}
+#panel.briefing .bfSec b{font-size:16px;color:#efe7f7;font-weight:900}
+#panel.briefing .bfSec span{margin-left:auto;font-size:15px;color:#ffd38a;letter-spacing:2px}
+#panel.briefing .bfSec.on{background:linear-gradient(90deg,#4a3418,#241a2e 75%)}#panel.briefing .bfSec.on i{color:#ffd38a}
+#panel.briefing .bfSec.lock{opacity:.4;cursor:default}#panel.briefing .bfSec.lock span{color:#8f86a6;letter-spacing:0;font-size:13px}
+#panel.briefing .bfDiffInfo{display:flex;gap:14px;font-size:13px;color:#a99bb6;margin:-8px 4px 0}#panel.briefing .bfDiffInfo b{color:#efe7f7}
+#panel.briefing .bfStars{padding:14px;border-radius:14px;background:linear-gradient(180deg,#221a33,#15111f)}
+#panel.briefing .bfStars .tt{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:900;color:#fff;margin-bottom:8px}
+#panel.briefing .bfStars .tt span{font-size:20px;color:#ffd38a;letter-spacing:2px}
+#panel.briefing .bfGoal{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px;color:#a99bb6}
+#panel.briefing .bfGoal i{font-style:normal;font-size:17px;color:#4b4060}
+#panel.briefing .bfGoal.ok{color:#efe7f7}#panel.briefing .bfGoal.ok i{color:#ffd38a}
+#panel.briefing .bfReward{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:10px;font-size:14px;color:#efe7f7}
+#panel.briefing .bfReward .resIcon,#panel.briefing .bfReward svg{width:22px;height:22px}
+#panel.briefing .bfReward b{font-size:17px}
+#panel.briefing .bfClaim{all:unset;box-sizing:border-box;margin-left:auto;padding:9px 18px;border-radius:10px;font-size:14px;font-weight:900;background:rgba(255,255,255,.06);color:#6c607e}
+#panel.briefing .bfClaim.go{background:#e8c783;color:#1a1028;cursor:pointer}
+#panel.briefing .bfReward *{border:0!important;box-shadow:none!important;background:transparent!important}#panel.briefing .bfReward .bfClaim.go{background:#e8c783!important}#panel.briefing .bfReward .bfClaim{background:rgba(255,255,255,.06)!important}
+#panel.briefing .bfMsg{font-size:12px;color:#ffb2c2;margin-top:6px;min-height:0}
+#panel.briefing .bfSup{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#panel.briefing .bfSupB{all:unset;box-sizing:border-box;padding:10px 12px;border-radius:12px;background:#15111f;cursor:pointer;position:relative}
+#panel.briefing .bfSupB b{display:block;font-size:14px;color:#efe7f7}
+#panel.briefing .bfSupB small{display:block;font-size:12px;color:#a99bb6;margin-top:3px}
+#panel.briefing .bfSupB em{position:absolute;right:10px;top:10px;font-style:normal;font-size:12px;color:#8f86a6}
+#panel.briefing .bfSupB.on{background:linear-gradient(90deg,#3c4a2a,#15111f 80%)}#panel.briefing .bfSupB.on b{color:#d9f5b0}
+#panel.briefing .bfSupB:disabled{opacity:.35;cursor:default}
+#panel.briefing .bfGo{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;all:unset;box-sizing:border-box;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;text-align:center;padding:17px;border-radius:16px;background:linear-gradient(90deg,#e8c783,#f6dca5);color:#1a1028;font-size:19px;font-weight:900;letter-spacing:.06em;box-shadow:0 10px 30px rgba(0,0,0,.55);cursor:pointer}
+#panel.briefing .bfEndless>section{margin:0}
+#panel.briefing .navTop{border:0!important;box-shadow:none!important;background:transparent!important}#panel.briefing .navTop button{border:0!important;box-shadow:none!important;background:#1a1527!important}
+</style>
+<script id="briefingJs">
+/* ===== 2026-12-09 별 목표 난이도별(일반, 위험, Ω급 따로) + 작전 준비 화면 개편 =====
+   서버: aiu_stage_goal_table/aiu_stage_stars/aiu_stage_star_receipts에 diff, 보상 aiu_claim_stage_star_v3(지역 × 난이도 1회, 보상 × 난이도 배수)
+   목표 표는 서버 표와 같은 값(supabase/TEST_STAGE_STARS_BY_DIFFICULTY_20261209.sql) */
+(function(){
+const STAGE_GOALS_D=[null,
+[[['elite',25],['combo',400]],[['combo',500],['mission',2]],[['bossTime',70],['elite',30]],[['elite',40],['mission',2]],[['fusion',2],['combo',600]],[['bossTime',50],['elite',40]],[['fogElites',20],['combo',600]],[['combo',1200],['mission',3]],[['envHits',2,'감속 수역'],['elite',50]],[['surgeKills',450],['mission',3]],[['envHits',2,'저주 폭발'],['combo',900]],[['envHits',2,'화염 지대'],['elite',60]],[['runners',250],['mission',3]],[['revived',100],['combo',1000]],[['envHits',2,'낙하 범위'],['elite',70]],[['envHits',2,'빙결 지대'],['combo',1200]],[['envHits',2,'압력 충격파'],['fusion',2]],[['envHits',2,'공간 균열'],['mission',4]],[['surgeKills',700],['elite',80]],[['envHits',3,'이상현상'],['combo',1800]]],
+[[['perfect',2],['bossTime',90]],[['elite',45],['evo',2]],[['combo',900],['flee',1]],[['bossTime',55],['fusion',1]],[['flee',1],['perfect',3]],[['bossTime',40],['combo',900]],[['fogElites',30],['perfect',3]],[['combo',1600],['bossTime',60]],[['envHits',1,'감속 수역'],['perfect',3]],[['surgeKills',650],['fusion',2]],[['envHits',1,'저주 폭발'],['perfect',4]],[['envHits',1,'화염 지대'],['bossTime',45]],[['runners',350],['combo',1600]],[['revived',150],['perfect',4]],[['envHits',1,'낙하 범위'],['fusion',2]],[['envHits',1,'빙결 지대'],['elite',90]],[['envHits',1,'압력 충격파'],['perfect',4]],[['envHits',1,'공간 균열'],['bossTime',50]],[['surgeKills',1000],['perfect',4]],[['envHits',2,'이상현상'],['perfect',5]]]];
+const dOf=d=>Math.max(0,Math.min(2,d==null?diffIndex:d|0));
+const skey=(i,d)=>{d=dOf(d);return d?i+'_'+d:String(i)};
+stageGoals=function(i,d){d=dOf(d);const row=(d&&STAGE_GOALS_D[d][i])||STAGE_GOALS[i]||STAGE_GOALS[0];return row.map(([k,need,lab])=>{const g=GOAL_DEF[k];return {k,need,text:g.t(need,lab),v:g.v,end:!!g.end||!!g.max,max:!!g.max}})};
+stageStars=function(i,d){const k=skey(i,d);if(serverStarMode()){const b=serverStars[k];return Array.isArray(b)?[!!b[0],!!b[1],!!b[2]]:[false,false,false]}const a=loadStars()[k];return Array.isArray(a)?[!!a[0],!!a[1],!!a[2]]:[false,false,false]};
+stageStarText=function(i,d){return stageStars(i,d).map(x=>x?'★':'☆').join('')};
+loadServerStars=async function(force){if(!serverStarMode()||serverStarsLoading)return;if(!force&&serverStarsUid===cloudUser.id)return;serverStarsLoading=true;try{const q=await cloud.from('aiu_stage_stars').select('sector,diff,stars');if(!q.error&&Array.isArray(q.data)){const m={};for(const row of q.data)m[skey(row.sector,row.diff||0)]=row.stars;serverStars=m;serverStarsUid=cloudUser.id;if(mode==='setup'&&panel.classList.contains('briefing'))try{setup()}catch(_){}}}finally{serverStarsLoading=false}};
+sendPendingStars=async function(){if(starSendBusy||!serverStarMode()||mode==='play')return;let pend=null;try{pend=JSON.parse(localStorage.getItem(starPendingKey())||'null')}catch(_){}if(!pend||!pend.run)return;starSendBusy=true;
+ try{const q=await cloud.rpc('aiu_record_stage_stars',{p_run:pend.run,p_stats:pend.stats});if(q.error){const m=String(q.error.message||'');if(!/not reported|not found/i.test(m)||Date.now()-(pend.at||0)>36e5)localStorage.removeItem(starPendingKey());return}
+  localStorage.removeItem(starPendingKey());if(Array.isArray(q.data?.best))serverStars[skey(q.data.sector,q.data.diff||0)]=q.data.best;if(lastStageStars&&lastStageStars.stage===q.data?.sector&&Array.isArray(q.data?.stars))lastStageStars.server=q.data.stars}catch(_){}finally{starSendBusy=false}};
+const baseRecord=stageStarsRecord;
+stageStarsRecord=function(){const goals=stageGoals(stageIndex),got=[true,...goals.map(g=>g.max?g.v()<=g.need:g.v()>=g.need)],all=loadStars(),k=skey(stageIndex),old=stageStars(stageIndex),merged=old.map((x,j)=>x||got[j]);all[k]=merged;try{localStorage.setItem(starsKey(),JSON.stringify(all))}catch(_){}
+ lastStageStars={stage:stageIndex,diff:dOf(),got,merged,goals:goals.map(g=>g.text),run:p};
+ try{if(serverStarMode()&&runAudit?.id){const rs=runStat(),stats={missions:rs.missions|0,fails:rs.fails|0,combo:p.comboBest|0,elites:rs.elites|0,evo:runEvolutions|0,hp:Math.max(0,Math.min(100,Math.floor(p.hp/p.maxHp*100))),fusion:Object.keys(p.fusions||{}).filter(k=>p.fusions[k]).length,flee:opg().fled?1:0,bossHits:rs.bossHits|0,envHits:rs.envHits|0,bossTime:Math.ceil(rs.bossTime)|0,fogElites:rs.fogElites|0,surgeKills:rs.surgeKills|0,runners:rs.runners|0,revived:rs.revived|0};localStorage.setItem(starPendingKey(),JSON.stringify({run:runAudit.id,stats,at:Date.now()}))}}catch(_){}};
+stageStarReward=function(i,d){return Math.round(100*(1+Math.min(3,Math.floor(i/5)))*[1,1.5,2][dOf(d)])};
+try{V2_TX.stagestar={rpc:'aiu_claim_stage_star_v3',label:'별 보상',args:(r,q)=>({p_request:r.request,p_expected_version:r.version,p_sector:q.sector,p_diff:q.diff|0})}}catch(_){}
+claimStageStar=async function(i,d){if(currentCombatServerMode()!=='server')throw Error('서버 연결 계정에서 받을 수 있어요');return await v2Transaction('stagestar',{sector:i,diff:dOf(d)})};
+const claimedOf=(i,d)=>!!progression.stageStarClaims?.[skey(i,d)];
+const ERR=m=>m.includes('Stage clear not verified')?'이 난이도로 정화한 기록이 서버에 없어요':m.includes('Stage stars not verified')?'서버에 별 3개 기록이 아직 없어요':m.includes('combat')||m.includes('Combat')?'진행 중인 작전이 끝난 뒤 받을 수 있어요':m.includes('version')||m.includes('Version')?'저장이 바뀌었어요. 다시 눌러 주세요':(m||'받기에 실패했어요');
+const show0=show;show=function(){try{panel.classList.remove('briefing')}catch(_){}return show0.apply(this,arguments)};
+const CH=['최초의 블랙아웃','침식의 확산','도시의 종말','현실의 경계'];
+setup=function(){let a=restoreAgent();if(!stageOpen(stageIndex))stageIndex=0;mode='setup';const root=shell('<div class="eyebrow">MISSION BRIEFING</div><h2>작전 준비</h2>');panel.classList.add('briefing');
+ const keep=fn=>()=>{const y=panel.scrollTop;fn();setup();panel.scrollTop=y};
+ const W=document.createElement('div');W.className='bfWrap';root.append(W);
+ const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+ const btn=(cls,html,fn,dis)=>{const b=el('button',cls,html);b.type='button';if(dis)b.disabled=true;else b.onclick=ev=>{ev.stopPropagation();fn()};return b};
+ // 요원
+ const ag=el('div','bfAgent');ag.style.setProperty('--ag',a.color);let src='';try{src=(typeof HQ_PORTRAITS!=='undefined'&&HQ_PORTRAITS[a.id])||''}catch(_){}
+ ag.innerHTML=(src?'<img alt="">':'')+'<div><b></b><span></span></div><em></em>';if(src)ag.querySelector('img').src=src;ag.querySelector('b').textContent=a.name;ag.querySelector('span').textContent=signatureName(a);ag.querySelector('em').textContent='숙련 Lv.'+masteryLevel(a);W.append(ag);
+ // 작전 유형
+ W.append(el('div','bfH','작전 유형'));const ops=el('div','bfChips');for(const [id,o] of Object.entries(OPERATIONS)){const dis=id!=='campaign'&&!stageOpen(2);ops.append(btn('bfChip'+(operationMode===id?' on':''),o.name,keep(()=>{operationMode=id}),dis))}W.append(ops);
+ // 작전 구역: 장 탭 + 지역 목록(별은 고른 난이도 기준)
+ W.append(el('div','bfH','작전 구역'));const ch=el('div','bfTabs');for(let c=0;c<4;c++)ch.append(btn('bfTab'+(chapterIndex===c?' on':''),'CH.0'+(c+1),keep(()=>{chapterIndex=c})));W.append(ch);W.append(el('div','bfChapName',CH[chapterIndex]));
+ const sl=el('div','bfSectors');STAGES.forEach((v,i)=>{if(Math.floor(i/5)!==chapterIndex)return;const open=stageOpen(i),b=btn('bfSec'+(i===stageIndex?' on':'')+(open?'':' lock'),'<i>'+String(i+1).padStart(2,'0')+'</i><b></b><span></span>',keep(()=>{stageIndex=i}),!open);b.querySelector('b').textContent=v.name;b.querySelector('span').textContent=open?(gaugeMode()?stageStarText(i):''):'잠김';sl.append(b)});W.append(sl);
+ // 위험도: 탭마다 이 지역 그 난이도 별
+ W.append(el('div','bfH','위험도'));const dt=el('div','bfTabs three');DIFF.forEach((v,i)=>{const b=btn('bfTab'+(i===diffIndex?' on':''),v.name+(gaugeMode()?'<small>'+stageStarText(stageIndex,i)+'</small>':''),keep(()=>{diffIndex=i}));dt.append(b)});W.append(dt);
+ const di=DIFF[diffIndex],info=el('div','bfDiffInfo');info.innerHTML='<span>적 체력 <b>×'+di.scale+'</b></span><span>보상 <b>×'+di.reward+'</b></span>';W.append(info);
+ // 별 목표(고른 지역 × 고른 난이도)
+ if(gaugeMode()){void loadServerStars();void sendPendingStars();
+  const goals=stageGoals(stageIndex),st=stageStars(stageIndex),box=el('div','bfStars');box.innerHTML='<div class="tt"><b>별 목표</b><span></span></div>';box.querySelector('.tt span').textContent=stageStarText(stageIndex);
+  [['정화 완료',st[0]],[goals[0].text,st[1]],[goals[1].text,st[2]]].forEach(([t,ok])=>{const r=el('div','bfGoal'+(ok?' ok':''),'<i>'+(ok?'★':'☆')+'</i><span></span>');r.querySelector('span').textContent=t;box.append(r)});
+  const reward=stageStarReward(stageIndex),claimed=claimedOf(stageIndex),all=st.every(Boolean),rw=el('div','bfReward');rw.innerHTML='<span>별 3개 보상</span>'+resourceIcon('credits')+'<b>'+reward.toLocaleString('ko-KR')+'</b>';
+  const cb=el('button','bfClaim'+(all&&!claimed?' go':''));cb.type='button';cb.textContent=claimed?'받음':all?'받기':'별 3개 필요';rw.append(cb);box.append(rw);const msg=el('div','bfMsg');box.append(msg);
+  if(all&&!claimed)cb.onclick=async ev=>{ev.stopPropagation();if(cb.dataset.busy)return;cb.dataset.busy='1';cb.textContent='받는 중';msg.textContent='';
+   try{for(let k=0;k<6&&typeof v2TxBusy!=='undefined'&&v2TxBusy;k++)await new Promise(r=>setTimeout(r,500));await claimStageStar(stageIndex);progression.stageStarClaims=progression.stageStarClaims||{};progression.stageStarClaims[skey(stageIndex)]=true;try{sound('ui-reward')}catch(_){}const y=panel.scrollTop;setup();panel.scrollTop=y}
+   catch(e){console.warn('stage star claim',e);delete cb.dataset.busy;cb.textContent='받기';msg.textContent=ERR(String(e?.message||''))}};
+  W.append(box)}
+ // 출격 지원 장비
+ if(currentCombatServerMode()==='server'){const stock=progression.shop?.stock||{};for(const k of selectedSupplies)if(!Number.isSafeInteger(stock[k])||stock[k]<1)selectedSupplies.delete(k);
+  W.append(el('div','bfH','출격 지원 장비'));const sg=el('div','bfSup');for(const k of SUPPLY_IDS){const item=SHOP_GOODS.find(v=>v[0]===k),n=Number.isSafeInteger(stock[k])?stock[k]:0,on=selectedSupplies.has(k);const b=btn('bfSupB'+(on?' on':''),'<b></b><small></small><em></em>',keep(()=>{if(runAuditStarting)return;if(on)selectedSupplies.delete(k);else selectedSupplies.add(k)}),n<1);b.querySelector('b').textContent=item[1];b.querySelector('small').textContent=item[2];b.querySelector('em').textContent=n+'/10';sg.append(b)}W.append(sg)}
+ // 자동 성장
+ W.append(el('div','bfH','자동 성장'));const ap=el('div','bfChips');ap.append(btn('bfChip'+(visual.autoLevel?' on':''),'자동 선택 '+(visual.autoLevel?'켜짐':'꺼짐'),keep(()=>{visual.autoLevel=!visual.autoLevel;saveVisual()})));for(const [id,label] of Object.entries(BUILD_PROFILES))ap.append(btn('bfChip'+(buildProfile()===id?' on':''),label,keep(()=>{setGrowthProfile(id,visual);saveVisual()})));W.append(ap);
+ if(operationMode==='endless'){const ew=el('div','bfEndless');W.append(ew);renderEndlessMilestones(ew)}
+ const go=btn('bfGo','출격',()=>start());root.append(go);
+ back(root,menu)};
+})();
+</script>
