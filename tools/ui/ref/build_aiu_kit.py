@@ -42,10 +42,35 @@ css=f'''<style id="aiuKit">
 {W} .volumeRow{{padding:8px 10px 8px 14px!important}}
 {W} .volumeControls button{{border:0!important;border-radius:0!important;background:#2a2438!important;clip-path:{OCT};box-shadow:none!important}}
 {W} .volumeControls button::before,{W} .volumeControls button::after{{display:none!important}}
+
+/* 위 머리띠(뒤로, 홈)는 스크롤해도 항상 고정 */
+{W} nav.navTop{{position:sticky!important;top:0;z-index:30}}
+{P}{{overflow-y:auto}}
+/* 환경 설정: patch.gg Quarantine 설정 화면처럼 칸 없이 글 목록. 이름 왼쪽, 값 오른쪽, 고른 줄은 밝은 띠 + ▶ */
+{W}.kitSettings{{background:linear-gradient(180deg,#0d0b16f2,#0d0b16d9 40%,#0d0b16f5),url("{ART['band']}") center top/cover fixed no-repeat!important;min-height:100%}}
+{W}.kitSettings section{{margin-top:14px!important}}
+{W}.kitSettings section > h3{{font-size:11px!important;letter-spacing:.28em!important;color:#8f7fb0!important;margin:0 0 4px 4px!important}}
+{W}.kitSettings .sectionlist{{display:flex!important;flex-direction:column!important;gap:0!important}}
+{W}.kitSettings .sectionlist > button,{W}.kitSettings .sectionlist > .volumeRow,{W}.kitSettings section > button{{background:transparent!important;clip-path:none!important;padding:9px 10px!important;min-height:0!important;display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;text-align:left!important;color:#cfc6dd!important;font-size:15px}}
+{W}.kitSettings .sectionlist > button b,{W}.kitSettings .volumeRow > b{{font-weight:700!important;letter-spacing:.04em;color:inherit!important;font-size:15px!important}}
+{W}.kitSettings .sectionlist > button.selected{{background:#ece3fb!important;color:#120e1b!important}}
+{W}.kitSettings .sectionlist > button.selected b{{color:#120e1b!important}}
+{W}.kitSettings .sectionlist > button.selected::before{{content:"▶"!important;display:inline!important;position:static!important;background:none!important;clip-path:none!important;margin-right:8px;font-size:12px}}
+{W}.kitSettings .sectionlist > button.selected{{justify-content:flex-start!important}}
+{W}.kitSettings button.kitToggle > small{{all:unset!important;font-size:14px!important;font-weight:900!important;letter-spacing:.08em;color:#6e6580!important}}
+{W}.kitSettings button.kitToggle > small::after{{display:none!important}}
+{W}.kitSettings button.kitToggle.kitOn{{background:transparent!important}}
+{W}.kitSettings button.kitToggle.kitOn > small{{color:#e9dcff!important}}
+{W}.kitSettings .volumeControls{{display:flex;align-items:center;gap:8px}}
+{W}.kitSettings .volumeControls button{{background:transparent!important;clip-path:none!important;color:#cfc6dd!important;min-width:28px;padding:2px 6px!important;font-size:16px}}
+{W}.kitSettings .volumeControls span{{min-width:44px;text-align:right;color:#e9dcff!important;font-weight:900;font-variant-numeric:tabular-nums}}
+{W}.kitSettings .volumeControls .kitVolBar{{display:block;width:96px;height:10px;background:#2a2438;position:relative}}
+{W}.kitSettings .volumeControls .kitVolBar i{{position:absolute;left:0;top:0;bottom:0;background:#e9dcff}}
+{W}.kitSettings .sectionlist.sectionlist.sectionlist{{display:flex!important;flex-direction:column!important;gap:0!important;grid-template-columns:none!important}}{W}.kitSettings .sectionlist > button.kitToggle.selected{{background:transparent!important;color:#cfc6dd!important;justify-content:space-between!important}}{W}.kitSettings .sectionlist > button.kitToggle.selected b{{color:#cfc6dd!important}}{W}.kitSettings .sectionlist > button.kitToggle.selected::before{{display:none!important;content:none!important}}{W}.kitSettings .sectionlist > button:not(.kitToggle){{text-align:left!important;justify-content:flex-start!important}}{W}.kitSettings .sectionlist > button:active{{background:#ffffff14!important}}
 </style>
 <script id="aiuKitJs">
 /* 켜짐/꺼짐 글이 있는 단추를 스위치 줄로 표시 */
-(function(){{if(typeof show!=='function')return;const mark=()=>{{try{{document.querySelectorAll('#panel .uiwrap button').forEach(b=>{{const sm=b.querySelector(':scope>small');if(!sm)return;const t=sm.textContent.trim();if(t==='켜짐'||t==='꺼짐'){{b.classList.add('kitToggle');b.classList.toggle('kitOn',t==='켜짐')}}}})}}catch(_){{}}}};
+(function(){{if(typeof show!=='function')return;const mark=()=>{{try{{document.querySelectorAll('#panel .uiwrap button').forEach(b=>{{const sm=b.querySelector(':scope>small');if(!sm)return;const t=sm.textContent.trim();if(t==='켜짐'||t==='꺼짐'){{b.classList.add('kitToggle');b.classList.toggle('kitOn',t==='켜짐')}}}});const w=document.querySelector('#panel .uiwrap');if(w&&w.querySelector('.volumeRow')){{w.classList.add('kitSettings');w.querySelectorAll('.volumeControls').forEach(vc=>{{const sp=vc.querySelector('span');if(!sp)return;let bar=vc.querySelector('.kitVolBar');if(!bar){{bar=document.createElement('em');bar.className='kitVolBar';bar.innerHTML='<i></i>';sp.before(bar)}}const v=parseInt(sp.textContent)||0;bar.querySelector('i').style.width=Math.max(0,Math.min(100,v))+'%'}})}}}}catch(_){{}}}};
 const s0=show;show=function(){{const r=s0.apply(this,arguments);mark();setTimeout(mark,0);return r}};
 new MutationObserver(()=>mark()).observe(document.getElementById('panel')||document.body,{{childList:true,subtree:true}});}})();
 </script>'''
