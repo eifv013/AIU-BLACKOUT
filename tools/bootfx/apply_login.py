@@ -23,38 +23,38 @@ rep("card.innerHTML='<div class=\"loginHead\"><span class=\"loginEmblem\">AIU</s
     "card.innerHTML='<div class=\"loginHead\"><small class=\"loginTag\">AIU PERSONNEL ACCESS</small><b>요원 접속</b><small class=\"loginSub\">이상현상 대응국 특수작전본부</small></div>';")
 rep("uiButton(card,'요원 등록하고 시작','기기를 바꾸기 전에 계정을 연동하세요',",
     "uiButton(card,'신규 요원 등록','처음이라면 여기서 바로 시작',")
+# 이미 1차로 바뀐 이름(기존 요원 접속) → 기존 요원 인증(사용자 지시)
+rep("<summary class=\"loginOld\"><b>기존 요원 접속</b>","<summary class=\"loginOld\"><b>기존 요원 인증</b>",must=False)
 rep("more.innerHTML='<summary>기존 요원 / 이메일로 접속</summary>';",
-    "more.innerHTML='<summary class=\"loginOld\"><b>기존 요원 접속</b><small>이메일 계정으로 로그인</small></summary>';")
+    "more.innerHTML='<summary class=\"loginOld\"><b>기존 요원 인증</b><small>이메일 계정으로 로그인</small></summary>';", mark='summary class=\"loginOld\"')
 rep("const note=document.createElement('small');note.className='loginNote';note.textContent='회원가입은 인증 메일 확인이 필요해요';box.append(note)}",
     "const note=document.createElement('small');note.className='loginNote';note.textContent='회원가입은 인증 메일 확인이 필요해요';box.append(note);const warn=document.createElement('small');warn.className='loginWarn';warn.textContent='신규 요원은 기기를 바꾸기 전에 계정 관리에서 이메일을 연동하세요';card.append(warn)}", mark="warn.className='loginWarn'")
 
 CSS = '''<style id="aiuLogin2">
-/* 2026-12-08 요원 접속 창: 각진 단말, 두 버튼 구분, 그림 위 연출이 보이게 그림 밝기 유지 */
-#panel.loginScreen .loginArt img{filter:brightness(.8) saturate(1.05)!important}
-#panel.loginScreen .loginArt:after{background:linear-gradient(180deg,transparent 52%,#06050c99 70%,#06050cf2 88%)!important;z-index:3!important}
-#panel.loginScreen .loginCard{z-index:4!important;width:min(calc(100% - 28px),420px)!important;padding:18px 18px 14px!important;border:0!important;border-radius:0!important;background:linear-gradient(180deg,rgba(18,14,30,.86),rgba(9,7,16,.92))!important;box-shadow:0 18px 40px #000a,inset 0 0 0 1px rgba(226,190,122,.28)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);display:grid!important;gap:10px!important}
-#panel.loginScreen .loginCard:before{content:"";position:absolute;left:14px;right:0;top:0;height:2px;background:linear-gradient(90deg,#e7c27f,#e7c27f00 70%)}
-#panel.loginScreen .loginHead{display:block!important;padding:0 2px 2px!important;text-align:left}
-#panel.loginScreen .loginHead .loginTag{display:block;font:800 10px/1 system-ui;letter-spacing:.28em;color:#d8b46e}
-#panel.loginScreen .loginHead b{display:block;font-size:22px!important;font-weight:900;color:#f6efff!important;letter-spacing:.04em;margin-top:7px}
-#panel.loginScreen .loginHead .loginSub{display:block;font-size:11px!important;color:#9d92b4!important;margin-top:4px!important}
-#panel.loginScreen .loginEmblem{display:none!important}
-#panel.loginScreen button.loginGo,#panel.loginScreen .loginMail>summary.loginOld{position:relative;display:grid;gap:4px;justify-items:start;text-align:left;width:100%;min-height:62px;padding:12px 44px 12px 16px!important;border:0!important;border-radius:0!important;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-sizing:border-box}
-#panel.loginScreen button.loginGo{background:linear-gradient(105deg,#b88d4f,#e9cf98 60%,#d7b373)!important;color:#1a1424!important;box-shadow:none!important}
-#panel.loginScreen button.loginGo b{font-size:17px!important;font-weight:900;color:#1a1424}
-#panel.loginScreen button.loginGo small{font-size:11px;color:#4a3a22!important}
-#panel.loginScreen .loginMail>summary.loginOld{list-style:none;cursor:pointer;background:rgba(30,24,46,.9);box-shadow:inset 0 0 0 1px rgba(226,190,122,.55);color:#f1e6ff}
-#panel.loginScreen .loginMail>summary.loginOld b{font-size:17px;font-weight:900;color:#f3e7cd}
-#panel.loginScreen .loginMail>summary.loginOld small{font-size:11px;color:#a99cbf}
-#panel.loginScreen button.loginGo:after,#panel.loginScreen .loginMail>summary.loginOld:after{content:"";position:absolute;right:16px;top:50%;width:9px;height:9px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:translateY(-50%) rotate(45deg);opacity:.7}
-#panel.loginScreen .loginMail[open]>summary.loginOld:after{transform:translateY(-70%) rotate(135deg)}
-#panel.loginScreen .loginMail[open]>summary.loginOld{box-shadow:inset 0 0 0 1px #e7c27f}
-#panel.loginScreen .loginMailBox{padding-top:10px!important}
-#panel.loginScreen .loginMailBox .authfield,#panel.loginScreen .loginMailBox input{border-radius:0!important}
-#panel.loginScreen .loginRow button{border-radius:0!important;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
-#panel.loginScreen .loginForgot{background:none!important;border:0!important;box-shadow:none!important;color:#cdb98f!important;font-size:12px!important;padding:4px!important;min-height:0!important;text-decoration:underline;text-underline-offset:3px;justify-self:center}
-#panel.loginScreen .loginWarn{display:block;font-size:10px;color:#857b99;text-align:center;line-height:1.4}
-#panel.loginScreen .loginFoot{margin-top:-2px}
+/* 2026-12-08 요원 접속 2차: 선(창 테두리, 위 금색 줄, 버튼 테두리, 화살표)과 띄어 쓴 영어 머리글 삭제. 상자 없이 그림 아래 어둠 위에 면으로만 구분되는 버튼 두 개 */
+#panel.loginScreen .loginArt img{filter:brightness(.82) saturate(1.05)!important}
+#panel.loginScreen .loginArt:after{background:linear-gradient(180deg,transparent 50%,#06050ca6 66%,#06050cf5 84%)!important;z-index:3!important}
+#panel.loginScreen .loginCard{z-index:4!important;width:min(calc(100% - 36px),400px)!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;clip-path:none!important;backdrop-filter:none;display:grid!important;gap:10px!important}
+#panel.loginScreen .loginCard:before{display:none!important}
+#panel.loginScreen .loginHead{display:none!important}
+#panel.loginScreen button.loginGo,#panel.loginScreen .loginMail>summary.loginOld{display:grid;gap:3px;justify-items:center;text-align:center;width:100%;min-height:60px;padding:11px 16px!important;border:0!important;border-radius:4px!important;clip-path:none!important;box-sizing:border-box;box-shadow:none!important;outline:0}
+#panel.loginScreen button.loginGo{background:linear-gradient(180deg,#ecd29b,#c69b58)!important;color:#1b1424!important}
+#panel.loginScreen button.loginGo b{font-size:17px!important;font-weight:900;color:#1b1424}
+#panel.loginScreen button.loginGo small{font-size:11px;color:#5a4528!important}
+#panel.loginScreen .loginMail>summary.loginOld{list-style:none;cursor:pointer;background:rgba(236,226,255,.11)!important;color:#f3ecff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#panel.loginScreen .loginMail[open]>summary.loginOld{background:rgba(236,226,255,.17)!important}
+#panel.loginScreen .loginMail>summary.loginOld b{font-size:17px;font-weight:900;color:#f3ecff}
+#panel.loginScreen .loginMail>summary.loginOld small{font-size:11px;color:#b9aecd}
+#panel.loginScreen button.loginGo:after,#panel.loginScreen .loginMail>summary.loginOld:after{display:none!important;content:none!important}
+#panel.loginScreen .loginMailBox{padding-top:8px!important;gap:8px!important}
+#panel.loginScreen .loginMailBox .authfield,#panel.loginScreen .loginMailBox input,#panel.loginScreen .loginMailBox .passwordWrap{border:0!important;border-radius:4px!important;box-shadow:none!important;background:rgba(0,0,0,.45)!important;outline:0}
+#panel.loginScreen .loginRow button{border:0!important;border-radius:4px!important;clip-path:none!important;box-shadow:none!important;background:rgba(236,226,255,.12)!important}
+#panel.loginScreen .loginWarn{display:block;font-size:10px;color:#8b819d;text-align:center;line-height:1.4;margin-top:2px}
+#panel.loginScreen .loginForgot{background:none!important;border:0!important;box-shadow:none!important;color:#cdb98f!important;font-size:12px!important;padding:4px!important;min-height:0!important;text-decoration:none;justify-self:center}
+#panel.loginScreen .loginFoot{margin-top:-4px}
+/* 설명 글 삭제(사용자 지시): 버튼 아래 작은 글, 안내 문장 */
+#panel.loginScreen button.loginGo small,#panel.loginScreen .loginMail>summary.loginOld small,#panel.loginScreen .loginWarn,#panel.loginScreen .loginNote{display:none!important}
+#panel.loginScreen button.loginGo,#panel.loginScreen .loginMail>summary.loginOld{min-height:54px!important;align-content:center}
 </style>
 '''
 s = re.sub(r'<style id="aiuLogin2">.*?</style>\n?', '', s, flags=re.S)
@@ -64,6 +64,8 @@ s = s[:k] + CSS + s[k:]
 # 2-1) 비밀번호 찾기(메일로 재설정 링크): 예전 이메일 계정으로 돌아가려는데 비밀번호를 모를 때
 rep("warn.textContent='신규 요원은 기기를 바꾸기 전에 계정 관리에서 이메일을 연동하세요';card.append(warn)}",
     "warn.textContent='신규 요원은 기기를 바꾸기 전에 계정 관리에서 이메일을 연동하세요';card.append(warn);const forgot=document.createElement('button');forgot.type='button';forgot.className='loginForgot';forgot.textContent='비밀번호를 잊었어요';forgot.onclick=()=>authAction(async()=>{const em=email.value.trim();if(!em){email.focus();throw Error('이메일을 먼저 입력하세요.')}let {error}=await cloud.auth.resetPasswordForEmail(em,{redirectTo:CLOUD_REDIRECT});if(error)throw error;loginMenu('비밀번호 재설정 메일을 보냈어요. 메일의 링크로 접속한 뒤 계정 관리에서 새 비밀번호를 설정하세요.')},loginMenu);box.append(forgot)}")
+# 비밀번호 칸 안내 글 줄임(설명 삭제 지시)
+s=s.replace('비밀번호 (8자 이상 권장)','비밀번호')
 # 3) 환경 설정에 계정 칸(전투 중에는 숨김)
 rep("g=uiSection(root,'정보');uiButton(g,'만든 사람들','제작과 음원 출처',()=>creditsRoll());",
     "if(prev!=='play'&&prev!=='pause'&&typeof cloud!=='undefined'&&cloud){g=uiSection(root,'계정');uiButton(g,cloudUser?(cloudUser.is_anonymous?'게스트 계정':(cloudUser.email||'연동 계정')):'로그인 안 됨','계정 관리 / 이메일 연동 / 로그아웃',()=>{mode=prev;settingsAudioMode=null;accountMenu()})}g=uiSection(root,'정보');uiButton(g,'만든 사람들','제작과 음원 출처',()=>creditsRoll());")
