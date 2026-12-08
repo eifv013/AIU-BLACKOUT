@@ -7,6 +7,13 @@
 
 
 
+
+## 2026-12-08 TEST 앱 시작 화면(안드로이드 시스템 스플래시) R105 + 오브젝트 공격 복구
+- 지적(영상): 앱을 켤 때 처음에 예전 사진이 나옴 → 안드로이드 12 이상은 로딩 화면 전에 시스템 시작 화면에 앱 아이콘(mobile/native/vesper-icon.png, 12-01 베스퍼 그림)을 크게 띄움
+- 수정: .github/workflows/android-test.yml에 "Apply R105 launch splash" 단계 추가. 시작 화면 아이콘 = .github/android-test/aiu_splash_icon.png(R105 검은 태양 + 로고, 가운데 2/3 원 안), 배경 #080710(values-v31/aiu_splash.xml). 안드로이드 12 미만 전체 화면 그림 splash도 R105 세로 그림(aiu_splash_full.webp)으로. APK에 aiu_splash_icon이 없으면 빌드 실패하도록 검사. 홈 화면 아이콘(베스퍼)과 LIVE 앱(android.yml)은 그대로
+- 오브젝트 공격: 오늘 TEST에 넣은 12명 전용 스킬이 몬스터만 표적, 피해로 잡아 파괴 오브젝트를 못 때리던 문제(12-02 005ba88에서 넣은 오브젝트 공격이 이 12명에게서 빠짐). chain.js 공통 함수 수정: sgLive(몬스터가 없으면 오브젝트를 표적 후보로, 원래 screenTarget 순서와 같음), kAreaHit 범위 피해가 오브젝트에도, kPush는 오브젝트를 밀지 않음, 오브젝트 피해는 요원 배수 하한 0.5(볼트 배수 0.035라 오브젝트가 안 부서지던 것)
+- 검증: TEST 후보로 몬스터 없이 오브젝트 2개만 두고 14명 x 무기 Lv1, Lv7 4초씩 → 14명 모두 오브젝트 피해(오브젝트 체력 65, 볼트 Lv1 111 / Lv7 524), 페이지 오류 0
+
 ## 2026-12-08 시작 화면 R105 연출 정리 + 레퀴엠 깃털 (17차)
 - 지적: 로딩 이미지를 바꿨는데 전에 만든 게 깔려 있는 듯 / 바뀐 그림에 연출 적당히 다시
 - 확인: TEST 웹, 공개 TEST 사이트, 앱 로딩(.github/android-test/launcher.html) 모두 R105 그림(.github/title-art/r105, 파일 지문 일치). LIVE(docs/index.html)는 예전 그림 그대로(LIVE는 손대지 않음)

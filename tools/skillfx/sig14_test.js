@@ -1,9 +1,12 @@
 
 // ===== 요원 전용 기본 스킬(실험실 chain.js에서 잘라 옴): 저지, 레퀴엠을 뺀 12명이 TEST에서 자기 전용 연출로 나감 =====
-const uTarget=(R)=>{const ts=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R);if(!ts.length)return{x:p.x+rnd(-60,60),y:p.y-R*.5};let best=ts[0],bn=-1;for(const e of ts){const n=ts.filter(f=>Math.hypot(f.x-e.x,f.y-e.y)<80).length;if(n>bn){bn=n;best=e}}return{x:best.x,y:best.y}};
+// 2026-12-08: 표적 후보 = 살아 있는 몬스터, 몬스터가 하나도 없으면 파괴 오브젝트(원래 게임 screenTarget과 같은 순서)
+const sgLive=R=>{const es=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R);if(es.length)return es;try{return (p.breakables||[]).filter(o=>o.hp>0&&Math.hypot(o.x-p.x,o.y-p.y)<R)}catch(_){return es}};
+const sgIsObj=e=>{try{return !!(p.breakables&&p.breakables.includes(e))}catch(_){return false}};
+const uTarget=(R)=>{const ts=sgLive(R);if(!ts.length)return{x:p.x+rnd(-60,60),y:p.y-R*.5};let best=ts[0],bn=-1;for(const e of ts){const n=ts.filter(f=>Math.hypot(f.x-e.x,f.y-e.y)<80).length;if(n>bn){bn=n;best=e}}return{x:best.x,y:best.y}};
 const SG_K=[.78,.9,1,1.15];
-const sgNear=(R,n)=>enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);
-const sgTop=(R,n)=>enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R).sort((a,b)=>((b.elite?2:0)+(b.type==='boss'?4:0))-((a.elite?2:0)+(a.type==='boss'?4:0))||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);
+const sgNear=(R,n)=>sgLive(R).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);
+const sgTop=(R,n)=>sgLive(R).sort((a,b)=>((b.elite?2:0)+(b.type==='boss'?4:0))-((a.elite?2:0)+(a.type==='boss'?4:0))||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);
 const sgAim=()=>{const e=sgNear(320,1)[0];return e?{x:e.x,y:e.y,a:Math.atan2(e.y-p.y,e.x-p.x)}:{x:p.x,y:p.y-160,a:-Math.PI/2}};
 R0.sgField=(c,o,q,age)=>{const T=o.dur,sp=ease(clamp(age/(o.sp||.35),0,1)),f=age<T-.45?1:clamp((T-age)/.45,0,1),R=o.r;c.globalCompositeOperation='lighter';
   soft(c,o.c1,o.x,o.y,R*sp,(o.a1||.45)*f);soft(c,o.c2,o.x,o.y,R*.62*sp,(o.a2||.3)*f*(.85+.15*Math.sin(age*6)));if(o.dark){c.globalCompositeOperation='source-over';soft(c,o.dark,o.x,o.y,R*.5*sp,.35*f)}c.globalCompositeOperation='source-over';c.globalAlpha=1};
@@ -45,7 +48,7 @@ R.kClone=(c,o,q,age)=>{if(typeof drawFieldOperative!=='function')return;const u=
   c.save();c.globalCompositeOperation='lighter';c.globalAlpha=f;c.translate(x,y);c.scale(fl,1);c.drawImage(KCL,-110,-200);c.globalAlpha=f*.35;c.drawImage(KCL,-112,-202,224,264);c.restore();c.globalAlpha=1};
 R0.kCloneG=()=>{};
 // 맞은 적: 흰 번쩍 + 맞은 방향으로 실제 위치를 밀어냄(처음 빠르고 점점 멈춤)
-R.kPush=(c,o,q,age)=>{const e=o.e;if(!e||e.hp<=0)return;if(!o.on){o.on=1;if(!o.noflash){e.flash=.13;e.hitX=o.dx;e.hitY=o.dy}}const u=clamp(age/o.T,0,1),d=o.dist*(1-Math.pow(1-u,3)),inc=d-(o.done||0);o.done=d;e.x+=o.dx*inc;e.y+=o.dy*inc*.82};
+R.kPush=(c,o,q,age)=>{const e=o.e;if(!e||e.hp<=0||sgIsObj(e))return;if(!o.on){o.on=1;if(!o.noflash){e.flash=.13;e.hitX=o.dx;e.hitY=o.dy}}const u=clamp(age/o.T,0,1),d=o.dist*(1-Math.pow(1-u,3)),inc=d-(o.done||0);o.done=d;e.x+=o.dx*inc;e.y+=o.dy*inc*.82};
 const kHit=(e,fx,fy,dist,dl)=>{const a=Math.atan2(e.y-fy,e.x-fx);add({k:'kPush',e,x:e.x,y:e.y,dx:Math.cos(a),dy:Math.sin(a),dist,T:.18,dur:.2,delay:dl||0,t:3})};
 R.kLater=(c,o)=>{if(!o.done){o.done=1;try{o.fn()}catch(_){}}};
 // 두 점 사이 번개: 세로 번개 그림을 두 점 길이로 늘려 돌려 꽂음
@@ -172,10 +175,10 @@ const KG={
 window.__sgCast=KG;
 // ===== 6차 1단계: 요원 14종 실제 피해 연결(게임의 damage 그대로: 피해 숫자, 흰 번쩍, 치명타가 기본 13종과 똑같이 뜸) =====
 // kPush가 시작할 때 o.dmg가 있으면 damage(e, 피해, 색)를 부름. 피해량은 기본 무기와 같은 범위(Lv별 power 배수)
-{const _push=R.kPush;R.kPush=(c,o,q,age)=>{if(!o.hit&&o.dmg&&o.e&&o.e.hp>0){o.hit=1;try{damage(o.e,o.dmg*(window.__sgPow!=null?window.__sgPow*(window.__sgMul??1):((typeof CONFIG!=='undefined'&&CONFIG.damage)?p.damage/CONFIG.damage:1)),o.col||'#ffffff')}catch(_){}}_push(c,o,q,age)}}
+{const _push=R.kPush;R.kPush=(c,o,q,age)=>{if(!o.hit&&o.dmg&&o.e&&o.e.hp>0){o.hit=1;try{damage(o.e,o.dmg*(window.__sgPow!=null?window.__sgPow*(sgIsObj(o.e)?Math.max(.5,window.__sgMul??1):(window.__sgMul??1)):((typeof CONFIG!=='undefined'&&CONFIG.damage)?p.damage/CONFIG.damage:1)),o.col||'#ffffff')}catch(_){}}_push(c,o,q,age)}}
 const SGP=lv=>[1,1.25,1.55,1.9][lv-1];
 const kHitD=(e,fx,fy,dist,dl,dmg,col)=>{const a=Math.atan2(e.y-fy,e.x-fx);add({k:'kPush',e,x:e.x,y:e.y,dx:Math.cos(a),dy:Math.sin(a),dist,T:.18,dur:.2,delay:dl||0,dmg,col,t:3})};
-const kAreaHit=(x,y,r,dl,dmg,col,push,filt)=>add({k:'kLater',dur:.05,delay:dl,fn:()=>enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<r+(e.r||0)&&(!filt||filt(e))).forEach(e=>kHitD(e,x,y,push||0,0,dmg,col)),t:3});
+const kAreaHit=(x,y,r,dl,dmg,col,push,filt)=>add({k:'kLater',dur:.05,delay:dl,fn:()=>{enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<r+(e.r||0)&&(!filt||filt(e))).forEach(e=>kHitD(e,x,y,push||0,0,dmg,col));try{(p.breakables||[]).forEach(o=>{if(o.hp>0&&Math.hypot(o.x-x,o.y-y)<r+(o.r||0))kHitD(o,x,y,0,0,dmg,col)})}catch(_){}},t:3});
 {const W=(id,hits)=>{const f=KG[id];KG[id]=lv=>{f(lv);try{hits(lv,SG_K[lv-1],SGP(lv))}catch(_){}}};
  W('vesper',(lv,K,P)=>{const ts=sgNear(340,lv>=4?2:1);ts.forEach((t,i)=>{const d=i*.3;kHitD(t,p.x,p.y,10,d+.09,60*P,'#c9a6ff');const R=(95+8*lv)*K;for(let k=0;k<4;k++)kAreaHit(t.x,t.y,R*.85,d+.4+k*.45,12*P,'#b48cff',0)})});
  W('requiem',(lv,K,P)=>{const ts=sgNear(420,[2,3,4,5][lv-1]);const F=.25+.12*ts.length,a=ts[0]?Math.atan2(ts[0].y-p.y,ts[0].x-p.x):0;ts.forEach((e,i)=>kHitD(e,e.x-Math.cos(a),e.y-Math.sin(a),18,F+.12+i*.03,110*P,'#ff7a9a'))});

@@ -1072,7 +1072,10 @@ R.aSlash=(c,o,q,age)=>{const dr=clamp(age/(o.T||.07),0,1),al=1-clamp((age-.14)/.
   drawStreak(c,ST_A(),cx,cy,ang,L*1.06,(o.w||16)*2.2,.55*al,dr);drawStreak(c,ST_A(),cx,cy,ang,L,(o.w||16)*.8,.85*al,dr);glow(c,'#8fa6ff',cx,cy,L*.45,.18*al);if(age<.09)drawStreak(c,ST_AW(),cx,cy,ang,L,2.2,.55*(1-age/.09),dr);
   if(!o.sp&&age>.04){o.sp=1;for(let i=0;i<9;i++){const u=Math.random(),x=o.x+Math.cos(o.ang)*o.len*u,y=o.y+Math.sin(o.ang)*o.len*u*.82;part({kind:'mote',x,y,vx:rnd(-60,60),vy:rnd(-60,30),life:rnd(.25,.45),color:Math.random()<.5?'#dfe6ff':'#9fb2ff',size:rnd(1,1.5),drag:3})}}
   SK.am=1;c.globalCompositeOperation='source-over';c.globalAlpha=1};
-const uTarget=(R)=>{const ts=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R);if(!ts.length)return{x:p.x+rnd(-60,60),y:p.y-R*.5};let best=ts[0],bn=-1;for(const e of ts){const n=ts.filter(f=>Math.hypot(f.x-e.x,f.y-e.y)<80).length;if(n>bn){bn=n;best=e}}return{x:best.x,y:best.y}};
+// 2026-12-08: 표적 후보 = 살아 있는 몬스터, 몬스터가 하나도 없으면 파괴 오브젝트(원래 게임 screenTarget과 같은 순서)
+const sgLive=R=>{const es=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R);if(es.length)return es;try{return (p.breakables||[]).filter(o=>o.hp>0&&Math.hypot(o.x-p.x,o.y-p.y)<R)}catch(_){return es}};
+const sgIsObj=e=>{try{return !!(p.breakables&&p.breakables.includes(e))}catch(_){return false}};
+const uTarget=(R)=>{const ts=sgLive(R);if(!ts.length)return{x:p.x+rnd(-60,60),y:p.y-R*.5};let best=ts[0],bn=-1;for(const e of ts){const n=ts.filter(f=>Math.hypot(f.x-e.x,f.y-e.y)<80).length;if(n>bn){bn=n;best=e}}return{x:best.x,y:best.y}};
 function chainRift2(q,s){const rg=q.find(v=>v.kind==='ring')||q[0],R=clamp((rg.r||140)*1.2,150,190),tx=rg.kind==='ring'?rg.x:uTarget(260).x,ty=rg.kind==='ring'?rg.y:uTarget(260).y,ang=Math.atan2(ty-p.y,tx-p.x),ca=Math.cos(ang),sa=Math.sin(ang),Ri=R*1.05;
   fuAdd({k:'singular',x:tx,y:ty,r:R*.62,dur:1.05,color:'#e6a1ff'});
   add({k:'iai',x:tx-ca*Ri*.4,y:ty-sa*Ri*.4,ang,r:Ri,dir:1,dur:1.25,delay:.42,t:3,color:'#e6a1ff'});
@@ -1141,8 +1144,8 @@ FU.furnace=chainFurnace;FU.quake=chainQuake;FU.storm=chainStorm;FU.shatter=chain
 /* ---------- 요원 전용 기본 스킬 14종(2026-12-07, 실험실 전용): 지금까지 같은 계열 무기 연출을 빌려 쓰던 요원들 ----------
    Lv1~4마다 크기, 수, 덧붙는 연출이 달라짐(SG_K). 선, 테두리 고리 없음. 흔들림 1. 피해 판정은 아직 연결 안 함(시안). */
 const SG_K=[.78,.9,1,1.15];
-const sgNear=(R,n)=>enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);
-const sgTop=(R,n)=>enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R).sort((a,b)=>((b.elite?2:0)+(b.type==='boss'?4:0))-((a.elite?2:0)+(a.type==='boss'?4:0))||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);
+const sgNear=(R,n)=>sgLive(R).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);
+const sgTop=(R,n)=>sgLive(R).sort((a,b)=>((b.elite?2:0)+(b.type==='boss'?4:0))-((a.elite?2:0)+(a.type==='boss'?4:0))||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);
 const sgAim=()=>{const e=sgNear(320,1)[0];return e?{x:e.x,y:e.y,a:Math.atan2(e.y-p.y,e.x-p.x)}:{x:p.x,y:p.y-160,a:-Math.PI/2}};
 // 바닥 장판(공통 그리기): 부드러운 빛 덩이가 번져 깔림, 가장자리 선 없음
 R0.sgField=(c,o,q,age)=>{const T=o.dur,sp=ease(clamp(age/(o.sp||.35),0,1)),f=age<T-.45?1:clamp((T-age)/.45,0,1),R=o.r;c.globalCompositeOperation='lighter';
@@ -1402,7 +1405,7 @@ R.kClone=(c,o,q,age)=>{if(typeof drawFieldOperative!=='function')return;const u=
   c.save();c.globalCompositeOperation='lighter';c.globalAlpha=f;c.translate(x,y);c.scale(fl,1);c.drawImage(KCL,-110,-200);c.globalAlpha=f*.35;c.drawImage(KCL,-112,-202,224,264);c.restore();c.globalAlpha=1};
 R0.kCloneG=()=>{};
 // 맞은 적: 흰 번쩍 + 맞은 방향으로 실제 위치를 밀어냄(처음 빠르고 점점 멈춤)
-R.kPush=(c,o,q,age)=>{const e=o.e;if(!e||e.hp<=0)return;if(!o.on){o.on=1;if(!o.noflash){e.flash=.13;e.hitX=o.dx;e.hitY=o.dy}}const u=clamp(age/o.T,0,1),d=o.dist*(1-Math.pow(1-u,3)),inc=d-(o.done||0);o.done=d;e.x+=o.dx*inc;e.y+=o.dy*inc*.82};
+R.kPush=(c,o,q,age)=>{const e=o.e;if(!e||e.hp<=0||sgIsObj(e))return;if(!o.on){o.on=1;if(!o.noflash){e.flash=.13;e.hitX=o.dx;e.hitY=o.dy}}const u=clamp(age/o.T,0,1),d=o.dist*(1-Math.pow(1-u,3)),inc=d-(o.done||0);o.done=d;e.x+=o.dx*inc;e.y+=o.dy*inc*.82};
 const kHit=(e,fx,fy,dist,dl)=>{const a=Math.atan2(e.y-fy,e.x-fx);add({k:'kPush',e,x:e.x,y:e.y,dx:Math.cos(a),dy:Math.sin(a),dist,T:.18,dur:.2,delay:dl||0,t:3})};
 R.kLater=(c,o)=>{if(!o.done){o.done=1;try{o.fn()}catch(_){}}};
 // 두 점 사이 번개: 세로 번개 그림을 두 점 길이로 늘려 돌려 꽂음
@@ -1532,7 +1535,7 @@ window.__sgCast=KG;
 {const _push=R.kPush;R.kPush=(c,o,q,age)=>{if(!o.hit&&o.dmg&&o.e&&o.e.hp>0){o.hit=1;try{damage(o.e,o.dmg*((typeof CONFIG!=='undefined'&&CONFIG.damage)?p.damage/CONFIG.damage:1),o.col||'#ffffff')}catch(_){}}_push(c,o,q,age)}}
 const SGP=lv=>[1,1.25,1.55,1.9][lv-1];
 const kHitD=(e,fx,fy,dist,dl,dmg,col)=>{const a=Math.atan2(e.y-fy,e.x-fx);add({k:'kPush',e,x:e.x,y:e.y,dx:Math.cos(a),dy:Math.sin(a),dist,T:.18,dur:.2,delay:dl||0,dmg,col,t:3})};
-const kAreaHit=(x,y,r,dl,dmg,col,push,filt)=>add({k:'kLater',dur:.05,delay:dl,fn:()=>enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<r+(e.r||0)&&(!filt||filt(e))).forEach(e=>kHitD(e,x,y,push||0,0,dmg,col)),t:3});
+const kAreaHit=(x,y,r,dl,dmg,col,push,filt)=>add({k:'kLater',dur:.05,delay:dl,fn:()=>{enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<r+(e.r||0)&&(!filt||filt(e))).forEach(e=>kHitD(e,x,y,push||0,0,dmg,col));try{(p.breakables||[]).forEach(o=>{if(o.hp>0&&Math.hypot(o.x-x,o.y-y)<r+(o.r||0))kHitD(o,x,y,0,0,dmg,col)})}catch(_){}},t:3});
 {const W=(id,hits)=>{const f=KG[id];KG[id]=lv=>{f(lv);try{hits(lv,SG_K[lv-1],SGP(lv))}catch(_){}}};
  W('vesper',(lv,K,P)=>{const ts=sgNear(340,lv>=4?2:1);ts.forEach((t,i)=>{const d=i*.3;kHitD(t,p.x,p.y,10,d+.09,60*P,'#c9a6ff');const R=(95+8*lv)*K;for(let k=0;k<4;k++)kAreaHit(t.x,t.y,R*.85,d+.4+k*.45,12*P,'#b48cff',0)})});
  W('requiem',(lv,K,P)=>{const ts=sgNear(420,[2,3,4,5][lv-1]);const F=.25+.12*ts.length,a=ts[0]?Math.atan2(ts[0].y-p.y,ts[0].x-p.x):0;ts.forEach((e,i)=>kHitD(e,e.x-Math.cos(a),e.y-Math.sin(a),18,F+.12+i*.03,110*P,'#ff7a9a'))});

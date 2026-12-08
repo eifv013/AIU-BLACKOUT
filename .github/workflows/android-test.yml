@@ -229,6 +229,28 @@ jobs:
               (res/'mipmap-anydpi-v26'/(name+'.xml')).write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@drawable/aiu_launcher"/></adaptive-icon>')
           PY
           fi
+      - name: Apply R105 launch splash
+        # 2026-12-08: 앱을 켜면 안드로이드가 로딩 화면보다 먼저 앱 아이콘(예전 베스퍼 그림)을 크게 띄웠음 → 새 그림(R105)의 검은 태양과 로고로 교체, 배경은 로딩 화면 색. 홈 화면 아이콘은 그대로
+        working-directory: mobile
+        run: |
+          python3 - <<'PY'
+          import re, shutil
+          from pathlib import Path
+          res=Path('android/app/src/main/res')
+          (res/'drawable-nodpi').mkdir(exist_ok=True)
+          shutil.copy('../.github/android-test/aiu_splash_icon.png', res/'drawable-nodpi'/'aiu_splash_icon.png')
+          # Android 12 미만은 전체 화면 그림(splash)을 씀 → 새 세로 그림으로
+          for old in res.glob('drawable*/splash.*'):
+              old.unlink()
+          shutil.copy('../.github/android-test/aiu_splash_full.webp', res/'drawable'/'splash.webp')
+          base=(res/'values'/'styles.xml').read_text()
+          m=re.search(r'<style name="AppTheme\.NoActionBarLaunch"([^>]*)>(.*?)</style>', base, re.S)
+          assert m, 'launch theme not found'
+          body=m.group(2)
+          v31=res/'values-v31'; v31.mkdir(exist_ok=True)
+          (v31/'aiu_splash.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><style name="AppTheme.NoActionBarLaunch"'+m.group(1)+'>'+body+'<item name="android:windowSplashScreenBackground">#080710</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/aiu_splash_icon</item></style></resources>\n')
+          print((v31/'aiu_splash.xml').read_text())
+          PY
       - name: Configure persistent TEST signing and version
         working-directory: mobile/android
         env:
@@ -278,6 +300,7 @@ jobs:
           mkdir -p dist
           cp mobile/android/app/build/outputs/apk/debug/app-debug.apk dist/AIU-BLACKOUT-TEST.apk
           unzip -p dist/AIU-BLACKOUT-TEST.apk res/raw/aiu_title.mp3 | sha256sum | cut -d' ' -f1 | grep -Fx '4a9f06effcd7f4a2484b3f216bfacc1363d9b24b181c0660e5340e5a078f34d7'
+          unzip -l dist/AIU-BLACKOUT-TEST.apk | grep -q 'aiu_splash_icon' || { echo '::error::R105 launch splash missing'; exit 1; }
       - name: Verify APK signing
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs dist/AIU-BLACKOUT-TEST.apk
