@@ -1,0 +1,38 @@
+<style id="growthClean">
+/* 2026-12-09 레벨업 화면 정리(사용자 지적: 배치, 선): 테두리, 장식 줄, 안내 문장 없이 아이콘과 이름, 효과 한 줄만 */
+#panel.growthScreen .growthRay,#panel.growthScreen>p:not(.growthActionHint),#panel.growthScreen .choiceStage,#panel.growthScreen .choicePreview{display:none!important}
+#panel.growthScreen h2{margin:2px 0 14px!important}
+#panel.growthScreen .growthCircuitTrack::before,#panel.growthScreen .growthCircuitTrack::after{display:none!important}
+#panel.growthScreen .growthCircuitTrack{background:none!important;border:0!important;box-shadow:none!important;gap:10px!important;justify-content:flex-start!important}
+#panel.growthScreen .growthNode{border:0!important;box-shadow:none!important;background:#1d1830!important;transform:none!important;border-radius:9px!important;width:auto!important;height:auto!important;padding:5px 10px!important}
+#panel.growthScreen .growthNode::before,#panel.growthScreen .growthNode::after{display:none!important}
+#panel.growthScreen .growthNode span{transform:none!important;font-size:13px!important;color:#8f86a6!important}
+#panel.growthScreen .growthNode[data-status="open"] span,#panel.growthScreen .growthNode[data-status="done"] span{color:#ffe2a8!important}
+#panel.growthScreen .growthEmblems button{border:0!important;box-shadow:none!important;background:transparent!important}
+#panel.growthScreen .levelSkillChoice{border:0!important;box-shadow:none!important;outline:0!important;border-radius:14px!important;background:linear-gradient(90deg,color-mix(in srgb,var(--skill,#8f86a6) 22%,#14101f) 0%,#15111f 38%,#120e1b 100%)!important;padding:12px 14px!important;gap:14px!important}
+#panel.growthScreen .levelSkillChoice::before,#panel.growthScreen .levelSkillChoice::after{display:none!important}
+#panel.growthScreen .levelSkillChoice .skillGlyph{border:0!important;box-shadow:0 0 18px color-mix(in srgb,var(--skill,#fff) 45%,transparent)!important;background:#0d0a14!important;width:62px!important;height:62px!important;border-radius:12px!important}
+#panel.growthScreen .levelSkillChoice .skillGlyph.art img{width:62px!important;height:62px!important;border-radius:12px!important}
+#panel.growthScreen .levelSkillChoice .skillGlyph svg{width:30px!important;height:30px!important}
+#panel.growthScreen .levelChoiceText b{font-size:19px!important}
+#panel.growthScreen .levelChoiceText small{border:0!important;padding-top:0!important;margin-top:4px!important}
+#panel.growthScreen .growthCardMeter{border:0!important}
+#panel.growthScreen .brNew{display:inline-block;margin-left:7px;padding:1px 6px;border-radius:6px;background:#ffcf7a;color:#1a1008;font-size:11px;font-weight:900;vertical-align:3px}
+#panel.growthScreen .growthActionRow button{border:0!important;box-shadow:none!important;background:#1d1830!important}
+#panel.growthScreen hr{display:none!important}
+#panel.growthScreen .growthCardDots i{border:0!important;box-shadow:none!important;background:#3a3350!important}#panel.growthScreen .growthCardDots i.lit{background:var(--skill,#ffd38a)!important;box-shadow:0 0 6px var(--skill,#ffd38a)!important}
+/* 돌발 임무 카드: 상단 정보 줄에 이미 같은 내용(임무 이름, 진행, 남은 시간)이 있어 화면을 가리는 카드는 숨김 */
+#opgCard{display:none!important}
+/* 상단 정보 테두리, 구분 줄 제거(게임 전체 '선 없음' 원칙) */
+#hud .tacticalTop{border:0!important;box-shadow:none!important;background:linear-gradient(180deg,rgba(16,13,26,.86),rgba(16,13,26,.6))!important}
+#hud #skillHud,#hud #itemHud{border-top:0!important}
+#clock .opgTime,#clock .opgBar{box-shadow:none!important}
+#hud .skillTile{border:0!important;background:color-mix(in srgb,var(--stage,#8f86a6) 28%,#0d0a14)!important}
+#hud .skillTile .skillGlyph{border:0!important}
+#pauseBtn{border:0!important;box-shadow:none!important;background:rgba(28,20,44,.85)!important}
+</style>
+<script id="growthCleanJs">
+/* 레벨업 카드 글 정리: '신규 습득 / 효과 / 요원' → NEW 표시 + 효과만 */
+(function(){if(typeof decorateLevelChoice!=='function')return;const base=decorateLevelChoice;
+ decorateLevelChoice=function(b,u){const r=base.apply(this,arguments);try{for(const sm of b.querySelectorAll('.levelChoiceText small:not(.choiceStage):not(.choicePreview)')){const t=sm.textContent;if(t.startsWith('신규 습득')){const parts=t.split(' / ');sm.textContent=parts[1]||'';const nm=b.querySelector('.levelChoiceText b');if(nm&&!nm.querySelector('.brNew')){const n=document.createElement('span');n.className='brNew';n.textContent='NEW';nm.append(n)}}}}catch(_){}return r}})();
+</script>
