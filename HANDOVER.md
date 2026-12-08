@@ -3479,3 +3479,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-09 레벨업 화면 융합/각성 표시 원래대로
 - growthClean 블록에서 .growthCircuitTrack / .growthNode 덮어쓰기 6줄 삭제. 융합(20/40/60), 각성(30/50/70) 마름모 노드와 연결선이 원래 모양으로 돌아옴(사용자: 융합 각성은 바꾸지 말 것).
 - tools/ui/growth_clean.html도 같이 수정.
+
+## 2026-12-09 작전 준비 화면 그림 교체 (GPT 그림)
+- ChatGPT에 화면 그림을 요청해 받은 tools/ui/ref/gpt_briefing.jpg에서 지역 판(01~05), 위험도 판 3개, 목표 판, 별 상자 3개(청동/은/금), 장비/자동/출격 단추를 오려 씀.
+- 새 블록 `<style id="briefingArt">` (index.html에서 missionStyle 바로 앞, tools/ui/briefing.html 끝). 오린 그림은 webp data URI.
+- 다시 만들 때: tools/ui/ref/build_briefing_art.py (원본 오림 좌표, 글자 지우기는 cv2 inpaint).
+- 상자 상태: 잠김 어둡게, 받을 수 있음 보라 빛+흔들림, 받음 회색. 위험도는 고른 것만 밝게.
