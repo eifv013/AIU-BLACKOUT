@@ -3427,3 +3427,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-09 베스퍼 아이콘 다시
 - 황혼의 영역: 공간이 찢어진 틈 속 황혼 하늘, 가운데 저녁별, 틈 가장자리가 주황 불길처럼 거칠게 타오름. AGENT_ICONS.vesper만 교체
+
+## 2026-12-09 갈래 융합 39종 연출 시안(실험실 전용, TEST 미반영)
+- tools/skillfx/fubr.js: 39종 장면(window.__brFu[1~39]). 재료 두 갈래의 진화 연출 부품(shot, judge, sanct, revenge, hnova, hpillar, horb, sorbit, implode, tide, tsunami, lance, blizzard, cryo, burn, bomblet, fireblast, surge, thunder, chainflash, sever, raze, iai, singular, maelstrom, prison, crater, plates, debris, 채찍 wLash/wOrb/wRing/wGasLine)을 장면마다 다른 순서로 엮음. 시안이라 피해 판정 없음
+- 반향, 탐지 고리 부품(eback, elinger, swide, sjam)은 선 고리로 보여 융합에서는 빼고, 새 부품 brPulse(테두리 없는 빛 안개가 번지는 파동 + 알갱이)로 바꿈
+- 실험실: lab_fubr.js(FOCUS를 39개 버튼으로, 2.6초마다 시전), build_fubr.py(TEST 페이지에 fubr.js를 붙여 실험실 페이지 생성). 시안 페이지 아티팩트 8c5a6d70
+- 남은 것: 사용자 확인 뒤 공명 20, 각성 20 연출과 실제 게임 연결(조건, 피해)
