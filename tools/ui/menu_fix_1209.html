@@ -1,0 +1,14 @@
+<style id="menuFix1209">
+/* 2026-12-09 사용자 지적 세 가지
+   1) 아래 메뉴(요원, 전술, 연구개발, 보급 화면)의 '연구개발' 글자가 왼쪽으로 쏠림: 보상 점(!) 자리로 잡아 둔 오른쪽 여백(13px)이 이 화면들 메뉴에도 걸려 있었음 → 여백 없앰(점은 원래 떠 있는 표시라 글자 자리를 차지하지 않음)
+   2) 메뉴 위쪽에 빈 칸: 메인 화면처럼 머리 그림이 화면 맨 위(상태 표시줄 자리까지)와 양옆 끝까지 닿게, 머리 아래 구분선 없앰
+   3) 작전 임무 '모두 받기'가 잘 안 보임(숫자는 조잡해서 뺌): 받을 게 있으면 밝은 보라 바탕, 없을 때도 어두운 바탕에 글자가 또렷하게(흐리게 지워지지 않게) */
+#panel .rosterDock button.rewardPending>b,#panel nav button.rewardPending>b{padding-right:0!important}
+#panel .uiwrap.rosterV5>.rosterBrand,#panel .uiwrap.tabAgent>.rosterBrand{margin:calc(-1 * (9px + env(safe-area-inset-top,0px))) -9px 0!important;padding:calc(12px + env(safe-area-inset-top,0px)) 13px 10px!important;border-bottom:0!important;min-height:calc(66px + env(safe-area-inset-top,0px))!important}
+#panel .uiwrap.rosterV5>.rosterBrand::before,#panel .uiwrap.tabAgent>.rosterBrand::before{inset:0 0 0 30%!important}
+#panel .uiwrap.rosterV5>.rosterBrand::after,#panel .uiwrap.tabAgent>.rosterBrand::after{content:""!important;position:absolute!important;left:0;right:0;bottom:0;height:22px;z-index:-1;background:linear-gradient(180deg,transparent,#0d0b16)!important;pointer-events:none}
+html body #panel#panel.shell.missions2 .uiwrap.uiwrap > button.msAll.msAll.msAll.msAll.msAll.msAll{opacity:1!important;filter:none!important;box-shadow:0 0 0 1px #b48cff inset,0 6px 22px #7a4ae0aa!important;background:linear-gradient(180deg,#8a5cf0,#5a33b4)!important;color:#fff!important;font-size:19px!important}
+html body #panel#panel.shell.missions2 .uiwrap.uiwrap > button.msAll.msAll.msAll.msAll.msAll.msAll::before{opacity:.3!important;mix-blend-mode:screen}
+html body #panel#panel.shell.missions2 .uiwrap.uiwrap > button.msAll.msAll.msAll.msAll.msAll.msAll:disabled,html body #panel#panel.shell.missions2 .uiwrap.uiwrap > button.msAll.msAll.msAll.msAll.msAll.msAll.off{opacity:1!important;filter:none!important;background:#2a2238!important;box-shadow:0 0 0 1px #4d3f66 inset!important;color:#c9bcdd!important;text-shadow:none!important}
+html body #panel#panel.shell.missions2 .uiwrap.uiwrap > button.msAll.msAll.msAll.msAll.msAll.msAll:disabled::before,html body #panel#panel.shell.missions2 .uiwrap.uiwrap > button.msAll.msAll.msAll.msAll.msAll.msAll.off::before{opacity:.18!important}
+</style>
