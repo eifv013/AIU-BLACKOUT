@@ -3695,3 +3695,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - android-test.yml: 빌드 끝에 Releases 'test-apk-latest'(사전 배포)에 AIU-BLACKOUT-TEST.apk 덮어 올림. 권한 contents: write로 변경
 - 고정 링크: https://github.com/eifv013/AIU-BLACKOUT/releases/download/test-apk-latest/AIU-BLACKOUT-TEST.apk
 - LIVE(android.yml)는 건드리지 않음
+
+## 2026-12-09 헥사 레인 범위 축소
+- i2 반경 (170+14*lv)*K → (112+10*lv)*K, 첫 링 50 → 40. 휴대폰 화면 안에 다 들어옴
