@@ -8,13 +8,21 @@
 #gameDlg .gdTitle{height:48px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;background:radial-gradient(ellipse 60% 120% at 50% 50%,#6b3fb3 0%,#3d2766 45%,#1d1630 100%)}
 #gameDlg .gdList{display:flex;flex-direction:column;gap:6px;padding:14px 16px 4px;max-height:min(56dvh,420px);overflow-y:auto}
 #gameDlg .gdList button{all:unset;box-sizing:border-box;display:flex;align-items:center;min-height:44px;padding:0 14px;background:#221f2c;border-radius:4px;color:#e8e2f2;font-size:14px;font-weight:700;cursor:pointer}
-#gameDlg .gdList button.on{background:#6a44b0;color:#fff}</style>
+#gameDlg .gdList button.on{background:#6a44b0;color:#fff}
+/* 게임처럼: 길게 눌러도 글자 선택, 복사 메뉴, 확대, 파란 터치 표시가 안 뜨게 (입력칸 제외) */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+*{-webkit-tap-highlight-color:transparent}
+input,textarea,[contenteditable],#gameDlg .gdCopy{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg{-webkit-user-drag:none;user-drag:none}
+/* 만든 사람들 닫기 버튼: 환경 설정 버튼 모양 */
+body .creditsRoll .crClose{border:0!important;border-radius:0!important;background:#2d2a38!important;color:#fff!important;padding:10px 18px!important;font-size:14px!important;font-weight:800!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}</style>
 <script id="gameDialogJs">
 (function(){
 if(window.__gameDlg)return;window.__gameDlg=1;
 let lastBtn=null,approved=null,approvedAt=0;
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,[role=button],a');if(b&&!b.closest('#gameDlg'))lastBtn=b},true);
 const open=(msg,btns,copy)=>{document.getElementById('gameDlg')?.remove();const o=document.createElement('div');o.id='gameDlg';const box=document.createElement('div');box.className='gdBox';const m=document.createElement('div');m.className='gdMsg';m.textContent=String(msg??'');box.append(m);if(copy!=null){const c=document.createElement('div');c.className='gdCopy';c.textContent=String(copy);box.append(c)}const row=document.createElement('div');row.className='gdBtns';for(const [t,cls,f] of btns){const b=document.createElement('button');b.type='button';b.className=cls||'';b.textContent=t;b.onclick=ev=>{ev.stopPropagation();o.remove();f&&f()};row.append(b)}box.append(row);o.append(box);o.addEventListener('click',ev=>ev.stopPropagation());document.body.append(o);setTimeout(()=>row.lastChild&&row.lastChild.focus?.(),0)};
+document.addEventListener('contextmenu',e=>{const t=e.target;if(t&&t.closest&&t.closest('input,textarea,[contenteditable],.gdCopy'))return;e.preventDefault()},true);document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG')e.preventDefault()},true);
 window.alert=msg=>{open(msg,[['확인','gdOk']])};
 window.confirm=msg=>{const k=String(msg??'');if(approved===k&&Date.now()-approvedAt<4000){approved=null;return true}const src=lastBtn;open(k,[['취소','',null],['확인','gdOk',()=>{approved=k;approvedAt=Date.now();if(src&&src.isConnected&&!src.disabled)src.click();else approved=null}]]);return false};
 const pick=sel=>{document.getElementById('gameDlg')?.remove();const o=document.createElement('div');o.id='gameDlg';const box=document.createElement('div');box.className='gdBox';const t=document.createElement('div');t.className='gdTitle';t.textContent=sel.getAttribute('aria-label')||'선택';box.append(t);const list=document.createElement('div');list.className='gdList';[...sel.options].forEach((op,i)=>{if(op.hidden)return;const b=document.createElement('button');b.type='button';b.textContent=op.textContent;if(i===sel.selectedIndex)b.className='on';if(op.disabled)b.style.opacity='.4';b.onclick=ev=>{ev.stopPropagation();if(op.disabled)return;o.remove();if(sel.selectedIndex!==i){sel.selectedIndex=i;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}};list.append(b)});box.append(list);const row=document.createElement('div');row.className='gdBtns';const c=document.createElement('button');c.type='button';c.textContent='닫기';c.onclick=ev=>{ev.stopPropagation();o.remove()};row.append(c);box.append(row);o.append(box);o.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target===o)o.remove()});document.body.append(o);list.querySelector('.on')?.scrollIntoView({block:'nearest'})};
