@@ -141,5 +141,87 @@ F.j3=lv=>{AG('judge');const T=1.6+.2*lv;if(!sgNear(300,1)[0]||!lock('j3',T+1.4))
   const n=[8,10,12,15][lv-1];for(let k=0;k<n;k++){const an=rnd(0,TAU),rr=Math.sqrt(Math.random())*R*.85,x=tx+Math.cos(an)*rr,y=ty+Math.sin(an)*rr*.65,tt=.3+k*(T-.4)/n;pts.push({e:null,x,y,t:tt,s:.6,br:28*K});kAreaHit(x,y,34*K,tt,16*P,'#ffcf6a',4)}
   const FN=T+.2;pts.push({e:e0,x:tx,y:ty,t:FN,s:1.3,br:70*K,big:true});kAreaHit(tx,ty,R*.75,FN,70*P,'#ffcf6a',24);
   add({k:'jSmite',x:p.x,y:p.y,pts,c0:.2,K,lv,seed:21,dur:FN+1.05,t:3})};
+
+/* ===================== 2묶음(2026-12-09): 아이언사이드, 이지스, 블랙박스 ===================== */
+R.kHexPanel2=(c,o,q,age)=>{const a=o.a,cx=Math.cos(a),cy=Math.sin(a),px=-cy,py=cx,rc=o.rc,W=rc*1.74,Hh=rc*1.5,f=clamp((o.dur-age)/.25,0,1),pu=clamp((age-o.T)/.16,0,1),push=o.D*(1-Math.pow(1-pu,3)),br=age-(o.T+.16);c.save();c.globalCompositeOperation='lighter';
+  for(const h of o.cells){const lat=(h.col+(h.row%2?.5:0))*W,ht=(h.row-(o.rows-1)/2)*Hh,dist=Math.hypot(lat,ht),grow=clamp((age-dist/o.gv)/.12,0,1);if(grow<=0)continue;const bend=o.R-lat*lat*.004;
+    let x=(o.ox??p.x)+cx*(bend+push)+px*lat,y=(o.oy??p.y)-30+(cy*(bend+push)+py*lat)*.82+ht*.9,rot=0,al=f*grow*(.6+.25*Math.sin(age*7+h.r*6));if(br>0){const v=1-Math.exp(-3*br);x+=h.vx*v/3;y+=h.vy*v/3+260*br*br;rot=h.sp*br;al*=clamp(1-br/.55,0,1)}if(al<=.01)continue;
+    let rp=0;for(const t of o.hits){const dt=age-t.t;if(dt>0&&dt<.4){const d=Math.hypot(lat-t.u,ht-t.v),w=Math.abs(d-dt*260);if(w<22)rp=Math.max(rp,(1-w/22)*(1-dt/.4))}}
+    const rr=rc*.86*grow,g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,`rgba(${150+100*rp|0},255,250,${al*(.35+.6*rp)})`);g.addColorStop(.7,`rgba(50,210,230,${al*.5})`);g.addColorStop(1,`rgba(120,250,255,${al*.85})`);c.fillStyle=g;c.save();c.translate(x,y);c.rotate(rot);c.beginPath();for(let k=0;k<6;k++){const an=Math.PI/6+k*Math.PI/3;c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr*.92)}c.closePath();c.fill();c.restore()}
+  if(br<0&&age>.1)glow(c,'#5ff0ff',(o.ox??p.x)+cx*(o.R+push),(o.oy??p.y)-30+cy*(o.R+push)*.82,o.rows*Hh*1.3,f*.3);c.restore()};
+const hexCells=(a,cols,rows)=>{const cells=[];for(let r=0;r<rows;r++)for(let ci=-cols;ci<=cols;ci++){if(r%2&&ci===cols)continue;const an=rnd(0,TAU),v=rnd(120,320);cells.push({col:ci,row:r,r:Math.random(),vx:Math.cos(a)*v*.6+Math.cos(an)*v,vy:Math.sin(a)*v*.5+Math.sin(an)*v*.6-120,sp:rnd(-9,9)})}return cells};
+const hexShatter=(x,y,K,dl,n,big)=>{for(let k=0;k<n;k++){const an=rnd(0,TAU),v=rnd(160,big?460:320);kS('circle_05','#9ff8ff',x,y,rnd(8,14)*K,dl,rnd(.35,.6),{vx:Math.cos(an)*v,vy:Math.sin(an)*v*.7-80,drag:2.5,core:.6,a:.85,fout:.4})}kS('flare_01','#e0ffff',x,y,(big?200:120)*K,dl,.18,{s0:30});kSpray(x,y,big?22:10,0,TAU,big?480:320,'#9ff8ff',dl,{life:.3,L:24})};
+// --- 아이언사이드 철갑 반격: 청록 벌집 판 ---
+// 1 하이브: 벌집 판 여섯 장이 요원을 빙 둘러 돔처럼 짜임(받아 낼 때 물결) → 돔이 한꺼번에 바깥으로 부풀며 둘레 적을 전부 밀어냄 → 판이 깨져 육각 조각이 사방으로
+F.i1=lv=>{AG('ironside');const K=SG_K[lv-1],P=KP(lv),n=6,T=.6,D=(80+12*lv)*K,R0=40*K,rc=11*K;
+  for(let k=0;k<n;k++){const a=k/n*TAU+.26,hs=[.28,.42].map(tt=>({t:tt,u:rnd(-2,2)*rc*1.5,v:rnd(-1,1)*rc}));add({k:'kHexPanel',a,R:R0,rc,rows:3,cells:hexCells(a,2,3),gv:260,T,D,hits:hs,dur:T+.8,t:3})}
+  kS('flare_01','#5ff0ff',p.x,p.y-30,160*K,0,T,{s0:60,a:.35,fin:.5,fout:.1});
+  live().filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<R0+D+50).forEach(e=>{const r=Math.hypot(e.x-p.x,e.y-p.y)||1,h=T+.12*clamp(r/(R0+D),0,1);add({k:'kPush',e,x:e.x,y:e.y,dx:(e.x-p.x)/r,dy:(e.y-p.y)/r,dist:Math.max(20,R0+D+40-r),T:.2,dur:.25,delay:h,dmg:55*P,col:'#bff8ff',t:3});kSpray(e.x,e.y-10,5,Math.atan2(e.y-p.y,e.x-p.x),.6,300,'#9ff8ff',h,{life:.2,L:20})});
+  for(let k=0;k<n;k++){const a=k/n*TAU+.26;hexShatter(p.x+Math.cos(a)*(R0+D),p.y-30+Math.sin(a)*(R0+D)*.82,K,T+.18,6,false)}
+  add({k:'kLater',dur:.05,delay:T+.16,fn:()=>{fuShake(1);hitStopFx(36)},t:3})};
+// 2 파일 벙커: 판이 한 줄로 접혀 길쭉한 육각 쐐기가 됨 → 쐐기가 앞으로 길게 박혀 나가며 줄 위의 적을 꿰뚫고 밀어붙임 → 끝에서 쐐기가 터지며 육각 파편 폭발
+F.i2=lv=>{AG('ironside');const t=sgAim(),K=SG_K[lv-1],P=KP(lv),a=t.a,cx=Math.cos(a),cy=Math.sin(a),n=[5,6,7,8][lv-1],rc=12*K,T=.32,step=(34+3*lv)*K,R0=40*K,Lw=R0+step*n;
+  // 손 앞에 판이 짜였다가 한 칸씩 앞으로 이어 붙으며 쐐기가 길게 뻗음(뒤에서 앞으로)
+  for(let k=0;k<n;k++){const d=T*.4+k*.045,ox=p.x+cx*(R0+step*k),oy=p.y+cy*(R0+step*k)*.82,sz=1-k/(n*1.6);
+    add({k:'kHexPanel2',ox,oy,a,R:0,rc:rc*sz,rows:k<n-1?2:1,cells:hexCells(a,1,k<n-1?2:1),gv:600,T:T+.18-d+.04*k,D:24*K,hits:[{t:.05,u:0,v:0}],delay:d,dur:T+.6-d+.05*k,t:3});
+    kS('flare_01','#9ff8ff',ox,oy-30,60*K*sz,d,.3,{s0:20,a:.6})}
+  kS('trace_01','#5ff0ff',p.x+cx*Lw/2,p.y-30+cy*Lw/2*.82,Lw*1.9,T*.4,.5,{ang:a+Math.PI/2,sx:.35,core:.6,a:.7,fout:.4});
+  live().filter(e=>{const vx=e.x-p.x,vy=e.y-p.y,al=vx*cx+vy*cy;return al>0&&al<Lw+40&&Math.abs(-vx*cy+vy*cx)<rc*2.4+(e.r||0)}).forEach(e=>{const al=(e.x-p.x)*cx+(e.y-p.y)*cy,h=T*.4+clamp((al-R0)/step,0,n)*.045+.05;add({k:'kPush',e,x:e.x,y:e.y,dx:cx,dy:cy,dist:60,T:.16,dur:.2,delay:h,dmg:110*P,col:'#bff8ff',t:3});kS('flare_01','#ffffff',e.x,e.y-10,80,h,.12,{s0:18});kSpray(e.x,e.y-10,8,a,.5,380,'#9ff8ff',h,{life:.22,L:26})});
+  const ex=p.x+cx*Lw,ey=p.y-30+cy*Lw*.82,B=T*.4+n*.045+.3;hexShatter(ex,ey,K*1.4,B,18,true);for(let k=0;k<n;k+=2)hexShatter(p.x+cx*(R0+step*k),p.y-30+cy*(R0+step*k)*.82,K*.7,B+.04+k*.02,4,false);
+  kS('scorch_03','#3fe0d0',ex,ey+20,200*K,B,.45,{core:.6,s0:40});kAreaHit(ex,ey+30,(70+8*lv)*K,B,50*P,'#bff8ff',30);add({k:'kLater',dur:.05,delay:B,fn:()=>{fuShake(1);hitStopFx(44)},t:3})};
+// 3 미러 셀: 벌집 판이 작은 판 여러 장으로 갈라져 가까운 적마다 하나씩 날아가 앞을 막아섬 → 판마다 동시에 반격 충격을 터뜨려 적을 튕겨 냄 → 작은 판들이 각각 깨짐
+F.i3=lv=>{AG('ironside');const K=SG_K[lv-1],P=KP(lv),ts=sgNear(260,[3,4,5,6][lv-1]);if(!ts.length)return;const rc=10*K,T=.5;
+  ts.forEach((e,i)=>{const a=Math.atan2(e.y-p.y,e.x-p.x),d=Math.hypot(e.x-p.x,e.y-p.y),ox=e.x-Math.cos(a)*50*K,oy=e.y+30-Math.sin(a)*50*K*.82,dl=i*.04;
+    kS('circle_05','#9ff8ff',p.x,p.y-30,14*K,dl,.25,{vx:(ox-p.x)/.25,vy:(oy-30-p.y+30)/.25,drag:0,core:.6,a:.9});
+    add({k:'kHexPanel2',ox,oy,a,R:20*K,rc,rows:3,cells:hexCells(a,1,3),gv:300,T:T-dl,D:40*K,hits:[{t:.3,u:0,v:0}],delay:dl,dur:T+.7,t:3});
+    const h=T+.1;add({k:'kPush',e,x:e.x,y:e.y,dx:Math.cos(a),dy:Math.sin(a),dist:70,T:.2,dur:.25,delay:h,dmg:70*P,col:'#bff8ff',t:3});kS('flare_01','#e0ffff',e.x,e.y-14,110*K,h,.16,{s0:24});kSpray(e.x,e.y-14,10,a,.8,380,'#9ff8ff',h,{life:.25,L:24});hexShatter(e.x-Math.cos(a)*20,e.y-14,K*.8,T+.2,5,false)});
+  add({k:'kLater',dur:.05,delay:T+.1,fn:()=>{fuShake(1);hitStopFx(30)},t:3})};
+
+// --- 이지스 수호 방벽: 일러스트 방패 + 푸른 번개 ---
+const aegisDrop=(x,y,K,P,T1,R,h,pulses,D)=>{add({k:'kShieldArt',x,y,h,H:420,T1,pulses,dur:D,t:3});kS('flare_01','#ffffff',x,y-30,240*h/(150*K),T1,.2,{s0:50});kS('scorch_02','#9fc8ff',x,y-10,R*2,T1,.4,{core:.6,s0:50,sy:.7});kRocks(x,y,10,420,T1,{c1:'#8a90a8',c2:'#2a2e40'});kSpray(x,y-10,26,0,Math.PI,520,'#cfe6ff',T1,{life:.35,L:34});
+  for(let k=0;k<10;k++){const an=k/10*TAU;kS('smoke_07','#8a90a8',x,y,R,T1+.02,.8,{ground:1,blend:'source-over',a:.4,vx:Math.cos(an)*240,vy:Math.sin(an)*190,drag:3,s0:40,ang:an})}kAreaHit(x,y,R,T1,60*P,'#cfe6ff',60);add({k:'kLater',dur:.05,delay:T1,fn:()=>{fuShake(1);hitStopFx(40)},t:3})};
+const bolt=(x1,y1,x2,y2,dl,w)=>add({k:'kStreak',x:x2,y:y2,ps:[{x:x1,y:y1,vx:(x2-x1)/.06,vy:(y2-y1)/.06,d:dl,T:.06,L:Math.hypot(x2-x1,y2-y1),k:.2,w:w||3,col:'#cfe6ff',g:0,dr:0}],dur:dl+.25,t:3});
+const zap=(x,y,e,dl,P,dmg)=>{kArc(x,y-60,e.x,e.y-14,'#cfe6ff',dl,.08);kArc(x,y-60,e.x,e.y-14,'#9fd0ff',dl+.04,.08);kS('flare_01','#e6f2ff',e.x,e.y-10,70,dl,.14,{s0:20});kSpray(e.x,e.y-10,6,Math.atan2(e.y-y,e.x-x),.6,320,'#cfe6ff',dl,{life:.22,L:22});kHitD(e,x,y,18,dl,dmg,'#cfe6ff')};
+// 4 트리니티: 방패 셋이 삼각형으로 차례로 떨어져 꽂힘 → 방패끼리 푸른 번개가 이어져 삼각 안을 가두고 → 안의 적을 번개가 계속 지짐 → 마지막에 셋이 함께 번개를 터뜨림
+F.a1=lv=>{AG('aegis');const t=sgAim(),K=SG_K[lv-1],P=KP(lv),cx0=p.x+Math.cos(t.a)*110,cy0=p.y+Math.sin(t.a)*90,R=(90+8*lv)*K,D=2.2;if(!lock('a1',D+.6))return;
+  const sh=[0,1,2].map(k=>{const an=t.a+k/3*TAU;return {x:cx0+Math.cos(an)*R,y:cy0+Math.sin(an)*R*.75,T1:.3+k*.14}});
+  sh.forEach(s2=>aegisDrop(s2.x,s2.y,K,P*.6,s2.T1,60*K,110*K,[1.2,1.7],D));
+  const L0=.75;for(let r=0;r<5;r++)sh.forEach((s2,k)=>{const o=sh[(k+1)%3],d=L0+r*.28;kArc(s2.x,s2.y-70*K,o.x,o.y-70*K,r%2?'#9fd0ff':'#e6f2ff',d,.1);});
+  for(let r=0;r<4;r++)add({k:'kLater',dur:.05,delay:L0+.1+r*.32,fn:()=>{live().filter(e=>Math.hypot(e.x-cx0,e.y-cy0)<R*.9).slice(0,8).forEach(e=>zap(cx0,cy0,e,0,P,14*P))},t:3});
+  sh.forEach(s2=>{kS('flare_01','#bfe0ff',s2.x,s2.y-80*K,200,D-.4,.22,{s0:40});kSpray(s2.x,s2.y-80*K,16,0,Math.PI,420,'#cfe6ff',D-.4,{life:.3,L:26})});kAreaHit(cx0,cy0,R,D-.4,40*P,'#cfe6ff',30);add({k:'kLater',dur:.05,delay:D-.4,fn:()=>{fuShake(1);hitStopFx(34)},t:3})};
+// 5 헤븐폴: 앞쪽 하늘에서 아주 큰 방패 하나가 천천히 커지며 내려오다(그림자가 먼저 깔림) → 쾅 하고 꽂히며 큰 충격, 흙먼지, 둘레 적을 멀리 날림 → 방패에서 번개가 사방으로 한 번에 뻗음
+F.a2=lv=>{AG('aegis');const t=sgAim(),K=SG_K[lv-1],P=KP(lv),x=p.x+Math.cos(t.a)*120,y=p.y+Math.sin(t.a)*95,T1=.6,R=(150+14*lv)*K;
+  kS('circle_05','#000000',x,y,R*1.4,0,T1+.1,{ground:1,blend:'source-over',sy:.4,a:.5,s0:R*.3,fin:.9,fout:.1});
+  aegisDrop(x,y,K,P*1.6,T1,R,230*K,[T1+.45],T1+1.4);
+  live().filter(e=>Math.hypot(e.x-x,e.y-y)<R*1.2).forEach(e=>{const r=Math.hypot(e.x-x,e.y-y)||1;add({k:'kPush',e,x:e.x,y:e.y,dx:(e.x-x)/r,dy:(e.y-y)/r,dist:Math.max(40,R*1.3-r),T:.25,dur:.3,delay:T1,noflash:1,t:3})});
+  live().filter(e=>Math.hypot(e.x-x,e.y-y)<R*1.8).slice(0,10).forEach((e,i)=>zap(x,y,e,T1+.45+i*.02,P,30*P));kS('flare_01','#bfe0ff',x,y-120*K,300,T1+.45,.25,{s0:60})};
+// 6 스톰 가드: 방패가 요원 앞에 꽂혀 오래 섬 → 서 있는 동안 다가오는 적에게 번개를 쉬지 않고 뿜음(점점 빨라짐) → 끝에 방패가 빛으로 흩어지며 마지막 번개
+F.a3=lv=>{AG('aegis');const t=sgAim(),K=SG_K[lv-1],P=KP(lv),D=2.4+.3*lv;if(!lock('a3',D+1.2))return;const x=p.x+Math.cos(t.a)*80,y=p.y+Math.sin(t.a)*64,R=(160+12*lv)*K,T1=.3;
+  const ps=[];let tt=T1+.35,g=.42;while(tt<D-.3){ps.push(tt);tt+=g;g=Math.max(.18,g*.88)}
+  aegisDrop(x,y,K,P*.7,T1,80*K,140*K,ps,D);
+  ps.forEach((pt,i)=>add({k:'kLater',dur:.05,delay:pt,fn:()=>{const es=live().filter(e=>Math.hypot(e.x-x,e.y-y)<R).sort((a1,b1)=>Math.hypot(a1.x-x,a1.y-y)-Math.hypot(b1.x-x,b1.y-y)).slice(0,2+(i>4?1:0));es.forEach(e=>zap(x,y,e,0,P,18*P));kS('flare_01','#bfe0ff',x,y-80*K,140,0,.16,{s0:30})},t:3}));
+  live().filter(e=>Math.hypot(e.x-x,e.y-y)<R*1.3).slice(0,12).forEach((e,i)=>zap(x,y,e,D-.3+i*.015,P,30*P));kS('flare_01','#e6f2ff',x,y-60*K,260,D-.3,.25,{s0:50})};
+
+// --- 블랙박스 봉인 상자: 데이터 큐브 + 청록 화소 ---
+const cube=(x,y,S,Hh,A,H,EX,dl,dur)=>add({k:'kCube',x,y,s:S,h:Hh,A,H,EX,dur,fin:.05,fout:.22,delay:dl,seed:(Math.random()*1e5)|0,t:3});
+// 7 테서랙트: 큰 큐브가 적 무리를 가둔 뒤, 큐브가 세 번 철컥철컥 작아지며 안을 짓누름(줄 때마다 화소가 튀고 피해) → 손톱만 해진 큐브가 화소로 크게 터짐
+F.b1=lv=>{AG('blackbox');const K=SG_K[lv-1],P=KP(lv),t=sgNear(320,1)[0]||sgAim(),x=t.x,y=t.y,R=150*K,A=.45;
+  kPixTo(Array.from({length:40},()=>{const a=rnd(0,TAU),r=rnd(60,140)*K;return [x+Math.cos(a)*r,y-64+Math.sin(a)*r*.8]}),x,y-64,0,.45,'#3fe0d0');
+  sgNear(900,40).filter(e=>Math.hypot(e.x-x,e.y-y)<R).slice(0,10).forEach(e=>{const r=Math.hypot(e.x-x,e.y-y)||1;if(r>14)add({k:'kPush',e,x:e.x,y:e.y,dx:(x-e.x)/r,dy:(y-e.y)/r/.82,dist:r*.6,T:.5,dur:.55,delay:A,noflash:1,t:3})});
+  const sz=[58,44,30,16].map(v=>v*K),st=[0,.55,.9,1.2];sz.forEach((S,k)=>{const d=st[k],nx=k<3?st[k+1]:1.45;cube(x,y,S,64-k*8,k?.06:A,nx-d-(k?.06:A),0,d,nx-d+.05);
+    if(k){kS('flare_01','#7ff8ec',x,y-64+k*8,120*K,d,.14,{s0:30});kPixOut(x,y-64+k*8,16,160*K,d,'#3fe0d0');kAreaHit(x,y,R*.7,d,22*P,'#7ff8ec',0);add({k:'kLater',dur:.05,delay:d,fn:()=>hitStopFx(20),t:3})}});
+  const C=1.45;kS('flare_01','#ffffff',x,y-40,200,C,.2,{s0:40});kS('scorch_03','#3fe0d0',x,y-30,240*K,C,.45,{core:.6,s0:50});kPixOut(x,y-40,60,320*K,C,'#3fe0d0');kPixOut(x,y-40,30,120*K,C+.25,'#3fe0d0');kAreaHit(x,y,R*.8,C,70*P,'#7ff8ec',26);add({k:'kLater',dur:.05,delay:C,fn:()=>{fuShake(1);hitStopFx(40)},t:3})};
+// 8 그리드락: 화소 줄이 가까운 적들에게 동시에 뻗어 → 적마다 작은 큐브가 짜여 하나씩 가둠 → 차례로 철컥 닫히며 터짐(연쇄)
+F.b2=lv=>{AG('blackbox');const K=SG_K[lv-1],P=KP(lv),ts=sgNear(300,[4,5,6,8][lv-1]);if(!ts.length)return;
+  ts.forEach((e,i)=>{kPixTo(Array.from({length:10},()=>[p.x+rnd(-14,14),p.y-30+rnd(-14,14)]),e.x,e.y-20,0,.3,'#3fe0d0');const d=.3,C=.75+i*.09;
+    add({k:'kCube',x:e.x,y:e.y+6,s:20*K,h:24,A:.25,H:C-d-.25,EX:.18,dur:C-d+.15,fin:.02,fout:.1,delay:d,seed:(Math.random()*1e5)|0,t:3});add({k:'kPush',e,x:e.x,y:e.y,dx:0,dy:0,dist:0,T:C-d,dur:C-d,delay:d,noflash:1,t:3});
+    kS('flare_01','#e6fffb',e.x,e.y-16,110*K,C,.16,{s0:24});kPixOut(e.x,e.y-16,18,180*K,C,'#3fe0d0');kDmg(e,C,60*P,'#7ff8ec',e.x,e.y,0);add({k:'kLater',dur:.05,delay:C,fn:()=>hitStopFx(14),t:3})})};
+// 9 오버플로: 큐브가 짜인 뒤 뚜껑이 열리며 안에 쌓인 화소가 넘쳐 흘러 사방으로 쏟아짐(바닥을 따라 청록 화소 물결이 번짐) → 물결에 닿은 적마다 화소가 튀며 피해 → 큐브가 닫히며 마지막 충격
+F.b3=lv=>{AG('blackbox');const K=SG_K[lv-1],P=KP(lv),t=sgNear(300,1)[0]||sgAim(),x=t.x,y=t.y,A=.45,EXT=.9,R=(170+14*lv)*K;
+  kPixTo(Array.from({length:36},()=>{const a=rnd(0,TAU),r=rnd(60,130)*K;return [x+Math.cos(a)*r,y-64+Math.sin(a)*r*.8]}),x,y-64,0,.45,'#3fe0d0');
+  cube(x,y,44*K,64,A,EXT,.55,0,A+EXT+.4);
+  for(let w=0;w<3;w++){const d=A+.25+w*.22;for(let k=0;k<16;k++){const an=k/16*TAU+w*.2,v=R*rnd(.8,1.1)/.7;add({k:'kPix',x,y,col:'#3fe0d0',ps:[{x:x,y:y-50,x2:x+Math.cos(an)*v*.7,y2:y+Math.sin(an)*v*.7*.6,d,T:.7,z:rnd(4,7),col:k%4?'#3fe0d0':'#e6fffb'}],dur:d+1,t:3})}
+    kS('circle_05','#2fd8c8',x,y,R*2*(.5+w*.25),d,.6,{ground:1,sy:.5,a:.3,s0:R*.4,fin:.2,fout:.6});kAreaHit(x,y,R*(.5+w*.25),d+.3,22*P,'#7ff8ec',8)}
+  const C=A+EXT;kS('flare_01','#ffffff',x,y-50,180,C,.2,{s0:40});kPixOut(x,y-50,30,200*K,C,'#3fe0d0');kAreaHit(x,y,R*.5,C,50*P,'#7ff8ec',20);add({k:'kLater',dur:.05,delay:C,fn:()=>{fuShake(1);hitStopFx(36)},t:3})};
 window.__agBr=F;
 })();
