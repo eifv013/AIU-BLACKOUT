@@ -8,7 +8,7 @@ if '<script id="skillFxModule">' in t:
 a=t.index('<script id="combatFxModule">')
 # 요원 전용 기본 스킬(TEST 12명): chain.js의 전용 스킬 부분을 잘라 sig14_test.js로 만듦(실험실 요원 바꾸기 감싸개는 뺌)
 import subprocess;subprocess.run(['python3','/home/claude/cand_sk/gen_sig.py'],check=True)
-_k=mod.rindex('})();');tmod=mod[:_k]+open('/home/claude/cand_sk/infer_test.js').read()+open('/home/claude/cand_sk/sig14_test.js').read()+mod[_k:]  # TEST에는 인페르노 화염 채찍(infer_test.js)을 모듈 끝에
+_k=mod.rindex('})();');tmod=mod[:_k]+open('/home/claude/cand_sk/infer_test.js').read()+open('/home/claude/cand_sk/sig14_test.js').read()+open('/home/claude/cand_sk/agbr.js').read()+mod[_k:]  # TEST에는 인페르노 화염 채찍(infer_test.js)을 모듈 끝에
 test_html=t[:a]+'<script id="skillFxModule">\n'+tmod+'</script>\n'+t[a:]
 _H="let c=agent.color,dx=target.x-p.x,dy=target.y-p.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;\nfunction nearby(rad){return attackNearby(rad)}"
 if 'window.__SIG_ON.has(agent.id)' not in test_html:
