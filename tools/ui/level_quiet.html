@@ -1,0 +1,5 @@
+<script id="levelQuiet">
+/* 2026-12-09: 레벨업 창이 떠 있는 동안 보스 경고, 결과, 돌발 임무 안내 같은 화면 알림을 숨기고, 알림 시간도 멈췄다가 창이 닫히면 이어서 보여 줌 */
+(function(){let last=0;const tick=()=>{try{const lv=typeof mode!=='undefined'&&(mode==='level'||mode==='artifact');const b=document.body,nw=performance.now();if(lv){const fx=window.AIU_COMBAT_FX;if(last&&fx&&Array.isArray(fx.overlay)){const dt=nw-last;for(const o of fx.overlay)if(Number.isFinite(o.t0))o.t0+=dt}last=nw;b.classList.add('lvQuiet')}else if(last){last=0;b.classList.remove('lvQuiet')}}catch(_){}};(function loop(){tick();requestAnimationFrame(loop)})();setInterval(tick,100)})();
+</script>
+<style id="levelQuietCss">body.lvQuiet #fxOverlay,body.lvQuiet #opgBanner,body.lvQuiet #opgCard,body.lvQuiet .opgBig,body.lvQuiet .srcToast,body.lvQuiet .combatToast{visibility:hidden!important}</style>
