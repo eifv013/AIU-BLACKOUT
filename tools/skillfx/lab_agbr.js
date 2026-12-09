@@ -1,6 +1,6 @@
 /* 요원 전용 갈래 시안 실험실: 버튼을 누르면 그 갈래 연출을 2.4초마다 반복 */
 (()=>{
-const L=[['v1','베스퍼','도탄 사격','vesper'],['v2','베스퍼','조준 저격','vesper'],['v3','베스퍼','연발 저격','vesper'],['r1','레퀴엠','도탄 사격','requiem'],['r2','레퀴엠','조준 저격','requiem'],['r3','레퀴엠','연발 저격','requiem'],['j1','저지','도탄 사격','judge'],['j2','저지','조준 저격','judge'],['j3','저지','연발 저격','judge']];
+const L=[['v1','베스퍼','롱 나이트','vesper'],['v2','베스퍼','더스크폴','vesper'],['v3','베스퍼','애프터글로우','vesper'],['r1','레퀴엠','레이븐','requiem'],['r2','레퀴엠','라스트 노트','requiem'],['r3','레퀴엠','엘레지','requiem'],['j1','저지','센텐스','judge'],['j2','저지','버딕트','judge'],['j3','저지','둠즈데이','judge']];
 let sel='v1',lv=4,T=null;
 const el=document.createElement('div');el.id='agLab';el.innerHTML=`<style>
 #agLab{position:fixed;left:0;right:0;bottom:0;z-index:9500;background:linear-gradient(transparent,rgba(8,6,14,.92) 18%);padding:18px 8px calc(8px + env(safe-area-inset-bottom,0px));color:#efe7f7;font:700 12px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -12,7 +12,7 @@ document.body.append(el);const hd=el.querySelector('.hd'),g=el.querySelector('.g
 const ic=id=>{try{return AGENT_ICONS[id]?'<img src="'+AGENT_ICONS[id]+'">':''}catch(_){return ''}};
 function go(){try{if(mode==='play'&&p){p.weapons={};p.fusions={};p.hp=p.maxHp=Math.max(p.maxHp,1e6);p.next=1e9;window.__agBr[sel](lv)}}catch(e){console.warn(e)}}
 function set(k){sel=k;if(T)clearInterval(T);go();T=setInterval(go,2600);render()}
-function render(){const c=L.find(v=>v[0]===sel);hd.innerHTML=ic(c[3])+'<b>'+c[1]+'</b><span>'+c[2]+'  /  '+(lv===4?'진화':'단계 '+lv)+'</span>';g.innerHTML='';l.innerHTML='';
+function render(){const c=L.find(v=>v[0]===sel);hd.innerHTML=ic(c[3])+'<b>'+c[1]+'  '+c[2]+'</b><span>'+(lv===4?'진화':'단계 '+lv)+'</span>';g.innerHTML='';l.innerHTML='';
  for(const [k,n,t,id] of L){const b=document.createElement('button');b.innerHTML=ic(id)+t;if(k===sel)b.className='on';b.onclick=e=>{e.stopPropagation();set(k)};g.append(b)}
  for(let i=1;i<=4;i++){const b=document.createElement('button');b.textContent=i===4?'진화':'단계 '+i;if(i===lv)b.className='on';b.onclick=e=>{e.stopPropagation();lv=i;set(sel)};l.append(b)}}
 window.__agOnce=k=>{sel=k;if(T)clearInterval(T);T=null;go();render()};
