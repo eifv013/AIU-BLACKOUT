@@ -8,7 +8,7 @@ on:
       - '.github/android-test/**'
       - '.github/workflows/android-test.yml'
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: android-test-${{ github.ref }}
   cancel-in-progress: true
@@ -314,3 +314,15 @@ jobs:
           path: dist/AIU-BLACKOUT-TEST.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Publish TEST APK to fixed release link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=test-apk-latest
+          NOTE="휴대폰에서 AIU-BLACKOUT-TEST.apk 를 눌러 받은 뒤 설치하세요. 빌드 ${GITHUB_SHA::7}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "AIU BLACKOUT TEST APK" --notes "$NOTE" --prerelease
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "AIU BLACKOUT TEST APK" --notes "$NOTE" --prerelease
+          fi
+          gh release upload "$TAG" dist/AIU-BLACKOUT-TEST.apk --clobber

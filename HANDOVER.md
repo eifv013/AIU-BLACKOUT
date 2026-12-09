@@ -3690,3 +3690,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 아이언사이드 헥사 레인: 발밑에서 위로 모이는 빛 → 패널에서 안쪽부터 바깥으로 링 단위 낙하(물결띠, 조각 비, 연기) → 마무리로 패널이 발밑에 떨어지며 넓은 물결 2겹, 조각 파편, 밀쳐내기
 - 원인 수정: SK.list는 200개 제한이라 늦게 예약된 연출(마무리)이 버려졌음 → 조각 비(R.isRain), 꾸밈(R.flr), 픽셀 파동(kPix 묶음)을 한 항목으로 묶어 그림
 - 18갈래 최대 이펙트 수 200 미만 확인(i2 135, a1 174), 프레임 16.7ms
+
+## 2026-12-09 TEST APK 고정 받기 링크 (사용자 승인)
+- android-test.yml: 빌드 끝에 Releases 'test-apk-latest'(사전 배포)에 AIU-BLACKOUT-TEST.apk 덮어 올림. 권한 contents: write로 변경
+- 고정 링크: https://github.com/eifv013/AIU-BLACKOUT/releases/download/test-apk-latest/AIU-BLACKOUT-TEST.apk
+- LIVE(android.yml)는 건드리지 않음
