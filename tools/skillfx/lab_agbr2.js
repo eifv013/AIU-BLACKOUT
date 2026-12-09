@@ -1,6 +1,6 @@
 /* 요원 전용 갈래 시안 실험실: 버튼을 누르면 그 갈래 연출을 2.4초마다 반복 */
 (()=>{
-const L=[['i1','아이언사이드','하이브','ironside'],['i2','아이언사이드','파일 벙커','ironside'],['i3','아이언사이드','미러 셀','ironside'],['a1','이지스','트리니티','aegis'],['a2','이지스','헤븐폴','aegis'],['a3','이지스','스톰 가드','aegis'],['b1','블랙박스','테서랙트','blackbox'],['b2','블랙박스','그리드락','blackbox'],['b3','블랙박스','오버플로','blackbox']];
+const L=[['i1','아이언사이드','하이브','ironside'],['i2','아이언사이드','헥사 레인','ironside'],['i3','아이언사이드','카운터 노바','ironside'],['a1','이지스','썬더 월','aegis'],['a2','이지스','오버차지','aegis'],['a3','이지스','매그넷','aegis'],['b1','블랙박스','테서랙트','blackbox'],['b2','블랙박스','그리드락','blackbox'],['b3','블랙박스','오버플로','blackbox']];
 let sel='i1',lv=4,T=null;
 const el=document.createElement('div');el.id='agLab';el.innerHTML=`<style>
 #agLab{position:fixed;left:0;right:0;bottom:0;z-index:9500;background:linear-gradient(transparent,rgba(8,6,14,.92) 18%);padding:18px 8px calc(8px + env(safe-area-inset-bottom,0px));color:#efe7f7;font:700 12px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
