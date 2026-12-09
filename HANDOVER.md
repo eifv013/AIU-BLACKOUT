@@ -3707,3 +3707,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 갈래마다 피해가 수백 배 차이 났음(이지스 썬더 월 9초 842, 저지 센텐스 257,180). AGENT_BRANCHES.mul[갈래]로 시전 때 __sgPow에 곱함. 9초 다수(40마리)와 단일(1마리) 측정의 기하평균으로 맞춤 → 다수 22k~78k, 단일 5.7k~13.7k
 - skillfx add(): 피해 있는 kPush와 kLater는 연출 200개 제한에 걸려 버려지지 않게 600까지 허용(애프터글로우, 카운터 노바 피해가 잘리던 것)
 - 측정 스크립트: /tmp/brdmg.py(다수), /tmp/brdmg1.py(단일)
+
+## 2026-12-09 요원 갈래 시안 3묶음: 고스트, 리퍼, 오라클 (실험실, TEST 미연결)
+- agbr.js에 g1~3(고스트 크로스컷, 베니시, 핀드롭), k1~3(리퍼 블러드 문, 하베스트, 길로틴), o1~3(오라클 포춘 휠, 컨스텔레이션, 디스티니) 추가. 새 그리기: R.rpSoul, R.rpBlade(일러스트 낫을 그 자리에), R.orCard(예언 카드, 회전과 뒤집기), R.orMote
+- 실험실: docs/test/agbr3_lab.html (tools/skillfx/lab_agbr3.js). 연출 최대 160개, 프레임 16.7ms
+- 다음: 수정 요청 없으면 AGENT_BRANCHES에 ghost, reaper, oracle 추가하고 /tmp/brdmg.py, brdmg1.py로 피해 맞춤(mul)
