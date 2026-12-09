@@ -119,6 +119,10 @@ html body #panel#panel.shell > .uiwrap.uiwrap:not(.hqRedesign):not(.rosterV5):no
 html body #panel#panel.shell > .uiwrap.uiwrap:not(.hqRedesign):not(.rosterV5):not(.tabAgent).kitSettings.kitSettings .setGfx button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;height:46px;background:#2d2a38;color:#bdb5cc;font-size:15px;font-weight:800;cursor:pointer;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}
 html body #panel#panel.shell > .uiwrap.uiwrap:not(.hqRedesign):not(.rosterV5):not(.tabAgent).kitSettings.kitSettings .setGfx button.on{background:#6a44b0;color:#fff}
 html body #panel#panel.shell > .uiwrap.uiwrap:not(.hqRedesign):not(.rosterV5):not(.tabAgent).kitSettings.kitSettings .sectionlist.sectionlist > button.setHideBtn.setHideBtn{display:none!important}
+html body #panel#panel.shell > .uiwrap.uiwrap:not(.hqRedesign):not(.rosterV5):not(.tabAgent).kitSettings.kitSettings .setTitle{position:relative}
+html body #panel#panel.shell > .uiwrap.uiwrap:not(.hqRedesign):not(.rosterV5):not(.tabAgent).kitSettings.kitSettings .setTitle .setBack{all:unset;position:absolute;left:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
+html body #panel#panel.shell > .uiwrap.uiwrap:not(.hqRedesign):not(.rosterV5):not(.tabAgent).kitSettings.kitSettings .setTitle .setBack.setOff{display:none!important}
+html body #panel#panel.shell > .uiwrap.uiwrap:not(.hqRedesign):not(.rosterV5):not(.tabAgent).kitSettings.kitSettings .setTitle .setBack svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4}
 </style>
 <script id="aiuKitJs">
 /* 켜짐/꺼짐 글이 있는 단추를 스위치 줄로 표시 */
@@ -131,7 +135,7 @@ html body #panel#panel.shell > .uiwrap.uiwrap:not(.hqRedesign):not(.rosterV5):no
  if(snd&&typeof visual!=='undefined'){const IDS=['sfxVolume','bgmVolume'];const rows=()=>[...snd.querySelectorAll('.volumeRow')];rows().forEach(row=>{const sp=row.querySelector('.volumeControls span');if(sp)sp.textContent=parseInt(sp.textContent)||0});let cur=null;const setV=(row,x)=>{const id=IDS[rows().indexOf(row)];const bar=row.querySelector('.kitVolBar');const sp=row.querySelector('.volumeControls span');if(!id||!bar)return;const r=bar.getBoundingClientRect();let v=Math.round(Math.max(0,Math.min(1,(x-r.left)/r.width))*10)*10;if(typeof volumeValue==='function')v=volumeValue(v);if(visual[id]===v)return;visual[id]=v;if(id==='sfxVolume')visual.sound=true;try{unlockAudio();syncVolume();saveVisual()}catch(_){}sp.textContent=v;bar.querySelector('i').style.width=v+'%'};snd.addEventListener('pointerdown',ev=>{const bar=ev.target.closest('.kitVolBar');if(!bar)return;cur=bar.closest('.volumeRow');snd.setPointerCapture?.(ev.pointerId);setV(cur,ev.clientX)});snd.addEventListener('pointermove',ev=>{if(cur)setV(cur,ev.clientX)});const end=()=>{if(cur){if(rows().indexOf(cur)===0)try{sound('level')}catch(_){}cur=null}};snd.addEventListener('pointerup',end);snd.addEventListener('pointercancel',end)}
  const lab=t=>{const d=document.createElement('div');d.className='setLab';d.textContent=t;return d};
  const mk=c=>{const d=document.createElement('div');d.className='setBody '+c;return d};const body=mk('setMain'),subB=mk('setSub'),subG=mk('setSub setSubG');
- const ttl=document.createElement('div');ttl.className='setTitle';
+ const ttl=document.createElement('div');ttl.className='setTitle';const ttlT=document.createElement('span');const sb=document.createElement('button');sb.type='button';sb.className='setBack';sb.setAttribute('aria-label','뒤로');sb.innerHTML=w.querySelector('nav .back')?.innerHTML||'';ttl.append(sb,ttlT);
  if(acc)body.append(lab('계정 정보'),acc);if(snd)body.append(lab('소리'),snd);
  const grid=document.createElement('div');grid.className='setGrid';const btn=(t,c,f)=>{const g=document.createElement('button');g.type='button';g.className='setGo'+(c?' '+c:'');g.textContent=t;if(f)g.onclick=f;grid.append(g);return g};
  const soon=()=>alert('준비 중입니다.');
@@ -143,7 +147,7 @@ html body #panel#panel.shell > .uiwrap.uiwrap:not(.hqRedesign):not(.rosterV5):no
  if(bat)subB.append(bat);if(gfx)subG.append(gfx);
  const nav=w.querySelector(':scope>nav');(nav||w.firstChild).after(ttl);ttl.after(body);body.after(subB);subB.after(subG);
  const T=['환경 설정','전투 설정','그래픽 설정'];
- const show=i=>{window.__setSub=i;body.classList.toggle('setOff',i!==0);subB.classList.toggle('setOff',i!==1);subG.classList.toggle('setOff',i!==2);ttl.textContent=T[i]};
+ const show=i=>{window.__setSub=i;body.classList.toggle('setOff',i!==0);subB.classList.toggle('setOff',i!==1);subG.classList.toggle('setOff',i!==2);ttlT.textContent=T[i];sb.classList.toggle('setOff',i===0)};sb.onclick=ev=>{ev.stopPropagation();show(0)};
  if(goB)goB.onclick=()=>show(1);if(goG)goG.onclick=()=>show(2);
  const bk0=w.querySelector('nav .back');
  if(pn.__setClick)pn.removeEventListener('click',pn.__setClick);const t0=Date.now();pn.__setClick=ev=>{if(!pn.classList.contains('setPop')||!w.isConnected||!ev.target.isConnected||Date.now()-t0<350)return;if(ev.target.closest('.kitSettings'))return;ev.stopPropagation();if(window.__setSub){show(0);return}bk0&&bk0.click()};pn.addEventListener('click',pn.__setClick);
