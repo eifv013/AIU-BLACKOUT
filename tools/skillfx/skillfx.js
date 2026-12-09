@@ -76,7 +76,7 @@ effect=function(kind,x,y,r,color,extra={}){
     if(kind!=='line'&&kind!=='beam')shake=Math.max(shake,Math.min(w==='break'||w==='anchor'||kind==='impact'?10:5,(r||0)/24));
   }catch(err){console.warn('skillfx',err);return origEffect.apply(this,arguments)}
 };
-function add(o){SK.stats[o.k]=(SK.stats[o.k]||0)+1;if(SK.list.length<200)SK.list.push({t0:SK.clock,seed:(Math.random()*1e9)|0,...o})}
+function add(o){SK.stats[o.k]=(SK.stats[o.k]||0)+1;/* 2026-12-09: 피해를 넣는 예약(kLater, 피해 있는 kPush)은 연출 개수 제한(200)에 걸려 버려지면 안 됨 */if(SK.list.length<200||((o.k==='kLater'||(o.k==='kPush'&&o.dmg))&&SK.list.length<600))SK.list.push({t0:SK.clock,seed:(Math.random()*1e9)|0,...o})}
 
 function spawn(kind,w,o){
   const {x,y,r,color:c}=o;

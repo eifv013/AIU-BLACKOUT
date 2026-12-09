@@ -4379,9 +4379,12 @@ faceOperative(f.angle,.3);try{const q=emissionPoint(f.angle);f.ox=q.x-p.x;f.oy=q
 /* 2026-12-09 요원 전용 갈래: 요원 스킬마다 성격이 달라서 갈래도 그 요원 스킬에서 갈라짐(무기 계열 갈래 이름과 연출을 같이 쓰지 않음).
    능력치 변화(피해, 범위, 쿨타임)는 무기 갈래 것을 그대로 쓰고, 이름과 연출만 바뀜. 작전을 시작할 때 그 요원 갈래 이름으로 바꿔 끼우고 다른 요원이면 되돌림 */
 const AGENT_BRANCHES={
- vesper:{fx:['v1','v2','v3'],names:['롱 나이트','더스크폴','애프터글로우'],desc:['오래 남는 황혼 장막과 쏟아지는 저녁별','적을 끌어모으는 장막과 큰 저녁별','적마다 피어나는 작은 장막']},
- requiem:{fx:['r1','r2','r3'],names:['레이븐','라스트 노트','엘레지'],desc:['주변으로 번지는 깃털 표식','줄을 따라 이어지는 폭발','적을 베는 깃털 회오리']},
- judge:{fx:['j1','j2','j3'],names:['센텐스','버딕트','둠즈데이'],desc:['낙인 3개가 쌓인 적에게 판결 벼락','긴 선고 뒤 큰 판결 벼락','벼락이 쏟아지는 심판의 장']}};
+ vesper:{mul:[4.28, 0.379, 0.395],fx:['v1','v2','v3'],names:['롱 나이트','더스크폴','애프터글로우'],desc:['오래 남는 황혼 장막과 쏟아지는 저녁별','적을 끌어모으는 장막과 큰 저녁별','적마다 피어나는 작은 장막']},
+ requiem:{mul:[0.848, 0.948, 1.099],fx:['r1','r2','r3'],names:['레이븐','라스트 노트','엘레지'],desc:['주변으로 번지는 깃털 표식','줄을 따라 이어지는 폭발','적을 베는 깃털 회오리']},
+ judge:{mul:[0.174, 0.332, 1.715],fx:['j1','j2','j3'],names:['센텐스','버딕트','둠즈데이'],desc:['낙인 3개가 쌓인 적에게 판결 벼락','긴 선고 뒤 큰 판결 벼락','벼락이 쏟아지는 심판의 장']},
+ ironside:{mul:[2.397, 3.431, 1.679],fx:['i1','i2','i3'],names:['하이브','헥사 레인','카운터 노바'],desc:['벌집 돔을 부풀려 둘레 적을 밀어냄','머리 위 벌집 판에서 조각이 쏟아짐','받아 낸 충격을 빛 구로 날림']},
+ aegis:{mul:[60.2, 76.6, 3.8],fx:['a1','a2','a3'],names:['썬더 월','오버차지','매그넷'],desc:['앞으로 밀려 나가는 번개 기둥','충전한 방패에서 뿜는 전격포','적을 끌어모아 한꺼번에 쳐냄']},
+ blackbox:{mul:[0.863, 6.64, 0.598],fx:['b1','b2','b3'],names:['테서랙트','그리드락','오버플로'],desc:['적 무리를 가두고 짓누르는 큐브','적마다 큐브를 씌워 연쇄 폭발','넘쳐흐르는 화소 물결']}};
 const __TRAIT_BASE=JSON.parse(JSON.stringify(SKILL_TRAITS)),__EVO_BASE=JSON.parse(JSON.stringify(EVOLUTION_BRANCH_NAMES));
 function applyAgentBranches(){try{for(const k in __TRAIT_BASE)__TRAIT_BASE[k].forEach((t,i)=>{SKILL_TRAITS[k][i][0]=t[0];SKILL_TRAITS[k][i][1]=t[1]});for(const k in __EVO_BASE)EVOLUTION_BRANCH_NAMES[k]=__EVO_BASE[k].slice();
  const a=AGENTS[agentIndex],b=a&&AGENT_BRANCHES[a.id];if(!b||!SKILL_TRAITS[a.weapon])return;SKILL_TRAITS[a.weapon].forEach((t,i)=>{const stat=String(__TRAIT_BASE[a.weapon][i][1]).split(' / ').slice(1);t[0]=b.names[i];t[1]=[b.desc[i],...stat].join(' / ')});EVOLUTION_BRANCH_NAMES[a.weapon]=b.names.slice()}catch(err){console.error(err)}}
@@ -4389,7 +4392,7 @@ function signatureAttack(agent,id,target,power,r,m,evo){
 if((agent.team!==4&&agent.id!=='vesper')||agent.weapon!==id)return null;
 let c=agent.color,dx=target.x-p.x,dy=target.y-p.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
 // 2026-12-08: 요원 전용 기본 스킬(12명)은 실험실에서 만든 전용 연출과 피해로 나감. 단계 연출 Lv1~4 = 무기 레벨 1~2/3~4/5~6/7 이상(진화는 4)
-if(window.__sgCast&&window.__SIG_ON&&window.__SIG_ON.has(agent.id)){if(len>Math.max(300,p.range*r)+target.r)return false;const lv0=p.weapons[id]||1,lvv=evo?4:Math.min(4,Math.max(1,Math.ceil(lv0/2)));window.__sgPow=power/[1,1.25,1.55,1.9][lvv-1];/* 2026-12-09: 요원 전용 갈래(고른 뒤에는 요원 갈래 연출로 나감) */const abr=AGENT_BRANCHES[agent.id],ti=p.traitsChosen?.[id];try{if(abr&&ti!==undefined&&window.__agBr&&window.__agBr[abr.fx[ti]])window.__agBr[abr.fx[ti]](lvv);else window.__sgCast[agent.id](lvv)}catch(err){console.error(err);return null}return true}
+if(window.__sgCast&&window.__SIG_ON&&window.__SIG_ON.has(agent.id)){if(len>Math.max(300,p.range*r)+target.r)return false;const lv0=p.weapons[id]||1,lvv=evo?4:Math.min(4,Math.max(1,Math.ceil(lv0/2)));window.__sgPow=power/[1,1.25,1.55,1.9][lvv-1];/* 2026-12-09: 요원 전용 갈래(고른 뒤에는 요원 갈래 연출로 나감) */const abr=AGENT_BRANCHES[agent.id],ti=p.traitsChosen?.[id];try{if(abr&&ti!==undefined&&window.__agBr&&window.__agBr[abr.fx[ti]]){/* 갈래마다 피해 맞춤(9초 다수/단일 측정 기준) */window.__sgPow*=abr.mul?.[ti]||1;window.__agBr[abr.fx[ti]](lvv)}else window.__sgCast[agent.id](lvv)}catch(err){console.error(err);return null}return true}
 function nearby(rad){return attackNearby(rad)}
 function push(e,k){let x=e.x-p.x,y=e.y-p.y,d=Math.hypot(x,y)||1;e.x+=x/d*k*(e.type==='boss'?.15:1);e.y+=y/d*k*(e.type==='boss'?.15:1)}
 switch(agent.id){
@@ -5043,6 +5046,8 @@ unlockAudio();
 
 
 
+
+
 <script id="skillFxModule">
 /* AIU 스킬 연출 모듈 v4 (2단계 확정본)
    구조
@@ -5122,7 +5127,7 @@ effect=function(kind,x,y,r,color,extra={}){
     if(kind!=='line'&&kind!=='beam')shake=Math.max(shake,Math.min(w==='break'||w==='anchor'||kind==='impact'?10:5,(r||0)/24));
   }catch(err){console.warn('skillfx',err);return origEffect.apply(this,arguments)}
 };
-function add(o){SK.stats[o.k]=(SK.stats[o.k]||0)+1;if(SK.list.length<200)SK.list.push({t0:SK.clock,seed:(Math.random()*1e9)|0,...o})}
+function add(o){SK.stats[o.k]=(SK.stats[o.k]||0)+1;/* 2026-12-09: 피해를 넣는 예약(kLater, 피해 있는 kPush)은 연출 개수 제한(200)에 걸려 버려지면 안 됨 */if(SK.list.length<200||((o.k==='kLater'||(o.k==='kPush'&&o.dmg))&&SK.list.length<600))SK.list.push({t0:SK.clock,seed:(Math.random()*1e9)|0,...o})}
 
 function spawn(kind,w,o){
   const {x,y,r,color:c}=o;
