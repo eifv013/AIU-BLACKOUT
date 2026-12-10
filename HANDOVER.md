@@ -3920,3 +3920,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 2026-12-10 HUD 막대 시안용 세계관 참고 그림(docs/test/review/ref_world_1210.jpg) 추가 — ChatGPT 그림 요청에 첨부용, 게임 코드 변경 없음
 
 - 2026-12-10 HUD 경험치/HP 막대를 시안 3(가죽 띠, 양 끝 징, 월계수 걸쇠 뺀 것, ChatGPT 그림)으로 교체. 그림 docs/test/hud/bar_track|hp|exp.webp, 패치 tools/ui/apply_hud_bars_art_1210.py(멱등). 막대는 양 끝 장식 안쪽 홈(폭 3.5%~96.5%)에서만 차오름(hudSlotW). 오염 정화 막대, 레이드 진행 띠, 돌발 임무 진행도는 사용자 지시로 다른 모양 시안 진행 중
+
+- 2026-12-10 오염 정화 막대(긁힌 쇠 레일, 검보라 오염 → 잿빛 은색, 근원체 지점 홈), 레이드 진행 띠(철조망 쇠 띠, 진홍 녹) 그림 교체 — tools/ui/apply_hud_bars_art2_1210.py. 돌발 임무 진행도를 상태 줄 글자에서 빼고 레이드 띠와 같은 짜임의 띠로(칸 나뉜 건메탈 레일, 호박색 칸, 레이드가 떠 있으면 그 아래) — drawOpgStrip, tools/ui/apply_hud_mission_strip_1210.py. 상단 보급품 설명 줄(#itemHud) 숨김. 그림 docs/test/hud/opg_*, raid_*, mis2_*.webp (mis_* 는 미사용 후보)
