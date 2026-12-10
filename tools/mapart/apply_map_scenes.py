@@ -23,6 +23,8 @@ else:
 def hook(old, new, label):
     global s
     if new in s: return
+    # 돌발 임무 개편(tools/opg/apply_missions.py)이 들어간 뒤에는 옛 임무 함수용 연결을 건너뛴다
+    if '/*OPGX BEGIN' in s and label not in ('바닥','장식 그리기','임무 그림 순서','임무 그림 그리기','부수는 물건','부수는 물건 자리'): return
     n = s.count(old)
     if n != 1: raise SystemExit(f'[{label}] 기준 문장 {n}회 (1회여야 함)')
     s = s.replace(old, new)

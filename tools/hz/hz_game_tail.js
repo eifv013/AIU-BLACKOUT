@@ -51,8 +51,8 @@ function bolt(){const h=this.h,post=time-h.t0-HZ_T;if(post<0||post>.5)return;con
 function tear(){const h=this.h,a=time-h.t0,post=a-HZ_T;if(a<0||post>.15)return;const g=smo(a/HZ_T),fl=.7+.3*Math.sin(time*41)*Math.sin(time*17);fel('rift_a',h.x+Math.sin(time*53)*1.5*g,h.y+4,46*h.r/60,(.3+.7*g)*fl*(post>0?1-post/.15:1),1,1,1,.2+.8*eo(a/HZ_T))}
 function actors(list){if(!S.list.length&&!hzP.length&&!S.breach.length&&!S.souls.length&&!S.fogs.length)return;list.push({depth:-1e9,mxf:ground});
   for(let i=hzP.length-1;i>=0;i--)if(time-hzP[i].t0>=hzP[i].life)hzP.splice(i,1);
-  for(const q of hzP)list.push({depth:q.gy,mxf:hzPf,q});
-  for(const h of S.list){if(h.k==='bolt')list.push({depth:h.y+2,mxf:bolt,h});if(h.k==='rift')list.push({depth:h.y+2,mxf:tear,h})}}
+  for(const q of hzP)list.push({depth:q.gy,mxf:hzPf,q,fx:1});
+  for(const h of S.list){if(h.k==='bolt')list.push({depth:h.y+2,mxf:bolt,h,fx:1});if(h.k==='rift')list.push({depth:h.y+2,mxf:tear,h,fx:1})}}
 function screen(){if(S.fogV>.01){const v=S.fogV,r0=110+(H*.5-110)*(1-v),g=ctx.createRadialGradient(W/2,H/2,r0*.55,W/2,H/2,r0*1.5);g.addColorStop(0,'rgba(16,30,30,0)');g.addColorStop(1,'rgba(14,26,27,'+(.93*v)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}}
 const on=st=>S.st===st&&S.stT>time;
 function speed(){return (on('shock')?0:1)*(on('crush')?.5:1)}
