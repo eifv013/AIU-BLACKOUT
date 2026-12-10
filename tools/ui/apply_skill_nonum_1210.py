@@ -7,3 +7,8 @@ for a,b in [("reaper:'저체력 적 피해 +35%'","reaper:'저체력 적 추가 
             ('정예 우선 단일 사격, 장갑 20% 무시','정예 우선 단일 사격, 장갑 무시')]:
     s=s.replace(a,b)
 open(P,'w',encoding='utf-8').write(s);print('ok')
+# 2차(사용자): '장갑 일부 무시'로
+s=open(P,encoding='utf-8').read()
+for a,b in [("titan:'넉백, 장갑 무시'","titan:'넉백, 장갑 일부 무시'"),('광역 피해, 넉백, 장갑 무시"','광역 피해, 넉백, 장갑 일부 무시"'),('정예 우선 단일 사격, 장갑 무시"','정예 우선 단일 사격, 장갑 일부 무시"')]:
+    s=s.replace(a,b)
+open(P,'w',encoding='utf-8').write(s);print('ok2')
