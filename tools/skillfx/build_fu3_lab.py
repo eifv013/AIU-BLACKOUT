@@ -3,6 +3,15 @@ import pathlib
 R = pathlib.Path(__file__).resolve().parents[2]
 s = (R / 'docs/test/index.html').read_text()
 d = (R / 'tools/skillfx/fu3_draft.js').read_text()
+# 거친 질감(tools/skillfx/rough/out/*.png)을 webp 데이터로 넣음
+import io, json, base64
+from PIL import Image
+tex = {}
+for f in sorted((R / 'tools/skillfx/rough/out').glob('*.png')):
+    buf = io.BytesIO(); Image.open(f).save(buf, 'WEBP', quality=90, method=6)
+    tex[f.stem] = 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()
+assert d.count('/*RX_TEX*/{}') == 1
+d = d.replace('/*RX_TEX*/{}', json.dumps(tex))
 lab = (R / 'tools/skillfx/lab_fu3.js').read_text()
 assert s.count('window.__agBr=F;') == 1
 s = s.replace('window.__agBr=F;', d + '\nwindow.__agBr=F;')

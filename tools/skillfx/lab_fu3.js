@@ -10,7 +10,7 @@ setInterval(()=>{try{if(typeof p==='undefined'||!p||mode!=='play')return;p.hp=p.
 /* 허수아비: 요원 둘레에 멈춰 선 적 12마리(안 움직임, 공격 안 함, 안 죽음). 다른 적과 바닥 위험 지역은 치움. 끌려간 적은 제자리로 천천히 돌아감 */
 const SPOTS=[...Array(8)].map((_,i)=>[i/8*Math.PI*2,150]).concat([...Array(4)].map((_,i)=>[-Math.PI/2+(i-1.5)*.45,270]));
 setInterval(()=>{try{if(typeof p==='undefined'||!p||mode!=='play'||!cur)return;
- for(let i=enemies.length-1;i>=0;i--)if(!enemies[i].dummy)enemies.splice(i,1);try{if(Array.isArray(hazards))hazards.length=0}catch(_){}try{boss=null}catch(_){}
+ for(let i=enemies.length-1;i>=0;i--)if(!enemies[i].dummy)enemies.splice(i,1);try{if(Array.isArray(hazards))hazards.length=0}catch(_){}try{AIU_HZ.state.list.length=0;AIU_HZ.state.next=1e9}catch(_){}try{boss=null}catch(_){}
  SPOTS.forEach(([a,r],k)=>{let e=enemies.find(q=>q.dummy===k+1);const ax=p.x+Math.cos(a)*r,ay=p.y+Math.sin(a)*r*.8;if(!e){e=addEnemy({type:k%4===3?'tank':'normal',angle:a,radius:r});if(!e)return;e.dummy=k+1;e.x=ax;e.y=ay}
   e.ax=ax;e.ay=ay;e.speed=0;e.specialCd=1e9;e.contactScale=0;e.maxHp=1e7;if(e.hp<1e7*.5||e.hp<=0)e.hp=1e7;e.shield=0;e.x+=(ax-e.x)*.06;e.y+=(ay-e.y)*.06})}catch(_){}},100);
 render();
