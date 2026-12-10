@@ -3332,7 +3332,7 @@ function skillAudioKind(id){
 }
 // 스킬 소리가 난 시각: 같은 순간의 적 타격음은 생략해 소리가 두 번 나지 않게 함
 let lastSkillAudioAt=-1,hitSoundQueued=false,vesperQuietUntil=-1;
-/*2026-12-10 요원 갈래: 한 번 쓸 때 첫 타격 순간에 소리 한 번*/let __hitSndAt=-9;window.__fxHitSnd=b=>{if(b.done||!audio)return;b.done=1;const t=audio.currentTime;if(t-__hitSndAt<.15)return;__hitSndAt=t;skillSound(b.k,b.evo)};
+/*2026-12-10 요원 갈래 효과음: 원래 스킬처럼 큰 타격 묶음마다(0.25초 간격, 한 번 쓸 때 최대 4번)*/let __hitSndAt=-9;window.__fxHitSnd=b=>{if(!audio)return;const t=audio.currentTime;if((b.n||0)>=4||t-(b.last??-9)<.25)return;b.last=t;b.n=(b.n||0)+1;if(t-__hitSndAt<.08)return;__hitSndAt=t;skillSound(b.k,b.evo)};
 function skillSound(id,evolved=false,fused=false,awakened=false){
   lastSkillAudioAt=audio?audio.currentTime:-1;
   if(id==='sig_vesper'&&audio)vesperQuietUntil=audio.currentTime+.42;
