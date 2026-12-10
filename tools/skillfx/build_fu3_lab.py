@@ -1,0 +1,16 @@
+"""새 융합 연출 시안 실험실(fu3_lab.html) 만들기: TEST + fu3_draft.js(요원 갈래 모듈 안) + lab_fu3.js. 인터넷 확인 블록은 뺌."""
+import pathlib
+R = pathlib.Path(__file__).resolve().parents[2]
+s = (R / 'docs/test/index.html').read_text()
+d = (R / 'tools/skillfx/fu3_draft.js').read_text()
+lab = (R / 'tools/skillfx/lab_fu3.js').read_text()
+assert s.count('window.__agBr=F;') == 1
+s = s.replace('window.__agBr=F;', d + '\nwindow.__agBr=F;')
+old = "o.ice?sSlash('ice',80,185,255):SL_V()"
+assert s.count(old) == 1
+s = s.replace(old, "o.ice?sSlash('ice',80,185,255):o.red?sSlash('red',255,48,72):SL_V()")  # 시안: 붉은 세버
+i = s.index('/*ONLINE_ONLY BEGIN*/'); j = s.index('/*ONLINE_ONLY END*/')
+s = s[:i] + s[j:]
+s = s.replace('<title>', '<title>새 융합 연출 시안 / ', 1) + '\n<script>\n' + lab + '\n</script>\n'
+(R / 'docs/test/fu3_lab.html').write_text(s)
+print('ok')
