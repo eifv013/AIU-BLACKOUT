@@ -583,10 +583,10 @@ R.tiArm=(c,o,q,age)=>{const im=B5ART.arm;if(!im)return;const s=o.s,w=im.width*s,
   c.save();c.globalCompositeOperation='lighter';for(let k=0;k<4;k++)glow(c,'#ff7a20',x-dx*h*(.15+k*.25),y-dy*h*(.15+k*.25),w*.9,.32*f);const thx=x-dx*h*1.02,thy=y-dy*h*1.02,th=age>o.tc-.15&&age<o.te?1:0;if(th){glow(c,'#ff8a20',thx,thy,w*(flying?1.5:.9),.8*f);glow(c,'#fff4d0',thx,thy,w*(flying?.7:.4),f)}c.restore();
   c.save();c.globalCompositeOperation='source-over';if(flying)for(let g=2;g>=1;g--){const [gx,gy]=fly(Math.max(0,(age-o.tc)/(o.tl-o.tc)-g*.18));c.save();c.translate(gx,gy);c.rotate(ra-Math.PI/2);if(o.mir)c.scale(-1,1);c.globalAlpha=.25/g;c.drawImage(im,-w/2,-h,w,h);c.restore()}
   c.translate(x,y);c.rotate(ra-Math.PI/2);if(o.mir)c.scale(-1,1);c.globalAlpha=f;c.drawImage(im,-w/2,-h,w,h);c.globalCompositeOperation='lighter';if(heat>.05)for(let k=0;k<5;k++)glow(c,'#ff3a08',0,-h*(.08+k*.2),w*.55,f*heat*heat*.5);glow(c,'#ffb060',0,-h*.06,w*.5,f*heat*heat*.6);c.restore();c.globalAlpha=1};
-// 3 오버히트(9차, 사용자: 팔 방향이 바뀌지 않게 — 오른팔은 항상 요원 화면 오른쪽, 왼팔은 왼쪽에서 나와 처음부터 표적을 겨눈 채 그 방향 그대로 날아감, 도는 동작 없음)(7차, 사용자: 양팔로 퉁 퉁): 요원 양옆에 거대 로봇 팔 두 개가 나타나 주먹을 겨누고 추진구에 불이 붙음 → 오른팔이 날아가 퉁(폭발, 화면 멈칫) → 왼팔이 이어서 퉁(더 크게) → 박힌 두 팔이 시뻘겋게 달아오르다 하얗게 과열되며 한꺼번에 크게 터짐
+// 3 오버히트(9차, 사용자: 팔 방향이 바뀌지 않게 — (10차) 팔 두 개가 표적 왼쪽, 오른쪽 위에 주먹을 아래로 한 채 나타나 그 자리에서 곧장 내리찍음, 방향 바뀜 없음)(7차, 사용자: 양팔로 퉁 퉁): 요원 양옆에 거대 로봇 팔 두 개가 나타나 주먹을 겨누고 추진구에 불이 붙음 → 오른팔이 날아가 퉁(폭발, 화면 멈칫) → 왼팔이 이어서 퉁(더 크게) → 박힌 두 팔이 시뻘겋게 달아오르다 하얗게 과열되며 한꺼번에 크게 터짐
 const tPunch=(t,x,y,d,K,P,R,big)=>{kS('flare_01','#fff0d0',x,y-14,(big?200:160)*K,d,.16,{s0:30,a:.8});kS('scorch_02','#ff8a2a',x,y-10,R*(big?1.3:1),d,.35,{core:.35,s0:R*.3,a:.75});kSpray(x,y-6,20,-Math.PI/2,2.6,460,'#ffb060',d,{life:.4,L:14});motes(x,y,R*.5,14,['#2a2420','#4a3a30'],d,{add:false,T:.9,v0:120,v1:240,g:500});for(let k=0;k<8;k++){const an=k/8*TAU;tSteam(x+Math.cos(an)*24*K,y+Math.sin(an)*14*K,.8,d,K,{n:2,an,v:R*1.2,up:8,T:.8,hot:.4})}kAH(x,y,60*K,d,(big?36:28)*P,'#ffd060',16);add({k:'kLater',dur:.05,delay:d,fn:()=>{fuShake(1);hitStopFx(big?34:26)},t:3})};
 F.w3=lv=>{AG('titan');const K=SG_K[lv-1],P=KP(lv),R=(115+10*lv)*K,t=uTarget(280),C=.45,FL=.2,GAP=.32,ah=(B5ART.arm?B5ART.arm.height:507)*.46*K,E=C+GAP+FL+.5;
-  [1,-1].forEach((sd,i)=>{const tx=t.x+sd*22*K,ty=t.y+(i?10:-6),x0=p.x+sd*62*K,y0=p.y-30*K,a=Math.atan2(ty-y0,tx-x0),a0=a,d=i*GAP;
+  [1,-1].forEach((sd,i)=>{const tx=t.x+sd*48*K,ty=t.y,a=Math.PI/2,a0=a,x0=tx,y0=ty-130*K,d=i*GAP;
     add({k:'tiArm',x0,y0,tx,ty,a,a0,s:.46*K,tc:C+d,tl:C+d+FL,te:E,dur:E+.35,t:3});tPunch(t,tx,ty,C+d+FL,K,P,R,i);
     for(let k=0;k<3;k++)tSteam(tx+rnd(-20,20)*K,ty-rnd(10,40)*K,.5,C+d+FL+.1+k*.08,K,{n:2,an:-Math.PI/2+rnd(-.8,.8),v:60,up:50,T:.7,hot:.6})});
   kS('circle_05','#ff3a00',t.x,t.y,R*1.7,C+FL,E-C-FL+.2,{ground:1,sy:.5,a:.5,s0:R*.4,fin:.6,fout:.3});
@@ -613,12 +613,12 @@ F.x1=lv=>{AG('exorcist');const K=SG_K[lv-1],P=KP(lv),n=[5,6,8,10][lv-1],ts0=sgNe
   add({k:'exOfuda',bs,dur:ts.length*.06+1.3,t:3});add({k:'kLater',dur:.05,delay:.7,fn:()=>{fuShake(1);hitStopFx(34)},t:3})};
 R.exBell2=(c,o,q,age)=>{const im=B5ART.bell;if(!im)return;const f=clamp(age/.12,0,1)*clamp((o.dur-age)/.2,0,1),sw=o.hits.reduce((acc,h)=>acc+(age>h&&age<h+.6?Math.sin((age-h)*26)*Math.exp(-(age-h)*5)*.45:0),0),s=o.s,w=im.width*s,h=im.height*s;c.save();c.globalCompositeOperation='source-over';c.translate(o.x,o.y);c.rotate(sw);c.globalAlpha=f;c.drawImage(im,-w/2,0,w,h);c.globalCompositeOperation='lighter';const hit=o.hits.some(h=>age>h&&age<h+.15);if(hit)glow(c,'#ffe7a0',0,h*.6,w*1.2,.5);c.restore()};
 // 5 벨 톨: 요원 머리 위에 방울이 떠 세 번 울림 → 울릴 때마다 보랏빛 기운이 바닥으로 번지고 둘레 적마다 도깨비불이 피어오름, 작은 부적이 흩날려 팔랑이며 떨어짐 → 세 번째가 가장 크게
-F.x2=lv=>{AG('exorcist');const K=SG_K[lv-1],P=KP(lv),R=(90+8*lv)*K,hits=[.25,.65,1.05];
-  add({k:'exBell2',x:p.x+18,y:p.y-110*K,s:.75*K,hits,dur:1.5,t:3});
-  hits.forEach((d,i)=>{const sc=1+i*.2;kS('flare_01','#ffe7a0',p.x+18,p.y-60*K,(70+30*i)*K,d,.18,{s0:20,a:.7});kS('circle_05','#9a5ae0',p.x,p.y,R*2*sc,d,.6,{ground:1,sy:.5,a:.55,s0:R*.3,fin:.05,fout:.7});kS('flare_01','#b36bff',p.x,p.y-20,R*1.1*sc,d+.02,.45,{s0:R*.3,a:.3});
-    add({k:'exOfuda',bs:Array.from({length:2+i},()=>{const an=rnd(0,TAU),r=rnd(.5,1)*R*sc;return xB({im:Math.random()<.5?'ofuda':'ofuda2',x:p.x+18,y:p.y-80*K,tx:p.x+Math.cos(an)*r,ty:p.y+Math.sin(an)*r*.5-50,d:0,f:.4,hold:.6,T:1.25,s:.2*K,drift:1,lift:rnd(30,60)})}),delay:d,dur:1.3,t:3});
-    live().filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<R*sc).slice(0,[4,5,7][i]).forEach(e=>xHit(e.x,e.y,.8+.15*i,d+.08,K,0));
-    add({k:'kLater',dur:.05,delay:d+.08,fn:()=>{live().filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<R*sc).slice(0,10).forEach(e=>{kDmg(e,0,(i===2?55:26)*P,'#e0c0ff',p.x,p.y,8+i*8)});fuShake(1);hitStopFx(18+i*12)},t:3})})};
+/* 10차(사용자: 처음 울린 자리에서만 터져야 함) — 요원이 움직여도 방울, 번지는 기운, 피해 범위 모두 쓴 순간의 자리(cx, cy)에 고정 */
+F.x2=lv=>{AG('exorcist');const K=SG_K[lv-1],P=KP(lv),R=(90+8*lv)*K,cx=p.x,cy=p.y,hits=[.25,.65,1.05];
+  add({k:'exBell2',x:cx+18,y:cy-110*K,s:.75*K,hits,dur:1.5,t:3});
+  hits.forEach((d,i)=>{const sc=1+i*.2;kS('flare_01','#ffe7a0',cx+18,cy-60*K,(70+30*i)*K,d,.18,{s0:20,a:.7});kS('circle_05','#9a5ae0',cx,cy,R*2*sc,d,.6,{ground:1,sy:.5,a:.55,s0:R*.3,fin:.05,fout:.7});kS('flare_01','#b36bff',cx,cy-20,R*1.1*sc,d+.02,.45,{s0:R*.3,a:.3});
+    add({k:'exOfuda',bs:Array.from({length:2+i},()=>{const an=rnd(0,TAU),r=rnd(.5,1)*R*sc;return xB({im:Math.random()<.5?'ofuda':'ofuda2',x:cx+18,y:cy-80*K,tx:cx+Math.cos(an)*r,ty:cy+Math.sin(an)*r*.5-50,d:0,f:.4,hold:.6,T:1.25,s:.2*K,drift:1,lift:rnd(30,60)})}),delay:d,dur:1.3,t:3});
+    add({k:'kLater',dur:.05,delay:d+.08,fn:()=>{live().filter(e=>Math.hypot(e.x-cx,e.y-cy)<R*sc).slice(0,10).forEach((e,n)=>{if(n<[4,5,7][i])xHit(e.x,e.y,.8+.15*i,0,K,0);kDmg(e,0,(i===2?55:26)*P,'#e0c0ff',cx,cy,8+i*8)});fuShake(1);hitStopFx(18+i*12)},t:3})})};
 // 6 혼불: 작은 부적 여섯 장이 팔랑이며 날아가 표적 무리를 둘러싸고 허공에 꼿꼿이 서서 빛을 머금음 → 부적이 한꺼번에 타오르며 가운데서 보랏빛 도깨비불이 크게 솟구쳐 터지고 재와 불티가 쏟아짐
 F.x3=lv=>{AG('exorcist');const K=SG_K[lv-1],P=KP(lv),t=uTarget(260),n=lv>=3?8:6,R=(70+8*lv)*K,F=.42,H=.45,bs=[];const m=mz(Math.atan2(t.y-p.y,t.x-p.x));
   for(let k=0;k<n;k++){const an=k/n*TAU,tx=t.x+Math.cos(an)*R,ty=t.y+Math.sin(an)*R*.55-22;bs.push(xB({im:k%2?'ofuda':'ofuda2',x:m.x,y:m.y,tx,ty,d:k*.035,f:F,hold:H-k*.035,T:F+H+.35-k*.035,s:.24*K,r1:0,hy:2,glow:1,cv:(k%2?1:-1)*rnd(.1,.25)}))}
