@@ -79,3 +79,15 @@ if 'id="barNatural1210b"' not in s:
 else:
     print('막대 글자 배치 이미 적용됨')
 open(path, 'w', encoding='utf-8').write(s)
+
+# ---- 4차 (사용자: 수치를 양옆으로 나누라고 한 적 없음) — 3차의 글자 나눔을 되돌려 원래처럼 가운데 한 줄로 ----
+s = open(path, encoding='utf-8').read()
+rep("document.querySelector('#xpLabel').innerHTML='<span>EXP</span><span>'+Math.min(100,Math.floor(100*p.xp/p.next))+'%</span>';",
+    "document.querySelector('#xpLabel').textContent='EXP '+Math.min(100,Math.floor(100*p.xp/p.next))+'%';",
+    '경험치 글자 되돌림')
+rep("document.querySelector('#hpLabel').innerHTML='<span>HP</span><span>'+Math.min(mx,Math.max(0,Math.ceil(p.hp)))+' / '+mx+'</span>'}",
+    "document.querySelector('#hpLabel').textContent='HP '+Math.min(mx,Math.max(0,Math.ceil(p.hp)))+' / '+mx}",
+    'HP 글자 되돌림')
+import re as _re
+n0 = len(s); s = _re.sub(r'<style id="barNatural1210b">.*?</style>', '', s, flags=_re.S); print('글자 배치 스타일 제거' if len(s) != n0 else '글자 배치 스타일 이미 없음')
+open(path, 'w', encoding='utf-8').write(s)
