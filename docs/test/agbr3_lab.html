@@ -4384,7 +4384,10 @@ const AGENT_BRANCHES={
  judge:{mul:[0.174, 0.332, 1.715],fx:['j1','j2','j3'],names:['센텐스','버딕트','둠즈데이'],desc:['낙인 3개가 쌓인 적에게 판결 벼락','긴 선고 뒤 큰 판결 벼락','벼락이 쏟아지는 심판의 장']},
  ironside:{mul:[2.397, 3.431, 1.679],fx:['i1','i2','i3'],names:['하이브','헥사 레인','카운터 노바'],desc:['벌집 돔을 부풀려 둘레 적을 밀어냄','머리 위 벌집 판에서 조각이 쏟아짐','받아 낸 충격을 빛 구로 날림']},
  aegis:{mul:[60.2, 76.6, 3.8],fx:['a1','a2','a3'],names:['썬더 월','오버차지','매그넷'],desc:['앞으로 밀려 나가는 번개 기둥','충전한 방패에서 뿜는 전격포','적을 끌어모아 한꺼번에 쳐냄']},
- blackbox:{mul:[0.863, 6.64, 0.598],fx:['b1','b2','b3'],names:['테서랙트','그리드락','오버플로'],desc:['적 무리를 가두고 짓누르는 큐브','적마다 큐브를 씌워 연쇄 폭발','넘쳐흐르는 화소 물결']}};
+ blackbox:{mul:[0.863, 6.64, 0.598],fx:['b1','b2','b3'],names:['테서랙트','그리드락','오버플로'],desc:['적 무리를 가두고 짓누르는 큐브','적마다 큐브를 씌워 연쇄 폭발','넘쳐흐르는 화소 물결']},
+ ghost:{mul:[5.31,4.31,9.29],fx:['g1','g2','g3'],names:['크로스컷','베니시','레기온'],desc:['잔영 둘이 X자로 교차 베기','적 무리 한가운데 나타나 회전 베기','분신들이 저마다 적을 베고 돌아옴']},
+ reaper:{mul:[1.79,1.42,3.03],fx:['k1','k2','k3'],names:['블러드 문','하베스트','어비스'],desc:['붉은 달 아래 낫이 두 바퀴 휘돎','약한 적부터 차례로 처형','적을 끌어들이는 구덩이와 불기둥']},
+ oracle:{mul:[3.30,2.57,4.52],fx:['o1','o2','o3'],names:['포춘 휠','컨스텔레이션','디스티니'],desc:['둘레를 도는 카드가 흩날려 터짐','적마다 켜진 빛이 연쇄로 터짐','큰 카드가 뒤집히며 빛 기둥']}};
 const __TRAIT_BASE=JSON.parse(JSON.stringify(SKILL_TRAITS)),__EVO_BASE=JSON.parse(JSON.stringify(EVOLUTION_BRANCH_NAMES));
 function applyAgentBranches(){try{for(const k in __TRAIT_BASE)__TRAIT_BASE[k].forEach((t,i)=>{SKILL_TRAITS[k][i][0]=t[0];SKILL_TRAITS[k][i][1]=t[1]});for(const k in __EVO_BASE)EVOLUTION_BRANCH_NAMES[k]=__EVO_BASE[k].slice();
  const a=AGENTS[agentIndex],b=a&&AGENT_BRANCHES[a.id];if(!b||!SKILL_TRAITS[a.weapon])return;SKILL_TRAITS[a.weapon].forEach((t,i)=>{const stat=String(__TRAIT_BASE[a.weapon][i][1]).split(' / ').slice(1);t[0]=b.names[i];t[1]=[b.desc[i],...stat].join(' / ')});EVOLUTION_BRANCH_NAMES[a.weapon]=b.names.slice()}catch(err){console.error(err)}}
@@ -4812,6 +4815,7 @@ if(window.AIUTitleAudio?.update)bgmTick();
 unlockAudio();
 
 </script>
+
 
 
 
@@ -9004,7 +9008,7 @@ F.k2=lv=>{AG('reaper');const K=SG_K[lv-1],P=KP(lv),n=[4,5,6,8][lv-1],ts=sgNear(3
   const E=.35+n*.09+.5;kS('flare_01','#ff2038',p.x,p.y-24,150*K,E,.3,{s0:40,a:.55});kS('flare_01','#ffd0d6',p.x,p.y-24,60*K,E,.2,{s0:20,a:.8});kSpray(p.x,p.y-24,12,-Math.PI/2,1.4,240,'#ff8090',E,{life:.4,L:16});add({k:'kLater',dur:.05,delay:.35+.04,fn:()=>{fuShake(1);hitStopFx(26)},t:3});ts.forEach((e,k)=>{kS('circle_05','#5a0010',e.x,e.y,70*K,.04+k*.03,.35+k*.09+.3,{ground:1,blend:'source-over',sy:.5,a:.4,s0:20,fin:.3,fout:.3})});motes(p.x,p.y,40*K,18,['#ff2038','#ffd0d6'],E,{T:.9,v0:60,v1:140});kS('circle_05','#ff2038',p.x,p.y,90*K,E,.5,{ground:1,sy:.5,a:.35,s0:30});ts.forEach((e,k)=>{const d=.35+k*.09+.04;kS('smoke_07','#3a0a12',e.x,e.y-6,70*K,d,.8,{blend:'source-over',a:.45,s0:20,s1:110*K,vy:-30});kSpray(e.x,e.y-30,10,Math.PI/2,1.1,120,'#ff2038',d,{life:.8,L:8,g:600});motes(e.x,e.y,30*K,6,['#ff2038','#ff8090'],d,{T:.8,v0:50,v1:120})})};
 // 6 어비스(길로틴을 바꿈, 사용자: 다른 걸로): 표적 바닥이 붉게 갈라지며 어둠의 구덩이가 열림 → 붉은 혼과 연기가 소용돌이치며 빨려 들고 둘레 적도 끌려 들어가며 깎임 → 구덩이에서 핏빛 불기둥이 솟구쳐 터지고 붉은 불티가 쏟아짐
 F.k3=lv=>{AG('reaper');const K=SG_K[lv-1],P=KP(lv),t=uTarget(260),R=(120+10*lv)*K,O=.15,E=.95;
-  kS('scorch_02','#2a0006',t.x,t.y,R*1.7,0,E+1,{ground:1,blend:'source-over',sy:.5,a:.65,s0:30,fin:.2,fout:.5});kS('circle_05','#000000',t.x,t.y,R*1.7,O,E-O+.3,{ground:1,blend:'source-over',sy:.5,a:.92,s0:20,fin:.3,fout:.3});kS('circle_05','#000000',t.x,t.y,R*1.1,O+.1,E-O+.2,{ground:1,blend:'source-over',sy:.5,a:.9,s0:10,fin:.3,fout:.3});kS('circle_05','#ff2038',t.x,t.y,R*2,O,E-O+.2,{ground:1,sy:.5,a:.35,s0:R*.6,fin:.4,fout:.3});kS('flare_01','#8a0018',t.x,t.y-6,R*.8,O+.1,E-O,{s0:20,a:.5,fin:.6,fout:.1});
+  kS('scorch_02','#2a0006',t.x,t.y,R*1.7,0,E+1,{ground:1,blend:'source-over',sy:.5,a:.65,s0:30,fin:.2,fout:.5});/* 2026-12-10 사용자: 어둠 구덩이 색이 보이게, 범위 넓게 → 바깥에 넓은 핏빛 번짐, 가운데 검붉은 구덩이, 안쪽에서 붉게 타오르는 빛 */kS('circle_05','#ff2038',t.x,t.y,R*3.2,O-.05,E-O+.4,{ground:1,sy:.5,a:.55,s0:R,fin:.3,fout:.35});kS('circle_05','#5a0010',t.x,t.y,R*2.6,O,E-O+.35,{ground:1,blend:'source-over',sy:.5,a:.8,s0:R*.6,fin:.3,fout:.3});kS('circle_05','#14000a',t.x,t.y,R*1.7,O+.05,E-O+.3,{ground:1,blend:'source-over',sy:.5,a:.9,s0:20,fin:.3,fout:.3});kS('circle_05','#ff3050',t.x,t.y,R*1.1,O+.15,E-O+.1,{ground:1,sy:.5,a:.5,s0:20,fin:.5,fout:.2});kS('flare_01','#8a0018',t.x,t.y-6,R*.8,O+.1,E-O,{s0:20,a:.5,fin:.6,fout:.1});
   for(let k=0;k<6;k++){const an=k/6*TAU+rnd(-.3,.3);kS('scorch_02','#5a0010',t.x+Math.cos(an)*R*.55,t.y+Math.sin(an)*R*.3,R*.9,.02+k*.02,E+.6,{ground:1,blend:'source-over',ang:an,sx:1.8,sy:.25,a:.5,fin:.2,fout:.5})}
   for(let k=0;k<30;k++){const an=k/30*TAU,r=R*rnd(1,1.5),dl=O+(k%10)*.05,life=E-dl,sw=1.6;kS('flare_01',k%3?'#ff2038':'#ffd0d6',t.x+Math.cos(an)*r,t.y+Math.sin(an)*r*.55-10,24,dl,life,{vx:-Math.cos(an+sw*.35)*r/life,vy:-Math.sin(an+sw*.35)*r*.55/life,drag:0,a:.8})}
   for(let k=0;k<8;k++){const an=k/8*TAU,r=R*1.3,life=E-O;kS('smoke_07','#3a0a12',t.x+Math.cos(an)*r,t.y+Math.sin(an)*r*.55,70*K,O,life,{ground:1,blend:'source-over',a:.45,vx:-Math.cos(an+.5)*r/life,vy:-Math.sin(an+.5)*r*.55/life,drag:0,s0:50})}
