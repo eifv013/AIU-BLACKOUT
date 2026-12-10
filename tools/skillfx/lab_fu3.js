@@ -7,4 +7,8 @@ function arm(){const id=L[cur[0]][0],f=FUSIONS[id];p.weapons={};p.mods={};p.cool
 function pick(fi,v){cur=[fi,v];window.__fdSel={id:L[fi][0],fn:L[fi][3]+(v+1)};render();try{const id='nightfall';progression.owned=AGENTS.map(a=>a.id);progression.selectedAgent=id;agentIndex=AGENTS.findIndex(a=>a.id===id);menu();setup();agentIndex=AGENTS.findIndex(a=>a.id===id);start();setTimeout(()=>{try{arm()}catch(_){}},600)}catch(e){console.warn(e)}}
 const _efa=extendedFusionAttack;extendedFusionAttack=function(id,f,m,target,power){const s=window.__fdSel;if(s&&s.id===id&&window.__fd3&&window.__fd3[s.fn]){window.__sgPow=power/1.9;try{window.__fd3[s.fn]()}catch(e){console.warn(e)}return true}return _efa.apply(this,arguments)};
 setInterval(()=>{try{if(typeof p==='undefined'||!p||mode!=='play')return;p.hp=p.maxHp;if(cur&&!p.fusions[L[cur[0]][0]])arm()}catch(_){}},500);
-render();})();
+render();
+/* 실험실: 로그인 화면 없이 바로 게임 시작(첫 시안 자동 선택) */
+try{loginMenu=function(){}}catch(_){}
+const boot=setInterval(()=>{try{if(typeof start!=='function'||typeof AGENTS==='undefined'||typeof FUSIONS==='undefined'||!FUSIONS.nf01)return;const b=document.getElementById('aiuBoot');if(b)b.remove();clearInterval(boot);if(!cur)pick(0,0)}catch(_){}},300);
+})();
