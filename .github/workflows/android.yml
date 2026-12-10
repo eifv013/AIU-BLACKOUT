@@ -26,6 +26,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      # 2026-12-10: 패치를 몰아서 올리면 빌드마다 안드로이드 부품을 Maven에서 새로 받다가 429(너무 많은 요청)로 막혔음.
+      # 받은 부품을 GitHub 캐시에 저장해 두고 다음 빌드에서 다시 쓴다.
+      - uses: gradle/actions/setup-gradle@v4
       - name: Verify preinstalled Android SDK
         shell: bash
         run: |
@@ -141,7 +144,12 @@ jobs:
           p.write_text(s)
           PY
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          # 다운로드가 일시적으로 막히면(429 등) 1분, 2분 쉬었다가 최대 3번까지 다시 빌드한다.
+          for try in 1 2 3; do
+            ./gradlew assembleRelease --no-daemon && break
+            if [ "$try" = 3 ]; then echo "::error::Gradle build failed 3 times"; exit 1; fi
+            echo "::warning::Gradle build failed (try $try), retrying"; sleep $((try*60))
+          done
           mkdir -p ../../dist
           TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           "$TOOLS/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aiu-live-aligned.apk"
