@@ -36,9 +36,13 @@ hook("if(p.breakables.some(o=>Math.hypot(o.x-x,o.y-y)<90))return;p.breakables.pu
 hook(" o.mission=m;opgBanner(OPG_MISSION_NAME[type],OPG_MISSION_HOW[type]);", " AIU_MAPX.place(m);o.mission=m;opgBanner(OPG_MISSION_NAME[type],OPG_MISSION_HOW[type]);", '임무 자리')
 # 임무 지점의 세로 빛기둥은 그림이 생겼으므로 뺀다(바닥 빛과 글자는 그대로)
 hook("   ctx.save();ctx.translate(sx,sy-80);ctx.scale(.14,1);g=ctx.createRadialGradient(0,0,0,0,0,110);", "   if(window.AIU_MAPX_OFF){ctx.save();ctx.translate(sx,sy-80);ctx.scale(.14,1);g=ctx.createRadialGradient(0,0,0,0,0,110);", '빛기둥 1')
-hook("ctx.fillRect(-110,-110,220,220);ctx.restore();ctx.globalCompositeOperation='source-over';\n   const lab=", "ctx.fillRect(-110,-110,220,220);ctx.restore()}ctx.globalCompositeOperation='source-over';\n   const lab=", '빛기둥 2')
+hook("ctx.fillRect(-110,-110,220,220);ctx.restore();ctx.globalCompositeOperation='source-over';\n   ", "ctx.fillRect(-110,-110,220,220);ctx.restore()}ctx.globalCompositeOperation='source-over';\n   ", '빛기둥 2')
 # "추적 대상" 글자와 머리 위 삼각 표식을 뺀다(사용자 지시)
 hook("ctx.fillStyle='#ff9ec8';ctx.beginPath();ctx.moveTo(sx,y+10);ctx.lineTo(sx-8,y);ctx.lineTo(sx+8,y);ctx.closePath();ctx.fill();ctx.font='900 12px -apple-system,\"Apple SD Gothic Neo\",sans-serif';ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillText('추적 대상',sx+1,y-5);ctx.fillStyle='#ffd6e8';ctx.fillText('추적 대상',sx,y-6)}else opgEdgeArrow(", "void y}else opgEdgeArrow(", '추적 대상 글자')
+# 임무 지점 위의 글자 알약("여기 서기", "봉쇄 N%", "표본", "신호기 줍기" 등)을 뺀다(사용자 지시). 진행은 그림이 바뀌는 것으로 보인다
+if "const lab=m.type==='seal'" in s:
+    s, n = re.subn(r"   const lab=m\.type==='seal'.*?ctx\.fillText\(lab,sx,ty\)\}", "   }", s, count=1, flags=re.S)
+    assert n == 1, '임무 지점 글자 자리를 못 찾음'
 hook("hunt:'표시된 정예 3마리 처치'", "hunt:'정예 3마리 처치'", '정예 추적 안내 글')
 open(path, 'w', encoding='utf-8').write(s)
 print('ok', len(s), '추적 대상 남은 곳', s.count("'추적 대상'"))

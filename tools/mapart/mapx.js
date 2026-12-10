@@ -2,13 +2,13 @@
 const AIU_MAPX=(()=>{
   const D=/*MAPX_DATA*/null, BASE='map/', T=900, CH=260;
   const IM={};
-  function im(key,url){let i=IM[key];if(!i){i=IM[key]=new Image();i.decoding='async';i.src=BASE+url}return i}
+  function im(key,url){let i=IM[key];if(!i){i=IM[key]=new Image();i.src=BASE+url;const ok=()=>{i.mxOk=1};(i.decode?i.decode():Promise.resolve()).then(ok,()=>{i.addEventListener('load',ok);if(i.complete&&i.naturalWidth)ok()})}return i}
   const two=n=>String(n).padStart(2,'0');
   const MA={};for(const m of D.mission)MA[m.id]=m;
   const mis=()=>im('mis','mission.webp');
   const sheetP=si=>im('p'+si,'p'+two(si)+'.webp'), sheetX=si=>im('x'+si,'x'+two(si)+'.webp'), sheetM=si=>im('m'+si,'m/s'+two(si)+'.webp'), sheetG=si=>im('g'+si,'g/s'+two(si)+'.webp');
   // 이 스테이지에 그린 맵이 있고 그림이 다 불러와졌을 때만 켠다. 아니면 예전 바닥 그대로
-  function on(si){if(window.AIU_MAPX_OFF||!D.scene[si])return false;const a=sheetM(si),b=sheetP(si),c=sheetX(si),d=sheetG(si);return !!(a.naturalWidth&&b.naturalWidth&&c.naturalWidth&&d.naturalWidth)}
+  function on(si){if(window.AIU_MAPX_OFF||!D.scene[si])return false;const a=sheetM(si),b=sheetP(si),c=sheetX(si),d=sheetG(si);return !!(a.mxOk&&b.mxOk&&c.mxOk&&d.mxOk&&a.naturalWidth&&b.naturalWidth&&c.naturalWidth&&d.naturalWidth)}
   const HS=sceneryHash;
   function dens(si,x,y){const c=430,gx=Math.floor(x/c),gy=Math.floor(y/c),fx=x/c-gx,fy=y/c-gy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),s=si*91+5,A=HS(gx,gy,s),B=HS(gx+1,gy,s),C=HS(gx,gy+1,s),E=HS(gx+1,gy+1,s);return A+(B-A)*u+(C-A)*v+(A-B-C+E)*u*v}
   let kSi=-1,K=null;
@@ -67,8 +67,9 @@ const AIU_MAPX=(()=>{
   function actors(list){if(window.AIU_MAPX_OFF||mode!=='play')return;const m=opg().mission,sh=mis();if(!m||!sh.naturalWidth)return;
     const still=visual.reducedUnlock;
     for(const q of m.pts||[]){
-      if(m.type==='seal'){list.push({depth:-1e9,mxf(){spr(ctx,sh,MA[q.ok?'rift_sealed':'rift_open'],q.x,q.y,1,1,false)}});list.push({depth:q.y-8,mxf(){spr(ctx,sh,MA[q.ok?'projector_cyan':'projector_purple'],q.x-44,q.y-6,1,1,false)}})}
-      else if(m.type==='hold')list.push({depth:q.y,mxf(){spr(ctx,sh,MA[q.ok?'relay_cyan':'relay_amber'],q.x,q.y,1,1,false)}});
+      // 진행은 글자 대신 그림으로: 균열은 서 있는 동안 오므라들며 흉터로 바뀌고, 중계기는 표시등이 주황에서 푸른빛으로 넘어간다
+      if(m.type==='seal'){const k=q.ok?1:Math.min(1,(q.t||0)/2.2);list.push({depth:-1e9,mxf(){if(k<1)spr(ctx,sh,MA.rift_open,q.x,q.y,1-.38*k,1-k*k,false);if(k>0)spr(ctx,sh,MA.rift_sealed,q.x,q.y,1,k,false)}});list.push({depth:q.y-8,mxf(){spr(ctx,sh,MA.projector_purple,q.x-44,q.y-6,1,1,false);if(k>0)spr(ctx,sh,MA.projector_cyan,q.x-44,q.y-6,1,k,false)}})}
+      else if(m.type==='hold'){const k=Math.min(1,(q.t||0)/(m.need||7));list.push({depth:q.y,mxf(){spr(ctx,sh,MA.relay_amber,q.x,q.y,1,1,false);if(k>0)spr(ctx,sh,MA.relay_cyan,q.x,q.y,1,k,false)}})}
       else if(m.type==='collect'){if(q.ok)continue;const id=['specimen_purple','specimen_green','specimen_crimson'][Math.abs(Math.round(q.x*7+q.y*3))%3];list.push({depth:q.y,mxf(){const bob=still?0:-3+Math.sin(time*3+q.x*.04)*3,mm=MA[id],sz=Math.max(mm.w,mm.h)/2;pop(sh,mm,q.x,q.y-2+bob-sz*.34,sz,bob,0);if(!still)glint(sh,mm,q.x,q.y-2+bob-sz*.34,sz,.5*Math.pow(Math.max(0,Math.sin(time*2.2+q.x*.03+q.y*.02)),6))}})}
       else if(m.type==='carry'){if(q.dest){if(m.carry||q.ok)list.push({depth:-1e9,mxf(){spr(ctx,sh,MA[q.ok?'pad_cyan':'pad_amber'],q.x,q.y,1,1,false)}})}
         else if(m.carry)list.push({depth:p.y+16,mxf(){spr(ctx,sh,MA.beacon_cyan,p.x,p.y-44+(still?0:Math.sin(time*6)),1,1,false)}});
