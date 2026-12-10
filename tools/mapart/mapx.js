@@ -6,7 +6,8 @@ const AIU_MAPX=(()=>{
   const two=n=>String(n).padStart(2,'0');
   const MA={};for(const m of D.mission)MA[m.id]=m;
   const mis=()=>im('mis','mission.webp');
-  const sheetP=si=>im('p'+si,'p'+two(si)+'.webp'), sheetX=si=>im('x'+si,'x'+two(si)+'.webp'), sheetM=si=>im('m'+si,'m/s'+two(si)+'.webp'), sheetG=si=>im('g'+si,'g/s'+two(si)+'.webp');
+  const sheetP=si=>im('p'+si,'p'+two(si)+'.webp?v=2')  /* 소품 묶음을 바꾸면 v 숫자를 올린다(기기에 남은 예전 그림과 새 좌표가 어긋나지 않게) */
+  , sheetX=si=>im('x'+si,'x'+two(si)+'.webp'), sheetM=si=>im('m'+si,'m/s'+two(si)+'.webp'), sheetG=si=>im('g'+si,'g/s'+two(si)+'.webp');
   // 이 스테이지에 그린 맵이 있고 그림이 다 불러와졌을 때만 켠다. 아니면 예전 바닥 그대로
   function on(si){if(window.AIU_MAPX_OFF||!D.scene[si])return false;const a=sheetM(si),b=sheetP(si),c=sheetX(si),d=sheetG(si);return !!(a.mxOk&&b.mxOk&&c.mxOk&&d.mxOk&&a.naturalWidth&&b.naturalWidth&&c.naturalWidth&&d.naturalWidth)}
   const HS=sceneryHash;
@@ -18,6 +19,7 @@ const AIU_MAPX=(()=>{
     for(let tj=Math.floor((Tp+h)/T);tj<=Math.floor((B+h)/T);tj++)for(let ti=Math.floor((L+h)/T);ti<=Math.floor((R+h)/T);ti++){const fx=ti&1,fy=tj&1;
       for(let k=0;k<A.length;k++){const a=A[k];let m=P.find(q=>q.id===a[0]);if(!m)continue;
         if(ti||tj){const g=HS(ti*7+k,tj*5+k,si+77);if(g<.24)continue;if(g<.55){const S=P.filter(q=>q.kind===m.kind);m=S[Math.floor(HS(ti+k,tj-k,si+78)*S.length)]}}
+        if(m.kind==='V'){const S=P.filter(q=>q.kind==='V');m=S[Math.floor(HS(ti*3+k,tj*7-k,si+91)*S.length)%S.length]}  // 차량 자리는 차량 종류 중에서 무작위
         const x=(ti+(fx?1-a[1]:a[1]))*T-h,y=(tj+(fy?1-a[2]:a[2]))*T-h;if(x<L||x>R||y<Tp||y>B||x*x+y*y<120*120)continue;
         out.push({x,y,m,flip:!!fx,c:ti*131+k,r:tj*137+k})}}
     return out}
