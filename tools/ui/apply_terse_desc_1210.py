@@ -63,7 +63,7 @@ m=re.search(r"\?'출격 중':\(\((\{nightfall:'[^}]*\})\)\[a\.id\]",s)
 js='{'+','.join("%s:'%s'"%(k,v) for k,v in POP.items())+'}'
 s=s[:m.start(1)]+js+s[m.end(1):]
 # 패시브 짧게
-PAS={'nightfall':'차원 검격 피해 +15%','vesper':'스킬 범위 +10%, 표식 적 20% 확률 속박 0.8초','blaze':'화염탄 범위 +15%','longshot':'정밀 사격 피해 +20%','rampart':'받는 피해 -20%','halo':'초당 회복 +0.3','scanner':'경험치 줍는 범위 +40','breaker':'근원체 피해 +20%','echo':'스킬 쿨타임 -5%','inferno':'화염 채찍 피해 +10%','frost':'감속 지속 +0.7초','anchor':'넉백 +25%','thunder':'연쇄 +1','vortex':'끌어당김 +10%',
+PAS={'nightfall':'차원 검격 피해 +15%','vesper':'표식 적 20% 확률 속박 0.8초','blaze':'화염탄 범위 +15%','longshot':'정밀 사격 피해 +20%','rampart':'받는 피해 -20%','halo':'초당 회복 +0.3','scanner':'경험치 줍는 범위 +40','breaker':'근원체 피해 +20%','echo':'스킬 쿨타임 -5%','inferno':'화염 채찍 피해 +10%','frost':'감속 지속 +1초','anchor':'넉백 +25%','thunder':'연쇄 +1','vortex':'끌어당김 +10%',
  'requiem':'관통 +1','ironside':'보호막 +50%','blackbox':'끌어당김 +30%','ghost':'단일 적 피해 +20%','judge':'정예, 근원체 피해 +20%','aegis':'스킬 범위 +15%','oracle':'감속 지속 +1초','eclipse':'중심 추가 피해 +40%','reaper':'저체력 적 추가 피해 +25%','bolt':'연쇄 대상 +2','phantom':'중심 추가 피해 +50%','titan':'장갑 무시 +20%','exorcist':'회복량 +50%'}
 s=re.sub(r"const AGENT_PASSIVE=\{[^;]*\};","const AGENT_PASSIVE="+json.dumps(PAS,ensure_ascii=False)+";",s)
 # 문구 통일

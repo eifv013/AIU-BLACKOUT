@@ -8,7 +8,7 @@ CSS=('<style id="menuBars1210">/* 2026-12-10 메뉴 진행 막대: 가죽 띠 �
  'html body #panel .progressTrack span,html body #panel .hqProgress i,html body .progressTrack span,html body .hqProgress i{display:block!important;height:100%!important;max-width:100%;border-radius:0!important;box-shadow:none!important;background:url('+du('menu_fill.webp')+') 0 0/auto 100% repeat-x!important}'
  '</style>')
 s=re.sub(r'<style id="menuBars1210">.*?</style>','',s,flags=re.S)
-i=s.index('id="hudNoItem1210"');i=s.index('</style>',i)+len('</style>');s=s[:i]+CSS+s[i:]
+# 2026-12-10 사용자 지시로 메뉴 진행 막대 변경은 되돌림(CSS 넣지 않음)
 # 요원 변경 창: 역할 문구 대신 스킬 이름(짧고 통일)
 # 2차(사용자): 스킬 이름 말고 간단한 스킬 설명 — 고유 무기 설명(signature.desc), 긴 것만 짧게
 OLD1="b.querySelector('small').textContent=cur&&a.id===cur.id?'출격 중':(a.role||'').split('/')[0].trim();"
