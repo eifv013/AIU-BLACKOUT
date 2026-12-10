@@ -1,6 +1,16 @@
 <!doctype html>
 <!-- TEST release checkpoint: personnel slot server staging; 79/79 structural checks; RPC not enabled -->
-<html lang="ko"><meta charset="utf-8"><style id="gameDialog">#gameDlg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(5,4,10,.62);font-family:inherit}
+<html lang="ko"><meta charset="utf-8"><script>/*APP_ASSETS BEGIN*/
+// 앱에서는 map/ hud/ fx/ 그림을 TEST 서버에서 받는다(앱 안에는 게임 파일 하나뿐이라 폴더가 없다). 웹에서는 아무것도 하지 않는다
+(function(){if(!(location.hostname==='localhost'&&location.pathname==='/game.html'))return;
+  var ROOT='https://eifv013.github.io/AIU-BLACKOUT/test/',RE=/^(map|hud|fx)\//;window.AIU_ASSET_ROOT=ROOT;
+  try{var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+    Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){if(typeof v==='string'&&RE.test(v)){this.crossOrigin='anonymous';v=ROOT+v}d.set.call(this,v)}})}catch(e){}
+  var fix=function(){var st=document.querySelectorAll('style');for(var i=0;i<st.length;i++){var t=st[i].textContent;if(/url\((['"]?)(map|hud|fx)\//.test(t))st[i].textContent=t.replace(/url\((['"]?)(map|hud|fx)\//g,'url($1'+ROOT+'$2/')}};
+  fix();document.addEventListener('DOMContentLoaded',fix);window.addEventListener('load',fix);
+  try{new MutationObserver(function(m){for(var i=0;i<m.length;i++)for(var j=0;j<m[i].addedNodes.length;j++)if(m[i].addedNodes[j].nodeName==='STYLE'){fix();return}}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+})();
+/*APP_ASSETS END*/</script><style id="gameDialog">#gameDlg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(5,4,10,.62);font-family:inherit}
 #gameDlg .gdBox{width:min(330px,calc(100% - 56px));background:#17141f;border-radius:10px;box-shadow:0 18px 60px rgba(0,0,0,.75);overflow:hidden}
 #gameDlg .gdMsg{padding:26px 20px 20px;color:#ece6f5;font-size:15px;line-height:1.55;text-align:center;white-space:pre-line;word-break:keep-all}
 #gameDlg .gdCopy{margin:0 16px 4px;padding:10px 12px;background:#0d0b13;border-radius:4px;color:#cfc8dc;font-size:13px;word-break:break-all;user-select:all;-webkit-user-select:all;text-align:center}

@@ -23,6 +23,16 @@
 
 
 
+## 2026-12-10 앱에서 맵 그림, 맵 효과 그림, HUD 띠 그림이 안 나오던 문제 수정 (TEST만)
+
+- 증상: 사용자가 "맵 이미지, 장식물 등 패치가 안 됐다"고 지적. 웹(공개 TEST 주소)에서는 나오는데 앱에서는 예전 맵으로 나옴
+- 원인: 앱(https://localhost/game.html)은 게임 파일(index.html) 하나만 받아 쓴다. map/, hud/, fx/ 폴더는 앱 안에 없어서 그림을 못 불러오고, 맵은 예전 그리기로 넘어갔다(12-03 효과음 문제와 같은 원인)
+- 수정: `tools/app/apply_app_assets.py` — 문서 맨 앞에 작은 스크립트(APP_ASSETS)를 넣어, 앱일 때만 map/ hud/ fx/ 로 시작하는 그림 주소와 style의 url()을 TEST 서버(eifv013.github.io/AIU-BLACKOUT/test/) 주소로 바꾼다. 웹에서는 아무것도 하지 않는다
+- 앞으로 그림 폴더를 새로 만들면 이 스크립트의 폴더 목록(map|hud|fx)에 추가해야 앱에서 보인다
+- 확인: 그림 폴더 없이 localhost/game.html 하나만 둔 모의 앱에서 수정 전 맵 그림 꺼짐(6구역 중 0), 수정 후 켜짐(6구역 중 6), HUD 막대 그림 주소도 서버로 바뀜, 화면 오류 0. 웹은 그대로. 실제 앱(휴대폰)에서는 미확인
+- 인터넷이 안 되면 앱에서는 예전 맵으로 나온다(그림을 앱에 넣으려면 APK를 새로 만들어야 함)
+- 따로 발견: fx/ice_spear.webp, fx/ice_cluster(1~3).webp 파일이 저장소에 없어 웹에서도 404. 이번에는 손대지 않음
+
 ## 2026-12-10 돌발 임무 개편 (TEST만, LIVE 그대로)
 
 사용자 지시로 시안에서 확정한 돌발 임무를 TEST에 옮겼다. 적용: `tools/mapart/apply_map_scenes.py` → `tools/hz/apply_map_effects.py` → `tools/opg/apply_missions.py` 순서(여러 번 돌려도 같음). 임무 규칙은 `tools/opg/opg_game.js`, 임무 그림과 출현 연출은 `tools/mapart/mapx.js`.
