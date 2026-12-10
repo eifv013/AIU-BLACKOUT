@@ -4603,7 +4603,9 @@ const AGENT_BRANCHES={
  oracle:{mul:[4.383,3.463,1.444],fx:['o1','o2','o3'],names:['포춘 휠','컨스텔레이션','디스티니'],desc:['주변 확산 폭발','적마다 연쇄 폭발','범위 대량 피해']},
  eclipse:{mul:[3.08,1.24,1.83],fx:['e1','e2','e3'],names:['코로나 블룸','선스팟','선 오빗'],desc:['바닥 확산 화염 피해','적 발밑 불기둥 피해','대량 폭발']},
  bolt:{mul:[0.963,0.187,0.931],fx:['u1','u2','u3'],names:['그라운드 쇼크','볼트 러시','플라즈마'],desc:['바닥 확산 전류 피해','적 사이 관통 전격','대형 전격 폭발']},
- phantom:{mul:[1.89,1.52,1.275],fx:['h1','h2','h3'],names:['로즈 스톰','셔플','피날레'],desc:['광역 지속 피해','다수 적 돌진 피해','광역 폭발 피해']}};
+ phantom:{mul:[1.89,1.52,1.275],fx:['h1','h2','h3'],names:['로즈 스톰','셔플','피날레'],desc:['광역 지속 피해','다수 적 돌진 피해','광역 폭발 피해']},
+ titan:{mul:[7.7, 3.16, 2.11],fx:['w1','w2','w3'],names:['아이 빔','스팀 버스트','오버히트'],desc:['직선 관통 광선 피해','낙하 범위 피해, 넉백','범위 피해 2회, 폭발']},
+ exorcist:{mul:[1.25, 1.54, 1.65],fx:['x1','x2','x3'],names:['탈리스만','벨 톨','혼불'],desc:['다수 적 부적 피해, 폭발','제자리 광역 피해 3회','광역 화염 피해']}};
 const __TRAIT_BASE=JSON.parse(JSON.stringify(SKILL_TRAITS)),__EVO_BASE=JSON.parse(JSON.stringify(EVOLUTION_BRANCH_NAMES));
 function applyAgentBranches(){try{for(const k in __TRAIT_BASE)__TRAIT_BASE[k].forEach((t,i)=>{SKILL_TRAITS[k][i][0]=t[0];SKILL_TRAITS[k][i][1]=t[1]});for(const k in __EVO_BASE)EVOLUTION_BRANCH_NAMES[k]=__EVO_BASE[k].slice();
  const a=AGENTS[agentIndex],b=a&&AGENT_BRANCHES[a.id];if(!b||!SKILL_TRAITS[a.weapon])return;SKILL_TRAITS[a.weapon].forEach((t,i)=>{const stat=String(__TRAIT_BASE[a.weapon][i][1]).split(' / ').slice(1);t[0]=b.names[i];t[1]=[b.desc[i],...stat].join(' / ')});EVOLUTION_BRANCH_NAMES[a.weapon]=b.names.slice()}catch(err){console.error(err)}}
