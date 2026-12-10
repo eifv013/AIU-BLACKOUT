@@ -38,5 +38,14 @@ hook("#opgCard[hidden]{display:none}","#opgCard{display:none!important}#opgCard[
 # 긴급 섬멸: 구역 안에서 잡은 것만 센다
 hook("kills++;{const rs=runStat();","kills++;opgXKill(e);{const rs=runStat();")
 # 캐릭터와 몬스터(그리고 맵 효과 조각)는 모든 오브젝트 위에 그린다
-hook("fieldActors.sort((a,b)=>a.depth-b.depth);","for(const it of fieldActors)if(it.enemy||it.player||it.fx)it.depth+=1e7;fieldActors.sort((a,b)=>a.depth-b.depth);")
+# 그리는 순서(2026-12-10 사용자 지시): 바닥 → 오브젝트(장식, 임무 물건) → 스킬 장판 → 캐릭터와 몬스터 → 스킬 효과
+# 장식은 스킬에 가려져야 하고, 캐릭터와 몬스터는 모든 오브젝트 위에 온다
+OLD_BUMP="for(const it of fieldActors)if(it.enemy||it.player||it.fx)it.depth+=1e7;fieldActors.sort((a,b)=>a.depth-b.depth);"
+NEW_SORT="/*OBJ_UNDER*/{let n=0;for(const it of fieldActors)if(!it.decor&&!it.ob)fieldActors[n++]=it;fieldActors.length=n}fieldActors.sort((a,b)=>a.depth-b.depth);"
+if OLD_BUMP in s: s=s.replace(OLD_BUMP,NEW_SORT)
+hook("fieldActors.sort((a,b)=>a.depth-b.depth);",NEW_SORT)
+OBJ_FN="function drawFieldObjects(){/*OBJ_UNDER*/if(!p)return;const L=[];for(const d of fieldDecor)L.push({depth:d.y+d.size*.24,decor:d});AIU_MAPX.actors(L);L.sort((a,b)=>a.depth-b.depth);for(const it of L){if(it.mxf)it.mxf();else paintFieldDecor(it.decor)}}\n"
+if 'function drawFieldObjects(){' not in s:
+    assert s.count('\nfunction drawFieldActors(){')==1; s=s.replace('\nfunction drawFieldActors(){','\n'+OBJ_FN+'function drawFieldActors(){')
+hook("drawBreakables();","drawBreakables();drawFieldObjects();")
 open(path,'w',encoding='utf8').write(s);print('changed' if s!=s0 else 'same')

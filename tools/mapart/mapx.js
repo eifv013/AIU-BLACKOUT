@@ -2,7 +2,7 @@
 const AIU_MAPX=(()=>{
   const D=/*MAPX_DATA*/null, BASE='map/', T=900, CH=260;
   const IM={};
-  function im(key,url){let i=IM[key];if(!i){i=IM[key]=new Image();i.src=BASE+url;const ok=()=>{i.mxOk=1};(i.decode?i.decode():Promise.resolve()).then(ok,()=>{i.addEventListener('load',ok);if(i.complete&&i.naturalWidth)ok()})}return i}
+  function im(key,url){let i=IM[key];if(!i){i=IM[key]=new Image();i.addEventListener('error',()=>{i.mxBad=1});i.src=BASE+url;const ok=()=>{i.mxOk=1};(i.decode?i.decode():Promise.resolve()).then(ok,()=>{i.addEventListener('load',ok);if(i.complete&&i.naturalWidth)ok()})}return i}
   const two=n=>String(n).padStart(2,'0');
   const MA={};for(const m of D.mission)MA[m.id]=m;
   const mis=()=>im('mis','mission.webp');
@@ -38,7 +38,8 @@ const AIU_MAPX=(()=>{
       for(const e of M){const s=si*61+19,n=2+Math.floor(HS(e.c,e.r,s)*2.4);for(let i=0;i<n;i++){const side=HS(e.c,e.r,s+i*5+1)>.5?1:-1;put(e.x+side*(e.m.bw/4+6+HS(e.c,e.r,s+i*5+2)*22),e.y+2+HS(e.c,e.r,s+i*5+3)*16-(i==2?14:0),S[Math.floor(HS(e.c,e.r,s+i*5+4)*S.length)],side<0)}}
       for(let row=Math.floor((Tp-60)/84);row<=Math.floor((Tp+CH+60)/84);row++)for(let col=Math.floor((L-60)/84);col<=Math.floor((L+CH+60)/84);col++){const s=si*43+17,x=(col+HS(col,row,s+1))*84,y=(row+HS(col,row,s+2))*84;if(HS(col,row,s)>.012+Math.max(0,dens(si,x,y)-.6)*.25)continue;let hit=false;for(const e of M)if(Math.abs(e.x-x)<e.m.bw/4+8&&y>e.y-e.m.bh/2&&y<e.y+6){hit=true;break}if(!hit)put(x,y,S[Math.floor(HS(col,row,s+3)*S.length)],HS(col,row,s+4)>.5)}}
     return c}
-  function ground(){const si=stageIndex;if(!D.scene[si]||window.AIU_MAPX_OFF)return false;if(!on(si))return false;
+  function loading(si){if(window.AIU_MAPX_OFF||!D.scene[si]||on(si))return false;return ![sheetM(si),sheetP(si),sheetX(si),sheetG(si)].some(i=>i.mxBad)}
+  function ground(){const si=stageIndex;if(!D.scene[si]||window.AIU_MAPX_OFF)return false;if(!on(si)){if(!loading(si))return false;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0b0a12';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();return true}
     const tr=ctx.getTransform(),zs=Math.hypot(tr.a,tr.b)||1,vw=W/cameraZoom,vh=H/cameraZoom,left=p.x-vw*.5,top=p.y-vh*.5,right=left+vw,bottom=top+vh;
     // 조각 해상도는 처음 확대 배율에 맞추고, 배율이 크게 달라지면 다시 굽는다
     let bs=ground.bs||0;if(cKey.split('|')[0]!==String(si)||!bs||zs/bs>1.5||zs/bs<.55){bs=Math.min(2.6,Math.max(1,zs));ground.bs=bs;chunks.clear();cKey=si+'|'+bs}
@@ -62,7 +63,7 @@ const AIU_MAPX=(()=>{
     spr(ctx,sheet,m,x,fy,sc,1,false)}
   function glint(sheet,m,x,cy,size,alpha){if(alpha<=.03)return;const sc=size/(Math.max(m.w,m.h)/2),fy=cy+(m.ay-m.h/2)/2*sc;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=Math.min(1,alpha);spr(ctx,rimOf(sheet),m,x,fy,sc,1,false);ctx.restore()}
   // 부수는 물건(게임이 o.x,o.y로 옮겨 놓은 자리에서 부른다)
-  function breakable(o){if(window.AIU_MAPX_OFF)return false;const B=kinds(stageIndex).brk,sh=sheetP(stageIndex);if(!B.length||!sh.naturalWidth)return false;pop(sh,B[(o.kind||0)%B.length],0,-2,39,0,1);return true}
+  function breakable(o){if(window.AIU_MAPX_OFF)return false;if(loading(stageIndex))return true;const B=kinds(stageIndex).brk,sh=sheetP(stageIndex);if(!B.length||!sh.naturalWidth)return false;pop(sh,B[(o.kind||0)%B.length],0,-2,39,0,1);return true}
   // 돌발 임무 그림과 출현 연출(2026-12-10): 하늘에서 빛줄기 → 낙하 → 착지. 균열과 전달 지점은 바닥에서 번쩍이며 열린다. 임무가 끝나면 서서히 사라진다
   const _gl={};function glow(x,y,r,col,a){if(a<=.01)return;let c=_gl[col];if(!c){c=_gl[col]=document.createElement('canvas');c.width=c.height=96;const q=c.getContext('2d'),g=q.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,col+'ff');g.addColorStop(.5,col+'59');g.addColorStop(1,col+'00');q.fillStyle=g;q.fillRect(0,0,96,96)}ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=Math.min(1,a);ctx.drawImage(c,x-r,y-r*.62,r*2,r*1.24);ctx.restore()}
   function beam(x,y,col,h,w,a){const g=ctx.createLinearGradient(0,y-h,0,y);g.addColorStop(0,col+'00');g.addColorStop(1,col+'aa');ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=a;ctx.fillStyle=g;ctx.fillRect(x-w/2,y-h,w,h);ctx.restore()}
@@ -74,17 +75,17 @@ const AIU_MAPX=(()=>{
   function groundIntro(q,col,f){const a=time-(q.born||0);if(a<0)return;const T=.45;if(a<T){const k=a/T;glow(q.x,q.y,20+44*k,col,(.2+.5*k)*(.75+.25*Math.sin(time*42)));return}const g=Math.min(1,(a-T)/.4),c1=1.70158,c3=c1+1,s=g>=1?1:1+c3*Math.pow(g-1,3)+c1*Math.pow(g-1,2);if(!q.gl){q.gl=1;shake=Math.max(shake,1.5);burst(q.x,q.y,col,14,160)}ctx.save();ctx.translate(q.x,q.y);ctx.scale(s,s);ctx.translate(-q.x,-q.y);ctx.globalAlpha*=Math.min(1,g*2.5);f();ctx.restore();if(g<1)glow(q.x,q.y,60+130*g,'#ffffff',.5*(1-g))}
   function drawMission(list,m,al){const sh=mis();if(!m||!sh.naturalWidth)return;const still=visual.reducedUnlock,A=f=>al<1?function(){ctx.save();ctx.globalAlpha*=al;f();ctx.restore()}:f;
     for(const q of m.pts||[]){
-      if(m.type==='seal'){const k=q.ok?1:Math.min(1,(q.t||0)/3.5);list.push({depth:-1e9,mxf:A(()=>{groundIntro(q,'#c9a6ff',()=>{if(k<1)spr(ctx,sh,MA.rift_open,q.x,q.y,1-.38*k,1-k*k,false);if(k>0)spr(ctx,sh,MA.rift_sealed,q.x,q.y,1,k,false)});if(time>=(q.born||0))glow(q.x,q.y,70,k<1?'#9a5cff':'#40d8ff',k<1?.2+.06*Math.sin(time*3):.1)})});
-        const pj={x:q.x-44,y:q.y-6,born:(q.born||0)+.3,get landed(){return q.l2},set landed(v){q.l2=v}};list.push({depth:q.y-8,mxf:A(()=>{const I=intro(pj);if(I)withIntro(pj,I,'#d9b8ff',()=>{spr(ctx,sh,MA.projector_purple,pj.x,pj.y,1,1,false);if(k>0)spr(ctx,sh,MA.projector_cyan,pj.x,pj.y,1,k,false)})})})}
-      else if(m.type==='hold'){const k=Math.min(1,(q.t||0)/(m.need||12));list.push({depth:-1e9,mxf:A(()=>{if(time>=(q.born||0))glow(q.x,q.y+4,84,k>=1?'#40d8ff':'#ffb040',.16)})});list.push({depth:q.y,mxf:A(()=>{const I=intro(q);if(I)withIntro(q,I,'#ffd58a',()=>{spr(ctx,sh,MA.relay_amber,q.x,q.y,1,1,false);if(k>0)spr(ctx,sh,MA.relay_cyan,q.x,q.y,1,k,false)})})})}
+      if(m.type==='seal'){const k=q.ok?1:Math.min(1,(q.t||0)/3.5);list.push({ob:1,depth:-1e9,mxf:A(()=>{groundIntro(q,'#c9a6ff',()=>{if(k<1)spr(ctx,sh,MA.rift_open,q.x,q.y,1-.38*k,1-k*k,false);if(k>0)spr(ctx,sh,MA.rift_sealed,q.x,q.y,1,k,false)});if(time>=(q.born||0))glow(q.x,q.y,70,k<1?'#9a5cff':'#40d8ff',k<1?.2+.06*Math.sin(time*3):.1)})});
+        const pj={x:q.x-44,y:q.y-6,born:(q.born||0)+.3,get landed(){return q.l2},set landed(v){q.l2=v}};list.push({ob:1,depth:q.y-8,mxf:A(()=>{const I=intro(pj);if(I)withIntro(pj,I,'#d9b8ff',()=>{spr(ctx,sh,MA.projector_purple,pj.x,pj.y,1,1,false);if(k>0)spr(ctx,sh,MA.projector_cyan,pj.x,pj.y,1,k,false)})})})}
+      else if(m.type==='hold'){const k=Math.min(1,(q.t||0)/(m.need||12));list.push({ob:1,depth:-1e9,mxf:A(()=>{if(time>=(q.born||0))glow(q.x,q.y+4,84,k>=1?'#40d8ff':'#ffb040',.16)})});list.push({ob:1,depth:q.y,mxf:A(()=>{const I=intro(q);if(I)withIntro(q,I,'#ffd58a',()=>{spr(ctx,sh,MA.relay_amber,q.x,q.y,1,1,false);if(k>0)spr(ctx,sh,MA.relay_cyan,q.x,q.y,1,k,false)})})})}
       else if(m.type==='collect'){if(q.ok&&!(time-q.gotAt<.35))continue;const id=['specimen_purple','specimen_green','specimen_crimson'][Math.abs(Math.round(q.x*7+q.y*3))%3],g=q.ok?Math.max(0,1-(time-q.gotAt)/.35):1;
-        list.push({depth:-1e9,mxf:A(()=>{if(!q.ok&&time>=(q.born||0)+.62)glow(q.x,q.y+2,34,id==='specimen_green'?'#70ff60':id==='specimen_crimson'?'#ff4070':'#a060ff',.22)})});
-        list.push({depth:q.y,mxf:A(()=>{const I=intro(q);if(!I)return;ctx.save();ctx.globalAlpha*=g*g;ctx.translate(0,-(1-g)*22);withIntro(q,I,'#d9b8ff',()=>{const bob=still||I.dy>0?0:-3+Math.sin(time*3+q.x*.04)*3,mm=MA[id],sz=Math.max(mm.w,mm.h)/2*.8;pop(sh,mm,q.x,q.y-2+bob-sz*.34,sz,bob,0);if(!still)glint(sh,mm,q.x,q.y-2+bob-sz*.34,sz,.5*Math.pow(Math.max(0,Math.sin(time*2.2+q.x*.03+q.y*.02)),6))});ctx.restore()})})}
-      else if(m.type==='purge'){list.push({depth:-1e9,mxf:A(()=>{if(time>=(q.born||0)+.7)zone(q.x,q.y,200,Math.min(1,(time-q.born-.7)/.4)*(.8+.2*Math.sin(time*3)),'255,55,65')})});list.push({depth:q.y,mxf:A(()=>{const I=intro(q);if(I)withIntro(q,I,'#ff8a8a',()=>spr(ctx,sh,MA.siren_x,q.x,q.y,1,1,false))})})}
-      else if(m.type==='escort'){if(q.dest)list.push({depth:-1e9,mxf:A(()=>{groundIntro(q,'#ffcf80',()=>spr(ctx,sh,MA[q.ok?'pad_cyan':'pad_amber'],q.x,q.y,1,1,false));if(time>=(q.born||0))glow(q.x,q.y,70,q.ok?'#40d8ff':'#ffb040',.14+.06*Math.sin(time*4))})});
-        else{list.push({depth:-1e9,mxf:A(()=>{if(time>=(q.born||0)+.7&&!(m.pts[1]&&m.pts[1].ok))zone(q.x,q.y,130,(m.near?.9:.45)*Math.min(1,(time-q.born-.7)/.4),m.near?'64,216,255':'255,176,64')})});
-          list.push({depth:q.y,mxf:A(()=>{const I=intro(q);if(!I)return;withIntro(q,I,'#8fe8ff',()=>{const bob=still||I.dy>0?0:-9+Math.sin(time*3)*3,mm=MA.beacon_cyan,sz=Math.max(mm.w,mm.h)/2;pop(sh,mm,q.x,q.y-2+bob-sz*.34,sz,bob,0);if(m.cl>0&&Math.sin(time*14)>0)glow(q.x,q.y-20,44,'#ff4a4a',.5)})})})}}
-      else if(m.type==='chain'){list.push({depth:-1e9,mxf:A(()=>{groundIntro(q,q.ok?'#7fe8ff':'#ffcf80',()=>spr(ctx,sh,MA[q.ok?'pad_cyan':'pad_amber'],q.x,q.y,.8,1,false));if(time>=(q.born||0)&&!q.ok){const left=c01((q.due-time)/4.4);glow(q.x,q.y,40+50*left,left<.3?'#ff5040':'#ffb040',.16+.1*Math.sin(time*(left<.3?14:5)))}})})}}}
+        list.push({ob:1,depth:-1e9,mxf:A(()=>{if(!q.ok&&time>=(q.born||0)+.62)glow(q.x,q.y+2,34,id==='specimen_green'?'#70ff60':id==='specimen_crimson'?'#ff4070':'#a060ff',.22)})});
+        list.push({ob:1,depth:q.y,mxf:A(()=>{const I=intro(q);if(!I)return;ctx.save();ctx.globalAlpha*=g*g;ctx.translate(0,-(1-g)*22);withIntro(q,I,'#d9b8ff',()=>{const bob=still||I.dy>0?0:-3+Math.sin(time*3+q.x*.04)*3,mm=MA[id],sz=Math.max(mm.w,mm.h)/2*.8;pop(sh,mm,q.x,q.y-2+bob-sz*.34,sz,bob,0);if(!still)glint(sh,mm,q.x,q.y-2+bob-sz*.34,sz,.5*Math.pow(Math.max(0,Math.sin(time*2.2+q.x*.03+q.y*.02)),6))});ctx.restore()})})}
+      else if(m.type==='purge'){list.push({ob:1,depth:-1e9,mxf:A(()=>{if(time>=(q.born||0)+.7)zone(q.x,q.y,200,Math.min(1,(time-q.born-.7)/.4)*(.8+.2*Math.sin(time*3)),'255,55,65')})});list.push({ob:1,depth:q.y,mxf:A(()=>{const I=intro(q);if(I)withIntro(q,I,'#ff8a8a',()=>spr(ctx,sh,MA.siren_x,q.x,q.y,1,1,false))})})}
+      else if(m.type==='escort'){if(q.dest)list.push({ob:1,depth:-1e9,mxf:A(()=>{groundIntro(q,'#ffcf80',()=>spr(ctx,sh,MA[q.ok?'pad_cyan':'pad_amber'],q.x,q.y,1,1,false));if(time>=(q.born||0))glow(q.x,q.y,70,q.ok?'#40d8ff':'#ffb040',.14+.06*Math.sin(time*4))})});
+        else{list.push({ob:1,depth:-1e9,mxf:A(()=>{if(time>=(q.born||0)+.7&&!(m.pts[1]&&m.pts[1].ok))zone(q.x,q.y,130,(m.near?.9:.45)*Math.min(1,(time-q.born-.7)/.4),m.near?'64,216,255':'255,176,64')})});
+          list.push({ob:1,depth:q.y,mxf:A(()=>{const I=intro(q);if(!I)return;withIntro(q,I,'#8fe8ff',()=>{const bob=still||I.dy>0?0:-9+Math.sin(time*3)*3,mm=MA.beacon_cyan,sz=Math.max(mm.w,mm.h)/2;pop(sh,mm,q.x,q.y-2+bob-sz*.34,sz,bob,0);if(m.cl>0&&Math.sin(time*14)>0)glow(q.x,q.y-20,44,'#ff4a4a',.5)})})})}}
+      else if(m.type==='chain'){list.push({ob:1,depth:-1e9,mxf:A(()=>{groundIntro(q,q.ok?'#7fe8ff':'#ffcf80',()=>spr(ctx,sh,MA[q.ok?'pad_cyan':'pad_amber'],q.x,q.y,.8,1,false));if(time>=(q.born||0)&&!q.ok){const left=c01((q.due-time)/4.4);glow(q.x,q.y,40+50*left,left<.3?'#ff5040':'#ffb040',.16+.1*Math.sin(time*(left<.3?14:5)))}})})}}}
   function actors(list){if(window.AIU_MAPX_OFF||mode!=='play')return;const o=opg();drawMission(list,o.mission,1);const f=o.fade;if(f&&f.m){const a=1-(time-f.t)/.7;if(a>0&&a<=1)drawMission(list,f.m,a);else o.fade=null}}
   // 임무 지점: 요원 둘레에 넓게, 서로 떨어뜨려, 장식과 겹치지 않게. 표본은 잔해 옆에
   function place(m){if(window.AIU_MAPX_OFF||!m.pts||!m.pts.length)return;const si=stageIndex,use=on(si);
@@ -98,6 +99,7 @@ const AIU_MAPX=(()=>{
     else if(m.type==='chain')set(m.pts[0],ring(1,200,250,0)[0]);
     else if(m.type==='escort'){const A=m.pts[0],B=m.pts[1];set(A,ring(1,150,210,0)[0]);let best=null;for(let t=0;t<400&&!best;t++){const a=Math.random()*6.283,d=780+Math.random()*120,q={x:A.x+Math.cos(a)*d,y:A.y+Math.sin(a)*d};if(!blocked(q.x,q.y,44))best=q}if(B)set(B,best||{x:A.x+820,y:A.y})}
     for(const q of m.pts)clampRaid(q,q.dest?70:60)}
+  setInterval(()=>{try{if(!window.AIU_MAPX_OFF)preload()}catch(e){}},400);
   function preload(){const si=stageIndex;if(D.scene[si]){sheetM(si);sheetX(si);sheetG(si)}sheetP(si);mis()}
   return {on,ground(){preload();return ground()},paintDecor,breakable,blocked,actors,place}
 })();
