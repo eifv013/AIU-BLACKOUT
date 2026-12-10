@@ -11,25 +11,7 @@
   fix();document.addEventListener('DOMContentLoaded',fix);window.addEventListener('load',fix);
   try{new MutationObserver(function(m){for(var i=0;i<m.length;i++)for(var j=0;j<m[i].addedNodes.length;j++)if(m[i].addedNodes[j].nodeName==='STYLE'){fix();return}}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 })();
-/*APP_ASSETS END*/</script><script>/*ONLINE_ONLY BEGIN*/
-// 인터넷 연결 확인: 기기가 오프라인이거나 서버 확인이 연속 2번 실패하면 막는다. 막힌 동안은 3초마다, 평소에는 15초마다 다시 확인한다
-(function(){var URL=(window.AIU_ASSET_ROOT||'')+'build.json',fails=0,blocked=false,timer=0,el=null;
-  function show(){if(blocked)return;blocked=true;window.AIU_OFFLINE=true;try{if(typeof mode!=='undefined'&&mode==='play'&&typeof pause==='function')pause()}catch(e){}
-    if(!el){el=document.createElement('div');el.id='aiuOffline';el.style.cssText='position:fixed;inset:0;z-index:2147483600;background:#08070f;display:flex;align-items:center;justify-content:center;color:#ece6f5;font:800 17px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;text-align:center;touch-action:none';el.textContent='인터넷 연결이 필요합니다';
-      ['pointerdown','pointerup','click','touchstart','touchend','keydown'].forEach(function(n){el.addEventListener(n,function(e){e.stopPropagation();e.preventDefault()},{passive:false})})}
-    (document.body||document.documentElement).appendChild(el)}
-  function hide(){if(!blocked)return;blocked=false;window.AIU_OFFLINE=false;if(el&&el.parentNode)el.parentNode.removeChild(el)}
-  function next(){clearTimeout(timer);timer=setTimeout(check,blocked||fails?3000:15000)}
-  function check(){if(navigator.onLine===false){fails=2;show();next();return}
-    var done=false,ac=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ac)ac.abort()},6000);
-    fetch(URL+'?t='+Date.now(),{cache:'no-store',signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw 0;fails=0;hide()}).catch(function(){fails++;if(fails>=2)show()}).then(function(){clearTimeout(to);next()})}
-  window.addEventListener('offline',function(){fails=2;show();next()});window.addEventListener('online',check);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
-  // 가려진 동안 키 입력으로 게임이 움직이지 않게 막는다
-  window.addEventListener('keydown',function(e){if(blocked){e.stopImmediatePropagation();e.preventDefault()}},true);
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check);else check();
-})();
-/*ONLINE_ONLY END*/</script><style id="gameDialog">#gameDlg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(5,4,10,.62);font-family:inherit}
+/*APP_ASSETS END*/</script><script>/* 확인 페이지: 인터넷 확인 뺌 */</script><style id="gameDialog">#gameDlg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(5,4,10,.62);font-family:inherit}
 #gameDlg .gdBox{width:min(330px,calc(100% - 56px));background:#17141f;border-radius:10px;box-shadow:0 18px 60px rgba(0,0,0,.75);overflow:hidden}
 #gameDlg .gdMsg{padding:26px 20px 20px;color:#ece6f5;font-size:15px;line-height:1.55;text-align:center;white-space:pre-line;word-break:keep-all}
 #gameDlg .gdCopy{margin:0 16px 4px;padding:10px 12px;background:#0d0b13;border-radius:4px;color:#cfc8dc;font-size:13px;word-break:break-all;user-select:all;-webkit-user-select:all;text-align:center}
@@ -11375,8 +11357,8 @@ function render(){tb.innerHTML='';[['fu','융합 60'],['re','공명 30'],['aw',a
  for(const id of ids){const b=document.createElement('button');b.textContent=nm(id);if(id===cur)b.className='on';b.onclick=e=>{e.stopPropagation();pick(id)};g.append(b)}
  hd.innerHTML=cur?(aw&&TRIPLE_FUSIONS[cur]?(AWAKENINGS[cur]+' <small>각성 / '+nm(cur)+'</small>'):(nm(cur)+' <small>'+mat(cur)+'</small>')):'스킬을 고르세요'}
 function pick(id){cur=id;if(typeof p==='undefined'||!p)return;p.weapons={};p.fusions={[id]:3};p.awakened=(aw&&TRIPLE_FUSIONS[id])?{[id]:1}:{};p.fusionInherited={[id]:{damage:1,range:1,cool:1,extra:0,duration:0,pull:0}};p.fusionMods={[id]:{}};p.cooldowns={[id]:0};render()}
-setInterval(()=>{try{if(typeof p==='undefined'||!p||mode!=='play')return;p.hp=p.maxHp;p.xp=0;p.next=1e12;visual.autoLevel=false;while(enemies.length<22&&addEnemy());for(const e of enemies){if(e.type!=='boss'&&e.hp<e.maxHp*.5)e.hp=e.maxHp}if(cur&&p.cooldowns)p.cooldowns[cur]=Math.min(p.cooldowns[cur]||0,2.6)}catch(_){}},300);
-const go=setInterval(()=>{try{if(typeof AGENTS==='undefined')return;document.getElementById('aiuBoot')?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));if(typeof mode!=='undefined'&&mode==='play'&&p){clearInterval(go);render();return}progression.owned=AGENTS.map(a=>a.id);menu();setup();start()}catch(_){}},1200);
+setInterval(()=>{try{if(typeof p==='undefined'||!p||mode!=='play')return;p.hp=p.maxHp;p.xp=0;p.next=1e12;visual.autoLevel=false;while(enemies.length<22&&addEnemy());enemies.forEach((e,i)=>{if(e.type==='boss')return;if(!e._lab){e._lab=1;const a=Math.random()*6.283,d=70+Math.random()*150;e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d*.85}if(e.hp<e.maxHp*.5)e.hp=e.maxHp});if(cur&&p.cooldowns)p.cooldowns[cur]=Math.min(p.cooldowns[cur]||0,2.6)}catch(_){}},300);
+const go=setInterval(()=>{try{if(typeof AGENTS==='undefined')return;document.getElementById('aiuBoot')?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));if(typeof mode!=='undefined'&&mode==='play'&&p){clearInterval(go);render();return}progression.owned=AGENTS.map(a=>a.id);menu();setup();start()}catch(_){}},400);
 render();})();
 
 </script>
