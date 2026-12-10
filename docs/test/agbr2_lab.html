@@ -5062,6 +5062,7 @@ unlockAudio();
 
 
 
+
 <script id="skillFxModule">
 /* AIU 스킬 연출 모듈 v4 (2단계 확정본)
    구조
@@ -9115,7 +9116,7 @@ F.u1=lv=>{AG('bolt');const K=SG_K[lv-1],P=KP(lv),R=(130+12*lv)*K,C=.35,T=.3;
   kS('circle_05','#ffd84a',p.x,p.y,90*K,0,C,{ground:1,sy:.5,a:.5,s0:20,fin:.5});kSpray(p.x,p.y-20,14,0,TAU,-140,'#ffe066',0,{life:.3,L:14,stag:.25,dr:0});for(let k=0;k<4;k++){const an=rnd(0,TAU);kArc(p.x+Math.cos(an)*24,p.y-18+Math.sin(an)*14,p.x+Math.cos(an+.8)*10,p.y-20,'#fff6c8',.05+k*.07,.05)}
   uStrike(p.x,p.y,C-.02,1.4,K);kS('scorch_01','#ffd84a',p.x,p.y,170*K,C,.35,{ground:1,core:.5,s0:30,a:.85});kSpray(p.x,p.y-10,22,0,TAU,520,'#ffe066',C,{life:.35,L:22});kRocks(p.x,p.y,6,260,C,{c1:'#6a6040',c2:'#2a2410'});
   add({k:'uCrawl',x:p.x,y:p.y,cs:mkCracks(R*.9,lv>=3?8:7),d0:C,T,dur:C+T+.8,t:3});
-  live().filter(e=>Math.hypot(e.x-p.x,(e.y-p.y)/.6)<R+(e.r||0)).slice(0,14).forEach(e=>{const dd=Math.hypot(e.x-p.x,(e.y-p.y)/.6),d=C+T*dd/R;uStrike(e.x,e.y,d,.7,K);kS('scorch_01','#ffd84a',e.x,e.y-14,80*K,d,.22,{core:.5,s0:20,a:.8});kSpray(e.x,e.y-10,6,-Math.PI/2,1,300,'#ffe066',d,{life:.25,L:14});kDmg(e,d,55*P,'#ffe066',p.x,p.y,8)});
+  live().filter(e=>Math.hypot(e.x-p.x,(e.y-p.y)/.6)<R+(e.r||0)).slice(0,14).forEach((e,i)=>{const dd=Math.hypot(e.x-p.x,(e.y-p.y)/.6),d=C+T*dd/R;if(i<8){uStrike(e.x,e.y,d,.7,K)}else kArc(e.x,e.y-70*K,e.x,e.y-6,'#fff6c8',d,.08);kS('scorch_01','#ffd84a',e.x,e.y-14,80*K,d,.22,{core:.5,s0:20,a:.8});kSpray(e.x,e.y-10,6,-Math.PI/2,1,300,'#ffe066',d,{life:.25,L:14});kDmg(e,d,55*P,'#ffe066',p.x,p.y,8)});
   motes(p.x,p.y,R*.8,18,['#ffd84a','#fff6c8'],C+.1,{T:.8,v0:30,v1:100,spread:T});add({k:'kLater',dur:.05,delay:C,fn:()=>{fuShake(1);hitStopFx(40)},t:3});for(let k=0;k<10;k++){const an=k/10*TAU+rnd(-.2,.2),rr=R*rnd(.5,.9),x=p.x+Math.cos(an)*rr,y=p.y+Math.sin(an)*rr*.55,d=C+T*rr/R;kS(['spark_01','spark_02','spark_03'][k%3],'#ffe066',x,y-4,46*K,d,.12,{ang:rnd(0,TAU),core:.6});kS('flare_01','#ffd84a',x,y-4,40*K,d,.16,{s0:10,a:.5})}kS('scorch_02','#2a2008',p.x,p.y,R*2,C,1.4,{ground:1,blend:'source-over',sy:.5,a:.35,fin:.1,fout:.6})};
 // 5 볼트 러시(2차, 자연스럽게): 요원이 금빛 섬광 덩어리가 되어 적들 사이를 빠르게 꺾여 지나감, 지나간 길에 지글거리는 금빛 꼬리가 남았다 사그라짐 → 닿은 적마다 불꽃 → 제자리에 돌아와 둘레로 전기가 퍼짐
 R.uDash=(c,o,q,age)=>{const P=o.pts,segT=o.st,tot=(P.length-1)*segT,u=clamp(age/tot,0,1),pos=t=>{const s=Math.min(P.length-2,Math.floor(t/segT)),v=clamp((t-s*segT)/segT,0,1);return [P[s].x+(P[s+1].x-P[s].x)*v,P[s].y-20+(P[s+1].y-P[s].y)*v]};
