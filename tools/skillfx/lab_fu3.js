@@ -7,6 +7,12 @@ function arm(){const id=L[cur[0]][0],f=FUSIONS[id];p.weapons={};p.mods={};p.cool
 function pick(fi,v){cur=[fi,v];window.__fdSel={id:L[fi][0],fn:L[fi][3]+(v+1)};render();try{const id='nightfall';progression.owned=AGENTS.map(a=>a.id);progression.selectedAgent=id;agentIndex=AGENTS.findIndex(a=>a.id===id);menu();setup();agentIndex=AGENTS.findIndex(a=>a.id===id);start();setTimeout(()=>{try{arm()}catch(_){}},600)}catch(e){console.warn(e)}}
 const _efa=extendedFusionAttack;extendedFusionAttack=function(id,f,m,target,power){const s=window.__fdSel;if(s&&s.id===id&&window.__fd3&&window.__fd3[s.fn]){window.__sgPow=power/1.9;try{window.__fd3[s.fn]()}catch(e){console.warn(e)}return true}return _efa.apply(this,arguments)};
 setInterval(()=>{try{if(typeof p==='undefined'||!p||mode!=='play')return;p.hp=p.maxHp;if(cur&&!p.fusions[L[cur[0]][0]])arm()}catch(_){}},500);
+/* 허수아비: 요원 둘레에 멈춰 선 적 12마리(안 움직임, 공격 안 함, 안 죽음). 다른 적과 바닥 위험 지역은 치움. 끌려간 적은 제자리로 천천히 돌아감 */
+const SPOTS=[...Array(8)].map((_,i)=>[i/8*Math.PI*2,150]).concat([...Array(4)].map((_,i)=>[-Math.PI/2+(i-1.5)*.45,270]));
+setInterval(()=>{try{if(typeof p==='undefined'||!p||mode!=='play'||!cur)return;
+ for(let i=enemies.length-1;i>=0;i--)if(!enemies[i].dummy)enemies.splice(i,1);try{if(Array.isArray(hazards))hazards.length=0}catch(_){}try{boss=null}catch(_){}
+ SPOTS.forEach(([a,r],k)=>{let e=enemies.find(q=>q.dummy===k+1);const ax=p.x+Math.cos(a)*r,ay=p.y+Math.sin(a)*r*.8;if(!e){e=addEnemy({type:k%4===3?'tank':'normal',angle:a,radius:r});if(!e)return;e.dummy=k+1;e.x=ax;e.y=ay}
+  e.ax=ax;e.ay=ay;e.speed=0;e.specialCd=1e9;e.contactScale=0;e.maxHp=1e7;if(e.hp<1e7*.5||e.hp<=0)e.hp=1e7;e.shield=0;e.x+=(ax-e.x)*.06;e.y+=(ay-e.y)*.06})}catch(_){}},100);
 render();
 /* 실험실: 로그인 화면 없이 바로 게임 시작(첫 시안 자동 선택) */
 try{loginMenu=function(){}}catch(_){}
