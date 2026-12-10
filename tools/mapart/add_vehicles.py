@@ -7,7 +7,7 @@ import os, json, numpy as np, cv2
 from PIL import Image
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(os.path.dirname(here))
 SHEET = root + '/docs/test/map/p00.webp'; GROUND = root + '/docs/test/map/g/s00.webp'; DATA = here + '/mapx_data.json'
-IDS = ['patrolcar', 'sedan', 'qvan']; SIZE = [150, 146, 156]   # 요원 키(약 60)에 맞춘 차량 크기
+IDS = ['patrolcar', 'sedan', 'qvan']; SIZE = [128, 124, 136]   # 실제 비율: 요원 키 약 48(1.75m) 기준, 승용차 길이 4.7m가 비스듬히 보일 때 폭 약 2.6배
 # 차량 자리(타일 안 0~1). 예전 순찰차 자리 2곳
 SPOTS = [[0.17, 0.26], [0.8, 0.8]]
 

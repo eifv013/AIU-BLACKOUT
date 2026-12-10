@@ -6,7 +6,7 @@ const AIU_MAPX=(()=>{
   const two=n=>String(n).padStart(2,'0');
   const MA={};for(const m of D.mission)MA[m.id]=m;
   const mis=()=>im('mis','mission.webp');
-  const sheetP=si=>im('p'+si,'p'+two(si)+'.webp?v=3')  /* 소품 묶음을 바꾸면 v 숫자를 올린다(기기에 남은 예전 그림과 새 좌표가 어긋나지 않게) */
+  const sheetP=si=>im('p'+si,'p'+two(si)+'.webp?v=4')  /* 소품 묶음을 바꾸면 v 숫자를 올린다(기기에 남은 예전 그림과 새 좌표가 어긋나지 않게) */
   , sheetX=si=>im('x'+si,'x'+two(si)+'.webp'), sheetM=si=>im('m'+si,'m/s'+two(si)+'.webp'), sheetG=si=>im('g'+si,'g/s'+two(si)+'.webp');
   // 이 스테이지에 그린 맵이 있고 그림이 다 불러와졌을 때만 켠다. 아니면 예전 바닥 그대로
   function on(si){if(window.AIU_MAPX_OFF||!D.scene[si])return false;const a=sheetM(si),b=sheetP(si),c=sheetX(si),d=sheetG(si);return !!(a.mxOk&&b.mxOk&&c.mxOk&&d.mxOk&&a.naturalWidth&&b.naturalWidth&&c.naturalWidth&&d.naturalWidth)}
