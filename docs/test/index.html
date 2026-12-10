@@ -3563,14 +3563,16 @@ function fieldFootTarget(s,row,pose,side){
   const amplitude=hover?.13:row===1?.52:row===16?.64:row===14?.72:fieldHeavyRows.has(row)?.92:.84;
   const track=rest[index];
   // Nightfall keeps the same ground-space foot targets while walking and slashing.
-  const homeX=m[index]+(track-m[index])*walk*(row===0?1:.91);
-  const homeY=m[index+1]+(rest[index+1]-m[index+1])*walk*(row===0?1:.80);
+  const neutral=pose===0&&!hover;
+// Start grounded gait with each ankle directly beneath its hip, not the spread in the painted sprite.
+const homeX=neutral?m[1]+(side?3.6:-3.6):m[index]+(track-m[index])*walk*(row===0?1:.91);
+const homeY=neutral?(m[4]+m[6])*.5:m[index+1]+(rest[index+1]-m[index+1])*walk*(row===0?1:.80);
   const lift=Math.pow(Math.sin(swing*Math.PI),1.45)*(fieldHeavyRows.has(row)?8:11);
   let x=homeX+walk*amplitude*sweep*distance*s.dirX*s.face;
   if(!hover&&walk>0){
     const depth=motionEase((Math.abs(s.dirY)-.55)/.45);
     const order=m[5]>=m[3]?1:-1;
-    const separation=(row===1||row===16)?1.8:fieldHeavyRows.has(row)?.8:1.1;
+    const separation=neutral?.35:(row===1||row===16)?1.8:fieldHeavyRows.has(row)?.8:1.1;
     x+=(side?1:-1)*order*walk*depth*separation;
   }
   let y=homeY-(hover?5.2+(moving?2.5*Math.sin(time*2.65+row*.73):0):0)+walk*amplitude*(sweep*distance*s.dirY*.55-lift);
@@ -3578,7 +3580,7 @@ function fieldFootTarget(s,row,pose,side){
   if(!hover&&walk>0){
     const wave=s.phase*Math.PI*2,hx=m[1]+(side?3.6:-3.6),hy=m[2];
     const X=hx+walk*(Math.sin(wave)*1.6+s.dirX*s.face*1.1),Y=hy+walk*(.8+1.3*Math.cos(wave*2));
-    const length=Math.hypot(m[index]-hx,m[index+1]-4-hy),dx=x-X,dy=y-4-Y,d=Math.hypot(dx,dy)||1;
+    const length=neutral?homeY-4-hy:Math.hypot(m[index]-hx,m[index+1]-4-hy),dx=x-X,dy=y-4-Y,d=Math.hypot(dx,dy)||1;
     // Soft reach limits prevent an abrupt knee snap at full extension.
     // Slim exposed-leg rigs need a smaller flexion envelope.
     const lower=length*((row===1||row===16)?.95:.92),upper=length*1.006,band=length*.006;
@@ -3607,7 +3609,10 @@ function fieldLegBones(s,row,pose,side,hipX,hipY){
   const x=m[1]+(side?3.6:-3.6),y=m[2],len=Math.hypot(ax-x,ay-y)*.506;
   const knee=fieldKnee(x,y,ax,ay,len,1);
   const t=fieldFootTarget(s,row,pose,side),X=x+hipX,Y=y+hipY;
-  const toKnee=fieldKnee(X,Y,t.x,t.y-4,len,1);
+  const neutral=pose===0&&!fieldHoverRows.has(row);
+const w=(visual.reducedUnlock||reducedCombatMotion.matches)?0:s.walk;
+const targetLen=neutral?((m[4]+m[6])*.5-4-m[2])*(.5+.006*w):len;
+const toKnee=fieldKnee(X,Y,t.x,t.y-4,targetLen,1);
   const thigh=fieldBone(x,y,...knee,X,Y,...toKnee);
   const shin=fieldBone(...knee,ax,ay,...toKnee,t.x,t.y-4);
   const ca=Math.cos(t.roll),sa=Math.sin(t.roll);
