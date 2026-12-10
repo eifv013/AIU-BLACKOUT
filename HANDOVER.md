@@ -3956,3 +3956,4 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-10 GPT 전체 요원 중립 보행 TEST 배포 요청
 - TEST 본체 e7dd448287db05136ce1429af5c924ab53f9d28f, HTML blob 0de901162c916b33874d4c01c1af2b58643064b2를 확인하고 build.json을 25884bc43353f7b6b42bf6d4796458807d3fc500에서 갱신했다.
 - 공개 TEST 검증 run 48500720570 성공(Verify published game matches TEST receipt 단계 성공). Android TEST APK run 48500720568 진행 중. 실기기 보행 육안 검수는 미확인. LIVE 미변경.
+- 2026-12-10 HP/EXP 막대 채움을 사용자가 고른 성운 색(첫 ChatGPT 시트 3번 둥근 막대의 빨강/보라)으로 교체, 가죽 띠 외관은 그대로 — tools/ui/swap_hud_art.py. 메뉴 진행 막대(.progressTrack/.hqProgress: 요원 도감 숙련, 임무, 업적, 연구 등)도 가죽 띠 + 보라 성운 채움으로 — tools/ui/apply_menu_bars_1210.py. 요원 변경 창의 요원 설명을 스킬 이름으로 통일(레퀴엠 긴 문장 문제), 블랙박스 설명 투척을 봉인 큐브 생성으로
