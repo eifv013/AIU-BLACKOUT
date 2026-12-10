@@ -1,6 +1,6 @@
 /* 요원 전용 갈래 시안 실험실: 버튼을 누르면 그 갈래 연출을 2.4초마다 반복 */
 (()=>{
-const L=[['w1','타이탄','아이 빔','titan'],['w2','타이탄','스팀 버스트','titan'],['w3','타이탄','오버히트','titan'],['x1','엑소시스트','탈리스만','exorcist'],['x2','엑소시스트','벨 톨','exorcist'],['x3','엑소시스트','봉인','exorcist']];
+const L=[['w1','타이탄','아이 빔','titan'],['w2','타이탄','스팀 버스트','titan'],['w3','타이탄','오버히트','titan'],['x1','엑소시스트','탈리스만','exorcist'],['x2','엑소시스트','벨 톨','exorcist'],['x3','엑소시스트','혼불','exorcist']];
 let sel='w1',lv=4,T=null;
 const el=document.createElement('div');el.id='agLab';el.innerHTML=`<style>
 #agLab{position:fixed;left:0;right:0;bottom:0;z-index:9500;background:linear-gradient(transparent,rgba(8,6,14,.92) 18%);padding:18px 8px calc(8px + env(safe-area-inset-bottom,0px));color:#efe7f7;font:700 12px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
