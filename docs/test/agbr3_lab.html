@@ -5073,6 +5073,7 @@ unlockAudio();
 
 
 
+
 <script id="skillFxModule">
 /* AIU 스킬 연출 모듈 v4 (2단계 확정본)
    구조
@@ -9191,56 +9192,54 @@ F.h3=lv=>{AG('phantom');const K=SG_K[lv-1],P=KP(lv),n=[4,5,6,7][lv-1],ts=sgNear(
   add({k:'kStreak',x:cx,y:cy,ps:[{x:cx,y:cy,vx:0,vy:-680*K,d:E-.25,T:.25,L:60,k:.15,w:7,col:'#ffffff',g:0,dr:0}],dur:E+.05,t:3});kS('flare_01','#ffffff',cx,hy,150*K,E,.18,{s0:40,a:.8});kS('flare_01','#b07aff',cx,hy,320*K,E,.6,{s0:60,a:.45});kSpray(cx,hy,40,0,TAU,520,'#f3a6ff',E,{life:1.2,L:16,g:420});kSpray(cx,hy,20,0,TAU,360,'#ffffff',E,{life:.8,L:12,g:300});motes(cx,hy,120*K,30,['#f3a6ff','#ffffff','#ffe2ff','#b07aff'],E,{T:1.5,v0:-90,v1:-20,g:50,sw:12});
   kS('flare_01','#f3a6ff',p.x,p.y-30,90*K,E+.1,.3,{s0:30,a:.6});kAH(cx,cy,130*K,E+.25,60*P,'#d8b0ff',16);add({k:'kLater',dur:.05,delay:E,fn:()=>{fuShake(1);hitStopFx(34)},t:3})};
 
-/* ===================== 5묶음 2차(2026-12-10 사용자: 싹 다 수정, 거친 그림 스타일): 손으로 그린 둥근 도형(바위 원뿔, 쇳물 덩이, 방울, 부적) 전부 빼고
-   게임이 이미 쓰는 거친 불꽃, 그을림, 섬광 그림과 타이탄 일러스트 드릴 팔, 진짜 파편(kRock)으로만 만듦 */
+/* ===================== 5묶음 3차(2026-12-10 사용자: 별로라 해서 고친 것들 또 가져옴, 진화니까 기본 스킬과 달라야 함)
+   쓰지 않는 것: 위로 늘어진 불꽃 그림(flame_02/04), 갈색 돌 파편(kRock, kRocks), 기본 스킬 그대로인 드릴 팔(kDrillArt)과 혼불(kWisp)
+   쓰는 것: 부드러운 번짐(ePuff), 바닥 빛과 그을림, 섬광, 불티 알갱이, 은은한 균열 */
 PAL.titan=['#ff8a2a','#ffd0a0','#c8a070'];PAL.exorcist=['#b36bff','#ffe7a0','#e8d0ff'];
-const tDust=(x,y,s,dl,K,n=6)=>{const ps=[];for(let k=0;k<n;k++){const an=k/n*TAU+rnd(-.3,.3);ps.push({x:Math.cos(an)*8*s,y:Math.sin(an)*4*s,vx:Math.cos(an)*rnd(60,110)*s,vy:Math.sin(an)*rnd(25,45)*s-10,d:dl+rnd(0,.05),T:rnd(.8,1.1),r0:14*s*K,r1:rnd(40,56)*s*K,hot:.15,sa:.22,sc:k%2?'70,58,46':'84,70,56',hc:'128,110,90',ph:rnd(0,6)})}add({k:'ePuff',x,y,ps,dur:dl+1.3,t:3})};
-// 진짜 파편: 깨진 돌 조각이 튀어 올랐다 떨어져 구름(뜨거운 것은 주황으로 달아오름)
-const tDebris=(x,y,n,v,dl,hot)=>add({k:'kRock',x,y,ps:Array.from({length:n},()=>({x:x+rnd(-10,10),y:y-8,vx:rnd(-1,1)*v*.6,vy:-rnd(.5,1)*v,g:900,y0:y,z:rnd(-4,10),d:dl+rnd(0,.04),T:rnd(.7,1.1),r:rnd(3,7),rot:rnd(0,6),spin:rnd(-9,9),pts:[[-1,-.7],[.3,-1],[1,-.2],[.6,.8],[-.7,.9]],c1:hot?'#ffb060':'#7a6450',c2:hot?'#6a2a08':'#2a2018',hot})),dur:dl+1.3,t:3});
-const tBurst=(x,y,s,dl,K)=>{kS('scorch_03','#ff5a10',x,y,120*s*K,dl,.5,{ground:1,sy:.5,a:.55,s0:30});kS('scorch_01','#1a0e06',x,y,110*s*K,dl,1.4,{ground:1,blend:'source-over',sy:.5,a:.55,fin:.05,fout:.6});kS('flame_04','#ff7a1a',x,y,(70+30*s)*K,dl,.45,{anc:.91,core:.45,sy:1.2});kS('flare_01','#ffd0a0',x,y-10,90*s*K,dl,.12,{s0:20,a:.7});tDebris(x,y,4+Math.round(3*s),260*s,dl,Math.random()<.5);kSpray(x,y-8,8,-Math.PI/2,1.2,380*s,'#ffb060',dl,{life:.3,L:18})};
-// 1 퀘이크 라인(2차): 일러스트 드릴 팔이 요원 앞 바닥에 비스듬히 박힘 → 박힌 자리부터 앞으로 땅이 터져 나가며(그을린 구덩이, 짧게 솟는 불꽃, 튀는 돌 조각, 흙먼지) 끝까지 달려감, 땅에 달아오른 균열 → 끝에서 가장 크게 터짐
-F.w1=lv=>{AG('titan');const K=SG_K[lv-1],P=KP(lv),t=sgAim(),a=t.a,cx=Math.cos(a),cy=Math.sin(a)*.82,L=(260+20*lv)*K,N=7,C=.32,st=.07,sx=p.x+cx*50*K,sy=p.y+cy*50*K;
-  add({k:'kDrillArt',x:sx,y:sy,L:150*K,H:360,ang:-.32,T1:C,T2:C+N*st,dur:C+N*st+.3,t:3});kS('circle_05','#ff6a10',sx,sy,120*K,0,C,{ground:1,sy:.5,a:.45,s0:30,fin:.3});
-  tBurst(sx,sy,1.2,C,K);tDust(sx,sy,1,C,K,6);add({k:'kLater',dur:.05,delay:C,fn:()=>{fuShake(1);hitStopFx(26)},t:3});
-  add({k:'rpCrack',x:sx,y:sy,cs:[{pts:Array.from({length:14},(_,i)=>{const u=i/13;return [cx*L*u+rnd(-10,10)*(i?1:0),cy*L*u+rnd(-7,7)*(i?1:0)]}),w:3.4},{pts:Array.from({length:8},(_,i)=>{const u=i/7*.6;return [cx*L*u+cy*30*u+rnd(-8,8)*(i?1:0),cy*L*u-cx*24*u+rnd(-6,6)*(i?1:0)]}),w:2}],T:N*st,dur:C+N*st+1.1,delay:C,c1:'#ff6a10',c2:'#ffa040',gm:1.8,t:3});
-  for(let k=0;k<N;k++){const u=(k+1)/N,x=sx+cx*L*u,y=sy+cy*L*u,d=C+(k+1)*st,big=k===N-1,sc=big?1.8:.8+u*.4;tBurst(x,y,sc,d,K);if(k%2||big)tDust(x,y,.7*sc,d,K,big?7:3);kAH(x,y,(42+10*u)*K*(big?1.5:1),d,(big?60:30)*P,'#ffb060',big?22:10)}
-  const E=C+N*st;add({k:'kLater',dur:.05,delay:E,fn:()=>{fuShake(1);hitStopFx(34)},t:3})};
-// 2 피스톤 슬램(2차): 표적 바닥이 달아오름 → 일러스트 드릴 팔이 세 번 연달아 내리찍힘(찍을 때마다 섬광, 불꽃 튐, 돌 조각, 흙먼지, 균열이 커짐) → 세 번째가 가장 크게
-F.w2=lv=>{AG('titan');const K=SG_K[lv-1],P=KP(lv),t=uTarget(240),R=(90+10*lv)*K,hits=[.32,.6,.9];
-  kS('circle_05','#ff6a10',t.x,t.y,R*1.8,0,1.4,{ground:1,sy:.5,a:.4,s0:R*.5,fin:.25,fout:.4});
-  hits.forEach((d,i)=>{const sc=1+i*.4,pv=i?hits[i-1]+.08:0;add({k:'kDrillArt',x:t.x,y:t.y,L:(170+24*i)*K,H:380,ang:-.32,T1:d-pv,T2:d-pv+.06,delay:pv,dur:d-pv+(i===2?.35:.12),t:3});
-    tBurst(t.x,t.y,sc,d,K);tDust(t.x,t.y,.9*sc,d,K,5+i);for(let j=0;j<3+i*2;j++)kS(['spark_01','spark_02','spark_03'][j%3],'#ffd0a0',t.x+rnd(-20,20),t.y-10+rnd(-10,10),(40+10*i)*K,d+j*.02,.1,{ang:rnd(0,TAU),core:.6});
-    add({k:'rpCrack',x:t.x,y:t.y,cs:mkCracks(R*(.55+.3*i),5+i),T:.12,dur:1.6-d,c1:'#ff6a10',c2:'#ffa040',gm:1.5,delay:d,t:3});kAH(t.x,t.y,R*(.8+.15*i),d,(i===2?70:35)*P,'#ffb060',10+i*8);add({k:'kLater',dur:.05,delay:d,fn:()=>{fuShake(1);hitStopFx(22+i*10)},t:3})});
-  motes(t.x,t.y,R,18,['#ff8a2a','#ffd0a0'],.95,{T:1,v0:40,v1:120})};
-// 3 멜트다운(2차): 표적 바닥이 시뻘겋게 달아올라 녹아내림(그을린 바닥 위로 주황 열기, 군데군데 짧게 솟는 불꽃, 피어오르는 열기와 연기) → 둘레 적이 계속 타들어감 → 마지막에 녹은 바닥이 터지며 불기둥과 달아오른 돌 조각이 솟구침
-F.w3=lv=>{AG('titan');const K=SG_K[lv-1],P=KP(lv),t=uTarget(240),R=(85+8*lv)*K,T=1.3;
-  kS('scorch_01','#1a0a04',t.x,t.y,R*2.4,0,T+1,{ground:1,blend:'source-over',sy:.5,a:.65,s0:R*.6,fin:.2,fout:.5});kS('scorch_03','#ff5a10',t.x,t.y,R*2.2,.1,T+.3,{ground:1,sy:.5,a:.55,s0:R*.5,fin:.3,fout:.3});kS('circle_05','#ff3a00',t.x,t.y,R*1.4,.2,T+.2,{ground:1,sy:.5,a:.4,s0:R*.4,fin:.4,fout:.3});
-  for(let k=0;k<14;k++){const d=.15+k*.075,an=rnd(0,TAU),rr=rnd(0,R*.8),x=t.x+Math.cos(an)*rr,y=t.y+Math.sin(an)*rr*.5;kS(k%2?'flame_04':'flame_02','#ff7a1a',x,y,rnd(40,60)*K,d,.4,{anc:.91,core:.4});if(k%3===0)ePlume(x,y,.4,d+.1,K,{n:2,v:80,T:.8,hot:.4})}
-  for(let i=0;i<5;i++){const d=.3+i*.2;add({k:'kLater',dur:.05,delay:d,fn:()=>{live().filter(e=>Math.hypot(e.x-t.x,(e.y-t.y)/.5)<R+(e.r||0)).slice(0,12).forEach(e=>{kDmg(e,0,14*P,'#ffb060',t.x,t.y,0);kS('flame_04','#ff7a1a',e.x,e.y,44*K,0,.35,{follow:e,anc:.91,core:.4})})},t:3})}
-  const E=T;kS('flare_01','#ffd0a0',t.x,t.y-14,150*K,E,.16,{s0:40,a:.7});kS('trace_05','#ff8a2a',t.x,t.y,300*K,E,.35,{ang:Math.PI,anc:.18,sx:1.6,core:.5,a:.7,fin:.03,fout:.25});for(let k=0;k<7;k++){const an=k/7*TAU;kS('flame_04','#ff7a1a',t.x+Math.cos(an)*R*.45,t.y+Math.sin(an)*R*.22,rnd(90,120)*K,E+k*.02,.55,{anc:.91,core:.45,sy:1.4})}
-  tDebris(t.x,t.y,12,420,E,true);tDust(t.x,t.y,1.4,E+.05,K,8);motes(t.x,t.y,R,22,['#ff8a2a','#ffd0a0'],E,{T:1.2,v0:60,v1:160});kAH(t.x,t.y,R*1.2,E,85*P,'#ffb060',24);add({k:'kLater',dur:.05,delay:E,fn:()=>{fuShake(1);hitStopFx(38)},t:3})};
+const tDust=(x,y,s,dl,K,n=6)=>{const ps=[];for(let k=0;k<n;k++){const an=k/n*TAU+rnd(-.3,.3);ps.push({x:Math.cos(an)*8*s,y:Math.sin(an)*4*s,vx:Math.cos(an)*rnd(60,110)*s,vy:Math.sin(an)*rnd(25,45)*s-10,d:dl+rnd(0,.05),T:rnd(.8,1.1),r0:14*s*K,r1:rnd(40,56)*s*K,hot:.15,sa:.2,sc:k%2?'70,58,46':'84,70,56',hc:'128,110,90',ph:rnd(0,6)})}add({k:'ePuff',x,y,ps,dur:dl+1.3,t:3})};
+const tHeat=(x,y,s,dl,K)=>{kS('flare_01','#ffd0a0',x,y-10,110*s*K,dl,.14,{s0:20,a:.8});kS('scorch_02','#ff7a1a',x,y-8,100*s*K,dl,.3,{core:.45,s0:20,a:.75});kS('circle_05','#ff6a10',x,y,130*s*K,dl,.55,{ground:1,sy:.5,a:.6,s0:30,fout:.6});kS('scorch_01','#1a0e06',x,y,90*s*K,dl,1.3,{ground:1,blend:'source-over',sy:.5,a:.45,fin:.05,fout:.6});kSpray(x,y-8,8,-Math.PI/2,1.3,360*s,'#ffb060',dl,{life:.3,L:14});ePlume(x,y,.45*s,dl,K,{n:3,v:120,T:.6,hot:.7})};
+// 1 퀘이크 라인(3차): 요원 발밑이 달아오르며 쿵 → 충격이 땅속을 타고 앞으로 달려가며 바닥이 차례로 들썩임(달아오른 빛, 열기 번짐, 흙먼지, 스파크) → 지나간 자리에 은은한 균열 → 끝에서 가장 크게 들끓음
+F.w1=lv=>{AG('titan');const K=SG_K[lv-1],P=KP(lv),t=sgAim(),a=t.a,cx=Math.cos(a),cy=Math.sin(a)*.82,L=(260+20*lv)*K,N=7,C=.2,st=.07;
+  kS('circle_05','#ff6a10',p.x,p.y,130*K,0,C,{ground:1,sy:.5,a:.5,s0:30,fin:.5});tHeat(p.x,p.y,1.2,C,K);tDust(p.x,p.y,1,C,K,6);add({k:'kLater',dur:.05,delay:C,fn:()=>{fuShake(1);hitStopFx(24)},t:3});
+  add({k:'rpCrack',x:p.x,y:p.y,cs:[{pts:Array.from({length:14},(_,i)=>{const u=i/13;return [cx*L*u+rnd(-10,10)*(i?1:0),cy*L*u+rnd(-7,7)*(i?1:0)]}),w:2.6}],T:N*st,dur:C+N*st+1,delay:C,c1:'#ff6a10',c2:'#ff9a40',gm:1.2,t:3});
+  for(let k=0;k<N;k++){const u=(k+1)/N,x=p.x+cx*L*u,y=p.y+cy*L*u,d=C+(k+1)*st,big=k===N-1,sc=big?1.7:.8+u*.3;tHeat(x,y,sc,d,K);if(k%2||big)tDust(x,y,.7*sc,d,K,big?7:3);kAH(x,y,(42+10*u)*K*(big?1.5:1),d,(big?60:30)*P,'#ffb060',big?22:10)}
+  const E=C+N*st;motes(p.x+cx*L,p.y+cy*L,70*K,18,['#ff8a2a','#ffd0a0'],E,{T:1,v0:50,v1:140});add({k:'kLater',dur:.05,delay:E,fn:()=>{fuShake(1);hitStopFx(32)},t:3})};
+// 2 배러지(피스톤 슬램을 바꿈, 드릴 팔은 기본 스킬이라 뺌): 거신의 어깨에서 작은 미사일이 잇달아 하늘로 솟아 → 휘어 내려와 적마다 떨어짐(주황 꼬리) → 떨어진 자리마다 섬광, 열기 번짐, 흙먼지가 차례로 터짐
+F.w2=lv=>{AG('titan');const K=SG_K[lv-1],P=KP(lv),n=[6,8,10,12][lv-1],ts0=sgNear(320,n),a=sgAim(),ts=ts0.length?ts0:[{x:a.x,y:a.y,hp:0}],up=[],dn=[];
+  for(let k=0;k<n;k++){const e=ts[k%ts.length],sd=k%2?1:-1,ox=p.x+sd*12,oy=p.y-40,d0=k*.06,x=e.x+(k>=ts.length?rnd(-30,30):0),y=e.y+(k>=ts.length?rnd(-20,20):0),D=d0+.55;
+    up.push({x:ox,y:oy,vx:sd*rnd(60,140),vy:-rnd(700,850),d:d0,T:.22,L:34,k:.12,w:4,col:'#ffd0a0',g:0,dr:0});kS('flare_01','#ffd0a0',ox,oy,40*K,d0,.1,{s0:10,a:.7});ePlume(ox,oy,.35,d0,K,{n:2,v:60,T:.6,hot:.5});
+    dn.push({x:x+rnd(-40,40),y:y-300,vx:0,vy:0,d:D-.18,T:.18,L:44,k:.12,w:5,col:'#ffb060',g:0,dr:0,tx:x,ty:y});
+    tHeat(x,y,1,D,K);tDust(x,y,.7,D,K,4);if(e.hp>0)kDmg(e,D,34*P,'#ffb060',x,y-30,8);kAreaHit(x,y,44*K,D,14*P,'#ffb060',6)}
+  dn.forEach(s=>{const T=s.T;s.vx=(s.tx-s.x)/T;s.vy=(s.ty-s.y)/T;delete s.tx;delete s.ty});
+  add({k:'kStreak',x:p.x,y:p.y,ps:up.concat(dn),dur:n*.06+.8,t:3});add({k:'kLater',dur:.05,delay:.55,fn:()=>{fuShake(1);hitStopFx(20)},t:3})};
+// 3 멜트다운(3차): 표적 바닥이 서서히 시뻘겋게 달아오름(바닥 빛이 맥동, 열기 번짐과 불티가 계속 피어오름) → 둘레 적이 계속 타들어감 → 한계에서 하얗게 번쩍이며 열기가 기둥처럼 크게 솟구쳐 터짐
+F.w3=lv=>{AG('titan');const K=SG_K[lv-1],P=KP(lv),t=uTarget(240),R=(90+8*lv)*K,T=1.3;
+  kS('scorch_01','#1a0a04',t.x,t.y,R*2.4,0,T+1,{ground:1,blend:'source-over',sy:.5,a:.6,s0:R*.6,fin:.2,fout:.5});for(let k=0;k<4;k++)kS('circle_05',k%2?'#ff3a00':'#ff7a1a',t.x,t.y,R*(2.2-k*.3),.1+k*.25,T-.1-k*.2,{ground:1,sy:.5,a:.35+k*.05,s0:R*.6,fin:.4,fout:.3});
+  for(let k=0;k<12;k++){const d=.15+k*.09,an=rnd(0,TAU),rr=rnd(0,R*.8);ePlume(t.x+Math.cos(an)*rr,t.y+Math.sin(an)*rr*.5,.4,d,K,{n:2,v:90,T:.8,hot:.6})}motes(t.x,t.y,R,26,['#ff8a2a','#ffd0a0','#ff5a10'],.15,{T:1,v0:40,v1:120,spread:T-.3});
+  for(let i=0;i<5;i++){const d=.3+i*.2;add({k:'kLater',dur:.05,delay:d,fn:()=>{live().filter(e=>Math.hypot(e.x-t.x,(e.y-t.y)/.5)<R+(e.r||0)).slice(0,12).forEach(e=>{kDmg(e,0,14*P,'#ffb060',t.x,t.y,0);kS('flare_01','#ff8a2a',e.x,e.y-10,46*K,0,.14,{s0:10,a:.5})})},t:3})}
+  const E=T;kS('flare_01','#fff0d8',t.x,t.y-14,170*K,E,.16,{s0:40,a:.75});kS('trace_05','#ff8a2a',t.x,t.y,320*K,E,.4,{ang:Math.PI,anc:.18,sx:1.8,core:.5,a:.7,fin:.03,fout:.25});ePlume(t.x,t.y,1.5,E,K,{n:7,v:240,T:1.1,hot:.6});for(let k=0;k<6;k++){const an=k/6*TAU;ePlume(t.x+Math.cos(an)*R*.55,t.y+Math.sin(an)*R*.28,.6,E+.04+k*.02,K,{n:3,v:150,T:.8,hot:.6})}
+  tDust(t.x,t.y,1.4,E+.05,K,8);motes(t.x,t.y,R,22,['#ff8a2a','#ffd0a0'],E,{T:1.2,v0:60,v1:160});kAH(t.x,t.y,R*1.2,E,85*P,'#ffb060',24);add({k:'kLater',dur:.05,delay:E,fn:()=>{fuShake(1);hitStopFx(38)},t:3})};
 
-// --- 엑소시스트(2차): 보랏빛 혼불은 게임의 불꽃 그림(flame_02/04)과 kWisp로, 금빛은 방울 소리의 반짝임으로만
-const xBurn=(e,s,dl,K)=>{kS('flame_04','#c87bff',e.x,e.y,110*s*K,dl,.6,{follow:e,anc:.91,core:.4,sy:1.3});kS('flame_02','#e0b8ff',e.x,e.y,80*s*K,dl+.06,.5,{follow:e,anc:.91,core:.5});kS('flare_01','#f0d8ff',e.x,e.y-16,90*s*K,dl,.14,{s0:20,a:.7});kSpray(e.x,e.y-10,7,-Math.PI/2,1.1,300,'#c87bff',dl,{life:.4,L:24})};
-// 4 페넌스(탈리스만을 바꿈): 요원 발밑에서 보랏빛 혼불 기둥이 소용돌이를 그리며 바깥으로 차례로 치솟아 나감(기둥마다 거친 불꽃, 타는 재가 흩날림) → 닿은 적이 보랏빛 불에 휩싸임 → 마지막 바깥 기둥들이 한꺼번에 높이 솟음
-F.x1=lv=>{AG('exorcist');const K=SG_K[lv-1],P=KP(lv),n=[14,16,18,20][lv-1],R=(150+12*lv)*K,a0=rnd(0,TAU);
-  const m=mz(-Math.PI/2);kS('flare_01','#ffe7a0',m.x,m.y-6,80*K,0,.16,{s0:20,a:.7});kSpray(m.x,m.y-6,8,-Math.PI/2,1.4,220,'#ffe7a0',0,{life:.3,L:18});kS('flame_04','#b36bff',p.x,p.y,100*K,0,.5,{follow:p,anc:.91,a:.6});
-  for(let k=0;k<n;k++){const u=(k+1)/n,an=a0+u*TAU*1.6,rr=R*(.2+.8*u),x=p.x+Math.cos(an)*rr,y=p.y+Math.sin(an)*rr*.55,d=.12+k*.045,last=k>=n-4,sc=last?1.5:.9+u*.4;
-    kS('scorch_01','#14081e',x,y,60*sc*K,d,1.2,{ground:1,blend:'source-over',sy:.5,a:.5,fin:.05,fout:.6});kS('flame_04','#b36bff',x,y,(90+30*u)*sc*K,d+(last?.15:0),.55,{anc:.91,core:.4,sy:1.5});kS('flame_02','#e0b8ff',x,y,60*sc*K,d+.04+(last?.15:0),.45,{anc:.91,core:.5,sy:1.3});kS('flare_01','#e8d0ff',x,y-14,60*sc*K,d,.12,{s0:20,a:.6});
-    motes(x,y,16*K,4,['#3a2a3a','#5a4a5a'],d+.1,{add:false,T:1,v0:30,v1:80,sw:6});kAH(x,y,40*sc*K,d+(last?.15:0),(last?40:22)*P,'#d8b0ff',6)}
-  add({k:'kLater',dur:.05,delay:.12+n*.045+.15,fn:()=>{fuShake(1);hitStopFx(28)},t:3})};
-// 5 벨 톨(2차): 손끝 방울이 울리는 순간 금빛 반짝임과 함께 둘레 바닥으로 보랏빛 불꽃이 확 번짐 → 세 번 울릴 때마다 범위 안 적이 보랏빛 혼불에 다시 휩싸이고, 혼불 하나가 다음 적으로 튐 → 세 번째가 가장 크게
+// --- 엑소시스트 3차: 보랏빛 불은 부드러운 번짐(ePuff), 기둥은 빛 기둥, 혼불 대신 알갱이
+const xFire=(x,y,s,dl,K)=>{const ps=[];for(let k=0;k<5;k++)ps.push({x:rnd(-8,8)*s,y:-4,vx:rnd(-14,14),vy:-rnd(110,170)*s,d:dl+k*.03,T:rnd(.5,.75),r0:10*s*K,r1:(26+k*3)*s*K,hot:.8,sa:.14,sc:'60,40,90',hc:'110,90,140',g1:'235,210,255',g2:'175,95,255',ph:rnd(0,6)});add({k:'ePuff',x,y,ps,dur:dl+1,t:3})};
+// 4 페넌스(3차): 요원 발밑에서 보랏빛 빛기둥이 소용돌이를 그리며 바깥으로 차례로 내리꽂힘(기둥마다 보랏빛 불이 일고 바닥에 그을음, 재 알갱이) → 마지막 바깥 기둥들이 한꺼번에 크게
+F.x1=lv=>{AG('exorcist');const K=SG_K[lv-1],P=KP(lv),n=[12,14,16,18][lv-1],R=(150+12*lv)*K,a0=rnd(0,TAU);
+  const m=mz(-Math.PI/2);kS('flare_01','#ffe7a0',m.x,m.y-6,80*K,0,.16,{s0:20,a:.7});kSpray(m.x,m.y-6,8,-Math.PI/2,1.4,220,'#ffe7a0',0,{life:.3,L:16});kS('circle_05','#5a2a8a',p.x,p.y,R*2.2,.1,n*.05+.8,{ground:1,sy:.5,a:.35,s0:R*.4,fin:.2,fout:.4,follow:p});
+  for(let k=0;k<n;k++){const u=(k+1)/n,an=a0+u*TAU*1.6,rr=R*(.2+.8*u),x=p.x+Math.cos(an)*rr,y=p.y+Math.sin(an)*rr*.55,last=k>=n-4,d=.12+k*.05+(last?.12:0),sc=last?1.5:.9+u*.3;
+    kS('trace_05','#c890ff',x,y,(200+60*u)*sc*K,d,.32,{ang:Math.PI,anc:.18,sx:.9*sc,core:.5,a:.75,fin:.02,fout:.25});kS('flare_01','#e8d0ff',x,y-10,70*sc*K,d,.13,{s0:20,a:.7});kS('circle_05','#b36bff',x,y,70*sc*K,d,.5,{ground:1,sy:.5,a:.5,s0:20,fout:.6});kS('scorch_01','#14081e',x,y,60*sc*K,d,1.2,{ground:1,blend:'source-over',sy:.5,a:.45,fin:.05,fout:.6});
+    xFire(x,y,.7*sc,d,K);motes(x,y,16*K,4,['#3a2a3a','#5a4a5a'],d+.1,{add:false,T:1,v0:30,v1:80,sw:6});kAH(x,y,40*sc*K,d,(last?40:22)*P,'#d8b0ff',6)}
+  add({k:'kLater',dur:.05,delay:.24+n*.05,fn:()=>{fuShake(1);hitStopFx(28)},t:3})};
+// 5 벨 톨(3차): 손끝 방울이 울리는 순간 금빛 반짝임 → 요원 둘레 바닥으로 보랏빛 빛이 번져 나가고 범위 안 적마다 보랏빛 불이 확 피어오름 → 세 번 울리며 점점 크게
 F.x2=lv=>{AG('exorcist');const K=SG_K[lv-1],P=KP(lv),R=(130+10*lv)*K,hits=[.15,.55,.95];
-  hits.forEach((d,i)=>{const sc=1+i*.3,m=mz(-Math.PI/2);kS('flare_01','#ffe7a0',m.x,m.y-6,(80+30*i)*K,d,.18,{s0:20,a:.8});kSpray(m.x,m.y-6,10+i*4,0,TAU,240+60*i,'#ffe7a0',d,{life:.3,L:16});
-    for(let k=0;k<10+i*2;k++){const an=k/(10+i*2)*TAU+i*.2;kS('flame_02','#b36bff',p.x+Math.cos(an)*20,p.y+Math.sin(an)*14,(60+10*i)*K,d+.02,.5,{anc:.91,vx:Math.cos(an)*R*1.6*sc,vy:Math.sin(an)*R*1.2*sc,drag:3,core:.3})}
-    kS('scorch_01','#14081e',p.x,p.y,R*1.6*sc,d,.9,{ground:1,blend:'source-over',sy:.5,a:.45,s0:R*.4,fin:.05,fout:.6});
-    add({k:'kLater',dur:.05,delay:d+.12,fn:()=>{const es=live().filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<R*sc).slice(0,8);es.forEach(e=>{kDmg(e,0,(i===2?55:26)*P,'#e0c0ff',p.x,p.y,8+i*6);xBurn(e,.7+.2*i,0,K)});if(es.length>1){const a2=es[0],b2=es[1];add({k:'kWisp',e:b2,x:a2.x,y:a2.y-20,cx:(a2.x+b2.x)/2,cy:Math.min(a2.y,b2.y)-60,tx:b2.x,ty:b2.y,T:.3,dur:.36,t:3})}fuShake(1);hitStopFx(16+i*10)},t:3})})};
-// 6 퍼지 플레임(2차): 요원 손끝에서 보랏빛 혼불 불길이 부채꼴로 거칠게 쏟아짐(불꽃이 날아가며 커지고 흩어짐, 타는 재) → 닿은 적은 보랏빛 불에 휩싸여 타들어감
-F.x3=lv=>{AG('exorcist');const K=SG_K[lv-1],P=KP(lv),t=sgAim(),a=t.a,L=(200+16*lv)*K,spread=.5,D=.75,m=mz(a);
-  kS('flare_01','#e8d0ff',m.x,m.y,80*K,0,D,{s0:30,a:.45,fin:.2,fout:.3});
-  for(let k=0;k<30;k++){const d=k/30*D,an=a+rnd(-spread,spread)*.8,v=L/.45*rnd(.8,1.1);kS(k%3?'flame_02':'flame_04',k%4?'#b36bff':'#e0b8ff',m.x,m.y,rnd(50,80)*K,d,.5,{anc:.5,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.82,drag:2.2,core:.35,s1:rnd(110,150)*K,ang:an+Math.PI/2})}
-  motes(m.x+Math.cos(a)*L*.5,m.y+Math.sin(a)*L*.4,L*.45,18,['#3a2a3a','#5a4a5a'],D*.4,{add:false,T:1.1,v0:20,v1:70,spread:D});
-  for(let i=0;i<6;i++){const d=.12+i*.11;add({k:'kLater',dur:.05,delay:d,fn:()=>{live().filter(e=>{const dx=e.x-p.x,dy=(e.y-p.y)/.82,r=Math.hypot(dx,dy),da=Math.abs(((Math.atan2(dy,dx)-a+Math.PI*3)%TAU)-Math.PI);return r<L+(e.r||0)&&da<spread}).slice(0,10).forEach(e=>{kDmg(e,0,16*P,'#d8b0ff',p.x,p.y,4);if(i%2===0)xBurn(e,.6,0,K)})},t:3})}
+  hits.forEach((d,i)=>{const sc=1+i*.3,m=mz(-Math.PI/2);kS('flare_01','#ffe7a0',m.x,m.y-6,(80+30*i)*K,d,.18,{s0:20,a:.8});kSpray(m.x,m.y-6,10+i*4,0,TAU,240+60*i,'#ffe7a0',d,{life:.3,L:14});
+    kS('circle_05','#b36bff',p.x,p.y,R*2*sc,d,.6,{ground:1,sy:.5,a:.75,s0:R*.3,fin:.05,fout:.7,follow:p});kS('scorch_02','#b36bff',p.x,p.y-10,R*.9*sc,d,.4,{core:.4,s0:R*.2,a:.6});kS('flare_01','#b36bff',p.x,p.y-20,R*1.3*sc,d+.02,.45,{s0:R*.3,a:.4});motes(p.x,p.y,R*sc*.8,12+i*4,['#e8d0ff','#b36bff','#ffe7a0'],d,{T:.8,v0:30,v1:90});
+    add({k:'kLater',dur:.05,delay:d+.1,fn:()=>{live().filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<R*sc).slice(0,10).forEach(e=>{kDmg(e,0,(i===2?55:26)*P,'#e0c0ff',p.x,p.y,8+i*6);xFire(e.x,e.y,1+.25*i,0,K);kS('flare_01','#e8d0ff',e.x,e.y-14,90*K,0,.14,{s0:20,a:.8});kS('scorch_02','#b36bff',e.x,e.y-12,80*K,0,.3,{core:.4,s0:20,a:.6})});fuShake(1);hitStopFx(16+i*10)},t:3})})};
+// 6 퍼지 플레임(3차): 요원 손끝에서 보랏빛 불길이 부채꼴로 쏟아짐(뜨거운 흰 보라에서 식으며 어두운 보랏빛으로 커지고 흩어짐, 재 알갱이) → 닿은 적은 보랏빛 불이 일며 타들어감
+F.x3=lv=>{AG('exorcist');const K=SG_K[lv-1],P=KP(lv),t=sgAim(),a=t.a,L=(200+16*lv)*K,spread=.5,D=.75,m=mz(a),ps=[];
+  kS('flare_01','#e8d0ff',m.x,m.y,90*K,0,D,{s0:30,a:.5,fin:.2,fout:.3});
+  for(let k=0;k<56;k++){const d=k/56*D,an=a+rnd(-spread,spread)*.8+Math.sin(d*9)*.15,v=L/.55*rnd(.85,1.1);ps.push({x:m.x-p.x+rnd(-4,4),y:m.y-p.y+rnd(-4,4),vx:Math.cos(an)*v,vy:Math.sin(an)*v*.82,d,T:rnd(.5,.65),r0:12*K,r1:rnd(36,52)*K,hot:.85,sa:.22,sc:'54,34,84',hc:'110,86,140',g1:'250,232,255',g2:'185,105,255',ph:rnd(0,6)})}
+  add({k:'ePuff',x:p.x,y:p.y,ps,dur:D+.8,t:3});motes(m.x+Math.cos(a)*L*.5,m.y+Math.sin(a)*L*.4,L*.45,18,['#3a2a3a','#5a4a5a'],D*.4,{add:false,T:1.1,v0:20,v1:70,spread:D});
+  for(let i=0;i<6;i++){const d=.12+i*.11;add({k:'kLater',dur:.05,delay:d,fn:()=>{live().filter(e=>{const dx=e.x-p.x,dy=(e.y-p.y)/.82,r=Math.hypot(dx,dy),da=Math.abs(((Math.atan2(dy,dx)-a+Math.PI*3)%TAU)-Math.PI);return r<L+(e.r||0)&&da<spread}).slice(0,10).forEach(e=>{kDmg(e,0,16*P,'#d8b0ff',p.x,p.y,4);if(i%2===0)xFire(e.x,e.y,.6,0,K)})},t:3})}
   add({k:'kLater',dur:.05,delay:.15,fn:()=>{fuShake(1);hitStopFx(14)},t:3})};
 
 window.__agBr=F;window.__skLen=()=>SK.list.length;
