@@ -7,7 +7,7 @@ import os, json, numpy as np, cv2
 from PIL import Image
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(os.path.dirname(here))
 SHEET = root + '/docs/test/map/p00.webp'; GROUND = root + '/docs/test/map/g/s00.webp'; DATA = here + '/mapx_data.json'
-IDS = ['patrolcar', 'sedan', 'qvan']; SIZE = [116, 112, 118]
+IDS = ['patrolcar', 'sedan', 'qvan']; SIZE = [150, 146, 156]   # 요원 키(약 60)에 맞춘 차량 크기
 # 차량 자리(타일 안 0~1). 예전 순찰차 자리 2곳
 SPOTS = [[0.17, 0.26], [0.8, 0.8]]
 
@@ -31,20 +31,21 @@ def settle(crop, gcol):
     c[:, :, :3] = np.clip(rgb, 0, 1); c[:, :, 3] = al; return c
 
 d = json.load(open(DATA, encoding='utf8')); P = d['props']['0']
-if all(any(q['id'] == i and q.get('kind') == 'V' for q in P) for i in IDS) and Image.open(SHEET).height > 208:
-    print('same'); raise SystemExit  # 이미 들어가 있으면 다시 굽지 않는다(다시 구우면 그림이 조금씩 닳는다)
 src = np.asarray(Image.open(here + '/vehicles_s00.webp').convert('RGBA')).astype(np.float32) / 255
-num, lab, st, cen = cv2.connectedComponentsWithStats((src[:, :, 3] > .05).astype(np.uint8), connectivity=8)
-big = sorted(sorted(range(1, num), key=lambda i: -st[i, 4])[:3], key=lambda i: st[i, 0]); assert len(big) == 3
+# 차량 3대를 세로 띠로 나눈다: 차 사이의 가장 빈 세로줄에서 자른다(그림자와 발밑 잔해도 함께 가져가려고 덩어리 대신 띠로 자름)
+col = (src[:, :, 3] > .05).sum(0); Wd = src.shape[1]
+cut = [0] + [min(range(int(Wd * f) - 120, int(Wd * f) + 121), key=lambda j: (col[j], abs(j - Wd * f))) for f in (1 / 3, 2 / 3)] + [Wd]
+bands = []
+for i in range(3):
+    part = src[:, cut[i]:cut[i + 1]]; ys, xs = np.where(part[:, :, 3] > .05); bands.append(part[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy())
 gcol = np.asarray(Image.open(GROUND).convert('RGB').resize((8, 8))).reshape(-1, 3).mean(0) / 255
 items = []
-for i, nm, size in zip(big, IDS, SIZE):
-    x, y, w, h = st[i, :4]; crop = src[y:y + h, x:x + w].copy(); crop[:, :, 3] *= (lab[y:y + h, x:x + w] == i)
+for crop, nm, size in zip(bands, IDS, SIZE):
     im, m = sprite(settle(crop, gcol), size); m.update(kind='V', id=nm); items.append((im, m))
 # 묶음: 원래 줄(높이 208)은 그대로 두고 예전 순찰차 칸만 비운 뒤, 아래 줄에 차량 3대를 놓는다
-sheet = Image.open(SHEET).convert('RGBA'); base_h = 208
+sheet = Image.open(here + '/p00_base.webp').convert('RGBA'); base_h = 208   # 항상 처음 묶음에서 다시 만든다(여러 번 돌려도 그림이 닳지 않게)
 keep = [q for q in P if q['id'] not in IDS]
-old = [q for q in P if q['id'] == 'patrolcar' and q['y'] < base_h]
+old = [dict(x=588, y=0, w=225, h=181)]   # 예전 반쪽 순찰차 칸
 top = sheet.crop((0, 0, sheet.width, base_h))
 for q in old: top.paste((0, 0, 0, 0), (q['x'], q['y'], q['x'] + q['w'], q['y'] + q['h']))
 if not old and sheet.height > base_h: pass  # 이미 비운 상태
