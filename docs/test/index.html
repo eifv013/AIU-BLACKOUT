@@ -4387,7 +4387,10 @@ const AGENT_BRANCHES={
  blackbox:{mul:[0.863, 6.64, 0.598],fx:['b1','b2','b3'],names:['테서랙트','그리드락','오버플로'],desc:['적 무리를 가두고 짓누르는 큐브','적마다 큐브를 씌워 연쇄 폭발','넘쳐흐르는 화소 물결']},
  ghost:{mul:[0.708,2.094,3.695],fx:['g1','g2','g3'],names:['크로스컷','베니시','레기온'],desc:['잔영 둘이 X자로 교차 베기','적 무리 한가운데 나타나 회전 베기','분신들이 저마다 적을 베고 돌아옴']},
  reaper:{mul:[2.771,4.226,1.937],fx:['k1','k2','k3'],names:['블러드 문','하베스트','어비스'],desc:['붉은 달 아래 낫이 두 바퀴 휘돎','약한 적부터 차례로 처형','적을 끌어들이는 구덩이와 불기둥']},
- oracle:{mul:[4.383,3.463,1.444],fx:['o1','o2','o3'],names:['포춘 휠','컨스텔레이션','디스티니'],desc:['둘레를 도는 카드가 흩날려 터짐','적마다 켜진 빛이 연쇄로 터짐','큰 카드가 뒤집히며 빛 기둥']}};
+ oracle:{mul:[4.383,3.463,1.444],fx:['o1','o2','o3'],names:['포춘 휠','컨스텔레이션','디스티니'],desc:['둘레를 도는 카드가 흩날려 터짐','적마다 켜진 빛이 연쇄로 터짐','큰 카드가 뒤집히며 빛 기둥']},
+ eclipse:{mul:[3.08,1.24,1.83],fx:['e1','e2','e3'],names:['코로나 블룸','선스팟','선 오빗'],desc:['바닥을 따라 번지는 불길의 물결','적 발밑 흑점에서 솟는 불기둥','둘레를 도는 태양 셋이 합쳐져 폭발']},
+ bolt:{mul:[0.963,0.187,0.931],fx:['u1','u2','u3'],names:['그라운드 쇼크','볼트 러시','플라즈마'],desc:['바닥을 타고 퍼지는 전류','번개가 되어 적들 사이를 꿰뚫음','커지는 전기 구체가 크게 폭발']},
+ phantom:{mul:[1.89,1.52,1.275],fx:['h1','h2','h3'],names:['로즈 스톰','셔플','피날레'],desc:['휘몰아치는 장미 꽃잎','환영 넷이 자리를 바꾸다 덤빔','무대 조명과 보랏빛 폭죽']}};
 const __TRAIT_BASE=JSON.parse(JSON.stringify(SKILL_TRAITS)),__EVO_BASE=JSON.parse(JSON.stringify(EVOLUTION_BRANCH_NAMES));
 function applyAgentBranches(){try{for(const k in __TRAIT_BASE)__TRAIT_BASE[k].forEach((t,i)=>{SKILL_TRAITS[k][i][0]=t[0];SKILL_TRAITS[k][i][1]=t[1]});for(const k in __EVO_BASE)EVOLUTION_BRANCH_NAMES[k]=__EVO_BASE[k].slice();
  const a=AGENTS[agentIndex],b=a&&AGENT_BRANCHES[a.id];if(!b||!SKILL_TRAITS[a.weapon])return;SKILL_TRAITS[a.weapon].forEach((t,i)=>{const stat=String(__TRAIT_BASE[a.weapon][i][1]).split(' / ').slice(1);t[0]=b.names[i];t[1]=[b.desc[i],...stat].join(' / ')});EVOLUTION_BRANCH_NAMES[a.weapon]=b.names.slice()}catch(err){console.error(err)}}
@@ -4815,6 +4818,7 @@ if(window.AIUTitleAudio?.update)bgmTick();
 unlockAudio();
 
 </script>
+
 
 
 
@@ -9120,8 +9124,10 @@ F.e3=lv=>{AG('eclipse');const K=SG_K[lv-1],P=KP(lv),n=3,Ro=(78+6*lv)*K,T=1.1,M=.
 const uStrike=(x,y,dl,sc,K)=>{for(let f=0;f<3;f++)kArc(x+rnd(-14,14),y-320*sc,x,y-6,f%2?'#ffd84a':'#fff6c8',dl+f*.035,.09);kS('trace_05','#fff6c8',x,y,300*sc*K,dl,.14,{ang:Math.PI,anc:.18,sx:.6*sc,core:.8,a:.8,fin:.02,fout:.12});kS('flare_01','#fff6c8',x,y-6,150*sc*K,dl,.16,{s0:30,a:.85});kS('flare_01','#ffb000',x,y-6,220*sc*K,dl+.02,.3,{s0:50,a:.35});kS('scorch_01','#ffd84a',x,y-6,130*sc*K,dl,.3,{core:.5,s0:30,a:.8});kS('scorch_02','#3a2e08',x,y,110*sc*K,dl,1,{ground:1,blend:'source-over',a:.45,sy:.5,fin:.05,fout:.6});kSpray(x,y-6,10,-Math.PI/2,1.4,420,'#ffe066',dl,{life:.3,L:20})};
 // 4 그라운드 쇼크(체인 서지를 바꿈): 요원 발밑에 금빛 전기가 모여 지직거림 → 바닥을 내리찍자 금빛 전류가 바닥을 타고 여러 갈래로 기어 나감(바닥 그을림을 남김) → 전류가 닿은 적은 발밑에서 위로 번개가 솟고, 끝에서 작게 터짐
 R0.uCrawl=(c,o,q,age)=>{const g=clamp((age-o.d0)/o.T,0,1),f=clamp((o.dur-age)/.4,0,1);if(age<o.d0||f<=0)return;c.save();c.lineCap='round';c.lineJoin='round';
-  for(const cr of o.cs){const n=Math.max(2,Math.ceil(cr.pts.length*g)),jit=()=>rnd(-2,2);const path=(j)=>{c.beginPath();c.moveTo(o.x+cr.pts[0][0],o.y+cr.pts[0][1]);for(let i=1;i<n;i++)c.lineTo(o.x+cr.pts[i][0]+(j?jit():0),o.y+cr.pts[i][1]+(j?jit():0))};
-    c.globalCompositeOperation='source-over';c.globalAlpha=.45*f;c.strokeStyle='#14100a';c.lineWidth=cr.w*1.6;path(0);c.stroke();c.globalCompositeOperation='lighter';const live2=age-o.d0<o.T+.25,fk=.6+.4*Math.random();c.globalAlpha=(live2?.22:.08)*f*fk;c.strokeStyle='#ffb000';c.lineWidth=cr.w*3.2;path(1);c.stroke();c.globalAlpha=(live2?.75:.18)*f*fk;c.strokeStyle='#fff3b0';c.lineWidth=cr.w*.45;path(1);c.stroke();if(g<1||live2){const tp=cr.pts[n-1];glow(c,'#ffe066',o.x+tp[0],o.y+tp[1],cr.w*7,.5*f*fk);glow(c,'#ffffff',o.x+tp[0],o.y+tp[1],cr.w*2.2,.8*f*fk)}}c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};
+  for(const cr of o.cs){const n=Math.max(2,Math.ceil(cr.pts.length*g)),jit=()=>rnd(-4,4);const path=(j)=>{c.beginPath();c.moveTo(o.x+cr.pts[0][0],o.y+cr.pts[0][1]);for(let i=1;i<n;i++)c.lineTo(o.x+cr.pts[i][0]+(j?jit():0),o.y+cr.pts[i][1]+(j?jit():0))};
+    c.globalCompositeOperation='source-over';c.globalAlpha=.45*f;c.strokeStyle='#14100a';c.lineWidth=cr.w*1.6;path(0);c.stroke();c.globalCompositeOperation='lighter';const live2=age-o.d0<o.T+.25,fk=.6+.4*Math.random();c.globalAlpha=(live2?.22:.08)*f*fk;c.strokeStyle='#ffb000';c.lineWidth=cr.w*3.2;path(1);c.stroke();c.globalAlpha=(live2?.75:.18)*f*fk;c.strokeStyle='#fff3b0';c.lineWidth=cr.w*.45;path(1);c.stroke();if(g<1||live2){const tp=cr.pts[n-1];glow(c,'#ffe066',o.x+tp[0],o.y+tp[1],cr.w*7,.5*f*fk);glow(c,'#ffffff',o.x+tp[0],o.y+tp[1],cr.w*2.2,.8*f*fk)}}/* 2026-12-10 사용자: 바닥 선에도 파직파직 → 자라난 전류 길 곳곳에서 짧게 갈라지는 잔전기가 매 순간 새로 튀며 깜박임 */
+  {const live3=age-o.d0<o.T+.45;c.globalCompositeOperation='lighter';c.lineCap='round';const N=live3?22:7;for(let k=0;k<N;k++){const cr=o.cs[(Math.random()*o.cs.length)|0],n2=Math.max(2,Math.ceil(cr.pts.length*g)),pi=(Math.random()*(n2-1))|0,p0=cr.pts[pi],p1=cr.pts[pi+1]||p0,t=Math.random();let x=o.x+p0[0]+(p1[0]-p0[0])*t,y=o.y+p0[1]+(p1[1]-p0[1])*t;const x0=x,y0=y;let an=rnd(0,TAU);const L=rnd(10,28)*(live3?1:.6);c.strokeStyle=Math.random()<.5?'#ffffff':'#ffe066';c.lineWidth=rnd(.8,1.8);c.globalAlpha=f*rnd(.5,1)*(live3?1:.5);c.beginPath();c.moveTo(x,y);for(let m=0;m<3;m++){an+=rnd(-1.1,1.1);x+=Math.cos(an)*L/3;y+=Math.sin(an)*L/3*.6;c.lineTo(x,y)}c.stroke();glow(c,'#ffd84a',x0,y0,9,.45*f)}}
+  c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};
 F.u1=lv=>{AG('bolt');const K=SG_K[lv-1],P=KP(lv),R=(130+12*lv)*K,C=.45,T=.4;/* 2026-12-10 사용자: 두 배속 같음 → 모은 뒤 쾅, 전류가 천천히 기어 나감 */
   kS('circle_05','#ffd84a',p.x,p.y,90*K,0,C,{ground:1,sy:.5,a:.5,s0:20,fin:.5});kSpray(p.x,p.y-20,14,0,TAU,-140,'#ffe066',0,{life:.3,L:14,stag:.25,dr:0});for(let k=0;k<4;k++){const an=rnd(0,TAU);kArc(p.x+Math.cos(an)*24,p.y-18+Math.sin(an)*14,p.x+Math.cos(an+.8)*10,p.y-20,'#fff6c8',.05+k*.07,.05)}
   uStrike(p.x,p.y,C-.02,1.4,K);kS('scorch_01','#ffd84a',p.x,p.y,170*K,C,.35,{ground:1,core:.5,s0:30,a:.85});kSpray(p.x,p.y-10,22,0,TAU,520,'#ffe066',C,{life:.35,L:22});kRocks(p.x,p.y,6,260,C,{c1:'#6a6040',c2:'#2a2410'});
