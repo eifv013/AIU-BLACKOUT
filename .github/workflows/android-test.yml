@@ -328,9 +328,18 @@ jobs:
         run: |
           TAG=test-apk-latest
           NOTE="휴대폰에서 AIU-BLACKOUT-TEST.apk 를 눌러 받은 뒤 설치하세요. 빌드 ${GITHUB_SHA::7}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "AIU BLACKOUT TEST APK" --notes "$NOTE" --prerelease
-          else
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "AIU BLACKOUT TEST APK" --notes "$NOTE" --prerelease
-          fi
-          gh release upload "$TAG" dist/AIU-BLACKOUT-TEST.apk --clobber
+          # 2026-12-10: GitHub 서버가 잠깐 502 오류를 내서 APK는 다 만들었는데 올리는 단계만 실패했음.
+          # 일시적인 서버 오류면 20초, 40초 쉬었다가 최대 3번까지 다시 올린다.
+          publish() {
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release edit "$TAG" --title "AIU BLACKOUT TEST APK" --notes "$NOTE" --prerelease || return 1
+            else
+              gh release create "$TAG" --target "$GITHUB_SHA" --title "AIU BLACKOUT TEST APK" --notes "$NOTE" --prerelease || return 1
+            fi
+            gh release upload "$TAG" dist/AIU-BLACKOUT-TEST.apk --clobber
+          }
+          for try in 1 2 3; do
+            publish && exit 0
+            if [ "$try" = 3 ]; then echo "::error::Release upload failed 3 times"; exit 1; fi
+            echo "::warning::Release upload failed (try $try), retrying"; sleep $((try*20))
+          done
