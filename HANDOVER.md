@@ -23,6 +23,16 @@
 
 
 
+## 2026-12-10 앱 맵 그림 2차 수정, 인터넷 없으면 게임 차단 (TEST만)
+
+- 1차 수정(APP_ASSETS)이 실제 앱에서 안 먹음. 사용자가 앱 화면(예전 맵)을 보내 지적
+- 원인: 앱 판별을 경로 /game.html 로 했는데, 패치로 받은 게임은 sha 폴더의 index.html 이라 https://localhost/ 로 열린다(GamePatch.openGame의 setServerBasePath). /game.html 은 APK에 든 처음 게임뿐
+- 수정: 앱 판별을 "window.Capacitor 가 있거나 주소가 포트 없는 localhost"로 바꿈(`tools/app/apply_app_assets.py`). window.AIU_IN_APP 로 결과를 남김
+- 주의: 효과음 쪽 IN_APP_AUDIO 도 같은 /game.html 조건이라 패치로 받은 게임에서는 꺼져 있을 수 있음. 이번에는 손대지 않음
+- 사용자 지시 "인터넷이 없으면 게임이 안되게": `tools/app/apply_online_only.py` 추가. 기기가 오프라인이거나 서버 확인(build.json)이 연속 2번 실패하면 전투 중이면 일시정지하고 화면 전체를 가림("인터넷 연결이 필요합니다"). 평소 15초, 막힌 동안 3초마다 다시 확인하고 돌아오면 가림을 걷음. 앱과 웹 모두
+- 적용 순서: apply_app_assets.py → apply_online_only.py
+- 확인: 포트 없는 http://localhost/ 에 게임 파일 하나만 둔 모의 앱에서 6구역 모두 새 맵, 인터넷 끊으면 일시정지와 가림, 다시 연결하면 걷힘, 웹은 영향 없음, 화면 오류 0. 실제 앱에서는 미확인
+
 ## 2026-12-10 앱에서 맵 그림, 맵 효과 그림, HUD 띠 그림이 안 나오던 문제 수정 (TEST만)
 
 - 증상: 사용자가 "맵 이미지, 장식물 등 패치가 안 됐다"고 지적. 웹(공개 TEST 주소)에서는 나오는데 앱에서는 예전 맵으로 나옴

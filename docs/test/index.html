@@ -2,7 +2,8 @@
 <!-- TEST release checkpoint: personnel slot server staging; 79/79 structural checks; RPC not enabled -->
 <html lang="ko"><meta charset="utf-8"><script>/*APP_ASSETS BEGIN*/
 // 앱에서는 map/ hud/ fx/ 그림을 TEST 서버에서 받는다(앱 안에는 게임 파일 하나뿐이라 폴더가 없다). 웹에서는 아무것도 하지 않는다
-(function(){if(!(location.hostname==='localhost'&&location.pathname==='/game.html'))return;
+// 앱 판별: 앱 주소는 https://localhost (포트 없음). 패치로 받은 게임은 /game.html이 아니라 / 또는 /index.html로 열리므로 경로로 가리면 안 된다(12-10 처음 수정이 이 때문에 앱에서 안 먹었다)
+(function(){var APP=window.AIU_FORCE_APP||!!window.Capacitor||(location.hostname==='localhost'&&!location.port);window.AIU_IN_APP=!!APP;if(!APP)return;
   var ROOT='https://eifv013.github.io/AIU-BLACKOUT/test/',RE=/^(map|hud|fx)\//;window.AIU_ASSET_ROOT=ROOT;
   try{var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
     Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){if(typeof v==='string'&&RE.test(v)){this.crossOrigin='anonymous';v=ROOT+v}d.set.call(this,v)}})}catch(e){}
@@ -10,7 +11,25 @@
   fix();document.addEventListener('DOMContentLoaded',fix);window.addEventListener('load',fix);
   try{new MutationObserver(function(m){for(var i=0;i<m.length;i++)for(var j=0;j<m[i].addedNodes.length;j++)if(m[i].addedNodes[j].nodeName==='STYLE'){fix();return}}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 })();
-/*APP_ASSETS END*/</script><style id="gameDialog">#gameDlg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(5,4,10,.62);font-family:inherit}
+/*APP_ASSETS END*/</script><script>/*ONLINE_ONLY BEGIN*/
+// 인터넷 연결 확인: 기기가 오프라인이거나 서버 확인이 연속 2번 실패하면 막는다. 막힌 동안은 3초마다, 평소에는 15초마다 다시 확인한다
+(function(){var URL=(window.AIU_ASSET_ROOT||'')+'build.json',fails=0,blocked=false,timer=0,el=null;
+  function show(){if(blocked)return;blocked=true;window.AIU_OFFLINE=true;try{if(typeof mode!=='undefined'&&mode==='play'&&typeof pause==='function')pause()}catch(e){}
+    if(!el){el=document.createElement('div');el.id='aiuOffline';el.style.cssText='position:fixed;inset:0;z-index:2147483600;background:#08070f;display:flex;align-items:center;justify-content:center;color:#ece6f5;font:800 17px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;text-align:center;touch-action:none';el.textContent='인터넷 연결이 필요합니다';
+      ['pointerdown','pointerup','click','touchstart','touchend','keydown'].forEach(function(n){el.addEventListener(n,function(e){e.stopPropagation();e.preventDefault()},{passive:false})})}
+    (document.body||document.documentElement).appendChild(el)}
+  function hide(){if(!blocked)return;blocked=false;window.AIU_OFFLINE=false;if(el&&el.parentNode)el.parentNode.removeChild(el)}
+  function next(){clearTimeout(timer);timer=setTimeout(check,blocked||fails?3000:15000)}
+  function check(){if(navigator.onLine===false){fails=2;show();next();return}
+    var done=false,ac=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ac)ac.abort()},6000);
+    fetch(URL+'?t='+Date.now(),{cache:'no-store',signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw 0;fails=0;hide()}).catch(function(){fails++;if(fails>=2)show()}).then(function(){clearTimeout(to);next()})}
+  window.addEventListener('offline',function(){fails=2;show();next()});window.addEventListener('online',check);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+  // 가려진 동안 키 입력으로 게임이 움직이지 않게 막는다
+  window.addEventListener('keydown',function(e){if(blocked){e.stopImmediatePropagation();e.preventDefault()}},true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check);else check();
+})();
+/*ONLINE_ONLY END*/</script><style id="gameDialog">#gameDlg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(5,4,10,.62);font-family:inherit}
 #gameDlg .gdBox{width:min(330px,calc(100% - 56px));background:#17141f;border-radius:10px;box-shadow:0 18px 60px rgba(0,0,0,.75);overflow:hidden}
 #gameDlg .gdMsg{padding:26px 20px 20px;color:#ece6f5;font-size:15px;line-height:1.55;text-align:center;white-space:pre-line;word-break:keep-all}
 #gameDlg .gdCopy{margin:0 16px 4px;padding:10px 12px;background:#0d0b13;border-radius:4px;color:#cfc8dc;font-size:13px;word-break:break-all;user-select:all;-webkit-user-select:all;text-align:center}
