@@ -7,7 +7,7 @@ s=re.sub(r"/\*MARKICON\*/.*?/\*MARKICONEND\*/","",s,flags=re.S)
 code=("/*MARKICON*/const MARK_ICON=new Image();MARK_ICON.src='"+img+"';"
 "function drawEnemyMark(e){if(!(e.markUntil>time)||!MARK_ICON.complete||!MARK_ICON.naturalWidth)return;"
 "const left=e.markUntil-time,fade=Math.min(1,left/.35),"
-"sz=Math.max(18,Math.min(30,e.r*.95))*(1+.06*Math.sin(time*9)),y=e.y-e.r-sz*.62;"
+"sz=Math.max(26,Math.min(38,e.r*1.3))*(1+.06*Math.sin(time*9)),y=e.y-e.r*2.2-sz*.35;"
 "ctx.save();ctx.globalAlpha*=Math.max(0,Math.min(1,fade));ctx.drawImage(MARK_ICON,e.x-sz/2,y-sz/2,sz,sz);ctx.restore()}/*MARKICONEND*/\n")
 s=s.replace("function drawEnemyDefense(e) {",code+"function drawEnemyDefense(e) {",1)
 if "drawEnemyDefense(e);drawEnemyMark(e);" not in s:
