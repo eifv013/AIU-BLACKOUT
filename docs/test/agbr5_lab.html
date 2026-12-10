@@ -5078,6 +5078,7 @@ unlockAudio();
 
 
 
+
 <script id="skillFxModule">
 /* AIU 스킬 연출 모듈 v4 (2단계 확정본)
    구조
@@ -9208,24 +9209,35 @@ const tCrk=(c,x,y,L,fa,an)=>{an=an==null?rnd(0,TAU):an;c.strokeStyle=Math.random
 R.tiHead=(c,o,q,age)=>{const im=B5ART.head;if(!im)return;const up=1-Math.pow(1-clamp(age/.25,0,1),3),f=clamp((o.dur-age)/.25,0,1),s=o.s,w=im.width*s,h=im.height*s,x=o.x+(o.side||1)*30,y=o.y-h*.35*up+(1-up)*20+Math.sin(age*20)*(age>o.c0&&age<o.c1?1.2:0);
   c.save();c.globalCompositeOperation='source-over';c.globalAlpha=f*up;c.drawImage(im,x-w/2,y-h,w,h);const ex=x-w/2+w*.52,ey=y-h+h*.47,ch=age>o.c0?clamp((age-o.c0)/(o.c1-o.c0),0,1):0;c.globalCompositeOperation='lighter';glow(c,'#ffb000',ex,ey,(14+30*ch)*s/.5,(.4+.6*ch)*f);glow(c,'#fff6d0',ex,ey,(6+10*ch)*s/.5,(.5+.5*ch)*f);
   if(ch>0&&f>.5){c.lineCap='round';for(let k=0;k<3;k++)tCrk(c,ex+rnd(-4,4),ey+rnd(-4,4),rnd(10,22)*s/.5,ch*.9)}c.restore();c.globalAlpha=1;if(o.ref){o.ref.ex=ex;o.ref.ey=ey}};
-// 외눈 광선(6차, 사용자: 빔 더 빡세게): 굵고 거친 가장자리의 열선이 요동치며 흐르고, 빛 덩어리가 빠르게 쏟아져 나감 → 둘레와 끝에서 굵은 잔전기가 쉴 새 없이 파직파직, 끝은 하얗게 끓으며 불티를 튀김
-R.tiBeam=(c,o,q,age)=>{const h=o.ref;if(!h||!h.ex||age<o.d0||age>o.d0+o.T+.2)return;const u=clamp((age-o.d0)/o.T,0,1),f=age>o.d0+o.T?1-(age-o.d0-o.T)/.2:Math.min(1,(age-o.d0)/.04),tx=o.ax+(o.bx-o.ax)*u,ty=o.ay+(o.by-o.ay)*u,ang=Math.atan2(ty-h.ey,tx-h.ex),L=Math.hypot(tx-h.ex,ty-h.ey),W=o.w*(1+.14*Math.sin(age*80)+rnd(-.08,.08))*(age<o.d0+.08?1.5-(age-o.d0)/.16:1);
-  c.save();c.globalCompositeOperation='lighter';c.translate(h.ex,h.ey);c.rotate(ang);const N=18;
-  for(const [w,col,a,jt] of [[W*3.4,'255,90,0',.12,.04],[W*1.9,'255,150,20',.28,.06],[W,'255,215,90',.55,.1],[W*.45,'255,250,225',.85,.06]]){c.fillStyle=`rgba(${col},${a*f})`;c.beginPath();c.moveTo(0,-w*.3);for(let i=1;i<=N;i++){const v=i/N;c.lineTo(L*v,-w*.5*(.6+.4*Math.min(1,v*4))*(1+rnd(-jt,jt)))}for(let i=N;i>=1;i--){const v=i/N;c.lineTo(L*v,w*.5*(.6+.4*Math.min(1,v*4))*(1+rnd(-jt,jt)))}c.lineTo(0,w*.3);c.fill()}
-  for(let k=0;k<6;k++){const v=((age*4.5+k/6)%1);glow(c,'#fff2c0',L*v,rnd(-W*.15,W*.15),W*1.1,.6*f)}
-  c.lineCap='round';c.lineJoin='round';for(let k=0;k<22;k++){const v=rnd(.03,1),side=Math.random()<.5?-1:1;tCrk(c,L*v,side*W*rnd(.3,.75),rnd(18,46),f,side*Math.PI/2+rnd(-1,1));if(k%3==0){c.lineWidth=rnd(2,3.2);tCrk(c,L*v,side*W*.4,rnd(30,60),f*.9,side*Math.PI/2+rnd(-.6,.6))}}
-  for(let k=0;k<9;k++)tCrk(c,L,rnd(-8,8),rnd(26,64),f,rnd(-2,2));for(let k=0;k<5;k++)tCrk(c,0,rnd(-6,6),rnd(18,36),f,rnd(0,TAU));glow(c,'#ffd060',0,0,W*2.4,.7*f);glow(c,'#fff6e0',0,0,W*1,.75*f);c.restore();
-  c.save();c.globalCompositeOperation='lighter';glow(c,'#ff7a00',tx,ty,W*4.2,.6*f);glow(c,'#ffd070',tx,ty,W*2,.75*f);glow(c,'#fff6e0',tx,ty,W*1,.8*f);c.restore();c.globalAlpha=1};
-// 1 아이 빔(6차): 외눈 로봇 머리가 솟고 눈으로 불티가 빨려 들며 잔전기가 튐 → 굵은 열선이 터지듯 뿜어져 앞 바닥을 옆으로 훑음(화면이 계속 떨리고, 지나간 바닥마다 폭발과 불길, 녹은 자국, 증기) → 열선이 끊기며 끝자리에서 마지막 폭발
-F.w1=lv=>{AG('titan');const K=SG_K[lv-1],P=KP(lv),t=sgAim(),a=t.a,cx=Math.cos(a),C=.5,T=.7,R=(230+16*lv)*K,sw=.7,ref={};
-  add({k:'tiHead',ref,x:p.x,y:p.y-10,s:.62*K,side:-Math.sign(cx)||1,c0:.12,c1:C,dur:C+T+.5,t:3});const ax=p.x+Math.cos(a-sw)*R,ay=p.y+Math.sin(a-sw)*R*.82,bx=p.x+Math.cos(a+sw)*R,by=p.y+Math.sin(a+sw)*R*.82;add({k:'tiBeam',ref,ax,ay,bx,by,w:46*K,d0:C,T,dur:C+T+.25,t:3});
-  const hx=p.x+(-Math.sign(cx)||1)*30,hy=p.y-80*K;motes(hx,hy,70*K,22,['#ffd060','#ff8a2a'],.08,{v0:-160,v1:-80,T:.45,spread:.35,sw:0});
-  const N=10;for(let k=0;k<N;k++){const u=k/(N-1),an=a-sw+2*sw*u,x=ax+(bx-ax)*u,y=ay+(by-ay)*u,d=C+u*T;
-    kS('scorch_02','#ff7a10',x,y-14,110*K,d,.32,{core:.45,s0:24,a:.8});kS('circle_05','#ff6a00',x,y,120*K,d,.8,{ground:1,sy:.5,a:.6,s0:20,fout:.6});kS('scorch_01','#140a02',x,y,90*K,d,1.6,{ground:1,blend:'source-over',sy:.5,a:.55,fin:.05,fout:.5});
-    kSpray(x,y-8,12,-Math.PI/2,2.4,420,'#ffc040',d,{life:.4,L:14});motes(x,y,30*K,6,['#ffb000','#ff5a10'],d,{T:.8,v0:60,v1:160});if(k%2)tSteam(x,y,.7,d+.06,K,{n:3,up:60,hot:.4});
-    if(k%3==0)add({k:'kLater',dur:.05,delay:d,fn:()=>{fuShake(1);hitStopFx(10)},t:3});
-    live().filter(e=>{const vx=e.x-p.x,vy=(e.y-p.y)/.82,r=Math.hypot(vx,vy),da=Math.abs(((Math.atan2(vy,vx)-an+Math.PI*3)%TAU)-Math.PI);return r<R+24&&da<.2}).slice(0,6).forEach(e=>kDmg(e,d,26*P,'#ffd060',p.x,p.y,10))}
-  const E=C+T;kS('flare_01','#fff0d0',bx,by-16,200*K,E,.18,{s0:40,a:.8});kS('scorch_02','#ff5a10',bx,by-14,170*K,E,.45,{core:.4,s0:30,a:.8});for(let k=0;k<8;k++){const an2=k/8*TAU;tSteam(bx+Math.cos(an2)*20*K,by+Math.sin(an2)*12*K,.8,E,K,{n:2,an:an2,v:150,up:10,T:.8,hot:.5})}motes(bx,by,60*K,18,['#ff8a2a','#ffd0a0'],E,{T:1,v0:60,v1:180});kAH(bx,by,70*K,E,40*P,'#ffd060',18);
+// 외눈 광선(7차, 사용자: 빔 퀄리티 다시) — 다각형으로 깎은 빛 대신 그림 질감으로 그림
+//  빔 단면 질감: 가운데 하얗고 바깥으로 갈수록 노랑 → 주황 → 투명으로 부드럽게 퍼지는 띠(가우스 분포), 색 세 벌을 한 번만 만들어 둠
+//  흐르는 에너지 질감: 길이 방향으로 늘어진 얼룩 무늬를 만들어 빔 안에서 빠르게 흘려 보냄(두 겹, 속도 다르게)
+//  빔은 18토막으로 나눠 그리고 토막마다 살짝 출렁이게 해서 살아 있는 열선처럼 보이게 함, 눈 쪽은 가늘고 앞으로 갈수록 굵어짐
+const tBT={};const tBeamTex=k=>{if(tBT[k])return tBT[k];const W=64,H=64,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),d=x.createImageData(W,H),C={o:[255,110,10],y:[255,200,60],w:[255,250,230]}[k];for(let j=0;j<H;j++){const t=(j-H/2+.5)/(H/2),a=Math.exp(-t*t*(k==='w'?9:k==='y'?5:3));for(let i=0;i<W;i++){const p=(j*W+i)*4;d.data[p]=C[0];d.data[p+1]=C[1];d.data[p+2]=C[2];d.data[p+3]=255*a}}x.putImageData(d,0,0);return tBT[k]=cv};
+const tNoiseTex=()=>{if(tBT.n)return tBT.n;const W=256,H=64,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.globalCompositeOperation='lighter';for(let k=0;k<70;k++){const cx=Math.random()*W,cy=H/2+(Math.random()-.5)*H*.55,rw=12+Math.random()*40,rh=3+Math.random()*7;for(const ox of [-W,0,W]){const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(255,240,190,.55)');g.addColorStop(1,'rgba(255,160,40,0)');x.save();x.translate(cx+ox,cy);x.scale(rw,rh);x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,TAU);x.fill();x.restore()}}const m=x.createLinearGradient(0,0,0,H);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.25,'rgba(0,0,0,0)');m.addColorStop(.75,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');x.globalCompositeOperation='destination-out';x.fillStyle=m;x.fillRect(0,0,W,H);return tBT.n=cv};
+R.tiBeam=(c,o,q,age)=>{const h=o.ref;if(!h||!h.ex||age<o.d0||age>o.d0+o.T+.22)return;const u=clamp((age-o.d0)/o.T,0,1),f=age>o.d0+o.T?1-(age-o.d0-o.T)/.22:Math.min(1,(age-o.d0)/.05),tx=o.ax+(o.bx-o.ax)*u,ty=o.ay+(o.by-o.ay)*u,ang=Math.atan2(ty-h.ey,tx-h.ex),L=Math.hypot(tx-h.ex,ty-h.ey),st=age<o.d0+.1?1.35-3.5*(age-o.d0):1,W=o.w*(1+.08*Math.sin(age*60))*st*(age>o.d0+o.T?.4+.6*f:1);
+  /* 토막으로 나눠 그리면 이음매가 줄무늬로 보여서, 단면 질감은 빔 전체 길이로 한 번에 늘려 그림. 흐르는 무늬는 따로 그린 판에 이어진 무늬로 채운 뒤 단면 모양으로 오려 얹음 */
+  c.save();c.globalCompositeOperation='lighter';c.translate(h.ex,h.ey);c.rotate(ang);
+  for(const [k,sc,a] of [['o',3.2,.42],['y',1.6,.68],['w',.7,.85]]){const ww=W*sc;c.globalAlpha=a*f;c.drawImage(tBeamTex(k),0,0,64,64,0,-ww/2,L,ww)}
+  const oc=tBT.oc||(tBT.oc=document.createElement('canvas')),ow=Math.ceil(L)+2,oh=Math.ceil(W*1.6)+2;if(oc.width<ow)oc.width=ow;if(oc.height<oh)oc.height=oh;const ox=oc.getContext('2d');ox.globalCompositeOperation='source-over';ox.clearRect(0,0,oc.width,oc.height);
+  const pt=tBT.pt||(tBT.pt=ox.createPattern(tNoiseTex(),'repeat'));for(const [sp,a] of [[900,.8],[-380,.5]]){ox.save();ox.globalAlpha=a;ox.translate(-((age*sp)%256+256)%256,0);ox.scale(1,oh/64);ox.fillStyle=pt;ox.fillRect(0,0,ow+512,64);ox.restore()}
+  ox.globalCompositeOperation='destination-in';ox.drawImage(tBeamTex('y'),0,0,64,64,0,0,ow,oh);c.globalAlpha=.7*f;c.drawImage(oc,0,0,ow,oh,0,-oh/2,ow,oh);
+  c.lineCap='round';c.lineJoin='round';for(let k=0;k<10;k++){const v=rnd(.08,1),side=Math.random()<.5?-1:1;tCrk(c,L*v,side*W*rnd(.35,.6),rnd(16,34),f*.85,side*Math.PI/2+rnd(-1,1))}for(let k=0;k<5;k++)tCrk(c,L,rnd(-6,6),rnd(22,46),f*.9,rnd(-2,2));
+  glow(c,'#ff9a20',0,0,W*2.2,.75*f);glow(c,'#fff2d0',0,0,W*.9,.85*f);c.restore();
+  c.save();c.globalCompositeOperation='lighter';const tw=W*(1+.15*Math.sin(age*90));glow(c,'#ff6a00',tx,ty,tw*4.4,.55*f);glow(c,'#ffc060',tx,ty,tw*2.2,.8*f);glow(c,'#fff6e0',tx,ty,tw*1.05,.9*f);c.restore();c.globalAlpha=1};
+// 1 아이 빔(7차): 요원 뒤 바닥이 주황으로 달아오르며 갈라지듯 증기가 뿜어지고 흙먼지가 튐 → 그 자리에서 외눈 로봇 머리가 솟아오름(쿵, 화면 떨림) → 눈으로 불티가 빨려 들며 잔전기 → 굵은 열선이 터지듯 뿜어져 앞 바닥을 옆으로 훑음(지나간 바닥이 녹아 주황으로 끓는 자국이 이어지고, 군데군데 폭발과 불티, 증기) → 끝자리에서 마지막 폭발
+F.w1=lv=>{AG('titan');const K=SG_K[lv-1],P=KP(lv),t=sgAim(),a=t.a,cx=Math.cos(a),C=.62,T=.75,R=(230+16*lv)*K,sw=.7,ref={},sd=-Math.sign(cx)||1,gx=p.x+sd*30,gy=p.y-6;
+  kS('circle_05','#000000',gx,gy,150*K,0,.5,{ground:1,blend:'source-over',sy:.45,a:.55,s0:40,fin:.4,fout:.3});kS('circle_05','#ff6a10',gx,gy,170*K,0,.7,{ground:1,sy:.45,a:.55,s0:30,fin:.3,fout:.5});kS('scorch_01','#120a04',gx,gy,150*K,.1,1.6,{ground:1,blend:'source-over',sy:.45,a:.5,fin:.1,fout:.5});
+  for(let k=0;k<10;k++){const an=k/10*TAU;tSteam(gx+Math.cos(an)*40*K,gy+Math.sin(an)*18*K,.85,.04+k*.008,K,{n:2,an,v:120,up:24,T:.9,hot:.35})}
+  motes(gx,gy,60*K,18,['#2a2420','#4a3a30'],.1,{add:false,T:.8,v0:120,v1:240,g:500});kSpray(gx,gy-4,16,-Math.PI/2,2.4,380,'#ffb060',.1,{life:.35,L:12});add({k:'kLater',dur:.05,delay:.12,fn:()=>{fuShake(1);hitStopFx(14)},t:3});
+  add({k:'tiHead',ref,x:p.x,y:p.y-10,s:.62*K,side:sd,c0:.2,c1:C,dur:C+T+.5,t:3});const ax=p.x+Math.cos(a-sw)*R,ay=p.y+Math.sin(a-sw)*R*.82,bx=p.x+Math.cos(a+sw)*R,by=p.y+Math.sin(a+sw)*R*.82;add({k:'tiBeam',ref,ax,ay,bx,by,w:40*K,d0:C,T,dur:C+T+.3,t:3});
+  motes(gx,p.y-90*K,70*K,22,['#ffd060','#ff8a2a'],.22,{v0:-160,v1:-80,T:.4,spread:.3,sw:0});
+  const N=22;for(let k=0;k<N;k++){const u=k/(N-1),an=a-sw+2*sw*u,x=ax+(bx-ax)*u,y=ay+(by-ay)*u,d=C+u*T;
+    if(k%2==0){kS('circle_05','#ff7a18',x,y,120*K,d,1,{ground:1,sy:.5,a:.42,s0:40,fin:.05,fout:.75});kS('scorch_01','#120a04',x,y,110*K,d+.1,1.6,{ground:1,blend:'source-over',sy:.5,a:.38,fin:.1,fout:.5})}
+    if(k%3==0){kS('scorch_02','#ff7a10',x,y-14,100*K,d,.32,{core:.45,s0:24,a:.75});kSpray(x,y-8,10,-Math.PI/2,2.2,400,'#ffc040',d,{life:.4,L:12});tSteam(x,y,.7,d+.06,K,{n:3,up:60,hot:.45})}
+    if(k%6==0)add({k:'kLater',dur:.05,delay:d,fn:()=>{fuShake(1);hitStopFx(10)},t:3});
+    if(k%2==0)live().filter(e=>{const vx=e.x-p.x,vy=(e.y-p.y)/.82,r=Math.hypot(vx,vy),da=Math.abs(((Math.atan2(vy,vx)-an+Math.PI*3)%TAU)-Math.PI);return r<R+24&&da<.12}).slice(0,5).forEach(e=>kDmg(e,d,24*P,'#ffd060',p.x,p.y,10))}
+  const E=C+T;kS('flare_01','#fff0d0',bx,by-16,190*K,E,.18,{s0:40,a:.75});kS('scorch_02','#ff5a10',bx,by-14,170*K,E,.45,{core:.4,s0:30,a:.8});for(let k=0;k<8;k++){const an2=k/8*TAU;tSteam(bx+Math.cos(an2)*20*K,by+Math.sin(an2)*12*K,.8,E,K,{n:2,an:an2,v:150,up:10,T:.8,hot:.5})}motes(bx,by,60*K,18,['#ff8a2a','#ffd0a0'],E,{T:1,v0:60,v1:180});kAH(bx,by,70*K,E,40*P,'#ffd060',18);
   add({k:'kLater',dur:.05,delay:C,fn:()=>{fuShake(1);hitStopFx(26)},t:3})};
 // 로봇 다리(6차): 하늘에서 내리꽂히며 잔상 두 겹이 따라옴, 땅에 박히는 순간 살짝 찌그러졌다 펴지고 떨림 → 들려 올라감
 R.tiLeg=(c,o,q,age)=>{const im=B5ART.leg;if(!im)return;const s=o.s,w=im.width*s,h=im.height*s;let y,a=1,sq=1;const fallY=u=>o.y-(1-u*u)*460;if(age<o.F)y=fallY(age/o.F);else if(age<o.F+o.H){const k=age-o.F;y=o.y+(k<.14?Math.sin(k*90)*4:0);sq=k<.1?1-.1*Math.sin(k/.1*Math.PI):1}else{const u=(age-o.F-o.H)/(o.dur-o.F-o.H);y=o.y-u*u*320;a=1-u}
@@ -9241,18 +9253,18 @@ const tStomp=(x,y,d,K,P,R,i)=>{const F=.2,H=.4;kS('circle_05','#000000',x,y,R*1.
 F.w2=lv=>{AG('titan');const K=SG_K[lv-1],P=KP(lv),R=(95+8*lv)*K,ts=sgNear(300,6),a=sgAim(),t1=ts[0]||{x:p.x+Math.cos(a.a)*160,y:p.y+Math.sin(a.a)*130},t2=ts.find(e=>Math.hypot(e.x-t1.x,e.y-t1.y)>R*1.2)||{x:t1.x+rnd(-1,1)*R*1.4,y:t1.y+R*.8};
   tStomp(t1.x,t1.y,.05,K,P,R,0);tStomp(t2.x,t2.y,.75,K,P,R*1.15,1)};
 // 로봇 팔: 요원 옆에서 주먹을 겨누고 뒤로 당기며 붉게 달아오름 → 주먹이 앞으로 날아가 박힘 → 박힌 채 시뻘겋게 달았다가 흩어짐
-R.tiArm=(c,o,q,age)=>{const im=B5ART.arm;if(!im)return;const s=o.s,w=im.width*s,h=im.height*s,dx=Math.cos(o.a),dy=Math.sin(o.a);let x,y,heat;const fly=u=>{const e=u*u;return [o.x0-dx*30+(o.tx-o.x0+dx*30)*e,o.y0-dy*30+(o.ty-o.y0+dy*30)*e]};
-  if(age<o.tc){const u=age/o.tc,e=1-Math.pow(1-u,3);x=o.x0-dx*30*e+Math.sin(age*50)*u*2;y=o.y0-dy*30*e;heat=.35*u}else if(age<o.tl){[x,y]=fly((age-o.tc)/(o.tl-o.tc));heat=.35}else{x=o.tx;y=o.ty;heat=age<o.te?.35+.65*(age-o.tl)/(o.te-o.tl):1}
+R.tiArm=(c,o,q,age)=>{const im=B5ART.arm;if(!im)return;const s=o.s,w=im.width*s,h=im.height*s,a0=o.a0==null?o.a:o.a0,dA=((o.a-a0+Math.PI*3)%TAU)-Math.PI,ra=age<o.tc?a0:age<o.tl?a0+dA*Math.min(1,(age-o.tc)/(o.tl-o.tc)/.5):o.a,dx=Math.cos(ra),dy=Math.sin(ra),ca=Math.cos(a0),sa=Math.sin(a0);let x,y,heat;const fly=u=>{const e=u*u;return [o.x0-ca*30+(o.tx-o.x0+ca*30)*e,o.y0-sa*30+(o.ty-o.y0+sa*30)*e]};
+  if(age<o.tc){const u=age/o.tc,e=1-Math.pow(1-u,3);x=o.x0-ca*30*e+Math.sin(age*50)*u*2;y=o.y0-sa*30*e;heat=.35*u}else if(age<o.tl){[x,y]=fly((age-o.tc)/(o.tl-o.tc));heat=.35}else{x=o.tx;y=o.ty;heat=age<o.te?.35+.65*(age-o.tl)/(o.te-o.tl):1}
   const f=age>o.te?clamp(1-(age-o.te)/(o.dur-o.te),0,1):clamp(age/.1,0,1),flying=age>o.tc&&age<o.tl;
   /* 6차(사용자: 팔인지 모르겠음, 시인성): 팔 뒤에 주황 역광을 깔아 바닥과 떼어 보이게 하고, 어깨 끝에 추진 불꽃을 달아 '로켓 주먹'으로 읽히게 함, 날아갈 때 잔상 */
   c.save();c.globalCompositeOperation='lighter';for(let k=0;k<4;k++)glow(c,'#ff7a20',x-dx*h*(.15+k*.25),y-dy*h*(.15+k*.25),w*.9,.32*f);const thx=x-dx*h*1.02,thy=y-dy*h*1.02,th=age>o.tc-.15&&age<o.te?1:0;if(th){glow(c,'#ff8a20',thx,thy,w*(flying?1.5:.9),.8*f);glow(c,'#fff4d0',thx,thy,w*(flying?.7:.4),f)}c.restore();
-  c.save();c.globalCompositeOperation='source-over';if(flying)for(let g=2;g>=1;g--){const [gx,gy]=fly(Math.max(0,(age-o.tc)/(o.tl-o.tc)-g*.18));c.save();c.translate(gx,gy);c.rotate(o.a-Math.PI/2);if(o.mir)c.scale(-1,1);c.globalAlpha=.25/g;c.drawImage(im,-w/2,-h,w,h);c.restore()}
-  c.translate(x,y);c.rotate(o.a-Math.PI/2);if(o.mir)c.scale(-1,1);c.globalAlpha=f;c.drawImage(im,-w/2,-h,w,h);c.globalCompositeOperation='lighter';if(heat>.05)for(let k=0;k<5;k++)glow(c,'#ff3a08',0,-h*(.08+k*.2),w*.55,f*heat*heat*.5);glow(c,'#ffb060',0,-h*.06,w*.5,f*heat*heat*.6);c.restore();c.globalAlpha=1};
+  c.save();c.globalCompositeOperation='source-over';if(flying)for(let g=2;g>=1;g--){const [gx,gy]=fly(Math.max(0,(age-o.tc)/(o.tl-o.tc)-g*.18));c.save();c.translate(gx,gy);c.rotate(ra-Math.PI/2);if(o.mir)c.scale(-1,1);c.globalAlpha=.25/g;c.drawImage(im,-w/2,-h,w,h);c.restore()}
+  c.translate(x,y);c.rotate(ra-Math.PI/2);if(o.mir)c.scale(-1,1);c.globalAlpha=f;c.drawImage(im,-w/2,-h,w,h);c.globalCompositeOperation='lighter';if(heat>.05)for(let k=0;k<5;k++)glow(c,'#ff3a08',0,-h*(.08+k*.2),w*.55,f*heat*heat*.5);glow(c,'#ffb060',0,-h*.06,w*.5,f*heat*heat*.6);c.restore();c.globalAlpha=1};
 // 3 오버히트(7차, 사용자: 양팔로 퉁 퉁): 요원 양옆에 거대 로봇 팔 두 개가 나타나 주먹을 겨누고 추진구에 불이 붙음 → 오른팔이 날아가 퉁(폭발, 화면 멈칫) → 왼팔이 이어서 퉁(더 크게) → 박힌 두 팔이 시뻘겋게 달아오르다 하얗게 과열되며 한꺼번에 크게 터짐
 const tPunch=(t,x,y,d,K,P,R,big)=>{kS('flare_01','#fff0d0',x,y-14,(big?200:160)*K,d,.16,{s0:30,a:.8});kS('scorch_02','#ff8a2a',x,y-10,R*(big?1.3:1),d,.35,{core:.35,s0:R*.3,a:.75});kSpray(x,y-6,20,-Math.PI/2,2.6,460,'#ffb060',d,{life:.4,L:14});motes(x,y,R*.5,14,['#2a2420','#4a3a30'],d,{add:false,T:.9,v0:120,v1:240,g:500});for(let k=0;k<8;k++){const an=k/8*TAU;tSteam(x+Math.cos(an)*24*K,y+Math.sin(an)*14*K,.8,d,K,{n:2,an,v:R*1.2,up:8,T:.8,hot:.4})}kAH(x,y,60*K,d,(big?36:28)*P,'#ffd060',16);add({k:'kLater',dur:.05,delay:d,fn:()=>{fuShake(1);hitStopFx(big?34:26)},t:3})};
 F.w3=lv=>{AG('titan');const K=SG_K[lv-1],P=KP(lv),R=(115+10*lv)*K,t=uTarget(280),C=.45,FL=.2,GAP=.32,ah=(B5ART.arm?B5ART.arm.height:507)*.46*K,E=C+GAP+FL+.5;
-  [1,-1].forEach((sd,i)=>{const tx=t.x+sd*22*K,ty=t.y+(i?10:-6),sx=p.x+sd*80*K,sy=p.y-40,a=Math.atan2(ty-sy,tx-sx),x0=sx+Math.cos(a)*ah*.5,y0=sy+Math.sin(a)*ah*.5,d=i*GAP;
-    add({k:'tiArm',x0,y0,tx,ty,a,s:.46*K,tc:C+d,tl:C+d+FL,te:E,dur:E+.35,mir:sd<0?1:0,t:3});tPunch(t,tx,ty,C+d+FL,K,P,R,i);
+  [1,-1].forEach((sd,i)=>{const tx=t.x+sd*22*K,ty=t.y+(i?10:-6),a0=-Math.PI/2-sd*.32,x0=p.x+sd*78*K+Math.cos(a0)*ah*.45,y0=p.y-30+Math.sin(a0)*ah*.45,a=Math.atan2(ty-y0,tx-x0),d=i*GAP;
+    add({k:'tiArm',x0,y0,tx,ty,a,a0,s:.46*K,tc:C+d,tl:C+d+FL,te:E,dur:E+.35,t:3});tPunch(t,tx,ty,C+d+FL,K,P,R,i);
     for(let k=0;k<3;k++)tSteam(tx+rnd(-20,20)*K,ty-rnd(10,40)*K,.5,C+d+FL+.1+k*.08,K,{n:2,an:-Math.PI/2+rnd(-.8,.8),v:60,up:50,T:.7,hot:.6})});
   kS('circle_05','#ff3a00',t.x,t.y,R*1.7,C+FL,E-C-FL+.2,{ground:1,sy:.5,a:.5,s0:R*.4,fin:.6,fout:.3});
   kS('flare_01','#fff4e0',t.x,t.y-30,240*K,E,.2,{s0:50,a:.85});kS('scorch_02','#ff5a10',t.x,t.y-14,R*1.8,E,.5,{core:.4,s0:R*.3,a:.8});kS('scorch_02','#ffb040',t.x,t.y-40*K,R*1.1,E+.08,.4,{core:.4,s0:R*.2,a:.6});kS('circle_05','#ff7a1a',t.x,t.y,R*2.8,E,.8,{ground:1,sy:.5,a:.6,s0:R*.4,fout:.7});kS('scorch_01','#120a04',t.x,t.y,R*1.6,E,1.8,{ground:1,blend:'source-over',sy:.5,a:.6,fin:.04,fout:.5});
