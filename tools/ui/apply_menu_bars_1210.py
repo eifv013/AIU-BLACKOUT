@@ -13,9 +13,10 @@ i=s.index('id="hudNoItem1210"');i=s.index('</style>',i)+len('</style>');s=s[:i]+
 # 2차(사용자): 스킬 이름 말고 간단한 스킬 설명 — 고유 무기 설명(signature.desc), 긴 것만 짧게
 OLD1="b.querySelector('small').textContent=cur&&a.id===cur.id?'출격 중':(a.role||'').split('/')[0].trim();"
 OLD2="b.querySelector('small').textContent=cur&&a.id===cur.id?'출격 중':(a.signature?.name||(a.role||'').split('/')[0].trim());"
-NEW="b.querySelector('small').textContent=cur&&a.id===cur.id?'출격 중':(({requiem:'표식 관통 후 표식 폭발',judge:'정예 우선 정밀 사격',blackbox:'큐브 충격 및 흡인'})[a.id]||(a.role||'').split('/')[0].trim());"
+NEW="b.querySelector('small').textContent=cur&&a.id===cur.id?'출격 중':(({vesper:'차원 억제장 및 감속',requiem:'표식 관통 후 표식 폭발',judge:'정예 우선 정밀 사격',blackbox:'큐브 충격 및 흡인'})[a.id]||a.signature?.desc||(a.role||'').split('/')[0].trim());"
+OLD4="b.querySelector('small').textContent=cur&&a.id===cur.id?'출격 중':(({requiem:'표식 관통 후 표식 폭발',judge:'정예 우선 정밀 사격',blackbox:'큐브 충격 및 흡인'})[a.id]||(a.role||'').split('/')[0].trim());"
 OLD3="b.querySelector('small').textContent=cur&&a.id===cur.id?'출격 중':(({vesper:'차원 억제장 및 감속',requiem:'표식 관통 후 표식 폭발',judge:'정예 우선 정밀 사격',blackbox:'큐브 충격 및 흡인'})[a.id]||a.signature?.desc||(a.role||'').split('/')[0].trim());"
-s=s.replace(OLD1,NEW,1).replace(OLD2,NEW,1).replace(OLD3,NEW,1)
+s=s.replace(OLD1,NEW,1).replace(OLD2,NEW,1).replace(OLD3,NEW,1).replace(OLD4,NEW,1)
 s=s.replace('"desc":"사슬 상자 투척 충격 및 흡인"','"desc":"봉인 큐브 생성 충격 및 흡인"')
 open(P,'w',encoding='utf-8').write(s)
 print('ok','menuBars1210' in s,"a.signature?.name||(a.role" in s,'투척 충격 및 흡인' in s)
