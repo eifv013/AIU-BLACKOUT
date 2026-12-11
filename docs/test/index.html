@@ -9602,6 +9602,9 @@ F.x3=lv=>{AG('exorcist');const K=SG_K[lv-1],P=KP(lv),t=uTarget(260),n=lv>=3?8:6,
 
 
 
+
+
+
 /*FU3G1211*/
 /* ===== 2026-12-11 새 융합 연출 시안 3종 x 3안 (실험실 전용, TEST에는 넣지 않음) =====
    6차: ① 사용자가 보낸 참고 그림(붉은 할퀸 자국+보랏빛 연기+핏방울, 붉은 번개 회오리, 보랏빛 불꽃 찌르기, 소울모 소용돌이)
@@ -10202,21 +10205,25 @@ const fsChain=(x,y,n,R)=>{const out=[],used=new Set();let cx=x,cy=y;for(let i=0;
 // 불덩이 낙하: 하늘에서 불덩이가 비스듬히 떨어짐(흰 핵 + 칠한 불꽃 머리 + 뒤로 남는 검은 연기와 불씨)
 // 진짜 불(2026-12-11, 사용자: 불 이펙트 제대로): 둥근 불 구름 그림 대신, 화염 채찍에서 쓰는 유체 시뮬레이션 불꽃 묶음(48장면, 열이 오르며 소용돌이치는 실제 불)을 돌려 세워 그림
 // o.ang: 불꽃 위쪽이 향할 방향(0이면 위). o.face: 날아가는 방향의 반대로 불꼬리가 늘 향함. 앞뒤 장면을 섞어 매끄럽게 일렁이고, 위에 더하기 빛을 살짝 얹음
-R.fsFire=(c,o,q,age)=>{if(typeof FIRE_SHEET==='undefined'||!FIRE_OK)return;const u=clamp(age/o.dur,0,1),e=1-Math.pow(1-u,2.2),k=(o.s0??1)+((o.s1??1)-(o.s0??1))*e,f=(o.fin?clamp(age/o.fin,0,1):1)*(o.fout?clamp((o.dur-age)/o.fout,0,1):1)*(o.a??1);if(f<=.01||k<=0)return;
+R.fsFire=(c,o,q,age)=>{if(typeof FIRE_SHEET==='undefined'||!FIRE_OK)return;const u=clamp(age/o.dur,0,1),e=1-Math.pow(1-u,2.2),fo=o.fout?clamp((o.dur-age)/o.fout,0,1):1,k=((o.s0??1)+((o.s1??1)-(o.s0??1))*e)*(o.shr?.35+.65*fo:1),f=(o.fin?clamp(age/o.fin,0,1):1)*(o.shr?Math.min(1,fo*1.6):fo)*(o.a??1);/* shr: 꺼질 때 투명해지기보다 낮게 주저앉으며 사그라짐 */if(f<=.01||k<=0)return;
  const dr=o.drag||0,mv=dr?(1-Math.exp(-dr*age))/dr:age,fl=o.follow,bx=fl&&fl.hp>0?fl.x:o.x,by=fl&&fl.hp>0?fl.y:o.y,x=bx+(o.vx||0)*mv,y=by+(o.vy||0)*mv+(o.g||0)*age*age*.5;
  let an=o.ang||0;if(o.face){const vx=(o.vx||0)*(dr?Math.exp(-dr*age):1),vy=(o.vy||0)*(dr?Math.exp(-dr*age):1)+(o.g||0)*age;an=Math.atan2(vy,vx)-Math.PI/2}
  const ff=(o.ph||0)+age*(o.sp||26),fi=Math.floor(ff),fr=ff-fi,i0=((fi%48)+48)%48,i1=(i0+1)%48,src=i=>[(i%8)*96,((i/8)|0)*192],w=o.w*k,h=o.h*k,[ax,ay]=src(i0),[bx2,by2]=src(i1);
- c.save();c.translate(x,y);c.rotate(an);c.globalCompositeOperation='source-over';c.globalAlpha=f*(1-fr);c.drawImage(FIRE_SHEET,ax,ay,96,192,-w/2,-h*.96,w,h);c.globalAlpha=f*fr;c.drawImage(FIRE_SHEET,bx2,by2,96,192,-w/2,-h*.96,w,h);
- c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,f*(o.gl??.35));c.drawImage(FIRE_SHEET,fr<.5?ax:bx2,fr<.5?ay:by2,96,192,-w/2,-h*.96,w,h);c.restore();c.globalAlpha=1};
+ // 2026-12-11 끊김 대책: 한 장면에 불이 많으면 장면 섞기와 더하기 빛을 빼고 한 장만 그림(겹쳐 칠하는 면적을 줄임)
+ const ck=SK.clock;if(FSC!==ck){FSC=ck;FSN=0}FSN++;const many=FSN>5;
+ c.save();c.translate(x,y);c.rotate(an);c.globalCompositeOperation='source-over';
+ if(many){c.globalAlpha=f;c.drawImage(FIRE_SHEET,fr<.5?ax:bx2,fr<.5?ay:by2,96,192,-w/2,-h*.96,w,h)}
+ else{c.globalAlpha=f*(1-fr);c.drawImage(FIRE_SHEET,ax,ay,96,192,-w/2,-h*.96,w,h);c.globalAlpha=f*fr;c.drawImage(FIRE_SHEET,bx2,by2,96,192,-w/2,-h*.96,w,h);c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,f*(o.gl??.35));c.drawImage(FIRE_SHEET,fr<.5?ax:bx2,fr<.5?ay:by2,96,192,-w/2,-h*.96,w,h)}
+ c.restore();c.globalAlpha=1};let FSC=-1,FSN=0;
 const fsF=(x,y,w,h,dl,dur,o={})=>add({k:'fsFire',x,y,w,h,dur,delay:dl||0,t:3,ph:Math.random()*48,...o});
 // 불덩이 낙하: 앞은 흰 핵, 몸통은 뒤로 휘날리는 진짜 불꽃 여러 갈래(날아가는 반대쪽으로), 지나간 자리엔 타다 남은 불이 솟았다 꺼지며 검은 연기가 됨
 const fsFall=(x0,y0,x1,y1,S,dl,T,pal)=>{const a=Math.atan2(y1-y0,x1-x0),vx=(x1-x0)/T,vy=(y1-y0)/T,th=a-Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);
- kS('flare_01',pal.col,x0,y0,S*3.6,dl,T,{vx,vy,a:.55});
- const nb=S>40?5:3;for(let i=0;i<nb;i++){const sd=(i-(nb-1)/2)*.16;fsF(x0+ca*S*.2,y0+sa*S*.2,S*(.95-Math.abs(sd)),S*(2.4-Math.abs(sd)*2.4),dl,T,{vx,vy,ang:th+sd,sp:30+i*3,gl:.35,a:.95})}
+ kS('flare_01',pal.col,x0,y0,S*2.6,dl,T,{vx,vy,a:.6});
+ const nb=S>40?4:2;for(let i=0;i<nb;i++){const sd=(i-(nb-1)/2)*.16;fsF(x0+ca*S*.2,y0+sa*S*.2,S*(.95-Math.abs(sd)),S*(2.4-Math.abs(sd)*2.4),dl,T,{vx,vy,ang:th+sd,sp:30+i*3,gl:.35,a:.95})}
  kS('flare_01','#fff4d4',x0+ca*S*.25,y0+sa*S*.25,S*1.3,dl,T,{vx,vy,a:1});kS('flare_01','#ffffff',x0+ca*S*.3,y0+sa*S*.3,S*.6,dl,T,{vx,vy,a:1});
  const N=S>40?8:3;for(let k=1;k<=N;k++){const u=k/(N+1),px=x0+(x1-x0)*u,py=y0+(y1-y0)*u,d=dl+T*u;
   fsF(px,py,S*.6,S*1.2,d,.42,{ang:th*.35,vy:-40,s0:1,s1:.35,fout:.25,a:.85});
-  kS('smoke_07','#0e0806',px,py-S*.4,S*1.7,d+.1,.8,{blend:'source-over',ang:rnd(0,TAU),vx:rnd(-16,16),vy:-34,a:.6,fin:.12,fout:.55,s0:S*.8});
+  if(k%2)kS('smoke_07','#0e0806',px,py-S*.4,S*1.4,d+.1,.8,{blend:'source-over',ang:rnd(0,TAU),vx:rnd(-16,16),vy:-34,a:.6,fin:.12,fout:.55,s0:S*.8});
   if(k%3==1)kSpray(px,py,S>40?6:3,a+Math.PI,.6,320,pal.lt,d,{life:.4,L:9,g:220})}};
 // 떨어진 자리 큰 폭발: 흰 섬광 → 금빛 폭발 구름 → 위로 솟는 불길 → 땅을 훑는 먼지, 그을음, 불씨 (돌덩이 없음)
 const fsBoom=(x,y,S,dl,pal,big)=>{const yy=y-12;kS('flare_01','#ffffff',x,yy,S*1.6,dl,.1,{s0:S*.5,a:1,fout:.07});kS('star4',pal.lt,x,yy,S*1.8,dl,.16,{s0:S*.6,ease:6,ang:rnd(0,TAU),a:.9,fout:.1});
@@ -10229,21 +10236,25 @@ const fsBoom=(x,y,S,dl,pal,big)=>{const yy=y-12;kS('flare_01','#ffffff',x,yy,S*1
 
 // 큰 폭발(시안1 착탄): 흰 섬광 → 진짜 불꽃이 부채꼴로 치솟고 가운데 거대한 불기둥 → 불덩이 조각이 불꼬리를 끌며 포물선으로 튐 → 검은 연기가 솟고, 땅을 훑는 먼지, 남아 타는 바닥 불, 그을음, 불씨
 const fsBlast=(x,y,S,dl,pal)=>{const yy=y-16;
- kS('flare_01','#ffffff',x,yy,S*2.2,dl,.12,{s0:S*.6,a:1,fout:.08});kS('star4',pal.lt,x,yy,S*2.2,dl,.16,{s0:S*.6,ease:6,ang:rnd(0,TAU),a:1,fout:.1});kS('flare_01',pal.col,x,yy,S*4.2,dl,.6,{s0:S*1.2,a:.55,fout:.4});
- kS('scorch_03','#ff8a2a',x,yy,S*1.7,dl,.3,{s0:S*.4,ease:4,core:.4,ang:rnd(0,TAU),a:.85,fout:.2});
- for(let i=0;i<9;i++){const an=(i/8-.5)*2.3+rnd(-.1,.1);fsF(x+Math.sin(an)*S*.15,y,S*rnd(.42,.55),S*rnd(.95,1.25),dl+Math.abs(an)*.03,rnd(.7,.9),{ang:an,s0:.3,s1:1,fin:.03,fout:.35,sp:rnd(28,36),gl:.3,a:.9})}
- for(let i=0;i<3;i++)fsF(x+rnd(-.15,.15)*S,y+4,S*rnd(.6,.75),S*rnd(1.5,1.8),dl+i*.04,1,{ang:rnd(-.12,.12),s0:.4,s1:1,fin:.04,fout:.45,sp:30,gl:.35});
- for(let i=0;i<7;i++){const an=-Math.PI/2+rnd(-1.2,1.2),v=S*rnd(3,5.2);fsF(x,yy,S*.24,S*.55,dl+.03,rnd(.6,.85),{face:1,vx:Math.cos(an)*v,vy:Math.sin(an)*v,g:S*11,fout:.2,sp:40,gl:.5})}
- for(let i=0;i<5;i++){const an=-Math.PI/2+rnd(-.8,.8);kS(i%2?'smoke_08':'smoke_07',i%3?'#2a0e06':'#0c0806',x+rnd(-.3,.3)*S,yy-S*.6,S*rnd(1.4,1.9),dl+.25+i*.05,1.2,{blend:'source-over',ang:rnd(0,TAU),spin:rnd(-.5,.5),vx:Math.cos(an)*S*.5,vy:Math.sin(an)*S*.8,drag:1.2,s0:S*.6,a:.7,fin:.15,fout:.8})}
- for(let k=0;k<6;k++){const an=k/6*TAU+rnd(-.2,.2);kS('smoke_07','#3a2a1c',x+Math.cos(an)*S*.25,y+6+Math.sin(an)*S*.12,S*rnd(.9,1.2),dl+.02,1,{ground:1,blend:'source-over',vx:Math.cos(an)*S*3.4,vy:Math.sin(an)*S*1.4,drag:3,ang:rnd(0,TAU),a:.5,fin:.03,fout:.6,s0:S*.3})}
- for(let i=0;i<6;i++){const an=i/6*TAU+rnd(-.3,.3),r=S*rnd(.45,.85);fsF(x+Math.cos(an)*r,y+Math.sin(an)*r*.45,S*rnd(.2,.26),S*rnd(.42,.55),dl+.3+i*.05,1.4,{fin:.15,fout:.6,sp:rnd(24,32)})}
- kS('circle_05',pal.col,x,y+6,S*2.6,dl,1.6,{ground:1,sy:.45,a:.4,fin:.02,fout:1.2});kS('scorch_02','#140a02',x,y+6,S*2.8,dl,2.4,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.75,fin:.04,fout:1});
- kSpray(x,yy,26,-Math.PI/2,Math.PI,S*6,pal.lt,dl,{life:.45,L:24,g:500});for(let i=0;i<8;i++)kS('spark_05',i%2?pal.lt:pal.col,x+rnd(-1,1)*S*.7,y-rnd(0,S),rnd(10,15),dl+rnd(.1,.6),rnd(.8,1.3),{vy:-rnd(60,170),vx:rnd(-30,30),a:.9,fout:.4});
+ // 1) 착탄 순간: 흰 섬광, 짧은 열 덩이
+ kS('flare_01','#ffffff',x,yy,S*1.8,dl,.12,{s0:S*.6,a:1,fout:.08});kS('star4',pal.lt,x,yy,S*2,dl,.16,{s0:S*.6,ease:6,ang:rnd(0,TAU),a:1,fout:.1});kS('flare_01',pal.col,x,yy,S*2.8,dl,.7,{s0:S*1.1,a:.5,fout:.5});
+ kS('scorch_03','#ff8a2a',x,yy,S*1.4,dl,.26,{s0:S*.4,ease:4,core:.4,ang:rnd(0,TAU),a:.8,fout:.18});
+ // 2) 불길: 대부분 위로 치솟고(옆으로 누운 가시 없음) 하나씩 시차를 두고 커졌다가, 위로 떠오르며 타들어 줄어듦 → 한꺼번에 꺼지지 않고 차례로 사그라짐
+ for(let i=0;i<6;i++){const an=rnd(-.55,.55),r=S*rnd(0,.35)*Math.sign(an);fsF(x+r,y+rnd(-4,6),S*rnd(.45,.6),S*rnd(1.1,1.5),dl+rnd(0,.1),rnd(.75,1.15),{ang:an*.7,vx:an*40,vy:-rnd(20,50),s0:.35,s1:.85,ease:1.5,fin:.06,fout:.55,shr:1,sp:rnd(26,34),gl:.3,a:.92})}
+ for(let i=0;i<2;i++)fsF(x+rnd(-.1,.1)*S,y+4,S*rnd(.62,.72),S*rnd(1.6,1.85),dl+i*.05,1.05,{ang:rnd(-.08,.08),vy:-20,s0:.4,s1:1,fin:.05,fout:.6,shr:1,sp:30,gl:.35});
+ // 3) 불덩이 조각: 불꼬리를 끌며 포물선으로 튐
+ for(let i=0;i<6;i++){const an=-Math.PI/2+rnd(-1.1,1.1),v=S*rnd(3,5);fsF(x,yy,S*.24,S*.55,dl+.03,rnd(.6,.85),{face:1,vx:Math.cos(an)*v,vy:Math.sin(an)*v,g:S*11,fout:.2,sp:40,gl:.4})}
+ // 4) 사그라들 무렵: 불길 위로 검은 연기가 피어오르고, 바닥 여기저기 작은 불이 남아 천천히 꺼짐
+ for(let i=0;i<3;i++)kS(i%2?'smoke_08':'smoke_07',i%2?'#2a0e06':'#0c0806',x+rnd(-.3,.3)*S,yy-S*.7,S*rnd(1,1.25),dl+.45+i*.1,1.1,{blend:'source-over',ang:rnd(0,TAU),spin:rnd(-.4,.4),vx:rnd(-20,20),vy:-rnd(50,80),s0:S*.5,a:.6,fin:.25,fout:.7});
+ for(let k=0;k<4;k++){const an=k/4*TAU+rnd(-.3,.3);kS('smoke_07','#3a2a1c',x+Math.cos(an)*S*.25,y+6+Math.sin(an)*S*.12,S*rnd(.7,.85),dl+.02,.9,{ground:1,blend:'source-over',vx:Math.cos(an)*S*3,vy:Math.sin(an)*S*1.2,drag:3,ang:rnd(0,TAU),a:.45,fin:.03,fout:.55,s0:S*.3})}
+ for(let i=0;i<6;i++){const an=i/6*TAU+rnd(-.3,.3),r=S*rnd(.35,.8);fsF(x+Math.cos(an)*r,y+Math.sin(an)*r*.45,S*rnd(.18,.25),S*rnd(.38,.52),dl+.5+i*.06,rnd(1.1,1.6),{s0:.6,s1:.3,fin:.2,fout:.7,shr:1,sp:rnd(24,32),gl:.25})}
+ kS('circle_05',pal.col,x,y+6,S*2.2,dl,1.8,{ground:1,sy:.45,a:.35,fin:.02,fout:1.4});kS('scorch_02','#140a02',x,y+6,S*2.6,dl,2.6,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.75,fin:.04,fout:1.1});
+ kSpray(x,yy,22,-Math.PI/2,Math.PI,S*6,pal.lt,dl,{life:.45,L:22,g:500});for(let i=0;i<10;i++)kS('spark_05',i%2?pal.lt:pal.col,x+rnd(-1,1)*S*.6,y-rnd(0,S),rnd(10,15),dl+rnd(.2,1),rnd(.8,1.3),{vy:-rnd(60,150),vx:rnd(-30,30),a:.9,fin:.1,fout:.5});
  fdEnd(()=>{fuShake(1);hitStopFx(120)},dl);at(dl+.12,()=>fuShake(1))};
 // 연쇄 착탄(작은 폭발): 섬광 → 진짜 불꽃 부채꼴 + 불기둥 → 연기, 그을음, 남는 불
 const fsBoomF=(x,y,S,dl,pal)=>{const yy=y-12;kS('flare_01','#ffffff',x,yy,S*1.5,dl,.1,{s0:S*.5,a:1,fout:.07});kS('flare_01',pal.col,x,yy,S*3,dl,.4,{s0:S,a:.5,fout:.3});
  for(let i=0;i<5;i++){const an=(i/4-.5)*2;fsF(x,y,S*.45,S*1,dl+Math.abs(an)*.03,.6,{ang:an,s0:.3,s1:1,fin:.03,fout:.3,gl:.3,a:.9})}fsF(x,y+3,S*.6,S*1.45,dl,.75,{s0:.4,s1:1,fin:.03,fout:.35,gl:.35});
- for(let i=0;i<2;i++)kS('smoke_07','#0e0806',x+rnd(-.3,.3)*S,yy-S*.5,S*1.4,dl+.2+i*.06,.9,{blend:'source-over',ang:rnd(0,TAU),vy:-50,vx:rnd(-20,20),s0:S*.6,a:.6,fin:.12,fout:.6});
+ for(let i=0;i<1;i++)kS('smoke_07','#0e0806',x+rnd(-.3,.3)*S,yy-S*.5,S*1.2,dl+.2+i*.06,.9,{blend:'source-over',ang:rnd(0,TAU),vy:-50,vx:rnd(-20,20),s0:S*.6,a:.6,fin:.12,fout:.6});
  kS('smoke_07','#3a2a1c',x,y+6,S*2.4,dl,.7,{ground:1,blend:'source-over',sy:.45,s0:S*.5,ease:3,a:.4,fout:.5});kS('scorch_02','#140a02',x,y+6,S*2.2,dl,1.8,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.7,fin:.04,fout:.9});
  fsF(x+rnd(-.4,.4)*S,y+4,S*.22,S*.45,dl+.4,1,{fin:.15,fout:.5});kSpray(x,yy,10,-Math.PI/2,Math.PI,S*5,pal.lt,dl,{life:.4,L:20,g:500});fdEnd(()=>{fuShake(1);hitStopFx(50)},dl)};
 
