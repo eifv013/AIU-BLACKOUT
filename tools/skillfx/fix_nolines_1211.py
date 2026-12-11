@@ -64,6 +64,15 @@ for _nm in ['aSlash','iai','iaiarc','sever','sweep']:
 _H="try{if(window.__fdxRift&&window.__fdxRift(o))return}catch(_){}"
 for _m in list(_re.finditer(r'\bR\.rift=\(c,o,q,age\)=>\{',s))[::-1]:
     if not s[_m.end():].startswith(_H):s=s[:_m.end()]+_H+s[_m.end():];n+=1
+# 10) 광휘 파동(dawn)의 빛살 바퀴 그림(sRays: 금빛 바큇살) → 부드러운 빛, 탐지 파동(scan)의 격자 십자 선과 조준 모서리 선 → 없앰(적 위 작은 빛만)
+n+=rep("img(c,sRays(),o.x,o.y,r*(.3+.85*s),N(o,[.55,.7,.8,.9])*f,o.rot+age*.5);","glow(c,'#ffe2a0',o.x,o.y,r*(.3+.85*s),N(o,[.26,.32,.38,.44])*f);",False)
+n+=rep("if(o.t>=3)img(c,sRays(),o.x,o.y,r*(.2+.7*s),.6*f,-o.rot-age*.8);","",False)
+_a=s.find("const g=r*.13,n=Math.ceil(r/g)+1;c.strokeStyle=rgba(mix(o.color,'#ffffff',.4),.9*fade);")
+if _a>=0:
+    _b=s.find("c.stroke()",_a);s=s[:_a]+s[_b+len("c.stroke()"):];n+=1
+_a=s.find("c.globalAlpha=1;c.strokeStyle=rgba(o.color,.9*fadeA);c.lineWidth=1.2;c.save();c.translate(e.x,e.y);")
+if _a>=0:
+    _b=s.find("c.restore()}};",_a);s=s[:_a]+"glow(c,o.color,e.x,e.y,sz*1.4,.45*fadeA*k)}};"+s[_b+len("c.restore()}};"):];n+=1
 # 함수 정의 넣기
 if '/*NOLINES1211*/' not in s:
     k=s.find("function renderCombatVfx(f,a){");s=s[:k]+SOFT+s[k:];n+=1

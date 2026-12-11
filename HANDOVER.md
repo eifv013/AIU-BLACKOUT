@@ -4215,3 +4215,5 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 메인 화면 패치(웹): 시작 때 build.json patch 기억 → 메인 화면(aiuCanUpdate 참)에서 5초마다 확인 → 바뀌면 aiuPrepareUpdate 후 ?patch=로 새로 불러옴. 앱은 GamePatch.java(60초마다)가 그대로 담당 (tools/hud/fix_menupatch_1211.py)
 - 포크드 라이트닝 시안3: 번개를 새로 그림(R.lzap: 0.035초마다 새로 갈라지는 지그재그, 흰 심지 + 색 번짐 3겹, 곁가지, 양끝 땅과 적을 비추는 빛)
 - 보상 점검: 별 보상(aiu_claim_stage_star_v4 + aiu_stage_star_reward)과 임무(aiu_mission_table)는 화면 표와 서버 표가 같고, 영수증도 중복 없음. 반복 임무는 쌓인 만큼(×N, 최대 50) 한 번에 지급하는 설계
+- 광휘 파동(dawn) 금빛 빛살 바퀴(sRays) → 부드러운 빛, 탐지 파동(scan) 격자 십자 선, 조준 모서리 선 → 없앰(적 위 작은 빛) (fix_nolines 10단계). 차원 검격 곧은 칼날 두께 r*0.15로
+- 아티팩트: "스킬 로드맵"(50c05b88, 기본 27 / 갈래 81 / 진화 27 / 융합 41 / 공명 21 / 각성 21, 완료 상태), "선 이펙트 정리 전과 후"(cb41bc9e)

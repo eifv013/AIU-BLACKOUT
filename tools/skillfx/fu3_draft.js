@@ -517,7 +517,7 @@ const slLineDraw=(c,x,y,ang,Ln,th,L,k,al,v)=>{if(al<=.01||k<=0)return;const Hd=t
 R.slLine=(c,o,q,age)=>{const T=o.T||.07,h=clamp(age/T,0,1),ex=age>T+(o.hold||.06)?clamp((age-T-(o.hold||.06))/(o.fo||.2),0,1):0;if(ex>=1)return;slLineDraw(c,o.x,o.y,o.ang,o.len,o.th,o.L,1-Math.pow(1-h,2.2),(1-ex)*Math.min(1,h*3),o.v|0)};
 // 차원 검격(rift): 단계별 줄 수, 각도, 간격, 길이, 시차 그대로 → 곧은 칼날
 window.__fdxRift=o=>{if(o._fx)return true;o._fx=1;const L=bladeL(o.color);
- for(const k of o.cuts){const nx=-Math.sin(k.a),ny=Math.cos(k.a);add({k:'slLine',x:o.x+nx*k.off,y:o.y+ny*k.off,ang:k.a,len:k.L*2,th:Math.max(7,o.r*.075),L,v:(Math.random()*3)|0,T:.07,hold:.1,fo:.22,dur:.45,delay:k.dl,t:3})}
+ for(const k of o.cuts){const nx=-Math.sin(k.a),ny=Math.cos(k.a);add({k:'slLine',x:o.x+nx*k.off,y:o.y+ny*k.off,ang:k.a,len:k.L*2.1,th:Math.max(12,o.r*.15),L,v:(Math.random()*3)|0,T:.07,hold:.1,fo:.22,dur:.45,delay:k.dl,t:3})}
  return true};
 // 그림 색 읽기(예전 칼날 그림의 색을 그대로 날 빛 색으로)
 const SPC=new WeakMap(),sprCol=spr=>{let c=SPC.get(spr);if(c)return c;try{const g=spr.getContext?spr.getContext('2d'):null;if(g){const d=g.getImageData(0,0,spr.width,spr.height).data;let r=0,gg=0,b=0,n=0;for(let i=0;i<d.length;i+=64){const a=d[i+3];if(a>120){r+=d[i];gg+=d[i+1];b+=d[i+2];n++}}if(n){const m=Math.max(r,gg,b)/n||1,k=255/m;c='#'+[r,gg,b].map(v=>Math.min(255,Math.round(v/n*k*.85)).toString(16).padStart(2,'0')).join('')}}}catch(_){}c=c||'#c08aff';SPC.set(spr,c);return c};

@@ -5710,8 +5710,8 @@ function spawnDawn(o){const hit=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-o.x,e.y
   for(let i=0;i<N(o,[6,10,16,22]);i++){const a=rnd(0,TAU),d=rnd(.1,.4)*o.r,v=o.r*rnd(1.3,2.1);part({kind:'mote',x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.5,.75),color:'#ffe9b0',size:rnd(1.2,2.2),drag:3})}
   for(let i=0;i<N(o,[0,0,5,8]);i++)part({kind:'mote',x:o.x+rnd(-10,10),y:o.y+rnd(-6,10),vx:rnd(-6,6),vy:rnd(-60,-30),life:rnd(.6,.9),color:'#d9ffcf',size:rnd(1.4,2.2),drag:.8})}
 R.dawn=(c,o,q,age)=>{const r=o.r,s=ease(q/.4),f=1-easeIn(clamp((q-.3)/.7,0,1));c.globalCompositeOperation='lighter';
-  img(c,sRays(),o.x,o.y,r*(.3+.85*s),N(o,[.55,.7,.8,.9])*f,o.rot+age*.5);
-  if(o.t>=3)img(c,sRays(),o.x,o.y,r*(.2+.7*s),.6*f,-o.rot-age*.8);
+  glow(c,'#ffe2a0',o.x,o.y,r*(.3+.85*s),N(o,[.26,.32,.38,.44])*f);
+  
   for(const[d,w,a]of[[0,.36,.34],[.18,.24,.22]].slice(0,o.t>=3?2:1)){const t=clamp((q-d)/.65,0,1);if(q<d||t>=1)continue;band(c,o.x,o.y,r*(.12+ease(t)*.95),r*w,'#ffe2a0',a*(1-easeIn(t)),.12)}
   glow(c,'#fff0c4',o.x,o.y,r*N(o,[.22,.28,.32,.38]),.6*f);if(o.t>=2)glow(c,'#c9ffd0',o.x,o.y-4,14,.5*f);
   const P=sPillar(),H=N(o,[0,54,70,96]),Wd=N(o,[0,14,18,24]);
@@ -5722,15 +5722,13 @@ R.dawn=(c,o,q,age)=>{const r=o.r,s=ease(q/.4),f=1-easeIn(clamp((q-.3)/.7,0,1));c
 R.scan=(c,o,q,age)=>{const r=o.r,fadeA=1-easeIn(clamp((q-.45)/.55,0,1)),sw=age*TAU*1.4;c.globalCompositeOperation='lighter';c.globalAlpha=1;
   for(const dl of o.t>=3?[0,.22]:[0]){const qq=(q-dl)/(1-dl);if(qq<0)continue;const s=ease(qq/.5),front=r*(.1+s*.92),fade=1-easeIn(clamp((qq-.4)/.6,0,1));
     band(c,o.x,o.y,front,r*.34,o.color,.16*fade*(dl?.7:1),.03);
-    const g=r*.13,n=Math.ceil(r/g)+1;c.strokeStyle=rgba(mix(o.color,'#ffffff',.4),.9*fade);c.lineWidth=1.3;c.beginPath();
-    for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const cx=o.x+i*g,cy=o.y+j*g,d=Math.hypot(cx-o.x,cy-o.y);if(Math.abs(d-front)>g*1.3)continue;const k=4.5*(1-Math.abs(d-front)/(g*1.3));c.moveTo(cx-k,cy);c.lineTo(cx+k,cy);c.moveTo(cx,cy-k);c.lineTo(cx,cy+k)}c.stroke()}
+    }
   const s0=ease(q/.5);
   if(o.t>=1){for(let i=0;i<12;i++){const a0=sw-i*.075,a1=sw-(i+1)*.075;c.fillStyle=rgba(o.color,.13*(1-i/12)*fadeA);c.beginPath();c.moveTo(o.x,o.y);c.arc(o.x,o.y,r*s0,a1,a0);c.closePath();c.fill()}}
   const P=o.t>=2?sPillar():null;
   for(const e of o.marks||[]){if(!e||e.hp<=0)continue;const sz=((e.r||10)+5)*(o.t>=3?1.2:1),k=Math.min(1,q*4),b=5;
     if(P){c.globalAlpha=.35*fadeA;c.drawImage(P,e.x-5,e.y-46,10,48)}
-    c.globalAlpha=1;c.strokeStyle=rgba(o.color,.9*fadeA);c.lineWidth=1.2;c.save();c.translate(e.x,e.y);c.rotate((1-k)*.8);c.scale(1.5-.5*k,1.5-.5*k);for(const[sx,sy]of[[-1,-1],[1,-1],[1,1],[-1,1]]){c.beginPath();c.moveTo(sx*sz,sy*(sz-b));c.lineTo(sx*sz,sy*sz);c.lineTo(sx*(sz-b),sy*sz);c.stroke()}
-    if(o.t>=1){c.fillStyle=rgba('#ffffff',.9*fadeA*(.5+.5*Math.sin(age*18)));c.fillRect(-1.5,-sz-5,3,3)}c.restore()}};
+    glow(c,o.color,e.x,e.y,sz*1.4,.45*fadeA*k)}};
 
 // 반향 파동: 공기가 떨리듯 겹쳐 번지는 울림 무늬, 바닥 먼지가 밀려남. 울림 1 / 2 / 3 / 진화 4와 가운데 충격
 R.sound=(c,o,q,age)=>{const r=o.r,n=N(o,[1,2,3,4]),gap=.14,S=sRipple('#aab4ff');c.globalCompositeOperation='lighter';
@@ -9554,6 +9552,7 @@ F.x3=lv=>{AG('exorcist');const K=SG_K[lv-1],P=KP(lv),t=uTarget(260),n=lv>=3?8:6,
 
 
 
+
 /* ===== 2026-12-11 새 융합 연출 시안 3종 x 3안 (실험실 전용, TEST에는 넣지 않음) =====
    6차: ① 사용자가 보낸 참고 그림(붉은 할퀸 자국+보랏빛 연기+핏방울, 붉은 번개 회오리, 보랏빛 불꽃 찌르기, 소울모 소용돌이)
    ② 핀터레스트(피 리본 소용돌이, 번개 테두리 균열, 잔해 도는 블랙홀, 번개 감긴 연기 회오리)
@@ -10073,7 +10072,7 @@ const slLineDraw=(c,x,y,ang,Ln,th,L,k,al,v)=>{if(al<=.01||k<=0)return;const Hd=t
 R.slLine=(c,o,q,age)=>{const T=o.T||.07,h=clamp(age/T,0,1),ex=age>T+(o.hold||.06)?clamp((age-T-(o.hold||.06))/(o.fo||.2),0,1):0;if(ex>=1)return;slLineDraw(c,o.x,o.y,o.ang,o.len,o.th,o.L,1-Math.pow(1-h,2.2),(1-ex)*Math.min(1,h*3),o.v|0)};
 // 차원 검격(rift): 단계별 줄 수, 각도, 간격, 길이, 시차 그대로 → 곧은 칼날
 window.__fdxRift=o=>{if(o._fx)return true;o._fx=1;const L=bladeL(o.color);
- for(const k of o.cuts){const nx=-Math.sin(k.a),ny=Math.cos(k.a);add({k:'slLine',x:o.x+nx*k.off,y:o.y+ny*k.off,ang:k.a,len:k.L*2,th:Math.max(7,o.r*.075),L,v:(Math.random()*3)|0,T:.07,hold:.1,fo:.22,dur:.45,delay:k.dl,t:3})}
+ for(const k of o.cuts){const nx=-Math.sin(k.a),ny=Math.cos(k.a);add({k:'slLine',x:o.x+nx*k.off,y:o.y+ny*k.off,ang:k.a,len:k.L*2.1,th:Math.max(12,o.r*.15),L,v:(Math.random()*3)|0,T:.07,hold:.1,fo:.22,dur:.45,delay:k.dl,t:3})}
  return true};
 // 그림 색 읽기(예전 칼날 그림의 색을 그대로 날 빛 색으로)
 const SPC=new WeakMap(),sprCol=spr=>{let c=SPC.get(spr);if(c)return c;try{const g=spr.getContext?spr.getContext('2d'):null;if(g){const d=g.getImageData(0,0,spr.width,spr.height).data;let r=0,gg=0,b=0,n=0;for(let i=0;i<d.length;i+=64){const a=d[i+3];if(a>120){r+=d[i];gg+=d[i+1];b+=d[i+2];n++}}if(n){const m=Math.max(r,gg,b)/n||1,k=255/m;c='#'+[r,gg,b].map(v=>Math.min(255,Math.round(v/n*k*.85)).toString(16).padStart(2,'0')).join('')}}}catch(_){}c=c||'#c08aff';SPC.set(spr,c);return c};
