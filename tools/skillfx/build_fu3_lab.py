@@ -3,6 +3,9 @@ import pathlib
 R = pathlib.Path(__file__).resolve().parents[2]
 s = (R / 'docs/test/index.html').read_text()
 d = (R / 'tools/skillfx/fu3_draft.js').read_text()
+# TEST에 이미 들어간 통과분(FU3G1211)은 빼고 시안 초안으로 다시 붙임
+if '/*FU3G1211*/' in s:
+    i = s.index('/*FU3G1211*/'); j = s.index('/*FU3G1211END*/') + len('/*FU3G1211END*/'); s = s[:i] + s[j:]
 # 거친 질감(tools/skillfx/rough/out/*.png)을 webp 데이터로 넣음
 import io, json, base64
 from PIL import Image
