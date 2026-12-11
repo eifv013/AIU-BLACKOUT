@@ -87,8 +87,8 @@ const SLBK=new Map(),slGet=o=>{const rb=o.r*44/o.th,k=[o.flat?1:0,o.tex,JSON.str
 R.slS=(c,o,q,age)=>{const T=o.T||.14,fo=o.fo||.22,h=clamp(age/T,0,1),hh=1-Math.pow(1-h,2.2),ex=age>T+(o.hold||0)?clamp((age-T-(o.hold||0))/fo,0,1):0;if(ex>=1)return;
  if(!o.bk){o.bk=slGet(o);if(!o.bk)return}const {L,ox,oy,w:bw,h:bh,rb,Rr}=o.bk,cx=o.x+(o.vx||0)*age,cy=o.y+(o.vy||0)*age,sc=(o.r+(o.vr||0)*age)/rb,sg=o.sw>=0?1:-1;
  const a1=o.a0+o.sw*hh,a0=o.a0+o.sw*Math.min(hh,ex*1.05)*(ex>0?1:0);c.save();c.translate(cx,cy);c.scale(sc,(o.sy||1)*sc);
- c.beginPath();c.moveTo(0,0);c.arc(0,0,Rr,Math.min(a0,a1),Math.max(a0,a1));c.closePath();c.clip();c.rotate(o.sw*(hh-1));
- for(const [cv,bl,al] of L){c.globalCompositeOperation=bl;c.globalAlpha=clamp(al*(1-ex*.7),0,1);c.drawImage(cv,ox,oy,bw,bh)}
+ c.rotate(o.sw*(hh-1)+o.sw*ex*.12);
+ for(const [cv,bl,al] of L){c.globalCompositeOperation=bl;c.globalAlpha=clamp(al*(1-ex)*Math.min(1,h*3),0,1);c.drawImage(cv,ox,oy,bw,bh)}
  c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};
 // 점 (x,y)를 지나 방향 ang으로 길이 L만큼 그어지는 살짝 휜 베기(휨 cv 라디안). 휜 방향 bd=±1
 // 예약 연출은 미리 목록에 넣지 않고 그때 넣음(연출 개수 제한 200에 걸려 뒤 연출이 사라지지 않게)
@@ -164,7 +164,7 @@ FD.sc1=()=>{const t=fdT(),K=FK*1.25,P=FP,mx=t.x,my=t.y-200*K;xMoon(mx,my,44*K,0,
  kS('scorch_02','#1a0004',t.x,t.y,420*K,E+.1,2.2,{ground:1,blend:'source-over',ang:.3,sx:2,sy:.35,a:.65,fin:.04,fout:.9})};
 // 2: 요원이 몸을 돌리며 찢긴 칼자국 셋을 연달아 휘두름(핏방울이 둥글게 흩뿌려짐) → 핏빛 칼자국 둘이 돌며 날아가 표적에서 교차 → 피 터짐
 // 가시 검격(thorn): 참고 — 사용자가 보낸 검붉은 검격(검은 몸통, 가장자리가 붉게 타고, 꼬리 쪽으로 휜 가시). 휘두른 호를 따라 순식간에 그어짐
-SL.t=[['_g','#a00616','lighter',.55],['_k','#0a0002','source-over',.97],['_r','#ff2a30','lighter',.95]];
+SL.t=[['_g','#a00616','lighter',.5],['_k','#120003','source-over',.96],['_s','#e8142a','lighter',.9],['_r','#ff2a30','lighter',.85]];
 const xThorn=(x,y,r,a0,sw,th,dl,o={})=>{const v=o.v??(Math.random()*3|0),T=o.T||.06,hold=o.hold??.12,fo=o.fo||.16,sy=o.sy??.75;
  add({k:'slS',tex:'thorn'+v,L:SL.t,x,y,r,a0,sw,th,T,fo,hold,Lf:1,sy,dur:T+hold+fo+.02,delay:dl,t:3});
  for(let i=0;i<2;i++){const u=(i+1)/3,ph=a0+sw*u,px=x+Math.cos(ph)*r,py=y+Math.sin(ph)*r*sy,tg=ph+(sw>=0?1:-1)*Math.PI/2,d=dl+T*u;
@@ -281,11 +281,16 @@ const xTornado=(x,y,H,R0,R1,dl,dur,o={})=>{
  for(let i=0;i<Math.round(dur*16);i++){const u=rnd(.1,1),r=R0+(R1-R0)*Math.pow(u,1.7),sd=Math.random()<.5?-1:1,v=rnd(140,300);const dd=dl+.15+rnd(0,dur-.25);at(dd,()=>kS(i%3?'dirt_03':'spark_05',i%3?(i%2?'#0a1430':'#7ab0ff'):'#d8ecff',x+sd*r*rnd(.8,1.1),y-H*u,rnd(7,15),0,.5,{blend:i%3&&i%2?'source-over':'lighter',ang:rnd(0,TAU),spin:rnd(-12,12),vx:sd*v,vy:-rnd(40,140),a:.95,fin:.03,fout:.2}))}
  kEmit('dirt_01','#2a2c34',x,y,12,dl,{v:-R1*2,life:dur*.8,s:R0*.9,stag:dur*.6,spread:Math.PI,blend:'source-over',a:.7,fy:.4})};
 // 칼바람 베기: 참고 — 사용자가 보낸 번개 칼바람(결 있는 밝은 칼날 궤적 + 궤적을 따라 파직거리는 번개 + 밑에 번지는 먹물 같은 검은 자국 + 튀는 파편)
-const xWcut=(x,y,r,a0,sw,th,pk,dl,o={})=>{const sy=o.sy??.7,T=o.T||.1;
- // 먹물 자국(궤적 아래쪽에 짙게)
- add({k:'slS',tex:'trail'+((Math.random()*3)|0),L:[['_b','#06080e','source-over',.8]],x,y:y+th*.5,r:r*1.02,a0,sw,th:th*1.5,T,fo:.5,hold:.12,Lf:.95,sy,dur:T+.64,delay:dl+.02,t:3});
- xSlash(x,y,r,a0,sw,th,pk,dl,{T,sy,Lf:.95,hold:.1,fo:.26,n:2,ns:6,smoke:0});
- const nb=3;for(let i=0;i<nb;i++){const u=rnd(.2,1),ph=a0+sw*u,px=x+Math.cos(ph)*r,py=y+Math.sin(ph)*r*sy;kS('bolt'+(i%3),i%2?PWR.col:'#e8f0ff',px,py,th*rnd(2.2,3.4),dl+T*u+.02,.09,{ang:ph+rnd(-.5,.5),a:.95,fout:.05})}
+// 칼바람 베기: 참고 — 사용자가 보낸 번개 칼바람(양끝이 날카롭게 빠지는 가는 결 여러 가닥이 모인 칼날, 흰 심 가닥, 결을 따라 파직이는 번개, 밑에 거칠게 번지는 먹물, 튀는 물방울 같은 빛 점) + 블루레드 칼날(밝은 칼날 뒤로 검은 칼날이 겹침, 검은 파편)
+const SLW={w:['#1cb8ff','#ffffff'],wr:['#ff2a40','#ffe0e4']};
+const xWcut=(x,y,r,a0,sw,th,pk,dl,o={})=>{const sy=o.sy??.7,T=o.T||.1,[col,lt]=SLW[pk]||SLW.w,v=(Math.random()*3)|0,base={x,y,r,a0,sw,T,fo:.24,hold:.08,Lf:.98,sy,t:3};
+ // 검은 칼날: 밝은 칼날 바깥쪽에 살짝 어긋나 겹침(더 굵고 길게, 조금 늦게)
+ add({...base,k:'slS',tex:'stk'+((v+1)%3),L:[['_b','#03050c','source-over',.92]],r:r*1.04,th:th*1.25,fo:.3,dur:T+.4,delay:dl+.015});
+ add({...base,k:'slS',tex:'stk'+v,L:[['_b',col,'lighter',.95],['_c',lt,'lighter',1]],th,dur:T+.34,delay:dl});
+ // 먹물: 칼날 아래로 거칠게 번짐
+ for(let i=0;i<2;i++){const u=rnd(.35,.9),ph=a0+sw*u;kS('smoke_04','#04060c',x+Math.cos(ph)*r,y+Math.sin(ph)*r*sy+th*.6,th*3.2,dl+T*u+.02,.55,{blend:'source-over',ang:ph,sx:2.2,sy:.5,a:.75,fin:.04,fout:.4})}
+ const nb=3;for(let i=0;i<nb;i++){const u=rnd(.2,1),ph=a0+sw*u,px=x+Math.cos(ph)*r,py=y+Math.sin(ph)*r*sy;kS('bolt'+(i%3),i%2?col:lt,px,py,th*rnd(2.6,3.8),dl+T*u+.02,.09,{ang:ph+rnd(-.5,.5),a:.95,fout:.05})}
+ const pe=a0+sw;kSpray(x+Math.cos(pe)*r,y+Math.sin(pe)*r*sy,10,pe+(sw>=0?1:-1)*Math.PI/2,.5,th*20,col,dl+T,{life:.32,L:6,g:260});
  for(let i=0;i<2;i++){const u=rnd(.3,1),ph=a0+sw*u,px=x+Math.cos(ph)*r,py=y+Math.sin(ph)*r*sy;kS('dirt_03','#05060a',px,py,th*rnd(.6,1.1),dl+T*u,.5,{blend:'source-over',ang:rnd(0,TAU),spin:rnd(-10,10),vx:Math.cos(ph)*rnd(80,200),vy:Math.sin(ph)*rnd(60,160)-80,a:.95,fout:.2})}};
 // ===== 레이저 윈드 (렌드 + 크로스컷) =====
 // 1: 표적 둘레로 붉은 번개가 감긴 연기 회오리가 몰아치고 그 안에서 찢긴 칼바람 자국이 쏟아짐 → 거대한 X 베기와 바람 폭발
@@ -303,10 +308,10 @@ FD.rw2=()=>{const t=fdT(),K=FK*1.25,P=FP,a=t.a;kS('smoke_07','#b8bcc8',p.x,p.y,2
  xImpact(t.x,t.y,115*K,'#e8ecff',E+.1,{c2:WNDV,dark:'#101018',spikes:0,stop:52,spread:Math.PI});kEmit('smoke_03','#c8ccd4',t.x,t.y-10,16,E+.1,{v:540,life:.7,s:70*K,spread:Math.PI,blend:'source-over',a:.4});fdHit(t.x,t.y,200*K,E+.08,58*P,'#ffffff');xHits(t.x,t.y,200*K,E+.08,'#ffffff')};
 // 3: 표적 자리에 붉은 번개가 휘감긴 연기 회오리가 땅을 긁으며 높이 솟아오름(먼지와 파편이 휘말림) → 회오리가 터지며 찢긴 칼바람이 돌며 사방으로 흩어짐
 // 3: 표적 자리에 칠한 결의 회오리가 솟아(번개 감김, 조각이 튐) 적을 빨아들임 → 회오리 속에서 번개 감긴 칼바람이 쉴 새 없이 뿜어져 나와 둘레를 난도질 → 회오리가 터지며 큰 X 베기
-FD.rw3=()=>{const t=fdT(),K=FK*1.25,P=FP,H=230*K,ty=t.y+6*K;xTornado(t.x,ty,H,20*K,85*K,0,1.25,{bolts:16});
+FD.rw3=()=>{const t=fdT(),K=FK*1.25,P=FP,H=165*K,ty=t.y+6*K;xTornado(t.x,ty,H,15*K,60*K,0,1.25,{bolts:14});
  add({k:'fdSuck',x:t.x,y:t.y,R:240*K,n:50,dur:.9,col:WNDV,t:3});kRocks(t.x,t.y,10,260,.2,{c1:'#5a5a60',c2:'#1a1a20'});for(const d of [.12,.3,.48,.66,.84])fdPull(t.x,t.y,240*K,.18,d);
  // 회오리 몸통에서 칼바람이 뿜어져 나와 둘레를 난도질
- const n=14;for(let i=0;i<n;i++)at(.3+i*.065,()=>{const d=0,u=rnd(.1,.7),sd=i%2?1:-1,px=t.x+sd*rnd(30,120)*K,py=ty-H*u*.55+rnd(-20,30)*K,ang=rnd(-1.2,1.2)+(Math.random()<.5?0:Math.PI),L=rnd(80,115)*K,a=arcThru(px,py,ang,L,.75,sd);
+ const n=14;for(let i=0;i<n;i++)at(.3+i*.065,()=>{const d=0,u=rnd(.1,.7),sd=i%2?1:-1,px=t.x+sd*rnd(25,95)*K,py=ty-H*u*.55+rnd(-20,30)*K,ang=rnd(-1.2,1.2)+(Math.random()<.5?0:Math.PI),L=rnd(80,115)*K,a=arcThru(px,py,ang,L,.75,sd);
   xWcut(a.cx,a.cy,a.r,a.a0,a.sw,rnd(12,15)*K,i%3===1?'wr':'w',d,{sy:1,T:.06});fdHit(px,py,90*K,d+.03,8*P,'#ffffff')});
  const E=1.25;for(const [ang,pk,dd] of [[-.75,'w',0],[.75,'wr',.06]])at(E+dd,()=>{const a=arcThru(t.x,t.y-20*K,ang,200*K,.6,ang>0?1:-1);xWcut(a.cx,a.cy,a.r,a.a0,a.sw,22*K,pk,0,{sy:1,T:.08})});
  for(let i=0;i<4;i++){const e=live().filter(e=>Math.hypot(e.x-t.x,e.y-t.y)<300*K)[i];if(e)xBeam(t.x,t.y-H*.4,e.x,e.y-10,3.5*K,PWR,E+.05+i*.04,.2)}

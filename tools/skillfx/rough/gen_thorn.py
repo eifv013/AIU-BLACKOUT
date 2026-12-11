@@ -33,10 +33,15 @@ def thorn(n,seed,W,nb):
         sp=np.maximum(sp,ss(-.02,.05,t)*ss(1.0,.9,t)*ss(wd+.003,wd-.002,np.abs(d-bend)))
     k=np.maximum(body,sp)*(.82+.18*n2)
     k=k*ss(.2,.32,fbm(10,10,seed+21,4)+.12*(1-np.abs(v-yc)/W))  # 군데군데 갈라진 틈
+    # 거친 붓질: 가장자리를 결 따라 마른 붓처럼 갈라지게, 몸통 안에 붉은 결 줄
+    dry=fbm(1.5,60,seed+31,4);edge=np.clip(1-np.abs(v-yc)/np.maximum(W*1.1,1e-3),0,1)
+    k=np.maximum(body*(.82+.18*n2)*np.clip(ss(.3,.45,dry+edge*.35),0,1),sp*ss(.2,.32,fbm(10,10,seed+21,4)+.2))
+    st=np.maximum(ss(.55,.62,fbm(1.2,48,seed+41,4)),ss(.6,.7,fbm(2,30,seed+43,3))*.6)*k*ss(.08,.3,u)*ss(.98,.8,u)
+    save('thorn%d_s'%n,st)
     kb=Image.fromarray((np.clip(k,0,1)*255).astype(np.uint8),'L')
     g=np.asarray(kb.filter(ImageFilter.GaussianBlur(14))).astype(np.float32)/255;g=np.clip(g*2.2,0,1)*(.6+.4*fbm(3,10,seed+5,4))
     e=np.asarray(kb.filter(ImageFilter.GaussianBlur(3))).astype(np.float32)/255
-    rim=np.clip(e*(1-k)*3.2,0,1)*ss(.42,.62,fbm(4,30,seed+7,3))+np.clip(e*(1-k)*2,0,1)*.25
+    rim=np.clip(e*(1-k)*3.2,0,1)*ss(.5,.7,fbm(4,30,seed+7,3))+np.clip(e*(1-k)*2,0,1)*.1
     save('thorn%d_k'%n,k);save('thorn%d_g'%n,g);save('thorn%d_r'%n,rim)
 for n,(W,nb) in enumerate([(.085,12),(.07,10),(.1,14)]):thorn(n,2400+n*17,W,nb)
 print('ok')
