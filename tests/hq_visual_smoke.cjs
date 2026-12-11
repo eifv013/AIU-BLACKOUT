@@ -18,7 +18,9 @@ const server=http.createServer((req,res)=>{if(req.url==='/'){res.writeHead(200,{
   for(const [label,width,height] of [['phone',390,844],['compact',360,640],['desktop',1100,875]]){
    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.route('**/*',route=>{const u=route.request().url();const m=u.match(/^https:\/\/eifv013\.github\.io\/AIU-BLACKOUT\/test\/agent-art\/([a-z]+)\.json$/);if(m)return route.fulfill({contentType:'application/json',path:'docs/test/agent-art/'+m[1]+'.json',headers:{'access-control-allow-origin':'*'}});return u.startsWith(url)||u.startsWith('data:')?route.continue():route.abort()});
+   // 2026-12-10: 게임이 요원 그림 주소 뒤에 ?v=날짜(새 그림 받기)를 붙이기 시작해서, 예전 규칙(.json으로 끝남)으로는 그림 요청을 못 알아보고 막았음.
+   // 뒤에 ?v=… 가 붙어도 저장소의 같은 그림 파일을 내주도록 규칙을 넓힘.
+   await page.route('**/*',route=>{const u=route.request().url();const m=u.match(/^https:\/\/eifv013\.github\.io\/AIU-BLACKOUT\/test\/agent-art\/([a-z]+)\.json(?:\?[^#]*)?$/);if(m)return route.fulfill({contentType:'application/json',path:'docs/test/agent-art/'+m[1]+'.json',headers:{'access-control-allow-origin':'*'}});return u.startsWith(url)||u.startsWith('data:')?route.continue():route.abort()});
    await page.goto(url,{waitUntil:'domcontentloaded'});
    await page.locator('.hqRedesign').waitFor({state:'visible',timeout:20000});
    await page.evaluate(()=>document.fonts.ready);
