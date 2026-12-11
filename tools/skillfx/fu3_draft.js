@@ -734,23 +734,18 @@ const sfBurst=(x,y,S,dl,P)=>{const yy=y-12;kS('flare_01','#ffffff',x,yy,S*1.4,dl
 const FLB=new Map(),flrBake=(v,cc)=>{const key=v+cc.col+cc.gl;if(FLB.has(key))return FLB.get(key);const Z=440,cv=document.createElement('canvas');cv.width=cv.height=Z;const g=cv.getContext('2d');let ok=true;
  for(const [sfx,col,al,bl,k] of [['_g',cc.gl,.45,'lighter',1],['_k',cc.dk,.88,'source-over',1/1.15],['_r',cc.col,.95,'lighter',1/1.15],['_h',cc.lt,.9,'lighter',1/1.15]]){const tx=kTint('swirl'+v+sfx,col);if(!tx){ok=false;break}g.globalCompositeOperation=bl;g.globalAlpha=al;const W=Z*k;g.drawImage(tx,(Z-W)/2,(Z-W)/2,W,W)}
  if(!ok)return null;FLB.set(key,cv);return cv};
-setTimeout(()=>{try{for(const c of [FLR_K,FLR_S])for(const v of [0,1])flrBake(v,c)}catch(_){}},3400);
 R.fsFlr=(c,o,q,age)=>{const u=clamp(age/o.dur,0,1),e=1-Math.pow(1-u,3),S=o.R*((o.s0??.35)+(1-(o.s0??.35))*e),f=(o.fin?clamp(age/o.fin,0,1):1)*(o.fout?clamp((o.dur-age)/o.fout,0,1):1)*(o.a??1);if(f<=.01)return;
- c.save();c.translate(o.x,o.y);c.scale(1,.45);c.rotate(o.ang+o.spin*age);
- const T=flrBake(o.v,o.c);if(T){c.globalAlpha=clamp(f,0,1);const W=S*2.2*1.15;c.drawImage(T,-W/2,-W/2,W,W)}
+ c.save();c.translate(o.x,o.y);c.scale(1,.55);c.rotate(o.ang+o.spin*age);
+ const T=KIMG[o.img];if(T){c.globalCompositeOperation='source-over';c.globalAlpha=clamp(f,0,1);const W=S*2.3;c.drawImage(T,-W/2,-W/2,W,W);if(o.gl){c.globalCompositeOperation='lighter';c.globalAlpha=clamp(f*o.gl,0,1);c.drawImage(T,-W/2,-W/2,W,W)}}
  c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};R0.fsFlrG=R.fsFlr;R.fsFlrG=()=>{};
-const fsFloor=(x,y,R,dl,dur,c,v,o={})=>add({k:'fsFlrG',x,y,R,dur,delay:dl||0,t:3,c,v,ang:rnd(0,TAU),spin:o.spin??-.9,fin:o.fin??.3,fout:o.fout??.5,s0:o.s0??.35,a:o.a??1});
-const FLR_K={dk:'#120204',col:'#ff2236',lt:'#ffc8b8',gl:'#ff1430'},FLR_S={dk:'#08061e',col:'#6a6cff',lt:'#e2f0ff',gl:'#7a40ff'};
+const fsFloor=(x,y,R,dl,dur,c,v,o={})=>add({k:'fsFlrG',x,y,R,dur,delay:dl||0,t:3,c,v,img:c.img,gl:o.gl||0,ang:rnd(0,TAU),spin:o.spin??-.9,fin:o.fin??.3,fout:o.fout??.5,s0:o.s0??.35,a:o.a??1});
+const FLR_K={img:'reffl_k'},FLR_S={img:'reffl_s'};/* 사용자 참고 그림을 그대로 오린 발판(왼쪽=카르마, 오른쪽을 혼불 색으로=세라프) */
 // 테슬라 낙뢰(2026-12-11, 사용자 참고 그림): 하늘에서 굵게 엉킨 번개 여러 가닥이 한 묶음으로 내리꽂힘(흰 심 + 하늘빛) → 땅에서 눈부신 폭발, 사방으로 튀는 푸른 불티 줄, 떠도는 전기 알갱이, 바닥이 푸르게 달아오르고 밑동에서 짧은 번개가 위로 튐, 연기
-const tbStrike=(x,y,K,dl,big)=>{const S=big?1.35:1,H=340*K;
- for(let i=0;i<(big?3:2);i++){const ox=rnd(-26,26)*K*S;xZap({x:x+ox,y:y-H},{x:x+rnd(-6,6)*K,y:y-6},8*K,PE2,dl+i*.025,big?.34:.26,{wk:(i?1.5:2.3)*S,hq:1,n:1,br:2,light:0})}
- at(dl,()=>{kS('flare_01','#ffffff',x,y-14,190*K*S,0,.12,{s0:70*K*S,a:1,fout:.08});kS('flare_01',PE2.col,x,y-30,360*K*S,0,.55,{s0:140*K*S,a:.55,fout:.4});
-  kS('star4',PE2.lt,x,y-12,200*K*S,0,.18,{s0:60*K*S,ease:6,ang:rnd(0,TAU),a:1,fout:.12});kS('circle_05',PE2.col,x,y+6,260*K*S,0,.9,{ground:1,sy:.45,a:.6,fin:.02,fout:.7});kS('circle_05','#ffffff',x,y+6,120*K*S,0,.25,{ground:1,sy:.45,a:.6,fout:.2});
-  kS('scorch_03','#050a18',x,y+8,170*K*S,0,1.8,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.65,fin:.04,fout:.9});
-  kSpray(x,y-10,big?34:24,-Math.PI/2,1.5,900*K*S,PE2.lt,0,{life:.5,L:20,g:500});kSpray(x,y-10,big?16:10,-Math.PI/2,1.5,700*K*S,'#ffffff',0,{life:.3,L:26});
-  for(let i=0;i<(big?10:6);i++)kS('spark_05',i%2?PE2.lt:PE2.mid,x+rnd(-90,90)*K*S,y-rnd(10,150)*K*S,rnd(9,14),rnd(0,.3),rnd(.5,.9),{vx:rnd(-60,60),vy:-rnd(30,90),a:.95,fin:.05,fout:.4});
-  for(let i=0;i<(big?3:2);i++){const an=-Math.PI/2+rnd(-1.1,1.1),L=rnd(50,100)*K*S;xZap({x,y:y-8},{x:x+Math.cos(an)*L,y:y-8+Math.sin(an)*L},3*K,PE2,i*.04,.1,{hq:1,n:1,br:1,light:0})}
-  for(let i=0;i<(big?3:1);i++)kS('smoke_07','#2a3a5a',x+rnd(-50,50)*K*S,y-10,rnd(90,120)*K*S,.05+i*.05,.9,{blend:'source-over',vy:-40,vx:rnd(-20,20),ang:rnd(0,TAU),a:.4,fin:.12,fout:.6})})};
+// 테슬라 낙뢰: 사용자 참고 그림(낙뢰 + 착탄 + 불티)을 그대로 오린 그림(refbolt)을 착탄 자리에 세워 더하기로 그림. 0.05초마다 좌우 뒤집기와 밝기 떨림으로 지지직
+R.refBolt=(c,o,q,age)=>{const T=KIMG.refbolt;if(!T)return;const f=clamp(age/.03,0,1)*clamp((o.dur-age)/.12,0,1);if(f<=0)return;const fl=Math.floor(age/.05),fx=((o.seed+fl)%2)?-1:1,fk=.68+.2*((o.seed*7+fl*13)%5)/4,H=o.H*(.92+.08*clamp(age/.06,0,1)),W=H*420/532;
+ c.save();c.globalCompositeOperation='lighter';c.translate(o.x,o.y);c.scale(fx,1);c.globalAlpha=f*fk;c.drawImage(T,-W*.5,-H*.97,W,H);c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};
+const tbStrike=(x,y,K,dl,big)=>{add({k:'refBolt',x,y:y+4,H:(big?340:250)*K,dur:big?.5:.34,delay:dl,seed:(Math.random()*99)|0,t:3});
+ at(dl,()=>{kS('scorch_03','#050a18',x,y+8,(big?200:150)*K,0,1.8,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.6,fin:.04,fout:.9});kS('smoke_07','#2a3a5a',x,y-10,(big?130:100)*K,.12,.9,{blend:'source-over',vy:-40,ang:rnd(0,TAU),a:.35,fin:.12,fout:.6})})};
 
 // 테슬라 1: 뇌신의 방패 — 손에 전기가 모임 → 앞쪽에 번개 그물과 전기 연기로 된 거대한 방패가 솟았다가 땅을 내려찍음 → 찍힌 자리에서 땅을 타고 번개가 부채꼴 안 적마다 뻗어 감전 → 맞은 적에서 한 번 더 튐
 FD.tb1=()=>{const t=fdT(),K=FK*1.25,P=FP,a=t.a,B=.26,ca=Math.cos(a),sa=Math.sin(a),nx=-sa,ny=ca;tbCharge(K,B);const cx=p.x+ca*95*K,cy=p.y+sa*95*K*.85,S=.34;
