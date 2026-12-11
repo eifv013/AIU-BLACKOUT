@@ -2095,7 +2095,7 @@ const SKILL_TRAITS={"rifle":[["리코셰","적 사이 도탄 / 피해 +18% / 범
 function moduleDuration(seconds,mods){return Math.max(0,seconds)*(1+Math.max(0,Math.min(.08,Number(mods?.duration)||0)))}
 function modStats(id){let m=p.mods[id]||{},t=SKILL_TRAITS[id]?.[p.traitsChosen?.[id]]?.[2]||{},a=armoryModifiers(id);return {damage:(1+.25*(m.damage||0))*(t.damage||1)*a.damage,range:(1+.15*(m.range||0))*(t.range||1)*a.range,cool:Math.pow(.88,m.cool||0)*(t.cool||1)*a.cool,extra:(m.extra||0)+(t.extra||0),duration:.7*(m.duration||0)+(t.duration||0),pull:.12*(m.pull||0)+(t.pull||0),angle:(m.angle||0)*Math.PI/15+(t.angle||0),push:1+.2*(m.push||0),pierce:m.pierce||0,heal:m.heal||0}}
 function autoTraitIndex(id){const profile=p.buildProfile||buildProfile(),traits=SKILL_TRAITS[id]||[];const score=t=>{const m=t[2]||{},d=(m.damage??1)-1,r=(m.range??1)-1,k=1-(m.cool??1),extra=m.extra||0,control=(m.duration||0)+(m.pull||0)*4;return profile==='attack'?d*5+r+k*2+extra*.2:profile==='survival'?r*4+k*3+control+extra*.1+d:profile==='fusion'?d*2+r*2+k*3+extra*.3+control*.3:d*2+r*2+k*2+extra*.25+control*.4};return traits.reduce((best,t,i)=>score(t)>score(traits[best])?i:best,0)}
-function chooseTrait(id){if(mode!=='level'||!(p.weapons[id]>=4)||p.traitsChosen[id]!==undefined)return;mode='trait';show('<h2>TACTICAL SPECIALIZATION</h2><p>Lv.5 특성 선택 / 이번 작전 동안 유지</p>');let label=document.createElement('b');label.textContent=weaponName(id);panel.append(label);SKILL_TRAITS[id].forEach((a,i)=>{const b=button(a[0]+' / '+a[1],()=>{if(mode!=='trait')return;p.traitsChosen[id]=i;p.weapons[id]=Math.max(5,p.weapons[id]);playUnlock('trait',a[0],resumeCombatAfterChoice)});decorateLevelChoice(b,[a[0]+' / '+a[1],null,'trait',id]);const note=document.createElement('small');note.className='choicePreview';note.textContent='진화 목표: '+evolutionBranchName(id,i);b.querySelector('.choicePreview')?.remove();b.querySelector('.levelChoiceText').append(note);if(i===autoTraitIndex(id)&&visual.autoLevel===true)setTimeout(()=>{if(mode==='trait'&&visual.autoLevel===true&&b.isConnected){(p.autoGrowthHistory||(p.autoGrowthHistory=[])).push({level:p.level,label:a[0],profile:p.buildProfile||buildProfile()});p.autoGrowthHistory=p.autoGrowthHistory.slice(-10);b.click()}},0)})}
+function chooseTrait(id){if(mode!=='level'||!(p.weapons[id]>=4)||p.traitsChosen[id]!==undefined)return;mode='trait';show('<h2>TACTICAL SPECIALIZATION</h2><p>Lv.5 특성 선택 / 이번 작전 동안 유지</p>');let label=document.createElement('b');label.textContent=weaponName(id);panel.append(label);SKILL_TRAITS[id].forEach((a,i)=>{const b=button(a[0]+' / '+a[1],()=>{if(mode!=='trait')return;p.traitsChosen[id]=i;p.weapons[id]=Math.max(5,p.weapons[id]);playUnlock('trait',a[0],resumeCombatAfterChoice)});decorateLevelChoice(b,[a[0]+' / '+a[1],null,'trait',id]);b.querySelector('.choicePreview')?.remove();try{window.aiuRouteInfo&&window.aiuRouteInfo(b,id,i)}catch(_){}if(i===autoTraitIndex(id)&&visual.autoLevel===true)setTimeout(()=>{if(mode==='trait'&&visual.autoLevel===true&&b.isConnected){(p.autoGrowthHistory||(p.autoGrowthHistory=[])).push({level:p.level,label:a[0],profile:p.buildProfile||buildProfile()});p.autoGrowthHistory=p.autoGrowthHistory.slice(-10);b.click()}},0)})}
 
 function skillChoices(){let groups=[];for(const [id,w] of Object.entries(WEAPONS)){if(p.locked[id]||(!p.weapons[id]&&(Object.keys(p.weapons).length+Object.keys(p.fusions).length>=activeLimit()||!AGENTS.some(a=>(a.weapon===id||a.baseWeapon===id)&&owned(a)))))continue;let lv=p.weapons[id]||0;if(lv===0){groups.push([[w.name+' / 신규 습득 / '+w.desc,()=>{p.weapons[id]=1;p.mods[id]={};p.cooldowns[id]=0},'skill',id]]);continue}if(lv>=4&&p.traitsChosen[id]===undefined){groups.push([[weaponName(id)+(lv===4?' Lv.5':'')+' / 전술 특성 선택',()=>chooseTrait(id),'trait',id]]);continue}if(lv>=8)continue;let g=MODS[id].filter(([k,label,cap])=>(p.mods[id]?.[k]||0)<cap).map(([k,label])=>[weaponName(id)+' Lv.'+(lv+1)+' / '+label,()=>{p.mods[id]??={};p.mods[id][k]=(p.mods[id][k]||0)+1;p.weapons[id]++;},'skill',id]);if(g.length)groups.push(g)}return groups}
 const fusionCommon=[['damage','피해량 +20%',3],['range','범위 +15%',3],['cool','재사용 시간 -12%',3]];
@@ -10565,11 +10565,11 @@ function drawOverlay(){
       oc.globalAlpha=(1-outq)*clamp((e-700)/300,0,1);txt(o.info.type+'  /  '+o.info.desc,cx,y+40,12,'#e9cfd6','600');
     }else if(o.k==='plate3'){
       // 하단 이름표: 띠 배경 → 눈썹 글 → 이름이 왼쪽부터 드러남 → 밑줄이 가운데서 퍼짐 → 설명
-      const y=h*.3,inq=ease(e/380),outq=q>.84?ease((q-.84)/.16):0,cx=w/2;
+      const y=h*.64,inq=ease(e/380),outq=q>.84?ease((q-.84)/.16):0,cx=w/2;
       oc.globalAlpha=1-outq;oc.translate(0,-outq*10);
-      const bg=oc.createLinearGradient(0,0,w,0);bg.addColorStop(0,'rgba(10,4,8,0)');bg.addColorStop(.18,'rgba(10,4,8,.78)');bg.addColorStop(.82,'rgba(10,4,8,.78)');bg.addColorStop(1,'rgba(10,4,8,0)');oc.fillStyle=bg;const bh=104*inq;oc.fillRect(0,y-bh/2,w,bh);
+      const bg=oc.createLinearGradient(0,0,w,0);bg.addColorStop(0,'rgba(58,6,14,0)');bg.addColorStop(.18,'rgba(58,6,14,.78)');bg.addColorStop(.82,'rgba(58,6,14,.78)');bg.addColorStop(1,'rgba(58,6,14,0)');oc.fillStyle=bg;const bh=104*inq;oc.fillRect(0,y-bh/2,w,bh);
       const eq=clamp((e-120)/260,0,1);oc.globalAlpha=(1-outq)*eq;
-      if(Math.floor(e/260)%2===0){oc.fillStyle='#ffcf70';oc.fillRect(cx-58,y-36,6,6)}
+      if(Math.floor(e/260)%2===0){oc.fillStyle='#ffcf70';oc.fillRect(cx-152,y-36,6,6)}
       txt('SOURCE ENTITY '+String(o.info.idx).padStart(2,'0')+'  NEUTRALIZED',cx+6,y-33,11,'#ffd9a0','800','center',3);
       const F='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif',big='“'+o.info.alias+'”';let fs=30;oc.font='900 '+fs+'px '+F;while(fs>20&&oc.measureText(big).width+56>w-40){fs-=1;oc.font='900 '+fs+'px '+F}
       const bw=oc.measureText(big).width;oc.font='800 15px '+F;const sw=oc.measureText('격파').width,gap=8,tw=sw+gap+bw+20,x0=cx-tw/2+10,rq=ease(clamp((e-220)/420,0,1));
@@ -11795,4 +11795,32 @@ html body #panel#panel.shell.missions2 .uiwrap.uiwrap > button.msAll.msAll.msAll
 html body #panel#panel.shell > .uiwrap.uiwrap:not(.hqRedesign):not(.rosterV5):not(.tabAgent) > *:not(nav){max-width:calc(100% - 20px)!important;box-sizing:border-box!important;min-width:0!important}
 html body #panel#panel.shell > .uiwrap.uiwrap :is(.msWrap,.msWallet,.msTabs,.msRow){box-sizing:border-box!important;max-width:100%!important;min-width:0!important}
 html body #panel#panel.shell{overflow-x:hidden!important}html body #panel#panel.shell > .uiwrap{overflow-x:hidden}
+</style>
+
+<script id="routeInfo1211">
+(function(){
+ const brName=(w,t)=>{try{return SKILL_TRAITS[w]?.[t]?.[0]||''}catch(_){return ''}};
+ const skName=w=>{try{return WEAPONS[w]?.name||w}catch(_){return w}};
+ const fusOf=(w,t)=>Object.entries(FUSIONS).filter(([k,f])=>!TRIPLE_FUSIONS[k]&&f.ta!==undefined&&((f.a===w&&f.ta===t)||(f.b===w&&f.tb===t)));
+ const resoOf=fk=>Object.entries(TRIPLE_FUSIONS).filter(([k,r])=>r.parent===fk||r.partner===fk);
+ const own=(w,t)=>!!(p&&p.weapons&&p.weapons[w]>0&&p.traitsChosen&&p.traitsChosen[w]===t);
+ const line=(lab,name,need)=>{const d=document.createElement('small');d.className='routeLine';const L=document.createElement('em');L.textContent=lab+' :';const N=document.createElement('b');N.textContent=name;d.append(L,N);if(need!==undefined){const q=document.createElement('i');q.className=need?'need':'ok';q.textContent=need?'('+need+' 필요)':'(조건 충족)';d.append(q)}return d};
+ function linesForFusion(fk){const out=[];const R=resoOf(fk);if(R.length){const [rk,r]=R.find(([k,x])=>p.fusions&&p.fusions[x.parent===fk?x.partner:x.parent])||R[0];const other=r.parent===fk?r.partner:r.parent;out.push(line('공명',r.name,p.fusions&&p.fusions[other]?'':FUSIONS[other]?.name||other));out.push(line('각성',AWAKENINGS[rk]||r.awake||''))}return out}
+ function linesForBranch(w,t){const out=[];const F=fusOf(w,t);if(!F.length)return out;const [fk,f]=F.find(([k,x])=>{const [w2,t2]=x.a===w?[x.b,x.tb]:[x.a,x.ta];return own(w2,t2)})||F[0];const [w2,t2]=f.a===w?[f.b,f.tb]:[f.a,f.ta];
+  out.push(line('융합',f.name,own(w2,t2)?'':skName(w2)+' '+brName(w2,t2)));return out.concat(linesForFusion(fk))}
+ function put(b,lines){if(!lines.length)return;const box=b.querySelector('.levelChoiceText')||b;box.querySelector('.routeInfo')?.remove();const wrap=document.createElement('span');wrap.className='routeInfo';lines.forEach(l=>wrap.append(l));box.append(wrap)}
+ window.aiuRouteInfo=(b,w,t)=>put(b,linesForBranch(w,t));
+ if(typeof decorateLevelChoice==='function'){const base=decorateLevelChoice;decorateLevelChoice=function(b,u){const r=base.apply(this,arguments);try{const kind=u&&u[2],id=u&&u[3];
+  if(kind==='skill'&&WEAPONS[id]&&p.traitsChosen&&p.traitsChosen[id]!==undefined)put(b,linesForBranch(id,p.traitsChosen[id]));
+  else if((kind==='skill'||kind==='fusion')&&FUSIONS[id]&&!TRIPLE_FUSIONS[id])put(b,linesForFusion(id));
+  else if((kind==='skill'||kind==='resonance')&&TRIPLE_FUSIONS[id])put(b,[line('각성',AWAKENINGS[id]||TRIPLE_FUSIONS[id].awake||'')])}catch(_){}return r}}
+})();
+</script>
+<style id="routeInfoCss1211">
+html body #panel .routeInfo{display:flex!important;flex-direction:column;gap:2px;margin-top:5px}
+html body #panel .routeInfo .routeLine{display:flex!important;align-items:baseline;gap:6px;font-size:11px;line-height:1.35;color:#cfc4e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html body #panel .routeInfo .routeLine em{font-style:normal;color:#d9b77a;font-weight:800;flex:none}
+html body #panel .routeInfo .routeLine b{font-weight:800!important;color:#f2ecfa!important;font-size:12px!important;line-height:1.35!important;margin:0!important}html body #panel .routeInfo .routeLine em{font-size:11px!important}
+html body #panel .routeInfo .routeLine i{font-style:normal;font-size:10.5px;overflow:hidden;text-overflow:ellipsis}
+html body #panel .routeInfo .routeLine i.need{color:#9a90ad}html body #panel .routeInfo .routeLine i.ok{color:#6fe39a}
 </style>

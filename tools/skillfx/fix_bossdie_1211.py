@@ -17,7 +17,7 @@ if '/*BOSSDIE1211*/' not in s:
 if "o.k==='plate3'" not in s:
     a=s.find("}else if(o.k==='plate2'){");b=s.find("}else if(o.k==='",a+10)
     blk=s[a:b]
-    blk3=blk.replace("o.k==='plate2'","o.k==='plate3'").replace("'SOURCE ENTITY '+String(o.info.idx).padStart(2,'0')","'SOURCE ENTITY '+String(o.info.idx).padStart(2,'0')+'  NEUTRALIZED'").replace("txt('근원체',x0,y+3,15,'#ffb3c0','800','left')","txt('격파',x0,y+3,15,'#ffd9a0','800','left')").replace("oc.measureText('근원체')","oc.measureText('격파')").replace("'#ff4d6b'","'#ffcf70'").replace("'#ff9a7a'","'#ffd9a0'").replace("rgba(255,80,100,.6)","rgba(255,200,120,.55)").replace("const y=h*.64,","const y=h*.3,")
+    blk3=blk.replace("o.k==='plate2'","o.k==='plate3'").replace("'SOURCE ENTITY '+String(o.info.idx).padStart(2,'0')","'SOURCE ENTITY '+String(o.info.idx).padStart(2,'0')+'  NEUTRALIZED'").replace("txt('근원체',x0,y+3,15,'#ffb3c0','800','left')","txt('격파',x0,y+3,15,'#ffd9a0','800','left')").replace("oc.measureText('근원체')","oc.measureText('격파')").replace("'#ff4d6b'","'#ffcf70'").replace("'#ff9a7a'","'#ffd9a0'").replace("rgba(255,80,100,.6)","rgba(255,200,120,.55)").replace("rgba(10,4,8,","rgba(58,6,14,").replace("oc.fillRect(cx-58,y-36,6,6)","oc.fillRect(cx-152,y-36,6,6)")
     s=s[:b]+blk3+s[b:];n+=1
 _a="const v=FX.v.boss;if(v==='off')return;const info=stageBossInfo(b),t=now();"
 if _a+"b.__fxInfo=info;" not in s:
