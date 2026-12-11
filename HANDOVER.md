@@ -4204,3 +4204,14 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 스칼렛 타격(xHits): 그을음 별 + 긴 불꽃 선 → 짧은 칼자국(검은 몸통 + 붉은 날) + 작은 빛 + 짧은 핏방울
 - 전투 기록: 스킬 연출 피해가 예약(kPush, kLater)으로 들어가며 무기 표시가 지워져 '기타'로 잡히던 문제 → 예약에 무기 표시 저장 후 피해 때 되살림 (tools/hud/fix_dmgrec_1211.py)
 - 스칼렛 크레센트(sc2): 표적 자리가 아니라 요원 머리 위에서 달이 뜨고(요원 위 150K), 섬광과 난도질, 마무리 폭발 모두 요원 둘레에서
+
+## 2026-12-11 (20th) 베기 계열 통일, 데스 사이드 시스템 복원, 보급 상자 연출, 머리 위 아이템 글, 근원체 격파 연출, 메인 화면 패치
+- 데스 사이드(예전 kSlash): 원래 반원 궤적, 크기, 방향, 타이밍 그대로 두고 그림만 스칼렛 칼날(질감 blade0, 두께 비 0.24 고정). 흰 덧칠 베기는 그리지 않음(흰 고리처럼 보이던 것). 첫 사용 끊김: 쓰는 모양을 시작 1.5초 뒤 미리 구움(첫 사용 최대 프레임 32ms, 두 번째 21ms, 헤드리스 기준)
+- 차원 검격(rift): 줄 수, 각도, 길이, 시차는 그대로, 각 줄을 곧은 칼날(R.slLine). 실제로 쓰이는 뒤쪽 R.rift 정의에도 훅(__fdxRift). 예전 반원(drawSlash) 없음
+- 베기 계열 공통: drawSlash(초승달 그림) → __fdxArc(같은 자리, 각, 진행도로 칼날 호), 베기용 빛줄기(aSlash, iai, iaiarc, sever, sweep의 drawStreak) → drawStreakB → __fdxLine(곧은 칼날). 흰 섬광 그림, 같은 자리 겹침은 하나만 (tools/skillfx/fix_nolines_1211.py 9단계)
+- 보급 상자: 12-10 보상 변경(apply_supply_rewards.py) 때 crateFx 호출이 빠졌던 것 → 보급물자 전용 연출(금빛 가장자리 빛 + 금빛 알갱이 3번 + 짧은 진동) (tools/hud/fix_cratefx_1211.py)
+- 줍는 아이템: 요원 머리 위에 이름 12px + 설명 10px가 떠올랐다 사라짐, '보급물자 +N'도 같은 작은 글씨 (tools/hud/fix_pickupnote_1211.py)
+- 근원체 격파: 예전 흰 원판 + 고리 선 + 세모 조각 → 빨려 듦 → 섬광 폭발(연기, 불길, 파편, 그을음, 지지직) → 빛기둥과 불티, 등장 이름표와 같은 틀의 '격파' 이름표(화면 30% 높이) (fu3_draft.js __fdBossDie, tools/skillfx/fix_bossdie_1211.py)
+- 메인 화면 패치(웹): 시작 때 build.json patch 기억 → 메인 화면(aiuCanUpdate 참)에서 5초마다 확인 → 바뀌면 aiuPrepareUpdate 후 ?patch=로 새로 불러옴. 앱은 GamePatch.java(60초마다)가 그대로 담당 (tools/hud/fix_menupatch_1211.py)
+- 포크드 라이트닝 시안3: 번개를 새로 그림(R.lzap: 0.035초마다 새로 갈라지는 지그재그, 흰 심지 + 색 번짐 3겹, 곁가지, 양끝 땅과 적을 비추는 빛)
+- 보상 점검: 별 보상(aiu_claim_stage_star_v4 + aiu_stage_star_reward)과 임무(aiu_mission_table)는 화면 표와 서버 표가 같고, 영수증도 중복 없음. 반복 임무는 쌓인 만큼(×N, 최대 50) 한 번에 지급하는 설계

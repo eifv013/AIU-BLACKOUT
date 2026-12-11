@@ -47,8 +47,23 @@ _i=s.find(_a)
 if _i>=0:
     _j=s.find("if(head<1)glow(c,'#ffffff',hx,hy,",_i);assert _j>0
     s=s[:_i]+"{const ll=Math.hypot(hx-tx,hy-ty);if(ll>1){const W=N(o,[10,13,16,20]);c.save();c.translate(tx,ty);c.rotate(a);c.globalAlpha=.6*fade;c.drawImage(softBeamArt(softHex(o.color)),0,-W/2,ll,W);c.globalAlpha=.9*fade;c.drawImage(softBeamArt('#ffffff'),ll*.3,-W*.14,ll*.7,W*.28);c.restore();c.globalAlpha=1}}\n  "+s[_j:];n+=1
-# 8) 차원 검격(spawnRift: 가는 보라 X 선 + 흰 호 선) → 스칼렛식 칼날(무기 색)
-n+=rep("if(kind==='slash'){spawnRift(o);return}","if(kind==='slash'){try{if(window.__fdxSlash&&window.__fdxSlash(o.x,o.y,Math.max(50,o.r||60),o.color)){if(o.t>=2)window.__fdxSlash(o.x,o.y,Math.max(50,o.r||60)*.85,o.color);return}}catch(_){}spawnRift(o);return}")
+# 8) 차원 검격: 시스템(rift 줄 수, 각도, 길이)은 그대로 두고 그림만 바꿈 → R.rift 안의 window.__fdxRift 훅(fu3_draft.js)에서 곧은 스칼렛 칼날로 그림
+_old="if(kind==='slash'){try{if(window.__fdxSlash&&window.__fdxSlash(o.x,o.y,Math.max(50,o.r||60),o.color)){if(o.t>=2)window.__fdxSlash(o.x,o.y,Math.max(50,o.r||60)*.85,o.color);return}}catch(_){}spawnRift(o);return}"
+if _old in s:s=s.replace(_old,"if(kind==='slash'){spawnRift(o);return}");n+=1
+# 9) 베기 계열 공통: 초승달 그림(drawSlash)과 베기용 빛줄기(drawStreak: 연쇄 베기, 발도, 절단, 휩쓸기)는 그림만 스칼렛 칼날로(궤적, 타이밍은 그대로)
+if "window.__fdxArc&&window.__fdxArc" not in s: n+=rep("function drawSlash(c,spr,x,y,R,ang,k,al,ghost=2,dir=1,sq=1){al*=SK.am;if(al<=.02)return;","function drawSlash(c,spr,x,y,R,ang,k,al,ghost=2,dir=1,sq=1){al*=SK.am;if(al<=.02)return;try{if(window.__fdxArc&&window.__fdxArc(c,spr,x,y,R,ang,k,al,dir,sq))return}catch(_){}")
+if 'function drawStreakB(' not in s:
+    _k=s.find("function drawStreak(c,spr,x,y,ang,L,T,al,k=1){");assert _k>0
+    s=s[:_k]+"function drawStreakB(c,spr,x,y,ang,L,T,al,k=1){try{if(window.__fdxLine&&k>0&&al*SK.am>.02&&window.__fdxLine(c,spr,x,y,ang,L,T,al*SK.am,k))return}catch(_){}drawStreak(c,spr,x,y,ang,L,T,al,k)}\n"+s[_k:];n+=1
+import re as _re
+for _nm in ['aSlash','iai','iaiarc','sever','sweep']:
+    for _m in list(_re.finditer(r'\bR0?\.'+_nm+r'=\(',s))[::-1]:
+        _i=_m.start();_j=_re.compile(r'\nR0?\.[A-Za-z0-9_]+=').search(s,_i+5).start();_seg=s[_i:_j]
+        if 'drawStreak(c,' in _seg:s=s[:_i]+_seg.replace('drawStreak(c,','drawStreakB(c,')+s[_j:];n+=1
+# 차원 검격 그림 훅은 모든 R.rift 정의에(뒤 정의가 실제로 쓰임)
+_H="try{if(window.__fdxRift&&window.__fdxRift(o))return}catch(_){}"
+for _m in list(_re.finditer(r'\bR\.rift=\(c,o,q,age\)=>\{',s))[::-1]:
+    if not s[_m.end():].startswith(_H):s=s[:_m.end()]+_H+s[_m.end():];n+=1
 # 함수 정의 넣기
 if '/*NOLINES1211*/' not in s:
     k=s.find("function renderCombatVfx(f,a){");s=s[:k]+SOFT+s[k:];n+=1
