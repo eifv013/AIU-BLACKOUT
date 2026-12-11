@@ -379,6 +379,10 @@ const xZap=(a,b,W,pal,dl,dur,o={})=>{add({k:'lzap',a:a.e||null,b:b.e||null,x0:a.
  if(o.light!==0){const Lt=o.light||1;for(const P of [a,b])if(P!==a||o.lightA){kS('flare_01',pal.col,P.x,P.y,W*26*Lt,dl,dur+.1,{s0:W*14*Lt,a:.42,fin:.02,fout:.12});kS('circle_05',pal.col,P.x,P.y+12,W*30*Lt,dl,dur+.15,{ground:1,sy:.45,a:.32,fin:.02,fout:.15})}
   kS('flare_01',pal.lt,b.x,b.y,W*9,dl,.1,{a:.9,fout:.06});for(let i=0;i<4;i++)kS('bolt'+(i%3),i%2?pal.lt:'#ffffff',b.x+rnd(-8,8),b.y+rnd(-8,8),W*rnd(5,8),dl+i*.03,.06,{ang:rnd(0,TAU),a:1,fout:.03});kSpray(b.x,b.y,5,rnd(0,TAU),Math.PI,360,pal.lt,dl,{life:.2,L:8})}};
 const PE2={dk:'#04102a',col:'#2f8cff',mid:'#8fd0ff',lt:'#eaf6ff',smk:'#141c34'};
+// 번개에 맞은 적 자리 전기 폭발: 흰 섬광 + 십자 빛 + 지지직 + 불티 튐 + 옅은 푸른 연기(작은 범위라 무겁지 않게)
+const zHit=(x,y,K,S=1)=>{kS('flare_01','#ffffff',x,y,120*K*S,0,.1,{a:.95,fout:.06});kS('star4',PE2.lt,x,y,160*K*S,0,.2,{s0:40*K,ease:6,ang:rnd(0,TAU),a:1,fout:.1});kS('flare_01',PE2.col,x,y,220*K*S,0,.32,{s0:80*K,a:.55,fout:.2});
+ for(let i=0;i<3;i++)kS('bolt'+(i%3),i%2?PE2.lt:'#ffffff',x+rnd(-6,6),y+rnd(-6,6),rnd(70,100)*K*S,i*.03,.06,{ang:rnd(0,TAU),a:1,fout:.03});
+ kSpray(x,y,Math.round(12*S),rnd(0,TAU),Math.PI,420,PE2.lt,0,{life:.28,L:6,g:300});kS('smoke_07','#1a2a48',x,y,150*K*S,.03,.55,{blend:'source-over',ang:rnd(0,TAU),a:.35,fin:.05,fout:.35,s0:30*K,vy:-20})};
 // ===== 포크드 라이트닝 (리코셰 + 볼트 러시) =====
 // 1: 총알이 번개를 달고 날아가 표적에 박힘 → 적에서 적으로 튕기며(리코셰) 번개가 연달아 이어 감 → 마지막 적에서 크게 터짐
 FD.fl1=()=>{const t=fdT(),K=FK*1.25,P=FP,mx=p.x,my=p.y-18;
@@ -407,18 +411,18 @@ FD.fl3=()=>{const t=fdT(),K=FK*1.25,P=FP,mx=p.x,my=p.y-18,T={x:t.x,y:t.y-10,e:t.
  // 2) 번개탄: 굵은 번개가 표적까지 꽂힘
  const B=.26;kS('muzzle',PE2.lt,mx,my,90*K,B,.08,{ang:t.a,a:1});xZap(M,T,9*K,PE2,B,.2,{n:2,br:3,lightA:1,light:1.2});
  // 3) 표적에서 번개 공이 터짐: 흰 섬광 + 넓게 비추는 빛 + 촘촘한 지지직(호라이즌 가운데 번개처럼)
- const H=B+.06;at(H,()=>{kS('flare_01','#ffffff',T.x,T.y,200*K,0,.12,{s0:80*K,a:.95,fout:.08});kS('flare_01',PE2.col,T.x,T.y,520*K,0,.55,{s0:260*K,a:.5,fin:.02,fout:.4});kS('circle_05',PE2.col,T.x,T.y+16,460*K,0,.7,{ground:1,sy:.45,a:.38,fin:.02,fout:.45});
+ const H=B+.06;at(H,()=>{kS('flare_01','#ffffff',T.x,T.y,200*K,0,.12,{s0:80*K,a:.95,fout:.08});kS('flare_01',PE2.col,T.x,T.y,360*K,0,.5,{s0:180*K,a:.5,fin:.02,fout:.35});kS('circle_05',PE2.col,T.x,T.y+16,320*K,0,.6,{ground:1,sy:.45,a:.38,fin:.02,fout:.45});
   kS('star4g',PE2.col,T.x,T.y,240*K,0,.3,{s0:60*K,ease:6,a:.85,fout:.2});kS('star4',PE2.lt,T.x,T.y,110*K,0,.22,{s0:30*K,ease:6,ang:.3,a:1,fout:.15});
   kS('scorch_03','#060c1c',T.x,T.y+10,240*K,0,2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.6,fin:.04,fout:.9});kRocks(T.x,T.y+10,8,260,0,{c1:'#4a5a7a',c2:'#0a1020'});fuShake(1);hitStopFx(46)});
  for(let i=0;i<14;i++)at(H+.02+i*.03,()=>{const an=rnd(0,TAU),rr=70*K*rnd(0,.5);kS('bolt'+(i%3),i%3?'#ffffff':PE2.mid,T.x+Math.cos(an)*rr,T.y+Math.sin(an)*rr*.7,rnd(60,110)*K,0,.07,{ang:rnd(0,TAU),a:1,fout:.04});if(i%2===0){const a2=rnd(0,TAU),l2=rnd(50,95)*K;xZap(T,{x:T.x+Math.cos(a2)*l2,y:T.y+Math.sin(a2)*l2*.7},3.6*K,PE2,0,.07,{n:1,br:1,light:0})}});
  fdHit(T.x,T.y,100*K,H,26*P,PE2.col);
  // 4) 둘레 적들에게 번개 그물이 한꺼번에 갈라져 뻗음(뻗은 번개는 잠시 붙어서 지지직 떨림) → 맞은 적에서 한 번 더 바깥으로
  const r1=live().filter(e=>e!==t.e&&Math.hypot(e.x-t.x,e.y-t.y)<230*K).slice(0,7),used=new Set([t.e,...r1]);
- r1.forEach((e,i)=>{const d=H+.08+i*.025,E={x:e.x,y:e.y-10,e};at(d,()=>xZap(T,E,6.5*K,PE2,0,.32,{n:2,br:2}));fdHit1(e,d+.02,16*P,PE2.col);at(d+.02,()=>kS('flare_01',PE2.lt,e.x,e.y-10,90*K,0,.14,{a:.85,fout:.1}));
-  live().filter(q=>!used.has(q)&&Math.hypot(q.x-e.x,q.y-e.y)<180*K).slice(0,2).forEach((q,j)=>{used.add(q);const d2=d+.2+j*.04;at(d2,()=>xZap(E,{x:q.x,y:q.y-10,e:q},4.6*K,PE2,0,.24,{n:1,br:1}));fdHit1(q,d2+.02,12*P,PE2.col)})});
+ r1.forEach((e,i)=>{const d=H+.08+i*.025,E={x:e.x,y:e.y-10,e};at(d,()=>xZap(T,E,6.5*K,PE2,0,.32,{n:2,br:2,light:0}));fdHit1(e,d+.02,16*P,PE2.col);at(d+.02,()=>zHit(e.x,e.y-10,K,1));
+  live().filter(q=>!used.has(q)&&Math.hypot(q.x-e.x,q.y-e.y)<180*K).slice(0,2).forEach((q,j)=>{used.add(q);const d2=d+.2+j*.04;at(d2,()=>{xZap(E,{x:q.x,y:q.y-10,e:q},4.6*K,PE2,0,.24,{n:1,br:1,light:0});zHit(q.x,q.y-10,K,.75)});fdHit1(q,d2+.02,12*P,PE2.col)})});
  // 5) 마무리: 그물 전체가 한 번 더 번쩍 + 표적 자리 전기 폭발(빛 고리 없이 빛 덩어리와 불티)
- const E2=H+.62;at(E2,()=>r1.forEach((e,i)=>xZap(T,{x:e.x,y:e.y-10,e},8*K,PE2,i*.01,.12,{n:2,br:3,light:.7})));
- at(E2+.05,()=>{kS('flare_01','#ffffff',T.x,T.y,260*K,0,.14,{s0:90*K,a:1,fout:.1});kS('flare_01',PE2.col,T.x,T.y,640*K,0,.6,{s0:300*K,a:.5,fout:.45});kEmit('spark_05',PE2.lt,T.x,T.y,26,0,{v:620,life:.5,s:22*K,spread:Math.PI,a:.95});
+ const E2=H+.62;at(E2,()=>r1.forEach((e,i)=>xZap(T,{x:e.x,y:e.y-10,e},8*K,PE2,i*.01,.12,{n:2,br:2,light:0})));
+ at(E2+.05,()=>{kS('flare_01','#ffffff',T.x,T.y,260*K,0,.14,{s0:90*K,a:1,fout:.1});kS('flare_01',PE2.col,T.x,T.y,420*K,0,.55,{s0:200*K,a:.5,fout:.4});kEmit('spark_05',PE2.lt,T.x,T.y,26,0,{v:620,life:.5,s:22*K,spread:Math.PI,a:.95});
   rS('smoke_08','#0c1428',T.x,T.y,300*K,0,1,{blend:'source-over',spin:2,a:.5,fin:.05,fout:.6,s0:120*K});fuShake(1);hitStopFx(50)});
  fdHit(T.x,T.y,240*K,E2+.05,32*P,PE2.col)};
 
