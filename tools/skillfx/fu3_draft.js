@@ -604,8 +604,8 @@ const fsSheet=k=>{if(FSH[k]!==undefined)return FSH[k];if(typeof FIRE_SHEET==='un
  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const l=Math.min(255,(d[i]*.35+d[i+1]*.5+d[i+2]*.15)*1.08)|0;d[i]=L[l*3];d[i+1]=L[l*3+1];d[i+2]=L[l*3+2]}g.putImageData(im,0,0);FSH[k]=cv}catch(e){FSH[k]=null}return FSH[k]};
 setTimeout(()=>{try{fsSheet('soul');fsSheet('crim')}catch(_){}},3200);
 R.fsFire=(c,o,q,age)=>{if(typeof FIRE_SHEET==='undefined'||!FIRE_OK)return;const SH=o.sh?fsSheet(o.sh):FIRE_SHEET;if(!SH)return;const u=clamp(age/o.dur,0,1),e=1-Math.pow(1-u,2.2),fo=o.fout?clamp((o.dur-age)/o.fout,0,1):1,k=((o.s0??1)+((o.s1??1)-(o.s0??1))*e)*(o.shr?.35+.65*fo:1),f=(o.fin?clamp(age/o.fin,0,1):1)*(o.shr?Math.min(1,fo*1.6):fo)*(o.a??1);/* shr: 꺼질 때 투명해지기보다 낮게 주저앉으며 사그라짐 */if(f<=.01||k<=0)return;
- const dr=o.drag||0,mv=dr?(1-Math.exp(-dr*age))/dr:age,fl=o.follow,bx=fl&&fl.hp>0?fl.x:o.x,by=fl&&fl.hp>0?fl.y:o.y,x=bx+(o.vx||0)*mv,y=by+(o.vy||0)*mv+(o.g||0)*age*age*.5;
- let an=o.ang||0;if(o.face){const vx=(o.vx||0)*(dr?Math.exp(-dr*age):1),vy=(o.vy||0)*(dr?Math.exp(-dr*age):1)+(o.g||0)*age;an=Math.atan2(vy,vx)-Math.PI/2}
+ const dr=o.drag||0,mv=dr?(1-Math.exp(-dr*age))/dr:age,fl=o.follow,bx=fl&&fl.hp>0?fl.x:o.x,by=fl&&fl.hp>0?fl.y:o.y;let x=bx+(o.vx||0)*mv,y=by+(o.vy||0)*mv+(o.g||0)*age*age*.5;
+ let an=o.ang||0;/* orb: 가운데(cx,cy)를 반지름 r로 돌며(w rad/s) 위로 솟음(rise), 돌아가는 쪽으로 불꼬리가 기움 */if(o.orb){const th=o.a0+o.om*age,rr=o.r*(o.r1!==undefined?1+(o.r1-1)*u:1);x=o.cx+Math.cos(th)*rr;y=o.cy+Math.sin(th)*rr*.45-(o.rise||0)*age;an=-Math.sin(th)*Math.sign(o.om)*.5}if(o.face){const vx=(o.vx||0)*(dr?Math.exp(-dr*age):1),vy=(o.vy||0)*(dr?Math.exp(-dr*age):1)+(o.g||0)*age;an=Math.atan2(vy,vx)-Math.PI/2}
  const ff=(o.ph||0)+age*(o.sp||26),fi=Math.floor(ff),fr=ff-fi,i0=((fi%48)+48)%48,i1=(i0+1)%48,src=i=>[(i%8)*96,((i/8)|0)*192],w=o.w*k,h=o.h*k,[ax,ay]=src(i0),[bx2,by2]=src(i1);
  // 2026-12-11 끊김 대책: 한 장면에 불이 많으면 장면 섞기와 더하기 빛을 빼고 한 장만 그림(겹쳐 칠하는 면적을 줄임)
  const ck=SK.clock;if(FSC!==ck){FSC=ck;FSN=0}FSN++;const many=FSN>5;
@@ -695,30 +695,6 @@ const tbCharge=(K,T)=>{const mx=p.x,my=p.y-18,M={x:mx,y:my,e:p};kS('flare_01',PE
 // 연쇄: 맞은 적들에서 가까운 안 맞은 적으로 번개가 한 번 더 튐
 const tbChain=(hit,dl,K,P,n)=>{const used=new Set(hit);hit.slice(0,n).forEach((e,i)=>{const b=nearOf(e.x,e.y,240,used);if(!b)return;used.add(b);const d=dl+i*.05;xZap({x:e.x,y:e.y-10,e},{x:b.x,y:b.y-10,e:b},4.5*K,PE2,d,.18,{n:2,br:2,light:0});at(d+.02,()=>{zHit(b.x,b.y-10,K,.5)});fdHit1(b,d+.02,16*P,PE2.col)})};
 
-// 테슬라 1: 전격 성벽 — 손에 전기가 모임 → 앞쪽 부채꼴로 하늘에서 번개 기둥 다섯이 차례로 내리꽂혀 성벽처럼 섬(기둥끼리 번개가 이어짐) → 성벽 안 적들이 감전되어 밀려나고 번개가 뒤쪽 적에게 튐
-FD.tb1=()=>{const t=fdT(),K=FK*1.25,P=FP,a=t.a,B=.28;tbCharge(K,B);const R=160*K,pts=[];for(let i=0;i<5;i++){const an=a+(i-2)*.32;pts.push({x:p.x+Math.cos(an)*R,y:p.y+Math.sin(an)*R*.85})}
- pts.forEach((q,i)=>{const d=B+i*.05;xZap({x:q.x+rnd(-20,20),y:q.y-300*K},{x:q.x,y:q.y-6},8*K,PE2,d,.3,{n:3,br:3,light:1.1});at(d+.02,()=>{zHit(q.x,q.y-8,K,.75);kS('scorch_03','#060c1c',q.x,q.y+8,120*K,0,1.6,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.55,fin:.04,fout:.8});kS('smoke_07','#1c2a44',q.x,q.y-20,110*K,.05,.8,{blend:'source-over',vy:-60,ang:rnd(0,TAU),a:.4,fin:.1,fout:.5})});
-  if(i<4)for(let k=0;k<3;k++)xZap({x:q.x,y:q.y-30},{x:pts[i+1].x,y:pts[i+1].y-30},4*K,PE2,d+.08+k*.12,.1,{n:1,br:1,light:0})});
- const hit=inCone(a,250*K,.85).slice(0,8);hit.forEach((e,i)=>{kHitD(e,p.x,p.y,40,B+.3+i*.02,30*P,PE2.col);at(B+.3+i*.02,()=>{kS('flare_01',PE2.lt,e.x,e.y-12,90*K,0,.14,{a:.9,fout:.1});kS('bolt'+(i%3),'#ffffff',e.x,e.y-12,70*K,0,.07,{ang:rnd(0,TAU),a:1,fout:.04})})});
- tbChain(hit,B+.45,K,P,4);fdEnd(()=>{fuShake(1);hitStopFx(70)},B+.3)};
-
-// 테슬라 2: 방벽 돌진 — 손에 전기가 모임 → 앞으로 번개 감긴 푸른 전기 연기 벽이 밀고 나감(벽을 따라 번개가 가로로 지지직) → 벽에 닿은 적은 감전되어 밀려남 → 끝에서 벽이 터지며 번개가 둘레 적에게 튐
-FD.tb2=()=>{const t=fdT(),K=FK*1.25,P=FP,a=t.a,B=.26,ca=Math.cos(a),sa=Math.sin(a),nx=-sa,ny=ca;tbCharge(K,B);const N=7,hitS=new Set();
- for(let k=0;k<N;k++){const r=(50+k*36)*K,W=(60+k*16)*K,cx=p.x+ca*r,cy=p.y+sa*r*.85,d=B+k*.06;
-  for(let j=-2;j<=2;j++){kS(j%2?'smoke_08':'smoke_07',PE2.col,cx+nx*W*j*.42,cy+ny*W*j*.36-16,(100+k*8)*K,d,.38,{ang:rnd(0,TAU),spin:rnd(-2,2),vx:ca*140,vy:sa*110,s0:50*K,a:.55,fin:.04,fout:.28});if(j%2==0)kS('flare_01',PE2.mid,cx+nx*W*j*.42,cy+ny*W*j*.36-16,(80+k*6)*K,d,.18,{a:.6,fout:.12})}
-  kS('smoke_07','#0c1830',cx,cy+4,(160+k*12)*K,d+.05,.6,{ground:1,blend:'source-over',sy:.45,ang:rnd(0,TAU),a:.35,fin:.05,fout:.4});
-  if(k%2==0)xZap({x:cx-nx*W,y:cy-ny*W*.85-14},{x:cx+nx*W,y:cy+ny*W*.85-14},(5+k*.5)*K,PE2,d,.1,{n:1,br:1,light:0});kS('flare_01',PE2.col,cx,cy-10,(200+k*16)*K,d,.24,{a:.55,fout:.16});kS('star4',PE2.lt,cx+rnd(-.5,.5)*nx*W,cy-14,(90+k*6)*K,d,.12,{ang:rnd(0,TAU),a:.9,fout:.08});
-  at(d,()=>{for(const e of live()){if(hitS.has(e))continue;const dx=e.x-p.x,dy=e.y-p.y,along=dx*ca+dy*sa,side=Math.abs(dx*nx+dy*ny);if(along>r-30*K&&along<r+30*K&&side<W+20){hitS.add(e);kHitD(e,p.x,p.y,55,0,22*P,PE2.col);kS('flare_01',PE2.lt,e.x,e.y-12,90*K,0,.14,{a:.9,fout:.1});kS('bolt'+(hitS.size%3),'#ffffff',e.x,e.y-12,70*K,0,.07,{ang:rnd(0,TAU),a:1,fout:.04})}}})}
- const ex=p.x+ca*(50+N*36)*K,ey=p.y+sa*(50+N*36)*K*.85,E=B+N*.06+.02;at(E,()=>{zHit(ex,ey-10,K,1);fdHit(ex,ey,150*K,0,26*P,PE2.col);tbChain([...hitS],0.05,K,P,4)});fdEnd(()=>{fuShake(1);hitStopFx(60)},E)};
-
-// 테슬라 3: 뇌격 포대 — 앞쪽 허공에 번개 구슬 셋이 생겨 지지직 떨림 → 세 번에 걸쳐 구슬마다 부채꼴 안 적에게 번개를 쏨 → 마지막에 구슬이 땅으로 내리꽂히며 터지고 번개가 둘레로 튐
-FD.tb3=()=>{const t=fdT(),K=FK*1.25,P=FP,a=t.a,B=.25;tbCharge(K,B);const nodes=[-.5,0,.5].map(o=>({x:p.x+Math.cos(a+o)*110*K,y:p.y+Math.sin(a+o)*110*K*.85-50*K}));const D=1.05;
- nodes.forEach((n,i)=>{const d=B+i*.04;kS('flare_01',PE2.col,n.x,n.y,220*K,d,D,{s0:40*K,a:.7,fin:.12,fout:.1});kS('scorch_03',PE2.col,n.x,n.y,90*K,d,D,{spin:4,core:.4,a:.75,fin:.12,fout:.1});kS('flare_01','#ffffff',n.x,n.y,70*K,d,D,{a:1,fin:.1,fout:.1});kS('star4g',PE2.col,n.x,n.y,110*K,d,D,{spin:2,a:.6,fin:.12,fout:.1});kS('circle_05',PE2.col,n.x,n.y+60*K,120*K,d,D,{ground:1,sy:.45,a:.25,fin:.15,fout:.1});
-  for(let k=0;k<6;k++)at(d+.05+k*.16,()=>{const an=rnd(0,TAU),r=rnd(22,40)*K;xZap({x:n.x,y:n.y},{x:n.x+Math.cos(an)*r,y:n.y+Math.sin(an)*r},2.6*K,PE2,0,.06,{n:1,br:0,light:0})})});
- const tg=inCone(a,270*K,.9);for(let v=0;v<3;v++){const d=B+.25+v*.25;nodes.forEach((n,i)=>{const e=tg.length?tg[(v*3+i)%tg.length]:null;if(!e)return;xZap({x:n.x,y:n.y},{x:e.x,y:e.y-10,e},5.5*K,PE2,d+i*.03,.16,{n:2,br:2,light:0});at(d+i*.03+.02,()=>zHit(e.x,e.y-10,K,.5));fdHit1(e,d+i*.03+.02,13*P,PE2.col)})}
- const E=B+D-.02;nodes.forEach((n,i)=>{const gy=n.y+50*K;xZap({x:n.x,y:n.y},{x:n.x,y:gy},8*K,PE2,E+i*.04,.16,{n:2,br:2,light:1});at(E+i*.04+.02,()=>{zHit(n.x,gy-8,K,.85);fdHit(n.x,gy,120*K,0,22*P,PE2.col)})});
- at(E+.15,()=>tbChain(inCone(a,270*K,.9).slice(0,5),0,K,P,4));fdEnd(()=>{fuShake(1);hitStopFx(70)},E)};
-
 // 레드 카르마 공통: 진홍 기운이 몸으로 빨려 듦(연기, 불티), 발밑 진홍 불
 const rkInhale=(K,T)=>{const x=p.x,y=p.y-10;for(let i=0;i<8;i++){const an=i/8*TAU+rnd(-.2,.2),r=170*K;kS(i%2?'smoke_08':'smoke_07',i%3?'#2a0408':'#4a0a12',x+Math.cos(an)*r,y+Math.sin(an)*r*.7,120*K,i*.02,T-.02,{blend:'source-over',vx:-Math.cos(an)*r*2.2,vy:-Math.sin(an)*r*1.6,ang:rnd(0,TAU),a:.55,fin:.1,fout:.12,s0:60*K})}
  for(let i=0;i<16;i++){const an=rnd(0,TAU),r=rnd(110,170)*K;kS('spark_05',i%2?PRK.lt:PRK.col,x+Math.cos(an)*r,y+Math.sin(an)*r*.7,rnd(12,18),i*.015,.28,{vx:-Math.cos(an)*r*3,vy:-Math.sin(an)*r*2.2,a:.95,fout:.05})}
@@ -730,62 +706,90 @@ const rkNova=(x,y,R,K,dl,n)=>{kS('flare_01','#ffffff',x,y-12,R*.9,dl,.12,{s0:R*.
  kS('scorch_02','#140204',x,y+8,R*1.6,dl,2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.65,fin:.04,fout:.9});kSpray(x,y-12,16,0,Math.PI,R*5,PRK.lt,dl,{life:.4,L:20,g:300});fdEnd(()=>{fuShake(1);hitStopFx(80)},dl)};
 const rkPush=(R,dl,dist,dmg)=>at(dl,()=>{for(const e of live())if(Math.hypot(e.x-p.x,e.y-p.y)<R+(e.r||0))kHitD(e,p.x,p.y,dist,0,dmg,PRK.col)});
 
-// 레드 카르마 1: 업보 폭발 — 둘레의 검붉은 기운이 몸으로 빨려 들고 발밑에 진홍 불이 일어남 → 흰 섬광과 함께 진홍 불꽃이 사방으로 터져 나가 적을 멀리 밀어냄 → 바닥에 진홍 잔불, 위로 솟는 검붉은 연기
-FD.rk1=()=>{const K=FK*1.25,P=FP,B=.45;rkInhale(K,B);rkNova(p.x,p.y,190*K,K,B,14);rkPush(200*K,B,80,40*P);
- at(B+.3,()=>{for(let i=0;i<6;i++){const an=i/6*TAU+rnd(-.3,.3),r=rnd(60,150)*K;fsF(p.x+Math.cos(an)*r,p.y+Math.sin(an)*r*.5,40*K,90*K,i*.06,rnd(1,1.4),{sh:'crim',s0:.6,s1:.3,fin:.15,fout:.6,shr:1,gl:.25})}
-  for(let i=0;i<3;i++)kS('smoke_08','#2a0608',p.x+rnd(-60,60)*K,p.y-60*K,rnd(150,190)*K,i*.1,1.1,{blend:'source-over',vy:-60,ang:rnd(0,TAU),a:.55,fin:.2,fout:.7,s0:80*K})})};
-
-// 레드 카르마 2: 반격의 칼날 — 기운이 빨려 듦 → 몸 둘레로 붉은 칼날(스칼렛식 검은 몸통 + 붉은 날)이 세 번 사방으로 휘몰아쳐 퍼져 나감(갈 때마다 적을 밀어냄) → 마지막에 진홍 폭발
-FD.rk2=()=>{const K=FK*1.25,P=FP,B=.3;rkInhale(K,B);
- // 둘레를 붉은 칼자국이 제각각 방향으로 난도질(고리 모양으로 줄 세우지 않음): 자리마다 검은 몸통 + 붉은 날이 확 그어졌다 흐려짐, 세 번 몰아칠 때마다 적을 밀어냄
- for(let w=0;w<3;w++){const d=B+w*.2,n=7;for(let i=0;i<n;i++){const dj=d+rnd(0,.12),an=rnd(0,TAU),r=rnd(50,150+w*30)*K,x=p.x+Math.cos(an)*r,y=p.y-10+Math.sin(an)*r*.7,ang=rnd(0,TAU),L=rnd(90,130)*K,tx='blade'+(i%3);
-   kS(tx+'_k','#0a0204',x,y,L,dj,.24,{blend:'source-over',ang,s0:L*.6,ease:6,a:.95,fout:.14});kS(tx+'_r',PRK.col,x,y,L,dj,.24,{ang,s0:L*.6,ease:6,a:.95,fout:.14});kS('flare_01',PRK.col,x,y,L*.8,dj,.16,{a:.4,fout:.12})}
-  at(d,()=>{kS('flare_01',PRK.col,p.x,p.y-12,(220+w*40)*K,0,.25,{s0:80*K,a:.45,fout:.18});fuShake(1)});rkPush((160+w*30)*K,d+.08,30,16*P)}
- const E=B+.7;rkNova(p.x,p.y,170*K,K,E,10);rkPush(190*K,E,70,30*P)};
-// 레드 카르마 3: 붉은 심판 — 기운이 빨려 듦 → 몸에서 진홍 불기둥이 치솟음 → 진홍 불기둥 고리가 두 겹으로 차례로 솟으며 퍼짐(솟을 때마다 적을 밀어냄) → 불기둥이 낮게 주저앉으며 꺼지고 연기
-FD.rk3=()=>{const K=FK*1.25,P=FP,B=.4;rkInhale(K,B);
- at(B,()=>{kS('flare_01','#ffffff',p.x,p.y-20,200*K,0,.12,{s0:60*K,a:1,fout:.08});kS('flare_01',PRK.col,p.x,p.y-40,320*K,0,.7,{s0:100*K,a:.5,fout:.5});for(let i=0;i<3;i++)fsF(p.x+(i-1)*16*K,p.y+6,80*K,220*K,i*.04,.9,{sh:'crim',s0:.4,s1:1,fin:.04,fout:.45,shr:1,gl:.4});fuShake(1);hitStopFx(60)});
- [[95,8,.18],[175,12,.36]].forEach(([r,n,dd],ri)=>{const d=B+dd;for(let i=0;i<n;i++){const an=i/n*TAU+ri*.2,x=p.x+Math.cos(an)*r*K,y=p.y+Math.sin(an)*r*K*.55,dj=d+Math.abs(Math.sin(an*.5))*.03;
-   fsF(x,y+4,55*K,140*K,dj,.75,{sh:'crim',s0:.3,s1:1,fin:.03,fout:.4,shr:1,gl:.35});if(i%2==0)kS('scorch_02','#140204',x,y+6,70*K,dj,1.6,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.6,fin:.04,fout:.8})}
-  at(d,()=>{kS('flare_01',PRK.col,p.x,p.y-10,r*2.6*K,0,.3,{s0:r*K,a:.35,fout:.2});kSpray(p.x,p.y-12,12,0,Math.PI,r*4*K,PRK.lt,0,{life:.35,L:18,g:300});fuShake(1)});rkPush((r+40)*K,d,ri?70:40,(ri?28:20)*P)});
- at(B+.9,()=>{for(let i=0;i<4;i++)kS('smoke_08','#2a0608',p.x+rnd(-120,120)*K,p.y-50*K,rnd(140,180)*K,i*.08,1,{blend:'source-over',vy:-55,ang:rnd(0,TAU),a:.5,fin:.2,fout:.6,s0:70*K})})};
-
 // 세라프 파이어 공통: 혼불 폭발(작은): 흰 섬광 → 푸른 혼불이 위로 치솟고 사그라짐 → 남보라 연기
 const sfBurst=(x,y,S,dl,P)=>{const yy=y-12;kS('flare_01','#ffffff',x,yy,S*1.4,dl,.1,{s0:S*.5,a:1,fout:.07});kS('flare_01',PSF.col,x,yy,S*2.8,dl,.45,{s0:S,a:.5,fout:.3});kS('star4',PSF.lt,x,yy,S*1.5,dl,.16,{s0:S*.4,ease:6,ang:rnd(0,TAU),a:1,fout:.1});
  for(let i=0;i<4;i++){const an=rnd(-.5,.5);fsF(x+an*S*.4,y+rnd(-3,5),S*.42,S*1,dl+rnd(0,.06),rnd(.55,.8),{sh:'soul',ang:an*.6,vy:-30,s0:.35,s1:.9,fin:.05,fout:.4,shr:1,gl:.4})}
  kS('smoke_07',PSF.smk,x,yy-S*.4,S*1.2,dl+.25,.8,{blend:'source-over',vy:-50,ang:rnd(0,TAU),s0:S*.5,a:.55,fin:.15,fout:.55});kS('circle_05',PSF.col,x,y+6,S*1.8,dl,.9,{ground:1,sy:.45,a:.35,fin:.02,fout:.6});
  kSpray(x,yy,10,-Math.PI/2,Math.PI,S*5,PSF.lt,dl,{life:.4,L:18,g:400});if(P)fdHit(x,y,S*.9,dl,P,PSF.col);fdEnd(()=>{fuShake(1);hitStopFx(40)},dl)};
 
-// 세라프 1: 천사의 불 — 표적 위에서 흰 성광이 내려앉으며 빛 알갱이가 떨어짐 → 표적 자리에 거대한 푸른 혼불 기둥이 치솟음 → 혼불 넷이 갈라져 둘레 적에게 날아가 차례로 추가 폭발
-FD.sf1=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,B=.45;
- kS('flare_01',PSF.lt,x,y-220*K,200*K,0,B,{vy:180*K/B,s0:60*K,a:.75,fin:.25,fout:.03});kS('star4',PSF.lt,x,y-220*K,160*K,0,B,{vy:180*K/B,spin:1.5,s0:40*K,a:.8,fin:.25,fout:.03});kS('circle_05',PSF.col,x,y+8,220*K,0,B,{ground:1,sy:.45,a:.35,fin:.3,fout:.03});
- for(let i=0;i<12;i++)kS('spark_05',i%2?PSF.lt:PSF.mid,x+rnd(-90,90)*K,y-rnd(150,260)*K,rnd(10,15),i*.03,.5,{vy:rnd(200,300),a:.9,fin:.1,fout:.2});
- at(B,()=>{kS('flare_01','#ffffff',x,y-20,220*K,0,.12,{s0:70*K,a:1,fout:.08});kS('flare_01',PSF.col,x,y-50,380*K,0,.8,{s0:120*K,a:.5,fout:.55});for(let i=0;i<3;i++)fsF(x+(i-1)*18*K,y+6,90*K,250*K,i*.04,1,{sh:'soul',s0:.35,s1:1,fin:.04,fout:.5,shr:1,gl:.45});
-  for(let i=0;i<5;i++){const an=rnd(-.6,.6);fsF(x+an*60*K,y,50*K,120*K,.05+rnd(0,.1),rnd(.7,1),{sh:'soul',ang:an*.6,vy:-30,s0:.35,s1:.9,fin:.05,fout:.45,shr:1,gl:.35})}
-  kS('scorch_02','#08061a',x,y+8,260*K,0,2.2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.65,fin:.04,fout:1});kSpray(x,y-20,20,-Math.PI/2,Math.PI,700*K,PSF.lt,0,{life:.45,L:22,g:400});fuShake(1);hitStopFx(90)});
- fdHit(x,y,160*K,B,36*P,PSF.col);
- const used=new Set([t.e]),tg=[];for(let i=0;i<4;i++){const e=nearOf(x,y,300,used);if(!e)break;used.add(e);tg.push(e)}
- tg.forEach((e,i)=>{const d=B+.3+i*.12,T=.3;at(d,()=>{fsF(x,y-60*K,24*K,60*K,0,T,{sh:'soul',face:1,vx:(e.x-x)/T,vy:(e.y-(y-60*K))/T,gl:.5});kS('flare_01',PSF.mid,x,y-60*K,60*K,0,T,{vx:(e.x-x)/T,vy:(e.y-(y-60*K))/T,a:.9})});sfBurst(e.x,e.y,90*K,d+T,18*P)})};
 
-// 세라프 2: 혼불 강림 — 요원 머리 위로 혼불 여섯이 떠올라 맴돔 → 하나씩 표적 둘레로 내리꽂혀 푸른 불로 터짐 → 마지막에 표적 자리에서 큰 혼불 폭발
-FD.sf2=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,hx=p.x,hy=p.y-110*K,B=.4,n=6;
- for(let i=0;i<n;i++){const an=i/n*TAU,ox=Math.cos(an)*50*K,oy=Math.sin(an)*20*K;fsF(hx+ox,hy+oy+10*K,30*K,52*K,i*.03,B+i*.1,{sh:'soul',fin:.15,fout:.02,gl:.5});kS('flare_01',PSF.col,hx+ox,hy+oy,110*K,i*.03,B+i*.1,{a:.7,fin:.15,fout:.02});kS('flare_01','#ffffff',hx+ox,hy+oy+4*K,30*K,i*.03,B+i*.1,{a:.9,fin:.15,fout:.02})}
- kS('flare_01',PSF.lt,hx,hy,160*K,0,B+.6,{s0:50*K,a:.35,fin:.2,fout:.2});
- for(let i=0;i<n;i++){const an=i/n*TAU,sx=hx+Math.cos(an)*50*K,sy=hy+Math.sin(an)*20*K,tx=x+Math.cos(an*1.3+1)*rnd(40,110)*K,ty=y+Math.sin(an*1.3+1)*rnd(25,60)*K,d=B+i*.1,T=.22;
-  at(d,()=>{fsF(sx,sy,30*K,80*K,0,T,{sh:'soul',face:1,vx:(tx-sx)/T,vy:(ty-sy)/T,gl:.5});kS('flare_01',PSF.mid,sx,sy,70*K,0,T,{vx:(tx-sx)/T,vy:(ty-sy)/T,a:.9});kS('smoke_07',PSF.smk,sx,sy,60*K,.08,.5,{blend:'source-over',vx:(tx-sx)/T*.3,vy:(ty-sy)/T*.3,a:.4,fout:.35})});sfBurst(tx,ty,85*K,d+T,14*P)}
- const E=B+n*.1+.22;at(E,()=>{kS('flare_01','#ffffff',x,y-20,240*K,0,.12,{s0:70*K,a:1,fout:.08});kS('flare_01',PSF.col,x,y-40,400*K,0,.7,{s0:120*K,a:.5,fout:.5});
-  for(let i=0;i<6;i++){const an=rnd(-.6,.6);fsF(x+an*70*K,y+rnd(-3,6),60*K,150*K,rnd(0,.08),rnd(.75,1.05),{sh:'soul',ang:an*.6,vy:-30,s0:.35,s1:.95,fin:.05,fout:.45,shr:1,gl:.4})}fsF(x,y+5,90*K,220*K,0,1,{sh:'soul',s0:.4,s1:1,fin:.04,fout:.5,shr:1,gl:.45});
-  kS('scorch_02','#08061a',x,y+8,240*K,0,2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.65,fin:.04,fout:1});kSpray(x,y-20,18,-Math.PI/2,Math.PI,700*K,PSF.lt,0,{life:.45,L:22,g:400});fuShake(1);hitStopFx(90)});fdHit(x,y,170*K,E,34*P,PSF.col)};
+// ---- 2차 시안(2026-12-11, 사용자: 괜찮은데 다시) : 새 구도로 9안 ----
+// 테슬라 1: 뇌신의 방패 — 손에 전기가 모임 → 앞쪽에 번개 그물과 전기 연기로 된 거대한 방패가 솟았다가 땅을 내려찍음 → 찍힌 자리에서 땅을 타고 번개가 부채꼴 안 적마다 뻗어 감전 → 맞은 적에서 한 번 더 튐
+FD.tb1=()=>{const t=fdT(),K=FK*1.25,P=FP,a=t.a,B=.26,ca=Math.cos(a),sa=Math.sin(a),nx=-sa,ny=ca;tbCharge(K,B);const cx=p.x+ca*95*K,cy=p.y+sa*95*K*.85,S=.34;
+ // 방패: 앞쪽 허공에 전기 연기 덩어리 + 번개 그물이 지지직 엉킴(서서히 위로 솟음)
+ for(let j=-2;j<=2;j++){const px=cx+nx*j*34*K,py=cy+ny*j*28*K-70*K;kS(j%2?'smoke_08':'smoke_07',PE2.col,px,py,120*K,B,S,{vy:-80,ang:rnd(0,TAU),spin:rnd(-2,2),s0:60*K,a:.55,fin:.08,fout:.04});kS('flare_01',PE2.mid,px,py,90*K,B,S,{vy:-80,a:.5,fin:.08,fout:.04})}
+ for(let k=0;k<5;k++)at(B+k*.06,()=>{const j0=rnd(-2,2),j1=rnd(-2,2);xZap({x:cx+nx*j0*34*K,y:cy+ny*j0*28*K-70*K-k*5},{x:cx+nx*j1*34*K,y:cy+ny*j1*28*K-110*K-k*5},4*K,PE2,0,.07,{n:1,br:1,light:0})});
+ kS('flare_01','#ffffff',cx,cy-110*K,120*K,B,S,{vy:-80,a:.8,fin:.1,fout:.04});
+ // 내려찍기: 방패가 땅으로 떨어지며 굵은 번개 + 큰 감전 폭발
+ const H=B+S;xZap({x:cx,y:cy-140*K},{x:cx,y:cy-6},12*K,PE2,H-.06,.2,{n:3,br:3,light:1.3});at(H,()=>{zHit(cx,cy-8,K,1.25);kS('scorch_03','#060c1c',cx,cy+8,260*K,0,2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.65,fin:.04,fout:.9});
+  for(let k=0;k<8;k++){const an=k/8*TAU;kS('smoke_07','#1c2a44',cx+Math.cos(an)*30*K,cy+6+Math.sin(an)*14*K,120*K,0,.8,{ground:1,blend:'source-over',vx:Math.cos(an)*380*K,vy:Math.sin(an)*160*K,drag:3,ang:rnd(0,TAU),a:.5,fin:.03,fout:.5})}fuShake(1);hitStopFx(90)});fdHit(cx,cy,130*K,H,30*P,PE2.col);
+ // 땅을 타고 번개가 부채꼴 안 적에게 뻗음
+ const hit=inCone(a,300*K,.8).slice(0,8);hit.forEach((e,i)=>{const d=H+.04+i*.035;xZap({x:cx,y:cy+4},{x:e.x,y:e.y-6,e},6*K,PE2,d,.2,{n:2,br:3,light:0});at(d+.02,()=>zHit(e.x,e.y-10,K,.6));kHitD(e,cx,cy,40,d+.02,22*P,PE2.col)});
+ tbChain(hit,H+.35,K,P,4)};
 
-// 세라프 3: 정화의 불길 — 표적 둘레 바닥에 푸른 혼불이 한 바퀴 차례로 피어남 → 불길이 안쪽으로 몰려들며 좁혀짐 → 가운데서 크게 터져 치솟고, 둘레 세 곳에서 추가 폭발
-FD.sf3=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=150*K,n=12,B=.1,C=.75;
- for(let i=0;i<n;i++){const an=i/n*TAU,fx=x+Math.cos(an)*R,fy=y+Math.sin(an)*R*.55,d=B+i*.035,T=C-d;
-  fsF(fx,fy+4,40*K,100*K,d,T+.08,{sh:'soul',vx:(x-fx)/T*.8,vy:(y-fy)/T*.8,ang:-Math.cos(an)*.25,s0:.3,s1:1,fin:.08,fout:.1,gl:.35});if(i%2==0)kS('scorch_02','#08061a',fx,fy+6,60*K,d,1.6,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.55,fin:.05,fout:.8})}
- kS('circle_05',PSF.col,x,y+6,R*2.4,B,C-B,{ground:1,sy:.45,s0:R*2.6,s1:R*.8,a:.35,fin:.1,fout:.05});fdPull(x,y,R+30*K,.12,C-.1);
- at(C,()=>{kS('flare_01','#ffffff',x,y-20,260*K,0,.12,{s0:80*K,a:1,fout:.08});kS('flare_01',PSF.col,x,y-50,420*K,0,.8,{s0:140*K,a:.5,fout:.55});kS('star4',PSF.lt,x,y-20,240*K,0,.18,{s0:60*K,ease:6,ang:rnd(0,TAU),a:1,fout:.12});
+// 테슬라 2: 전류 감옥 — 손에 전기가 모임 → 부채꼴 안 적마다 하늘 번개가 빠르게 연달아 꽂힘 → 맞은 적끼리 번개 그물로 묶여 지지직 → 그물이 과부하로 한꺼번에 터짐
+FD.tb2=()=>{const t=fdT(),K=FK*1.25,P=FP,a=t.a,B=.24;tbCharge(K,B);const hit=inCone(a,300*K,.9).slice(0,7);if(!hit.length&&t.e)hit.push(t.e);
+ hit.forEach((e,i)=>{const d=B+i*.07;xZap({x:e.x+rnd(-30,30),y:e.y-320*K},{x:e.x,y:e.y-8,e},8*K,PE2,d,.22,{n:3,br:3,light:1});at(d+.02,()=>zHit(e.x,e.y-10,K,.65));fdHit1(e,d+.02,16*P,PE2.col)});
+ const N=B+hit.length*.07+.08,D=.5;for(let k=0;k<4;k++)hit.forEach((e,i)=>{if(i===hit.length-1&&hit.length<3)return;const b=hit[(i+1)%hit.length];if(b===e)return;xZap({x:e.x,y:e.y-14,e},{x:b.x,y:b.y-14,e:b},4.5*K,PE2,N+k*.12+i*.01,.1,{n:1,br:2,light:0})});
+ hit.forEach((e,i)=>{kS('flare_01',PE2.col,e.x,e.y-12,120*K,N,D,{a:.5,fin:.1,fout:.1,follow:e});kS('star4g',PE2.col,e.x,e.y-12,90*K,N,D,{spin:3,a:.55,fin:.1,fout:.1,follow:e})});
+ const E=N+D;hit.forEach((e,i)=>{at(E+i*.02,()=>{zHit(e.x,e.y-10,K,1);kS('scorch_03','#060c1c',e.x,e.y+8,140*K,0,1.6,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.55,fin:.04,fout:.8})});kHitD(e,p.x,p.y,45,E+i*.02,26*P,PE2.col)});
+ fdEnd(()=>{fuShake(1);hitStopFx(100)},E);tbChain(hit,E+.15,K,P,3)};
+
+// 테슬라 3: 플라스마 포격 — 손에 전기가 크게 모임(빨려 드는 빛) → 굵은 번개 줄기가 손에서 뿜어져 부채꼴을 한쪽에서 다른 쪽으로 쓸어 감 → 쓸린 적마다 감전 폭발 → 끝에서 줄기 끝이 크게 터짐
+FD.tb3=()=>{const t=fdT(),K=FK*1.25,P=FP,a=t.a,B=.4;tbCharge(K,B);kS('flare_01',PE2.lt,p.x,p.y-18,120*K,.15,B-.15,{s0:20*K,a:.8,fin:.2,fout:.02});const mx=p.x,my=p.y-18,M={x:mx,y:my,e:p},L=250*K,n=9,hitS=new Set();
+ for(let k=0;k<n;k++){const an=a-.7+1.4*k/(n-1),ex=mx+Math.cos(an)*L,ey=my+Math.sin(an)*L*.85,d=B+k*.055;xZap(M,{x:ex,y:ey},5*K,PE2,d,.1,{n:2,br:2,light:0});xZap(M,{x:ex,y:ey},3*K,PE2,d+.03,.08,{n:1,br:1,light:0});kS('flare_01',PE2.col,(mx+ex)/2,(my+ey)/2,260*K,d,.12,{a:.35,fout:.08});kS('flare_01',PE2.lt,ex,ey,110*K,d,.1,{a:.8,fout:.06});
+  at(d,()=>{for(const e of live()){if(hitS.has(e))continue;const dx=e.x-mx,dy=(e.y-my)/.85,dd=Math.hypot(dx,dy);if(dd>L)continue;let da=Math.atan2(dy,dx)-an;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<.12){hitS.add(e);zHit(e.x,e.y-10,K,.6);kHitD(e,mx,my,35,0,24*P,PE2.col)}}})}
+ kS('muzzle',PE2.lt,mx,my,120*K,B,n*.055,{ang:a,a:1});const E=B+n*.055;const ex=mx+Math.cos(a+.7)*L,ey=my+Math.sin(a+.7)*L*.85;at(E,()=>{zHit(ex,ey,K,1.1);fdHit(ex,ey,140*K,0,24*P,PE2.col);fuShake(1);hitStopFx(80)})};
+
+// 레드 카르마 1: 피의 서약 — 진홍 불꽃이 몸 둘레를 돌며 솟구쳐 오름 → 요원이 땅을 내려찍음 → 땅이 사방으로 갈라지며 갈라진 틈을 따라 진홍 불이 바깥으로 차례로 솟구침(적을 밀어냄)
+FD.rk1=()=>{const K=FK*1.25,P=FP,B=.5;
+ for(let i=0;i<12;i++)fsF(p.x,p.y,34*K,86*K,i*.02,B-i*.02,{sh:'crim',orb:1,cx:p.x,cy:p.y+4,r:70*K,r1:.45,a0:i/12*TAU,om:9,rise:90*K,fin:.08,fout:.06,gl:.4});
+ kS('flare_01',PRK.col,p.x,p.y-12,220*K,0,B,{s0:60*K,a:.55,fin:.3,fout:.03});for(let i=0;i<12;i++){const an=rnd(0,TAU),r=rnd(110,170)*K;kS('spark_05',i%2?PRK.lt:PRK.col,p.x+Math.cos(an)*r,p.y+Math.sin(an)*r*.7,rnd(12,18),i*.02,.3,{vx:-Math.cos(an)*r*3,vy:-Math.sin(an)*r*2.2,a:.95,fout:.05})}
+ at(B,()=>{kS('flare_01','#ffffff',p.x,p.y-10,220*K,0,.12,{s0:60*K,a:1,fout:.08});kS('scorch_03',PRK.col,p.x,p.y-10,200*K,0,.3,{s0:50*K,core:.3,ease:4,a:.85,fout:.2});fuShake(1);hitStopFx(90)});
+ const R=6;for(let i=0;i<R;i++){const an=i/R*TAU+rnd(-.2,.2);for(let k=1;k<=4;k++){const r=k*48*K,x=p.x+Math.cos(an)*r,y=p.y+Math.sin(an)*r*.55,d=B+k*.06;kS('scorch_02','#140204',x,y+6,(70-k*5)*K,d,1.8,{ground:1,blend:'source-over',ang:an,sy:.4,a:.7,fin:.03,fout:.9});fsF(x,y+4,(64-k*5)*K,(130-k*10)*K,d,.6,{sh:'crim',s0:.3,s1:1,fin:.03,fout:.35,shr:1,gl:.35})}}
+ for(let k=1;k<=4;k++)rkPush(k*48*K+30*K,B+k*.06,k===4?60:25,(k===1?20:10)*P);
+ at(B+.4,()=>{for(let i=0;i<3;i++)kS('smoke_08','#2a0608',p.x+rnd(-100,100)*K,p.y-50*K,rnd(140,180)*K,i*.1,1,{blend:'source-over',vy:-55,ang:rnd(0,TAU),a:.5,fin:.2,fout:.6,s0:70*K})})};
+
+// 레드 카르마 2: 역린 — 몸이 진홍빛으로 달아오름 → 진홍 충격이 세 번 점점 크게 터지며(터질 때마다 적을 밀어냄) → 마지막에 진홍 불꽃이 둥글게 크게 터져 오름, 핏방울 튐
+FD.rk2=()=>{const K=FK*1.25,P=FP,B=.3;rkInhale(K,B);
+ [[110,8,.0,25,12],[150,10,.22,35,14],[200,14,.48,80,30]].forEach(([R,n,dd,ps,dm],w)=>{const d=B+dd;rkNova(p.x,p.y,R*K,K,d,n);rkPush((R+20)*K,d,ps,dm*P);if(w===2)at(d,()=>{for(let i=0;i<7;i++){const an=-Math.PI/2+(i/6-.5)*2.4;fsF(p.x+Math.cos(an+Math.PI/2)*30*K,p.y+4,70*K,180*K,i*.03,.9,{sh:'crim',ang:(i/6-.5)*1.4,s0:.3,s1:1,fin:.04,fout:.45,shr:1,gl:.4})}xSplat(p.x,p.y,220*K,PR,0)})})};
+
+// 레드 카르마 3: 카르마 소용돌이 — 진홍 불꽃이 몸 둘레를 휘감아 도는 불 회오리가 솟음(적을 살짝 끌어들임) → 회오리가 한순간 짓눌렸다가 사방으로 터져 나가 적을 멀리 밀어냄
+FD.rk3=()=>{const K=FK*1.25,P=FP,D=.9;
+ for(let k=0;k<22;k++){const d=k*.025;fsF(p.x,p.y,(34+(k%3)*6)*K,(80+(k%4)*14)*K,d,D-d,{sh:'crim',orb:1,cx:p.x,cy:p.y+6-(k%4)*16*K,r:(90-(k%4)*12)*K,r1:.6,a0:k*.9,om:8,rise:30*K,fin:.08,fout:.06,gl:.35})}
+ for(let i=0;i<5;i++)kS('smoke_08','#3a0810',p.x,p.y-40*K,190*K,i*.1,D-i*.1,{blend:'source-over',spin:3,ang:rnd(0,TAU),a:.45,fin:.15,fout:.1,s0:120*K});kS('flare_01',PRK.col,p.x,p.y-30,260*K,0,D,{s0:80*K,a:.45,fin:.2,fout:.05});
+ for(let k=0;k<4;k++)fdPull(p.x,p.y,220*K,.04,.2+k*.15);
+ at(D-.12,()=>kS('flare_01',PRK.lt,p.x,p.y-20,90*K,0,.14,{s0:200*K,a:.9,fout:.02}));rkNova(p.x,p.y,220*K,K,D,16);rkPush(240*K,D,90,40*P);
+ at(D+.05,()=>{for(let i=0;i<6;i++){const an=i/6*TAU+rnd(-.3,.3),r=rnd(80,170)*K;fsF(p.x+Math.cos(an)*r,p.y+Math.sin(an)*r*.5,36*K,80*K,i*.05,rnd(1,1.3),{sh:'crim',s0:.6,s1:.3,fin:.15,fout:.6,shr:1,gl:.25})}})};
+
+// 세라프 1: 세라프의 날개 — 표적 위에 혼불로 된 날개 한 쌍이 펼쳐짐 → 날개가 접히며 표적에 내리꽂혀 크게 터짐 → 날개 깃 같은 혼불 조각이 흩어져 둘레에서 추가 폭발
+FD.sf1=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,cy=y-150*K,B=.55;
+ kS('flare_01',PSF.lt,x,cy,180*K,0,B,{s0:40*K,a:.7,fin:.25,fout:.02});kS('flare_01','#ffffff',x,cy,60*K,0,B,{a:.9,fin:.25,fout:.02});
+ for(const sd of [-1,1])for(let k=0;k<10;k++){const u=k/9,px=x+sd*(20+u*130)*K,py=cy-Math.sin(u*Math.PI*.8)*60*K+u*30*K,ang=sd*(.5+u*.9),d=k*.035;fsF(px,py+30*K,(40-u*12)*K,(120-u*40)*K,d,B-d,{sh:'soul',ang,s0:.2,s1:1,fin:.12,fout:.03,gl:.45,vx:-sd*u*40,vy:-20})}for(const sd of [-1,1])kS('flare_01',PSF.col,x+sd*80*K,cy-20*K,220*K,.1,B-.1,{s0:60*K,a:.4,fin:.2,fout:.03});
+ const T=.16;at(B,()=>{for(const sd of [-1,1])for(let k=0;k<4;k++){const px=x+sd*(30+k*30)*K;fsF(px,cy,40*K,100*K,0,T,{sh:'soul',face:1,vx:(x-px)/T,vy:(y-cy)/T,gl:.5})}});
+ const H=B+T;at(H,()=>{kS('flare_01','#ffffff',x,y-20,240*K,0,.12,{s0:70*K,a:1,fout:.08});kS('flare_01',PSF.col,x,y-50,400*K,0,.8,{s0:120*K,a:.5,fout:.55});kS('star4',PSF.lt,x,y-20,260*K,0,.18,{s0:60*K,ease:6,ang:rnd(0,TAU),a:1,fout:.12});
   for(let i=0;i<6;i++){const an=rnd(-.6,.6);fsF(x+an*70*K,y+rnd(-3,6),60*K,160*K,rnd(0,.08),rnd(.8,1.1),{sh:'soul',ang:an*.6,vy:-30,s0:.35,s1:.95,fin:.05,fout:.5,shr:1,gl:.4})}fsF(x,y+5,95*K,240*K,0,1.05,{sh:'soul',s0:.4,s1:1,fin:.04,fout:.5,shr:1,gl:.45});
-  kS('scorch_02','#08061a',x,y+8,280*K,0,2.2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.65,fin:.04,fout:1});kSpray(x,y-20,20,-Math.PI/2,Math.PI,700*K,PSF.lt,0,{life:.45,L:22,g:400});fuShake(1);hitStopFx(100)});
- fdHit(x,y,R+20*K,C,38*P,PSF.col);for(let i=0;i<3;i++){const an=rnd(0,TAU),r=rnd(.7,1.1)*R;sfBurst(x+Math.cos(an)*r,y+Math.sin(an)*r*.55,80*K,C+.3+i*.12,16*P)}};
+  for(let i=0;i<8;i++){const an=-Math.PI/2+rnd(-1.3,1.3),v=rnd(260,420)*K;fsF(x,y-20,16*K,40*K,0,rnd(.5,.7),{sh:'soul',face:1,vx:Math.cos(an)*v,vy:Math.sin(an)*v,g:900*K,fout:.15,gl:.5})}
+  kS('scorch_02','#08061a',x,y+8,260*K,0,2.2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.65,fin:.04,fout:1});kSpray(x,y-20,18,-Math.PI/2,Math.PI,700*K,PSF.lt,0,{life:.45,L:22,g:400});fuShake(1);hitStopFx(100)});fdHit(x,y,170*K,H,36*P,PSF.col);
+ const used=new Set([t.e]);for(let i=0;i<4;i++){const e=nearOf(x,y,300,used);const q=e||{x:x+Math.cos(i*1.6)*130*K,y:y+Math.sin(i*1.6)*70*K};if(e)used.add(e);sfBurst(q.x,q.y,85*K,H+.45+i*.1,16*P)}};
+
+// 세라프 2: 혼불창 — 하늘에서 혼불 창 다섯이 비스듬히 차례로 표적 둘레에 내리꽂혀 터짐 → 마지막 하나가 표적 한가운데 꽂히며 혼불 기둥이 크게 솟음
+FD.sf2=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,B=.15;
+ for(let i=0;i<5;i++){const an=i/5*TAU+.3,tx=x+Math.cos(an)*110*K,ty=y+Math.sin(an)*55*K,d=B+i*.13,T=.2;at(d,()=>fsFall(tx-70*K,ty-300*K,tx,ty,50*K,.02,T,PSF,'soul'));at(d+T,()=>fsBoomF(tx,ty,90*K,.02,PSF,'soul'));fdHit(tx,ty,90*K,d+T,14*P,PSF.col)}
+ const d=B+5*.13+.1,T=.24;at(d,()=>fsFall(x-90*K,y-380*K,x,y,78*K,.02,T,PSF,'soul'));const H=d+T;
+ at(H,()=>{kS('flare_01','#ffffff',x,y-20,260*K,0,.12,{s0:80*K,a:1,fout:.08});kS('flare_01',PSF.col,x,y-50,420*K,0,.8,{s0:140*K,a:.5,fout:.55});for(let i=0;i<3;i++)fsF(x+(i-1)*18*K,y+6,95*K,270*K,i*.04,1.05,{sh:'soul',s0:.35,s1:1,fin:.04,fout:.5,shr:1,gl:.45});
+  for(let i=0;i<5;i++){const an=rnd(-.6,.6);fsF(x+an*70*K,y,55*K,140*K,.05+rnd(0,.1),rnd(.75,1.05),{sh:'soul',ang:an*.6,vy:-30,s0:.35,s1:.9,fin:.05,fout:.45,shr:1,gl:.35})}
+  kS('scorch_02','#08061a',x,y+8,270*K,0,2.2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.65,fin:.04,fout:1});kSpray(x,y-20,20,-Math.PI/2,Math.PI,700*K,PSF.lt,0,{life:.45,L:22,g:400});fuShake(1);hitStopFx(110)});fdHit(x,y,170*K,H,38*P,PSF.col)};
+
+// 세라프 3: 혼불 폭주 — 표적 자리에 둘레의 혼불이 빨려 들며 소용돌이쳐 커지는 혼불 덩이가 생겨 맥박치듯 부풂(적을 끌어들임) → 크게 터져 혼불이 사방으로 퍼져 나감 → 퍼진 자리 넷에서 늦게 추가 폭발
+FD.sf3=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,cy=y-40*K,D=.75;
+ for(let k=0;k<16;k++){const an=k/16*TAU,r=rnd(140,190)*K,sx=x+Math.cos(an)*r,sy=cy+Math.sin(an)*r*.55,d=k*.03,T=.35;fsF(sx,sy,22*K,56*K,d,T,{sh:'soul',face:1,vx:(x-sx)/T+Math.sin(an)*120,vy:(cy-sy)/T-Math.cos(an)*60,fin:.05,fout:.08,gl:.5})}
+ for(let i=0;i<3;i++){fsF(x,cy+50*K,(60+i*14)*K,(150+i*20)*K,.2+i*.12,D-.2-i*.12,{sh:'soul',s0:.3,s1:1,fin:.08,fout:.03,gl:.45,ang:(i-1)*.2})}
+ kS('flare_01',PSF.col,x,cy,260*K,0,D,{s0:40*K,a:.6,fin:.3,fout:.02});kS('flare_01','#ffffff',x,cy,80*K,.3,D-.3,{s0:20*K,a:.95,fin:.2,fout:.02});for(let k=0;k<4;k++){kS('star4',PSF.lt,x,cy,(120+k*30)*K,.3+k*.1,.1,{ang:rnd(0,TAU),a:.8,fout:.06});fdPull(x,y,200*K,.06,.2+k*.13)}
+ at(D,()=>{kS('flare_01','#ffffff',x,cy,300*K,0,.14,{s0:90*K,a:1,fout:.1});kS('flare_01',PSF.col,x,cy,460*K,0,.8,{s0:160*K,a:.5,fout:.55});kS('star4',PSF.lt,x,cy,300*K,0,.2,{s0:80*K,ease:6,ang:rnd(0,TAU),a:1,fout:.14});
+  for(let i=0;i<14;i++){const an=i/14*TAU+rnd(-.1,.1),v=rnd(420,540)*K;fsF(x,y,50*K,90*K,0,rnd(.45,.55),{sh:'soul',face:1,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.55,drag:3,s0:.5,s1:1,fout:.25,shr:1,gl:.4})}
+  fsF(x,y+5,90*K,230*K,0,.9,{sh:'soul',s0:.4,s1:1,fin:.04,fout:.45,shr:1,gl:.45});kS('scorch_02','#08061a',x,y+8,300*K,0,2.2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.65,fin:.04,fout:1});kSpray(x,cy,22,0,Math.PI,800*K,PSF.lt,0,{life:.45,L:22,g:300});fuShake(1);hitStopFx(110)});
+ fdHit(x,y,190*K,D,40*P,PSF.col);for(let i=0;i<4;i++){const an=i/4*TAU+.4,r=rnd(150,190)*K;sfBurst(x+Math.cos(an)*r,y+Math.sin(an)*r*.55,85*K,D+.45+i*.11,16*P)}};
 
 // 데스 사이드 등 예전 베기(kSlash)를 칼날로 그릴 때 쓰는 모양을 미리 구움(처음 쓸 때 끊김 방지)
 setTimeout(()=>{for(const col of ['#e0101e','#ff2038','#ff3040','#b07aff','#d0a0ff','#ff4050','#ffb0bc'])for(const sw of [2,2.25,2.5,6])SLQ.push([0,'blade0',bladeL(col),sw,.24,1]);slPump()},1500);
