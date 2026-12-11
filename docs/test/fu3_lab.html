@@ -9768,29 +9768,35 @@ SL.tw=[['_b','#0a1838','source-over',.9],['_b','#3a62d8','lighter',.95],['_e','#
 // 회오리(tor3): 참고 — 사용자가 보낸 회오리(유리처럼 매끈하게 빛나는 파란 띠가 나선으로 감겨 오름, 띠 사이로 안쪽이 하얗게 빛남, 띠 윗날에 하이라이트, 아랫날은 짙음, 가장자리는 찢겨 조각이 떨어짐).
 // 띠마다 나선을 따라 잘게 나눈 사각형을 앞을 향한 정도(빛)에 따라 밝기 단계별로 모아 칠함 → 매끈한 원기둥 음영. 뒤쪽 띠는 짙게 먼저, 그 위에 안쪽 빛 기둥, 앞쪽 띠는 나중에
 const ss01=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+const TDK=['#02040c','#060c22','#0c1838'];
 const TBL=['#06123a','#0c2468','#16409e','#2462d0','#3c84ee','#66a8ff','#9ccaff','#d6ecff'];
 R.tor3=(c,o,q,age)=>{const f=clamp(age/.22,0,1)*clamp((o.dur-age)/.3,0,1);if(f<=0)return;const gH=ease(clamp(age/.4,0,1)),H=o.H*gH,NR=o.nr||3,NS=70,TU=o.turns||2.2;
- if(!o.rb)o.rb=Array.from({length:NR},(_,k)=>({t0:k/NR*TAU+rnd(-.25,.25),w:rnd(.35,.5),ph:rnd(0,TAU),tw:rnd(.9,1.1)}));
+ if(!o.rb)o.rb=[...Array.from({length:NR},(_,k)=>({t0:k/NR*TAU+rnd(-.25,.25),w:rnd(.35,.5),ph:rnd(0,TAU),tw:rnd(.9,1.1),dir:1,dk:0})),...Array.from({length:2},(_,k)=>({t0:k*Math.PI+.8,w:rnd(.22,.3),ph:rnd(0,TAU),tw:rnd(.8,.95),dir:-.75,dk:1}))];
  const rad=u=>(o.R0+(o.R1-o.R0)*Math.pow(u,1.6))*(.55+.45*gH),cxu=u=>o.x+Math.sin(u*2.4-age*3.2)*o.R1*.07;
- const draw=front=>{for(const rb of o.rb){const pts=[];for(let i=0;i<=NS;i++){const u=i/NS,r=rad(u),th=rb.t0+TU*TAU*u*rb.tw+o.spin*age,d=Math.cos(th),x=cxu(u)+Math.sin(th)*r,yc=o.y-H*u+d*r*.26,
-     w=H/(TU*NR)*rb.w*(.8+.2*Math.sin(u*11+rb.ph+age*6))*ss01(u/.12)*ss01((1-u)/.12)*ss01(Math.abs(d)*3.5),nz=Math.sin(u*47+rb.ph+age*9)*.3+Math.sin(u*23-age*5)*.2+Math.sin(u*91+rb.ph)*.15;pts.push({x,yt:yc-w*(.5+nz),yb:yc+w*(.5-nz*.6),d})}
+ const draw=front=>{for(const rb of o.rb){const pts=[];for(let i=0;i<=NS;i++){const u=i/NS,r=rad(u),th=rb.t0+TU*TAU*u*rb.tw*rb.dir+o.spin*age*rb.dir,d=Math.cos(th),x=cxu(u)+Math.sin(th)*r,yc=o.y-H*u+d*r*.26,
+     w=H/(TU*NR)*rb.w*(.8+.2*Math.sin(u*11+rb.ph+age*6))*ss01(u/.3)*ss01((1-u)/.3)*Math.pow(ss01(Math.abs(d)*1.8),1.4),nz=Math.sin(u*47+rb.ph+age*9)*.3+Math.sin(u*23-age*5)*.2+Math.sin(u*91+rb.ph)*.15;pts.push({x,yt:yc-w*(.5+nz),yb:yc+w*(.5-nz*.6),d})}
    const B=TBL.map(()=>new Path2D());let any=false;
-   for(let i=0;i<NS;i++){const a=pts[i],b=pts[i+1],dm=(a.d+b.d)/2;if(front!==(dm>0))continue;const lv=front?clamp(Math.round(2+dm*5.4),0,7):clamp(Math.round(1+(1+dm)*1.4),0,2);
+   for(let i=0;i<NS;i++){const a=pts[i],b=pts[i+1],dm=(a.d+b.d)/2;if(front!==(dm>0))continue;const lv=rb.dk?(front?clamp(Math.round(dm*2),0,2):0):front?clamp(Math.round(2+dm*5.4),0,7):clamp(Math.round(1+(1+dm)*1.4),0,2);
     const P=B[lv];P.moveTo(a.x,a.yt);P.lineTo(b.x,b.yt);P.lineTo(b.x,b.yb);P.lineTo(a.x,a.yb);P.closePath();any=true}
-   if(!any)continue;c.globalCompositeOperation='source-over';c.globalAlpha=f*(front?.6:.45);B.forEach((P,l)=>{c.fillStyle=TBL[l];c.fill(P)});
-   if(front){// 윗날 하이라이트, 아랫날 그늘
+   if(!any)continue;c.globalCompositeOperation='source-over';c.globalAlpha=f*(rb.dk?(front?.75:.5):(front?.6:.45));const pal=rb.dk?TDK:TBL;B.forEach((P,l)=>{if(pal[l]){c.fillStyle=pal[l];c.fill(P)}});
+   if(front&&!rb.dk){// 윗날 하이라이트, 아랫날 그늘
     const hi=new Path2D(),lo=new Path2D();for(let i=0;i<NS;i++){const a=pts[i],b=pts[i+1];if((a.d+b.d)/2<.15)continue;const t1=(a.yb-a.yt)*.18;hi.moveTo(a.x,a.yt);hi.lineTo(b.x,b.yt);hi.lineTo(b.x,b.yt+t1);hi.lineTo(a.x,a.yt+t1);hi.closePath();
      lo.moveTo(a.x,a.yb-t1*1.3);lo.lineTo(b.x,b.yb-t1*1.3);lo.lineTo(b.x,b.yb);lo.lineTo(a.x,a.yb);lo.closePath()}
     c.globalCompositeOperation='lighter';c.globalAlpha=f*.4;c.fillStyle='#cfe6ff';c.fill(hi);c.globalCompositeOperation='source-over';c.globalAlpha=f*.35;c.fillStyle='#040c2a';c.fill(lo)}}};
  // 연기 뭉텅이(바람, 구름): 깔때기 나선을 따라 도는 연기 덩어리. 뒤쪽은 짙은 남색, 앞쪽은 밝은 하늘색
  if(!o.pf)o.pf=Array.from({length:o.np||80},(_,k)=>({u:Math.pow((k+.5)/(o.np||80),.8)+rnd(-.02,.02),t0:rnd(0,TAU),tex:['smoke_08','smoke_07','smoke_10','smoke_04','smoke_01','smoke_03'][k%6],s:rnd(1.1,1.6),sp:rnd(-2,2),a0:rnd(0,TAU)}));
  const PF=o.pf.map(z=>{const u=clamp(z.u,0,1),r=rad(u),th=z.t0+o.spin*.8*age*(1.25-.5*u),d=Math.cos(th);return {z,x:cxu(u)+Math.sin(th)*r*.95,y:o.y-H*u+d*r*.26,d,S:r*1.25*z.s+8,u}}).sort((a,b)=>a.d-b.d);
- const puff=(p,front)=>{const lv=front?(p.d>.65?3:p.d>.3?2:1):0,col=['#0a1840','#2a5ac8','#78a8f6','#d4e8ff'][lv],t=kTint(p.z.tex,col);if(!t)return;c.save();c.translate(p.x,p.y);c.rotate(p.z.a0+p.z.sp*age);
+ const puff=(p,front)=>{const lv=front?(p.d>.65?3:p.d>.3?2:1):0,col=['#081640','#2250c8','#5c90f2','#b8d6ff'][lv],t=kTint(p.z.tex,col);if(!t)return;c.save();c.translate(p.x,p.y);c.rotate(p.z.a0+p.z.sp*age);
   c.globalCompositeOperation='source-over';c.globalAlpha=clamp(f*(front?.7+.3*p.d:.85)*(p.u>.95?(1-p.u)/.05:1),0,1);c.drawImage(t,-p.S/2,-p.S/2,p.S,p.S);c.restore()};
- c.save();for(const p of PF)if(p.d<=0)puff(p,false);draw(false);
+ // 나선 연기 줄기: 연기를 나선을 따라 길게 늘여 이어 붙여 감겨 오르는 결을 만듦(선이 아니라 연기 결). 밝은 줄기는 한 방향, 짙은 줄기는 반대로 돎
+ if(!o.sd){o.sd=[];const mk=(n,dk,dir,w)=>{for(let k=0;k<n;k++){const t0=k/n*TAU+rnd(-.3,.3);for(let i=0;i<26;i++){const u=(i+rnd(0,.6))/26;o.sd.push({u,t0,dk,dir,tex:['smoke_08','smoke_07','smoke_10','smoke_04'][(i+k)%4],a0:rnd(-.3,.3),s:rnd(.8,1.15)*w})}}};mk(4,0,1,1);mk(2,1,-.8,.8)}
+ const SD=o.sd.map(z=>{const u=z.u,r=rad(u),th=z.t0+o.spin*age*z.dir+(o.turns||2.2)*TAU*u*z.dir,d=Math.cos(th),x=cxu(u)+Math.sin(th)*r,y=o.y-H*u+d*r*.26,ang=Math.atan2(-Math.sin(th)*r*.26*z.dir-H*.03,d*r*z.dir+1e-3),fade=ss01(u/.15)*ss01((1-u)/.12);return {z,x,y,d,ang,S:r*.9*z.s+8,u,fade}}).sort((a,b)=>a.d-b.d);
+ const strand=(p)=>{const fr=p.d>0,col=p.z.dk?(fr?'#050a1c':'#03060f'):(fr?(p.d>.6?'#c8e0ff':p.d>.25?'#5f94ff':'#2450c8'):'#0c1e50'),t=kTint(p.z.tex,col);if(!t)return;
+  c.save();c.translate(p.x,p.y);c.rotate(p.ang+p.z.a0*.3);c.globalCompositeOperation='source-over';c.globalAlpha=clamp(f*p.fade*(p.z.dk?(fr?.8:.5):(fr?.55+.4*p.d:.5)),0,1);c.drawImage(t,-p.S*1.25,-p.S*.42,p.S*2.5,p.S*.84);c.restore()};
+ c.save();for(const p of PF)if(p.d<=0)puff(p,false);for(const p of SD)if(p.d<=0)strand(p);
  // 안쪽 빛 기둥(띠와 연기 사이로 흐리게 보임)
  {const lt=kTint('light_02','#7eb0ff');if(lt){c.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const u=i/8,r=rad(u);c.globalAlpha=f*.3;c.drawImage(lt,cxu(u)-r*1.1,o.y-H*u-r*.9,r*2.2,r*1.8)}}}
- draw(true);for(const p of PF)if(p.d>0)puff(p,true);c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};
+ for(const p of PF)if(p.d>0)puff(p,true);for(const p of SD)if(p.d>0)strand(p);c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};
 const xTornado=(x,y,H,R0,R1,dl,dur,o={})=>{
  // 바닥 소용돌이 판, 깔때기 속 빛
  rS('smoke_07','#1a2a50',x,y,R1*3,dl,dur+.3,{blend:'source-over',sy:.3,spin:3,a:.55,fin:.2,fout:.5,s0:R0*2});rS('twirl_02','#4a86ff',x,y,R1*2.4,dl+.05,dur,{sy:.28,spin:-10,a:.7,fin:.2,fout:.3,s0:R0*2});rS('twirl_03','#cfe4ff',x,y,R1*1.7,dl+.08,dur,{sy:.28,spin:-13,ang:1,a:.5,fin:.2,fout:.3,s0:R0*2});
