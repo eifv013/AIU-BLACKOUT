@@ -9799,17 +9799,17 @@ R.tor3=(c,o,q,age)=>{const f=clamp(age/.22,0,1)*clamp((o.dur-age)/.3,0,1);if(f<=
      lo.moveTo(a.x,a.yb-t1*1.3);lo.lineTo(b.x,b.yb-t1*1.3);lo.lineTo(b.x,b.yb);lo.lineTo(a.x,a.yb);lo.closePath()}
     c.globalCompositeOperation='lighter';c.globalAlpha=f*.4;c.fillStyle='#cfe6ff';c.fill(hi);c.globalCompositeOperation='source-over';c.globalAlpha=f*.35;c.fillStyle='#040c2a';c.fill(lo)}}};
  // 연기 뭉텅이(바람, 구름): 깔때기 나선을 따라 도는 연기 덩어리. 뒤쪽은 짙은 남색, 앞쪽은 밝은 하늘색
- if(!o.pf)o.pf=Array.from({length:o.np||80},(_,k)=>({u:Math.pow((k+.5)/(o.np||80),.8)+rnd(-.02,.02),t0:rnd(0,TAU),tex:['smoke_08','smoke_07','smoke_10','smoke_04','smoke_01','smoke_03'][k%6],s:rnd(1.1,1.6),k2:k%4===1,sp:rnd(-2,2),a0:rnd(0,TAU)}));
- const PF=o.pf.map(z=>{const u=clamp(z.u,0,1),r=rad(u),th=z.t0+o.spin*.8*age*(1.25-.5*u),d=Math.cos(th);return {z,x:cxu(u)+Math.sin(th)*r*.95,y:o.y-H*u+d*r*.26,d,S:r*(1.3-.35*u)*z.s+8,u}}).sort((a,b)=>a.d-b.d);
+ if(!o.pf)o.pf=Array.from({length:o.np||56},(_,k)=>({u:Math.pow((k+.5)/(o.np||56),.8)+rnd(-.02,.02),t0:rnd(0,TAU),tex:['smoke_08','smoke_07','smoke_10','smoke_04','smoke_01','smoke_03'][k%6],s:rnd(1.1,1.6),k2:k%4===1,sp:rnd(-2,2),a0:rnd(0,TAU)}));
+ const PF=o.pf.map(z=>{const u=clamp(z.u,0,1),r=rad(u),th=z.t0+o.spin*.8*age*(1.25-.5*u),d=Math.cos(th);return {z,x:cxu(u)+Math.sin(th)*r*.95,y:o.y-H*u+d*r*.26,d,S:r*(1.45-.4*u)*z.s+9,u}}).sort((a,b)=>a.d-b.d);
  const puff=(p,front)=>{const lv=front?(p.z.k2?0:p.d>.65?3:p.d>.3?2:1):0,col=['#020610','#2250c8','#5c90f2','#b8d6ff'][lv],t=kTint(p.z.tex,col);if(!t)return;c.save();c.translate(p.x,p.y);c.rotate(p.z.a0+p.z.sp*age);
-  c.globalCompositeOperation='source-over';c.globalAlpha=clamp(f*(front?.7+.3*p.d:.85)*(p.u>.8?Math.max(0,(1-p.u)/.2):1),0,1);c.drawImage(t,-p.S/2,-p.S/2,p.S,p.S);c.restore()};
+  c.globalCompositeOperation='source-over';c.globalAlpha=clamp(f*(front?.7+.3*p.d:.85*clamp((.95-p.u)/.35,0,1))*(p.u>.8?Math.max(0,(1-p.u)/.2):1),0,1);c.drawImage(t,-p.S/2,-p.S/2,p.S,p.S);c.restore()};
  // 나선 연기 줄기: 연기를 나선을 따라 길게 늘여 이어 붙여 감겨 오르는 결을 만듦(선이 아니라 연기 결). 밝은 줄기는 한 방향, 짙은 줄기는 반대로 돎
- if(!o.sd){o.sd=[];const mk=(n,dk,dir,w)=>{for(let k=0;k<n;k++){const t0=k/n*TAU+rnd(-.3,.3);for(let i=0;i<26;i++){const u=(i+rnd(0,.6))/26;o.sd.push({u,t0,dk,dir,tex:['smoke_08','smoke_07','smoke_10','smoke_04'][(i+k)%4],a0:rnd(-.3,.3),s:rnd(.8,1.15)*w})}}};mk(4,0,1,1);mk(3,1,-.8,1.35);for(let k=0;k<3;k++){const t0=k/3*TAU;for(let i=0;i<9;i++)o.sd.push({u:.74+i*.025,t0:t0+i*.35,dk:0,dir:1,top:1,tex:['smoke_08','smoke_10','smoke_07'][i%3],a0:rnd(-.3,.3),s:1})}}
- const SD=o.sd.map(z=>{const u=z.u,r=rad(u),th=z.t0+o.spin*age*z.dir+(o.turns||2.2)*TAU*u*z.dir,d=Math.cos(th),x=cxu(u)+Math.sin(th)*r,y=o.y-H*u+d*r*.26,ang=Math.atan2(-Math.sin(th)*r*.26*z.dir-H*.03,d*r*z.dir+1e-3),fade=ss01(u/.15)*ss01((1-u)/.12);return {z,x,y,d,ang,S:r*.9*z.s+8,u,fade}}).sort((a,b)=>a.d-b.d);
+ if(!o.sd){o.sd=[];const mk=(n,dk,dir,w)=>{for(let k=0;k<n;k++){const t0=k/n*TAU+rnd(-.3,.3);for(let i=0;i<20;i++){const u=(i+rnd(0,.6))/20;o.sd.push({u,t0,dk,dir,tex:['smoke_08','smoke_07','smoke_10','smoke_04'][(i+k)%4],a0:rnd(-.3,.3),s:rnd(.8,1.15)*w})}}};mk(4,0,1,1);mk(3,1,-.8,1.35);for(let k=0;k<3;k++){const t0=k/3*TAU;for(let i=0;i<9;i++)o.sd.push({u:.74+i*.025,t0:t0+i*.35,dk:0,dir:1,top:1,tex:['smoke_08','smoke_10','smoke_07'][i%3],a0:rnd(-.3,.3),s:1})}}
+ const SD=o.sd.map(z=>{const u=z.u,r=rad(u),th=z.t0+o.spin*age*z.dir+(o.turns||2.2)*TAU*u*z.dir,d=Math.cos(th),x=cxu(u)+Math.sin(th)*r,y=o.y-H*u+d*r*.26,ang=Math.atan2(-Math.sin(th)*r*.26*z.dir-H*.03,d*r*z.dir+1e-3),fade=ss01(u/.15)*ss01((1-u)/.12);return {z,x,y,d,ang,S:r*1.02*z.s+8,u,fade}}).sort((a,b)=>a.d-b.d);
  const strand=(p)=>{const fr=p.d>0,col=p.z.dk?(fr?'#010206':'#000104'):(fr?(p.d>.6?'#c8e0ff':p.d>.25?'#5f94ff':'#2450c8'):'#0c1e50'),t=kTint(p.z.tex,col);if(!t)return;
-  c.save();c.translate(p.x,p.y);c.rotate(p.ang+p.z.a0*.3);c.globalCompositeOperation='source-over';c.globalAlpha=clamp(f*p.fade*(p.z.dk?(fr?.95:.7):(fr?.55+.4*p.d:.5)),0,1);c.drawImage(t,-p.S*1.25,-p.S*.42,p.S*2.5,p.S*.84);
+  c.save();c.translate(p.x,p.y);c.rotate(p.ang+p.z.a0*.3);c.globalCompositeOperation='source-over';c.globalAlpha=clamp(f*p.fade*(p.z.dk?(fr?.95:.7):(fr?.55+.4*p.d:.5))*(fr?1:clamp((.85-p.u)/.3,0,1)),0,1);c.drawImage(t,-p.S*1.25,-p.S*.42,p.S*2.5,p.S*.84);
   // 선명하게: 같은 결을 가늘고 진하게 한 번 더(검은 줄기, 앞쪽 파란 줄기만)
-  if(!p.z.top&&(p.z.dk||fr)){const t2=kTint(p.z.tex,p.z.dk?'#000000':(p.d>.6?'#eaf4ff':p.d>.25?'#4a88ff':'#1a48d8'));if(t2){c.globalAlpha=clamp(f*p.fade*(p.z.dk?(fr?1:.75):.45+.5*p.d),0,1);c.drawImage(t2,-p.S*1.1,-p.S*.2,p.S*2.2,p.S*.4)}}
+  if(!p.z.top&&(p.z.dk?fr:p.d>.35)){const t2=kTint(p.z.tex,p.z.dk?'#000000':(p.d>.6?'#eaf4ff':p.d>.25?'#4a88ff':'#1a48d8'));if(t2){c.globalAlpha=clamp(f*p.fade*(p.z.dk?(fr?1:.75):.45+.5*p.d),0,1);c.drawImage(t2,-p.S*1.1,-p.S*.2,p.S*2.2,p.S*.4)}}
   c.restore()};
  c.save();for(const p of PF)if(p.d<=0)puff(p,false);for(const p of SD)if(p.d<=0)strand(p);
  // 안쪽 빛 기둥(띠와 연기 사이로 흐리게 보임)
@@ -9818,10 +9818,10 @@ R.tor3=(c,o,q,age)=>{const f=clamp(age/.22,0,1)*clamp((o.dur-age)/.3,0,1);if(f<=
 const xTornado=(x,y,H,R0,R1,dl,dur,o={})=>{
  // 바닥 소용돌이 판, 깔때기 속 빛
  rS('smoke_07','#1a2a50',x,y,R1*3,dl,dur+.3,{blend:'source-over',sy:.3,spin:3,a:.55,fin:.2,fout:.5,s0:R0*2});rS('twirl_02','#4a86ff',x,y,R1*2.4,dl+.05,dur,{sy:.28,spin:-10,a:.7,fin:.2,fout:.3,s0:R0*2});rS('twirl_03','#cfe4ff',x,y,R1*1.7,dl+.08,dur,{sy:.28,spin:-13,ang:1,a:.5,fin:.2,fout:.3,s0:R0*2});
- for(let i=0;i<6;i++){const u=i/5,r=R0+(R1-R0)*Math.pow(u,1.7);kS('smoke_08','#2a5cff',x,y-H*u,r*2,dl+.1+u*.1,dur-.15,{ang:rnd(0,TAU),spin:-5,a:.35,fin:.25,fout:.3,s0:r});kS('light_02','#6aa4ff',x,y-H*u,r*2.2,dl+.15,dur-.2,{a:.3,fin:.25,fout:.3})}
+ for(let i=0;i<6;i++){const u=i/5*.65,r=R0+(R1-R0)*Math.pow(u,1.7);kS('smoke_08','#2a5cff',x,y-H*u,r*2,dl+.1+u*.1,dur-.15,{ang:rnd(0,TAU),spin:-5,a:.35,fin:.25,fout:.3,s0:r});kS('light_02','#6aa4ff',x,y-H*u,r*2.2,dl+.15,dur-.2,{a:.3,fin:.25,fout:.3})}
  add({k:'tor3',x,y,H,R0,R1,spin:o.spin||-9,dur,delay:dl,t:3});
  // 꼭대기: 둥글게 휘감아 도는 연기 원판(위로 갈수록 넓어진 깔때기 입구)
- rS('smoke_08','#1a3c9a',x,y-H*.97,R1*2.5,dl+.15,dur-.1,{sy:.34,spin:-6,a:.7,fin:.3,fout:.3,s0:R1});rS('twirl_02','#7ea8ff',x,y-H*.97,R1*2.2,dl+.18,dur-.12,{sy:.32,spin:-8,a:.55,fin:.3,fout:.3,s0:R1});rS('smoke_10','#cfe2ff',x,y-H*.95,R1*1.7,dl+.2,dur-.15,{sy:.32,spin:-10,ang:1.3,a:.45,fin:.3,fout:.3,s0:R1*.8});
+ rS('smoke_08','#3a64c8',x,y-H*.97,R1*2.3,dl+.4,dur-.35,{sy:.32,spin:-6,a:.55,fin:.35,fout:.4,s0:R1*1.6});rS('twirl_02','#7ea8ff',x,y-H*.97,R1*2.1,dl+.42,dur-.37,{sy:.3,spin:-8,a:.5,fin:.35,fout:.4,s0:R1*1.5});rS('smoke_10','#cfe2ff',x,y-H*.95,R1*1.6,dl+.44,dur-.39,{sy:.3,spin:-10,ang:1.3,a:.4,fin:.35,fout:.4,s0:R1*1.2});
  const nb=Math.round(dur*(o.bolts||10));for(let i=0;i<nb;i++){const u=rnd(.15,.9),r=R0+(R1-R0)*Math.pow(u,1.7);at(dl+.25+i*(dur-.4)/nb,()=>kS('bolt'+(i%3),i%2?PWR.col:'#ffffff',x+rnd(-.6,.6)*r,y-H*u,H*rnd(.3,.5),0,.1,{ang:rnd(-.6,.6),a:.95,fout:.05}))}
  for(let i=0;i<Math.round(dur*16);i++){const u=rnd(.1,1),r=R0+(R1-R0)*Math.pow(u,1.7),sd=Math.random()<.5?-1:1,v=rnd(140,300);const dd=dl+.15+rnd(0,dur-.25);at(dd,()=>kS(i%3?'dirt_03':'spark_05',i%3?(i%2?'#0a1430':'#7ab0ff'):'#d8ecff',x+sd*r*rnd(.8,1.1),y-H*u,rnd(7,15),0,.5,{blend:i%3&&i%2?'source-over':'lighter',ang:rnd(0,TAU),spin:rnd(-12,12),vx:sd*v,vy:-rnd(40,140),a:.95,fin:.03,fout:.2}))}
  kEmit('dirt_01','#2a2c34',x,y,12,dl,{v:-R1*2,life:dur*.8,s:R0*.9,stag:dur*.6,spread:Math.PI,blend:'source-over',a:.7,fy:.4})};
