@@ -28,7 +28,16 @@ def blade(n,seed,W,nd):
         yy=yc+off+np.sign(off+1e-6)*rg.uniform(0,.008)*(t-.5)**2
         rough=.85+.15*np.sin(u*rg.uniform(150,320)+rg.uniform(0,6))
         T=np.maximum(T,ss(th*rough+.0008,th*.2,np.abs(v-yy))*ins*rg.uniform(.6,1))
+    yc2=yc-W*.18*env
+    core=ss(W*.42*env+.002,W*.05*env,np.abs(v-yc2))*body*(.55+.45*vn(3,30,seed+7))
+    U=np.zeros_like(u)
+    for k in range(nd//2):
+        uc=rg.uniform(.08,.92);ee=np.sin(uc*np.pi)**.85*(.6+.4*uc);off=rg.uniform(-.9,.6)*W*ee
+        L=rg.uniform(.04,.11)*(.5+.5*ee);t=(u-(uc-L/2))/L;ins=(t>0)&(t<1)
+        th=rg.uniform(.0025,.006)*(.5+.5*ee)*np.clip(np.sin(np.clip(t,0,1)*np.pi),0,1)**.8
+        U=np.maximum(U,ss(th+.0008,th*.2,np.abs(v-(yc+off)))*ins*rg.uniform(.6,1))
+    save('blade%d_c'%n,core);save('blade%d_u'%n,U*body)
     g=np.asarray(kb.filter(ImageFilter.GaussianBlur(10))).astype(np.float32)/255*1.6
     save('blade%d_k'%n,body);save('blade%d_r'%n,rim);save('blade%d_t'%n,T);save('blade%d_g'%n,np.clip(g,0,1))
-for n,(W,nd) in enumerate([(.085,110),(.072,95),(.1,125)]):blade(n,7100+n*11,W,nd)
+for n,(W,nd) in enumerate([(.062,100),(.054,85),(.072,115)]):blade(n,7100+n*11,W,nd)
 print('ok')
