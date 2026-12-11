@@ -21,7 +21,7 @@ code=r"""
  const line=(lab,name,need)=>{const d=document.createElement('small');d.className='routeLine';const L=document.createElement('em');L.textContent=lab+' :';const N=document.createElement('b');N.textContent=name;d.append(L,N);if(need!==undefined){const q=document.createElement('i');q.className=need?'need':'ok';q.textContent=need?'('+need+' 필요)':'(조건 충족)';d.append(q)}return d};
  function linesForFusion(fk){const out=[];const R=resoOf(fk);if(R.length){const [rk,r]=R.find(([k,x])=>p.fusions&&p.fusions[x.parent===fk?x.partner:x.parent])||R[0];const other=r.parent===fk?r.partner:r.parent;out.push(line('공명',r.name,p.fusions&&p.fusions[other]?'':FUSIONS[other]?.name||other));out.push(line('각성',AWAKENINGS[rk]||r.awake||''))}return out}
  function linesForBranch(w,t){const out=[];const F=fusOf(w,t);if(!F.length)return out;const [fk,f]=F.find(([k,x])=>{const [w2,t2]=x.a===w?[x.b,x.tb]:[x.a,x.ta];return own(w2,t2)})||F[0];const [w2,t2]=f.a===w?[f.b,f.tb]:[f.a,f.ta];
-  out.push(line('융합',f.name,own(w2,t2)?'':skName(w2)+' '+brName(w2,t2)));return out.concat(linesForFusion(fk))}
+  out.push(line('융합',f.name,own(w2,t2)?'':skName(w2)+'의 '+brName(w2,t2)));return out.concat(linesForFusion(fk))}
  function put(b,lines){if(!lines.length)return;const box=b.querySelector('.levelChoiceText')||b;box.querySelector('.routeInfo')?.remove();const wrap=document.createElement('span');wrap.className='routeInfo';lines.forEach(l=>wrap.append(l));box.append(wrap)}
  window.aiuRouteInfo=(b,w,t)=>put(b,linesForBranch(w,t));
  if(typeof decorateLevelChoice==='function'){const base=decorateLevelChoice;decorateLevelChoice=function(b,u){const r=base.apply(this,arguments);try{const kind=u&&u[2],id=u&&u[3];
