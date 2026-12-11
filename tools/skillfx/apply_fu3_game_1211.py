@@ -16,7 +16,7 @@ s=P.read_text()
 if A in s:
     i=s.index(A);j=s.index(B)+len(B);s=s[:i]+s[j:]
 HOOK="""
-(()=>{const MAP={nf01:'sc2',nf02:'eh3',nf03:'rw3',nf04:'fl3',nf05:'kw2',nf06:'df2',nf07:'fs1'};const go=()=>{if(typeof extendedFusionAttack!=='function'||extendedFusionAttack.__fu3)return!!(typeof extendedFusionAttack==='function');const _e=extendedFusionAttack;const w=function(id,f,m,target,power){const fn=MAP[id];if(fn&&window.__fd3&&window.__fd3[fn]){window.__sgPow=power/1.9;try{window.__fd3[fn]()}catch(e){console.warn('fu3',e)}return true}return _e.apply(this,arguments)};w.__fu3=1;extendedFusionAttack=w;return true};if(!go())setTimeout(go,1500)})();
+(()=>{const MAP={nf01:'sc2',nf02:'eh3',nf03:'rw3',nf04:'fl3',nf05:'kw2',nf06:'df2',nf07:'fs1',nf08:'tb2',nf09:'rk3',nf10:'sf3'};const go=()=>{if(typeof extendedFusionAttack!=='function'||extendedFusionAttack.__fu3)return!!(typeof extendedFusionAttack==='function');const _e=extendedFusionAttack;const w=function(id,f,m,target,power){const fn=MAP[id];if(fn&&window.__fd3&&window.__fd3[fn]){window.__sgPow=power/1.9;try{window.__fd3[fn]()}catch(e){console.warn('fu3',e)}return true}return _e.apply(this,arguments)};w.__fu3=1;extendedFusionAttack=w;return true};if(!go())setTimeout(go,1500)})();
 """
 assert s.count('window.__agBr=F;')==1
 s=s.replace('window.__agBr=F;',A+'\n'+d+'\n'+HOOK+B+'\nwindow.__agBr=F;')
