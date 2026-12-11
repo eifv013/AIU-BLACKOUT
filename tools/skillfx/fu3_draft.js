@@ -423,70 +423,91 @@ FD.fl3=()=>{const t=fdT(),K=FK*1.25,P=FP,mx=p.x,my=p.y-18,T={x:t.x,y:t.y-10,e:t.
  fdHit(T.x,T.y,240*K,E2+.05,32*P,PE2.col)};
 
 // ===== 킬 워런트 (호크아이 + 센텐스) =====
-const fdSnipe=()=>{const c=live().filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<460).sort((a,b)=>(b.hp||0)-(a.hp||0)||Math.hypot(b.x-p.x,b.y-p.y)-Math.hypot(a.x-p.x,a.y-p.y))[0];return c?{x:c.x,y:c.y,a:Math.atan2(c.y-p.y,c.x-p.x),e:c}:fdT()};
+const fdSnipe=()=>{const c=live().filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<330).sort((a,b)=>(b.hp||0)-(a.hp||0)||Math.hypot(b.x-p.x,b.y-p.y)-Math.hypot(a.x-p.x,a.y-p.y))[0];return c?{x:c.x,y:c.y,a:Math.atan2(c.y-p.y,c.x-p.x),e:c}:fdT()};
 // 탄: 밝게 길쭉한 탄이 총구에서 표적까지 날아감(0.07초) + 굵은 예광
 const xBullet=(x0,y0,x1,y1,pal,dl,T=.07)=>{const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);kS('spark_07',pal.lt,x0,y0,70,dl,T,{ang:a,sy:.5,vx:(x1-x0)/T,vy:(y1-y0)/T,a:1,fin:0,fout:.01});kS('trace_01',pal.col,(x0+x1)/2,(y0+y1)/2,L*1.05,dl,.22,{ang:a+Math.PI/2,sx:.55,a:.7,fin:.02,fout:.18});kS('trace_01',pal.lt,(x0+x1)/2,(y0+y1)/2,L,dl,.16,{ang:a+Math.PI/2,sx:.2,a:1,fin:.02,fout:.12})};
-// 1: 조준(총구에 붉은 빛이 모임) → 저격탄이 나선 연기를 감으며 일직선으로 날아가 표적을 꿰뚫음 → 표적이 붉게 크게 터지고 흙먼지가 사방으로
-FD.kw1=()=>{const t=fdSnipe(),K=FK*1.25,P=FP,mx=p.x,my=p.y-18,a=t.a,B=.32;
- kS('flare_01',PKR.col,mx,my,110*K,0,B,{s0:30*K,a:.7,fin:.25,fout:.05});rS('smoke_08','#3a0a10',mx,my,90*K,0,B+.1,{blend:'source-over',spin:-4,a:.5,fin:.15,fout:.1,s0:120*K});for(let i=0;i<10;i++){const an=rnd(0,TAU),r=rnd(40,60)*K;kS(i%2?'spark_05':'bolt'+(i%3),i%2?PKR.lt:PKR.col,mx+Math.cos(an)*r,my+Math.sin(an)*r,(i%2?18:40)*K,i*.028,.1,{ang:an+Math.PI/2,vx:-Math.cos(an)*r*7,vy:-Math.sin(an)*r*7,a:.95,fout:.04})}
- kS('muzzle',PKR.lt,mx,my,110*K,B,.08,{ang:a,a:1});xBullet(mx,my,t.x,t.y-10,PKR,B);
- xSpiralTrail(mx,my,t.x,t.y-10,15*K,'#5a1a1c',B,{n:14,lt:'#e8c8c0',dur:1});
- const H=B+.07;at(H,()=>{xImpact(t.x,t.y,120*K,PKR.col,0,{c2:'#ffb0a0',dark:'#1a0306',r1:'#6a3a30',r2:'#2a1008',spikes:0,stop:60,pal:PR});kS('star4',PKR.lt,t.x,t.y-12,90*K,0,.2,{s0:20*K,ease:6,ang:a,a:1,fout:.12});
-  for(let i=0;i<10;i++){const an=i/10*TAU+rnd(-.2,.2);kS('smoke_07','#4a3630',t.x+Math.cos(an)*20,t.y+Math.sin(an)*10,rnd(50,80)*K,0,.8,{ground:1,blend:'source-over',vx:Math.cos(an)*260,vy:Math.sin(an)*110,drag:3,ang:rnd(0,TAU),a:.5,fin:.04,fout:.5,s0:20*K})}
-  kRocks(t.x,t.y,8,320,0,{c1:'#5a3a3a',c2:'#1a0a0a'})});
- fdHit(t.x,t.y,40*K,H,60*P,PKR.col);fdHit(t.x,t.y,120*K,H+.05,20*P,PKR.col)};
-// 2: 표적 머리 위로 붉은 판결의 빛줄기가 내려꽂혀 표적을 묶음 → 총알 세 발이 연달아 박힘(나선 연기) → 빛줄기가 터지며 붉은 기둥 폭발
-FD.kw2=()=>{const t=fdSnipe(),K=FK*1.25,P=FP,mx=p.x,my=p.y-18,a=t.a,top=t.y-420*K;
- kS('trace_01',PKR.col,t.x,(top+t.y)/2,(t.y-top)*1.4,0,.95,{sx:1.8,a:.5,fin:.12,fout:.2});kS('trace_01',PKR.col,t.x,(top+t.y)/2,(t.y-top)*1.35,.03,.9,{sx:.8,a:.7,fin:.12,fout:.2});kS('trace_01','#ffd8c8',t.x,(top+t.y)/2,(t.y-top)*1.3,.05,.85,{sx:.35,a:.75,fin:.12,fout:.2});
- for(let i=0;i<7;i++){const u=i/6;kS('flame_02',i%2?PKR.col:'#ff6a50',t.x+rnd(-10,10),t.y-u*(t.y-top)*.85,70*K,.05+u*.1,.75,{ang:rnd(-.3,.3),a:.55,vy:-80,fin:.1,fout:.35,s0:30*K})}
- for(let i=0;i<10;i++)kS('spark_05',PKR.lt,t.x+rnd(-30,30)*K,top+rnd(0,(t.y-top)*.8),rnd(10,16)*K,.1+rnd(0,.6),.4,{vy:rnd(180,320),a:.9,fout:.2});
- kS('flare_01',PKR.col,t.x,t.y-10,140*K,.05,.9,{s0:60*K,a:.6,fin:.15,fout:.25});kS('scorch_02','#140306',t.x,t.y,160*K,.05,2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.6,fin:.05,fout:.8});
- for(let k=0;k<3;k++){const d=.3+k*.12,ox=rnd(-6,6);kS('muzzle',PKR.lt,mx,my,90*K,d,.07,{ang:a,a:1});at(d,()=>xBullet(mx,my,t.x+ox,t.y-10,PKR,0,.05));
-  at(d,()=>xSpiralTrail(mx,my,t.x+ox,t.y-10,12*K,'#5a1a1c',0,{n:9,T:.04,dur:.7,lt:'#e8c8c0'}));at(d+.04,()=>{xCrack(t.x,t.y-12,60*K,PKR,0,0);kS('star4',PKR.lt,t.x,t.y-12,60*K,0,.15,{s0:16*K,ease:6,ang:a,a:1,fout:.1});kSpray(t.x,t.y-12,8,a,.6,420,PKR.lt,0,{life:.2,L:6})});fdHit1(t.e,d+.04,22*P,PKR.col)}
- const E=.72;at(E,()=>{xImpact(t.x,t.y,140*K,PKR.col,0,{c2:'#ffb0a0',dark:'#1a0306',r1:'#6a3a30',r2:'#2a1008',spikes:0,stop:60,pal:PR});kEmit('flame_01',PKR.col,t.x,t.y,10,0,{v:-520,life:.5,s:50*K,spread:.35,a:.8});kS('trace_01',PKR.lt,t.x,t.y-200*K,500*K,0,.25,{sx:1.2,a:.9,fout:.2})});
- fdHit(t.x,t.y,140*K,E,36*P,PKR.col)};
-// 3: 관통 처형 — 탄 하나가 일직선의 적들을 차례로 꿰뚫고 지나가며(나선 연기), 꿰뚫린 적마다 뒤늦게 붉은 폭발이 줄지어 터짐
-FD.kw3=()=>{const t=fdT(),K=FK*1.25,P=FP,mx=p.x,my=p.y-18,a=t.a,L=560*K,ex=mx+Math.cos(a)*L,ey=my+Math.sin(a)*L;
- kS('muzzle',PKR.lt,mx,my,110*K,0,.08,{ang:a,a:1});xBullet(mx,my,ex,ey,PKR,0,.12);xSpiralTrail(mx,my,ex,ey,15*K,'#5a1a1c',0,{n:18,T:.12,dur:1,lt:'#e8c8c0'});
- const line=live().filter(e=>{const ax=e.x-mx,ay=e.y-my,tt=ax*Math.cos(a)+ay*Math.sin(a),dd=Math.abs(-ax*Math.sin(a)+ay*Math.cos(a));return tt>0&&tt<L&&dd<36*K+(e.r||0)}).sort((q,w)=>Math.hypot(q.x-mx,q.y-my)-Math.hypot(w.x-mx,w.y-my));
- line.forEach((e,i)=>{const tt=Math.hypot(e.x-mx,e.y-my)/L,d=tt*.12;at(d,()=>{kS('star4',PKR.lt,e.x,e.y-12,50*K,0,.12,{ang:a,a:1,fout:.08});kSpray(e.x,e.y-12,8,a,.4,600,PKR.lt,0,{life:.22,L:14})});fdHit1(e,d,20*P,PKR.col);
-  at(.36+i*.07,()=>{xImpact(e.x,e.y,90*K,PKR.col,0,{c2:'#ffb0a0',dark:'#1a0306',r1:'#6a3a30',r2:'#2a1008',spikes:0,stop:i===line.length-1?50:0,pal:PR})});fdHit(e.x,e.y,80*K,.36+i*.07,18*P,PKR.col)});
- if(!line.length)at(.2,()=>xImpact(t.x,t.y,100*K,PKR.col,0,{c2:'#ffb0a0',dark:'#1a0306',spikes:0,stop:40,pal:PR}))};
+// 공통 부품(킬 워런트): 조준 빛 웅덩이, 총구 폭발, 공기를 찢는 탄(나선 연기 + 탄도 따라 터지는 공기 연기 뭉치 + 바닥 그을린 줄), 관통 출혈 분사, 판결 불기둥
+const kwMark=(x,y,K,dl,dur)=>{kS('circle_05',PKR.col,x,y+10,150*K,dl,dur,{ground:1,sy:.45,a:.4,fin:.12,fout:.15});kS('flare_01',PKR.col,x,y-12,120*K,dl,dur,{s0:40*K,a:.45,fin:.15,fout:.1});rS('smoke_08','#2a0608',x,y+6,170*K,dl,dur,{ground:1,blend:'source-over',sy:.45,spin:-1.5,a:.45,fin:.2,fout:.2,s0:220*K})};
+const kwCharge=(mx,my,K,dl,T)=>{kS('flare_01',PKR.col,mx,my,130*K,dl,T,{s0:30*K,a:.75,fin:.3,fout:.03});rS('smoke_08','#3a0a10',mx,my,110*K,dl,T+.05,{blend:'source-over',spin:-5,a:.55,fin:.2,fout:.05,s0:160*K});
+ for(let i=0;i<14;i++){const an=rnd(0,TAU),r=rnd(44,70)*K;kS(i%3?'spark_05':'bolt'+(i%3),i%2?PKR.lt:PKR.col,mx+Math.cos(an)*r,my+Math.sin(an)*r,(i%3?16:40)*K,dl+i*T/16,.1,{ang:an+Math.PI/2,vx:-Math.cos(an)*r*7,vy:-Math.sin(an)*r*7,a:.95,fout:.04})}
+ kS('circle_05',PKR.col,p.x,p.y+12,130*K,dl,T,{ground:1,sy:.45,a:.35,fin:.3,fout:.05})};
+const kwFire=(mx,my,a,K,dl)=>{kS('muzzle',PKR.lt,mx,my,130*K,dl,.08,{ang:a,a:1});kS('flare_01','#ffffff',mx,my,120*K,dl,.08,{a:.9,fout:.06});kS('flare_01',PKR.col,mx,my,220*K,dl,.25,{s0:80*K,a:.6,fout:.2});
+ kEmit('smoke_07','#3a2a2a',mx-Math.cos(a)*14,my-Math.sin(a)*14,5,dl,{dir:a+Math.PI,spread:.7,v:260,life:.7,s:60*K,blend:'source-over',a:.5});kEmit('smoke_08','#4a3a36',mx,my,3,dl,{dir:a,spread:.35,v:420,life:.5,s:50*K,blend:'source-over',a:.45});
+ at(dl,()=>{fuShake(1)})};
+const kwShot=(x0,y0,x1,y1,K,dl,T,lite)=>{const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0),nx=-Math.sin(a),ny=Math.cos(a);xBullet(x0,y0,x1,y1,PKR,dl,T);xSpiralTrail(x0,y0,x1,y1,15*K,'#5a1a1c',dl,{n:Math.max(lite?4:8,Math.round(L/(lite?80:34))),T,dur:lite?.6:1,lt:'#e8c8c0'});
+ const n=lite?2:Math.max(3,Math.round(L/90));for(let i=1;i<=n;i++){const u=i/(n+1),px=x0+(x1-x0)*u,py=y0+(y1-y0)*u;kS('smoke_10','#d8c8c4',px,py,70*K,dl+u*T,.45,{blend:'source-over',ang:a+Math.PI/2,sx:.35,sy:1,s0:20*K,a:.42,fin:.02,fout:.35});kS('flare_01',PKR.col,px,py,60*K,dl+u*T,.12,{a:.5,fout:.1})}
+ kS('scorch_02','#140306',(x0+x1)/2,(y0+y1)/2+14,L,dl+T,1.8,{ground:1,blend:'source-over',ang:a,sx:1,sy:.07,a:.5,fin:.04,fout:1})};
+const kwExit=(x,y,a,K,dl,big)=>{const S=(big?150:100)*K;kS('flare_01','#ffffff',x,y-12,S*.9,dl,.08,{a:1,fout:.06});if(big)xImpact(x,y,S,PKR.col,dl,{c2:'#ffb0a0',dark:'#1a0306',r1:'#6a3a30',r2:'#2a1008',spikes:0,stop:70,pal:PR});else{kS('flare_01',PKR.col,x,y-12,S*1.6,dl,.25,{s0:S*.5,a:.7,fout:.18});kS('scorch_02','#140306',x,y+8,S*1.2,dl,1.6,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.55,fin:.04,fout:.8})}
+ kEmit('flame_01',PKR.col,x,y-12,big?14:5,dl,{dir:a,spread:.45,v:big?700:480,life:.45,s:S*.5,a:.85});kEmit('smoke_07','#3a1414',x,y-10,big?8:2,dl+.03,{dir:a,spread:.6,v:300,life:.9,s:S*.6,blend:'source-over',a:.55});
+ xSplat(x+Math.cos(a)*S*.5,y+Math.sin(a)*S*.3+6,S*.8,PR,dl+.04);kSpray(x,y-12,big?14:5,a,.55,620,PKR.lt,dl,{life:.28,L:8,g:400})};
+const kwPillar=(x,y,K,dl,S=1)=>{at(dl,()=>{kS('flare_01','#ffffff',x,y-20,140*K*S,0,.1,{a:.95,fout:.08});kS('trace_01',PKR.col,x,y-200*K*S,520*K*S,0,.6,{sx:2.4*S,a:.6,fin:.04,fout:.4});for(let k=0;k<(S<1?4:7);k++)kS(k%2?'flame_02':'flame_01',k%3?PKR.col:'#ff6a40',x+rnd(-8,8),y-k*44*K*S,(150-k*10)*K*S,k*.035,.55,{anc:.9,a:.85,fin:.03,fout:.35,vy:-120,s0:40*K});kS('flare_01',PKR.col,x,y-120*K*S,300*K*S,0,.6,{s0:120*K,a:.5,fin:.04,fout:.4});kS('trace_01','#ffd8c8',x,y-190*K*S,480*K*S,.02,.4,{sx:.9*S,a:.85,fin:.04,fout:.3});
+ kEmit('flame_01',PKR.col,x,y,S<1?8:14,0,{dir:-Math.PI/2,spread:.28,v:760*S,life:.55,s:70*K*S,a:.85});kEmit('flame_02','#ff6a40',x,y,S<1?4:8,.04,{dir:-Math.PI/2,spread:.35,v:540*S,life:.7,s:60*K*S,a:.7});kEmit('flame_02','#2a0a0a',x,y-30,S<1?4:8,.1,{dir:-Math.PI/2,spread:.5,v:300,life:1.1,s:80*K*S,blend:'source-over',a:.55});
+ kS('scorch_03','#120204',x,y+8,190*K*S,0,2.4,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.7,fin:.04,fout:1});kRocks(x,y+6,8,300*S,0,{c1:'#5a3a3a',c2:'#1a0a0a'});
+ for(let i=0;i<(S<1?6:12);i++)kS('spark_05',i%2?PKR.lt:PKR.col,x+rnd(-40,40)*K,y-rnd(0,160)*K*S,rnd(10,16),rnd(0,.5),rnd(.6,1.1),{vy:-rnd(80,200),vx:rnd(-30,30),a:.9,fout:.4});fuShake(1)})};
+// 1: 처형 저격 — 표적 발밑에 붉은 조준 빛 → 총구에 붉은 기운이 빨려 듦 → 굉음과 함께 탄이 공기를 찢고 날아가 꿰뚫음(뒤로 피와 불길 분사) → 잠시 뒤 표적 자리에서 판결의 불기둥
+FD.kw1=()=>{const t=fdSnipe(),K=FK*1.25,P=FP,mx=p.x,my=p.y-18,a=t.a,B=.48,T=.07;
+ kwMark(t.x,t.y,K,0,B+.1);kwCharge(mx,my,K,0,B);kwFire(mx,my,a,K,B);kwShot(mx,my,t.x,t.y-10,K,B,T);
+ const H=B+T;kwExit(t.x,t.y,a,K,H,true);at(H,()=>hitStopFx(70));fdHit(t.x,t.y,40*K,H,60*P,PKR.col);fdHit(t.x,t.y,110*K,H+.05,18*P,PKR.col);
+ kwPillar(t.x,t.y,K,H+.42,1.1);fdHit(t.x,t.y,130*K,H+.44,30*P,PKR.col)};
+// 2: 판결 연사 — 체력 높은 적 5명 발밑에 차례로 조준 빛 → 다섯 발이 연달아(총구 폭발, 공기 연기, 관통 분사) → 마지막에 다섯 자리에서 불기둥이 한꺼번에
+FD.kw2=()=>{const K=FK*1.25,P=FP,mx=p.x,my=p.y-18;const tg=live().filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<460).sort((a,b)=>(b.hp||0)-(a.hp||0)).slice(0,5);if(!tg.length){const t=fdT();tg.push({x:t.x,y:t.y,hp:1})}
+ tg.forEach((e,i)=>kwMark(e.x,e.y,K,i*.06,1.3));kwCharge(mx,my,K,0,.36);
+ tg.forEach((e,i)=>{const d=.38+i*.13,a=Math.atan2(e.y-p.y,e.x-p.x);at(d,()=>{kwFire(mx,my,a,K,0);kwShot(mx,my,e.x,e.y-10,K,0,.05,1);kwExit(e.x,e.y,a,K,.05,false)});if(e.hp>0&&e.maxHp)fdHit1(e,d+.05,26*P,PKR.col)});
+ const E=.38+tg.length*.13+.25;tg.forEach((e,i)=>{kwPillar(e.x,e.y,K,E+i*.07,.9);fdHit(e.x,e.y,100*K,E+.02+i*.07,26*P,PKR.col)});at(E,()=>hitStopFx(60))};
+// 3: 관통 처형 — 일직선 위 적 전부: 조준 → 한 발이 줄 위의 적을 차례로 꿰뚫음(적마다 분사) → 탄이 지나간 땅이 길게 패며 양옆으로 흙먼지 → 꿰뚫린 자리마다 차례로 불기둥
+FD.kw3=()=>{const t=fdT(),K=FK*1.25,P=FP,mx=p.x,my=p.y-18,a=t.a,L=600*K,ex=mx+Math.cos(a)*L,ey=my+Math.sin(a)*L,nx=-Math.sin(a),ny=Math.cos(a),B=.42,T=.14;
+ const line=live().filter(e=>{const ax=e.x-mx,ay=e.y-my,tt=ax*Math.cos(a)+ay*Math.sin(a),dd=Math.abs(-ax*Math.sin(a)+ay*Math.cos(a));return tt>0&&tt<L&&dd<40*K+(e.r||0)}).sort((q,w)=>Math.hypot(q.x-mx,q.y-my)-Math.hypot(w.x-mx,w.y-my));
+ for(let i=0;i<5;i++){const u=(i+.5)/5;kS('circle_05',PKR.col,mx+(ex-mx)*u,my+(ey-my)*u+12,90*K,i*.04,B,{ground:1,sy:.45,a:.28,fin:.15,fout:.1})}
+ kwCharge(mx,my,K,0,B);kwFire(mx,my,a,K,B);kwShot(mx,my,ex,ey,K,B,T);
+ kS('scorch_01','#140306',(mx+ex)/2,(my+ey)/2+16,L*1.05,B+T,2.6,{ground:1,blend:'source-over',ang:a,sx:1,sy:.16,a:.65,fin:.04,fout:1.2});
+ for(let i=0;i<12;i++){const u=(i+.5)/12,px=mx+(ex-mx)*u,py=my+(ey-my)*u+14,d=B+u*T;for(const sd of [-1,1])kS('smoke_07','#4a3630',px+nx*sd*14,py+ny*sd*8,rnd(60,90)*K,d,.9,{ground:1,blend:'source-over',vx:nx*sd*240,vy:ny*sd*120,drag:3,ang:rnd(0,TAU),a:.5,fin:.04,fout:.6,s0:20*K});if(i%3===0)kRocks(px,py,4,200,d,{c1:'#5a3a3a',c2:'#1a0a0a'})}
+ line.forEach((e,i)=>{const u=Math.hypot(e.x-mx,e.y-my)/L,d=B+u*T;kwExit(e.x,e.y,a,K,d,i===line.length-1);fdHit1(e,d,24*P,PKR.col);kwPillar(e.x,e.y,K,B+T+.3+i*.08,.85);fdHit(e.x,e.y,90*K,B+T+.32+i*.08,18*P,PKR.col)});
+ if(!line.length)kwExit(ex,ey,a,K,B+T,true);at(B+.02,()=>hitStopFx(40))};
 
 // ===== 다크 페더 (래피드 + 레이븐) =====
-// 1: 요원 등 뒤로 검은 날개가 펼쳐짐(깃털이 좌우 부채꼴로 촤르륵) → 날개를 휘저으며 깃털이 사방으로 쏟아져 꽂히고 보랏빛으로 터짐
-FD.df1=()=>{const K=FK*1.25,P=FP,cx=p.x,cy=p.y-30;
- rS('smoke_08','#120a1e',cx,cy,200*K,0,1.1,{blend:'source-over',spin:1.5,a:.55,fin:.15,fout:.4,s0:80*K});
- for(const sd of [-1,1])for(let i=0;i<9;i++){const an=(sd<0?Math.PI:0)+sd*(-1.1+i*.2),r=(30+i*7)*K;xFeather(cx+Math.cos(an)*r*.5,cy+Math.sin(an)*r*.5-10,(46+i*3)*K,an,Math.cos(an)*40,Math.sin(an)*40,i*.025,.55,{s0:10*K,spin:0,drag:4,fout:.2})}
- const B=.45;at(B,()=>{kS('flare_01',PDF.col,cx,cy,180*K,0,.3,{s0:60*K,a:.55,fout:.2});kSpray(cx,cy,18,0,Math.PI,520,PDF.lt,0,{life:.3,L:14});fuShake(1)});
- for(let i=0;i<22;i++){const an=i/22*TAU+rnd(-.1,.1),v=rnd(520,760);xFeather(cx,cy,rnd(36,48)*K,an,Math.cos(an)*v,Math.sin(an)*v*.85,B+rnd(0,.06),.45,{spin:rnd(-2,2),drag:2.2,fout:.15})}
- const hits=live().filter(e=>Math.hypot(e.x-cx,e.y-cy)<300*K).slice(0,10);hits.forEach((e,i)=>{const d=B+.12+Math.hypot(e.x-cx,e.y-cy)/2400;at(d,()=>{kS('spark_06',PDF.lt,e.x,e.y-12,60*K,0,.1,{ang:rnd(0,TAU),a:.9,fout:.06});kS('flare_01',PDF.col,e.x,e.y-12,80*K,0,.25,{s0:30*K,a:.7,fout:.18});kS('smoke_07','#1a0e2a',e.x,e.y-8,70*K,0,.6,{blend:'source-over',ang:rnd(0,TAU),a:.5,fout:.4,s0:30*K})});fdHit1(e,d,20*P,PDF.col)});
- fdHit(cx,cy,170*K,B+.1,14*P,PDF.col)};
-// 2: 검은 깃털이 연기와 함께 요원 둘레를 휘감아 돌며 점점 빨라짐(둘레 적에게 계속 피해) → 한순간 바깥으로 흩뿌려지며 터짐
-R.fOrb=(c,o,q,age)=>{const f=clamp(age/.2,0,1);if(age>o.dur)return;const sp=o.w0+(o.w1-o.w0)*clamp(age/o.dur,0,1);if(!o.F)o.F=Array.from({length:o.n},(_,i)=>({a:i/o.n*TAU+rnd(-.2,.2),r:o.r*rnd(.55,1.05),h:rnd(-.5,.5),v:i%3,s:rnd(.8,1.2)}));
- const P=o.F.map(z=>{const an=z.a+sp*age*(1.2-.4*z.r/o.r),x=o.x+Math.cos(an)*z.r,y=o.y+Math.sin(an)*z.r*.42+z.h*20,d=Math.sin(an);return {z,an,x,y,d}}).sort((a,b)=>a.d-b.d);
- for(const e of P){const S=o.s*e.z.s*(.75+.25*(e.d+1)/2);c.save();c.translate(e.x,e.y);c.rotate(e.an+Math.PI/2*(o.w1>0?1:-1));c.scale(1,.55+.45*Math.abs(Math.cos(e.an)));
-  for(const [sf,col,bl,al] of [['_e','#8a4aff','lighter',.7],['_k','#07050c','source-over',.97],['_s','#9a7ad8','lighter',.8]]){const t=kTint('feather'+e.z.v+sf,col);if(!t)continue;c.globalCompositeOperation=bl;c.globalAlpha=clamp(al*f*(e.d<0?.6:1),0,1);c.drawImage(t,-S/2,-S/2,S,S)}c.restore()}
+// 공통 부품(다크 페더): 깃털 한 장이 연기 꼬리를 끌며 날아가 꽂힘, 꽂힌 자리 보랏빛 파열 + 깃털 부스러기, 날개(부채꼴 깃털 + 검은 연기 + 보랏빛 테 빛)
+const dfShoot=(x0,y0,x1,y1,s,dl,fly,o={})=>{const an=Math.atan2(y1-y0,x1-x0);xFeather(x0,y0,s,an,(x1-x0)/fly,(y1-y0)/fly,dl,fly+.12,{spin:0,fout:.12,glow:o.glow});
+ const n=2;for(let k=1;k<=n;k++){const u=k/(n+1);kS('smoke_08',k%2?'#140a22':'#2a1648',x0+(x1-x0)*u,y0+(y1-y0)*u,s*1.3,dl+fly*u,.38,{blend:'source-over',ang:an,sx:1.4,sy:.6,a:.5,fin:.02,fout:.4,s0:s*.4})}
+ at(dl+fly,()=>{kS('flare_01',PDF.col,x1,y1,s*2.2,0,.22,{s0:s*.6,a:.75,fout:.16});kS('spark_06',PDF.lt,x1,y1,s*1.6,0,.08,{ang:an,a:.95,fout:.05});kS('smoke_07','#1a0e2a',x1,y1+4,s*1.8,0,.6,{blend:'source-over',ang:rnd(0,TAU),a:.55,fout:.4,s0:s*.6});
+  for(let k=0;k<2;k++)xFeather(x1,y1,s*.45,rnd(0,TAU),Math.cos(an+Math.PI+rnd(-.9,.9))*rnd(120,260),Math.sin(an+Math.PI+rnd(-.9,.9))*rnd(80,180),0,.5,{g:300,drag:2,fout:.3})})};
+const dfWing=(cx,cy,K,dl,dur,flap)=>{for(const sd of [-1,1]){rS('smoke_08','#0e0818',cx+sd*60*K,cy-20*K,170*K,dl,dur,{blend:'source-over',spin:sd*.8,a:.6,fin:.15,fout:.3,s0:60*K});kS('flare_01',PDF.col,cx+sd*70*K,cy-26*K,170*K,dl,dur,{s0:60*K,a:.32,fin:.15,fout:.3});
+  for(let i=0;i<11;i++){const u=i/10,an=(sd<0?Math.PI:0)+sd*(-1.25+u*1.15),r=(36+u*62)*K;xFeather(cx+Math.cos(an)*r*.55,cy-14*K+Math.sin(an)*r*.55,(52+u*26)*K,an,Math.cos(an)*(flap||40),Math.sin(an)*(flap||40),dl+i*.018,dur,{s0:12*K,spin:0,drag:5,fout:.25})}}};
+// 1: 흑익 폭풍 — 등 뒤로 검은 날개가 촤르륵 펼쳐짐 → 날갯짓 세 번, 칠 때마다 깃털이 부채꼴로 쏟아져 연기 꼬리를 끌며 꽂힘(보랏빛 파열) → 마지막에 날개가 통째로 깃털 폭풍이 되어 터짐
+FD.df1=()=>{const K=FK*1.25,P=FP,cx=p.x,cy=p.y-24,t=fdT(),a=t.a;
+ dfWing(cx,cy,K,0,1.25);kS('circle_05',PDF.col,cx,cy+30,220*K,0,1.2,{ground:1,sy:.45,a:.3,fin:.2,fout:.3});
+ for(let w=0;w<3;w++){const d=.32+w*.24;at(d,()=>{kS('flare_01',PDF.col,cx,cy,200*K,0,.2,{s0:80*K,a:.5,fout:.15});kEmit('smoke_07','#140a22',cx,cy,6,0,{dir:a,spread:.7,v:380,life:.6,s:70*K,blend:'source-over',a:.45});fuShake(1)});
+  const tg=live().filter(e=>Math.hypot(e.x-cx,e.y-cy)<340*K&&Math.cos(Math.atan2(e.y-cy,e.x-cx)-a)>.15).slice(0,9);
+  for(let i=0;i<9;i++){const sp=a+(i-4)*.17+rnd(-.05,.05),e=tg[i],L=rnd(260,330)*K,tx=e?e.x:cx+Math.cos(sp)*L,ty=e?e.y-10:cy+Math.sin(sp)*L;at(d,()=>dfShoot(cx,cy,tx,ty,rnd(40,50)*K,i*.012,.16));if(e)fdHit1(e,d+.17+i*.012,12*P,PDF.col)}}
+ const E=1.1;at(E,()=>{kS('flare_01','#ffffff',cx,cy,150*K,0,.1,{a:.85,fout:.08});kS('flare_01',PDF.col,cx,cy,420*K,0,.5,{s0:140*K,a:.55,fout:.35});rS('smoke_08','#0e0818',cx,cy,360*K,0,1,{blend:'source-over',spin:2,a:.55,fin:.04,fout:.6,s0:120*K});
+  for(let i=0;i<28;i++){const an=i/28*TAU+rnd(-.1,.1),v=rnd(560,820);xFeather(cx,cy,rnd(40,54)*K,an,Math.cos(an)*v,Math.sin(an)*v*.8,rnd(0,.05),.5,{spin:rnd(-2,2),drag:2.2,fout:.18})}fuShake(1);hitStopFx(46)});
+ fdHit(cx,cy,220*K,E+.05,24*P,PDF.col)};
+// 2: 깃털 소용돌이 — 요원 둘레에 검은 깃털과 연기가 감겨 돌며 위로 솟는 소용돌이(가운데 보랏빛 눈) → 적이 빨려 들며 계속 베임 → 소용돌이가 한 점으로 짓눌렸다가 깃털이 사방으로 터져 나감
+R.fOrb=(c,o,q,age)=>{const f=clamp(age/.2,0,1)*(o.shrink&&age>o.shrink?clamp(1-(age-o.shrink)/(o.dur-o.shrink),0,1):1);if(age>o.dur)return;const sp=o.w0+(o.w1-o.w0)*clamp(age/o.dur,0,1);if(!o.F)o.F=Array.from({length:o.n},(_,i)=>({a:i/o.n*TAU+rnd(-.2,.2),r:o.r*rnd(.45,1.05),h:rnd(0,1),v:i%3,s:rnd(.8,1.2)}));
+ const rr=o.shrink&&age>o.shrink?clamp(1-(age-o.shrink)/(o.dur-o.shrink),.08,1):1;
+ const P=o.F.map(z=>{const an=z.a+sp*age*(1.3-.5*z.r/o.r),hh=(z.h+age*.5)%1,x=o.x+Math.cos(an)*z.r*rr*(.6+.5*hh),y=o.y+Math.sin(an)*z.r*rr*.42*(.6+.5*hh)-hh*o.H*rr,d=Math.sin(an);return {z,an,x,y,d,hh}}).sort((a,b)=>a.d-b.d);
+ for(const e of P){const S=o.s*e.z.s*(.7+.3*(e.d+1)/2);c.save();c.translate(e.x,e.y);c.rotate(e.an+Math.PI/2*(o.w1>0?1:-1));c.scale(1,.55+.45*Math.abs(Math.cos(e.an)));
+  for(const [sf,col,bl,al] of [['_e','#8a4aff','lighter',.7],['_k','#07050c','source-over',.97],['_s','#9a7ad8','lighter',.8]]){const t=kTint('feather'+e.z.v+sf,col);if(!t)continue;c.globalCompositeOperation=bl;c.globalAlpha=clamp(al*f*(e.d<0?.55:1)*(1-e.hh*.5),0,1);c.drawImage(t,-S/2,-S/2,S,S)}c.restore()}
  c.globalAlpha=1;c.globalCompositeOperation='source-over'};
-FD.df2=()=>{const K=FK*1.25,P=FP,cx=p.x,cy=p.y-14,D=1;
- add({k:'fOrb',x:cx,y:cy,r:120*K,n:26,s:40*K,w0:3,w1:9,dur:D,t:3});
- for(let i=0;i<10;i++){const an=i/10*TAU;rS(i%2?'smoke_08':'smoke_07',i%3?'#140c22':'#3a2a5a',cx+Math.cos(an)*90*K,cy+Math.sin(an)*38*K,110*K,i*.04,D-.05,{blend:'source-over',spin:2,a:.45,fin:.2,fout:.3,s0:50*K})}
- rS('twirl_02','#6a3ad0',cx,cy+6,260*K,0,D,{sy:.42,spin:-8,a:.4,fin:.2,fout:.3,s0:100*K});
- for(let k=0;k<6;k++)fdHit(cx,cy,150*K,.15+k*.14,5*P,PDF.col);
- at(D,()=>{kS('flare_01',PDF.col,cx,cy,240*K,0,.35,{s0:80*K,a:.6,fout:.25});kS('star4g',PDF.col,cx,cy,200*K,0,.3,{s0:50*K,ease:6,a:.7,fout:.2});kSpray(cx,cy,22,0,Math.PI,640,PDF.lt,0,{life:.3,L:16});fuShake(1);hitStopFx(40);
-  for(let i=0;i<26;i++){const an=i/26*TAU+rnd(-.1,.1),r=120*K,v=rnd(600,820);xFeather(cx+Math.cos(an)*r*.8,cy+Math.sin(an)*r*.34,rnd(38,50)*K,an,Math.cos(an)*v,Math.sin(an)*v*.8,rnd(0,.04),.45,{spin:rnd(-2,2),drag:2.2,fout:.15})}});
- fdHit(cx,cy,230*K,D+.05,26*P,PDF.col)};
-// 3: 하늘에 검은 깃털 구름이 덮이고 → 깃털이 비처럼 비스듬히 쏟아져 적들에게 꽂힘(꽂힌 자리마다 보랏빛 파열) → 마지막에 요원 둘레로 검은 깃털이 크게 터짐
-FD.df3=()=>{const K=FK*1.25,P=FP,cx=p.x,cy=p.y-20,top=cy-300*K;
- for(let i=0;i<6;i++)rS(['smoke_08','smoke_07','smoke_10'][i%3],i%2?'#100818':'#2a1a44',cx+(i-2.5)*60*K,top+rnd(-20,20),160*K,i*.03,1.25,{blend:'source-over',spin:rnd(-.6,.6),ang:rnd(0,TAU),a:.6,fin:.2,fout:.35,s0:80*K});
- const tg=live().filter(e=>Math.hypot(e.x-cx,e.y-cy)<320*K);const n=24;
- for(let i=0;i<n;i++){const e=tg.length?tg[i%tg.length]:null,tx=e?e.x+rnd(-14,14):cx+rnd(-260,260)*K,ty=e?e.y-6:cy+rnd(-200,200)*K,d=.25+i*.03,fly=.22,sx=tx-120*K,sy=ty-340*K,an=Math.atan2(ty-sy,tx-sx);
-  xFeather(sx,sy,rnd(40,52)*K,an,(tx-sx)/fly,(ty-sy)/fly,d,fly+.25,{spin:0,fout:.25});
-  at(d+fly,()=>{kS('spark_06',PDF.lt,tx,ty,50*K,0,.09,{ang:an,a:.9,fout:.05});kS('flare_01',PDF.col,tx,ty,70*K,0,.22,{s0:24*K,a:.65,fout:.16});kSpray(tx,ty,6,an+Math.PI,.8,380,PDF.lt,0,{life:.2,L:10})});
-  if(e)fdHit1(e,d+fly,10*P,PDF.col)}
- const E=.25+n*.03+.28;at(E,()=>{kS('flare_01',PDF.col,cx,cy,220*K,0,.35,{s0:70*K,a:.6,fout:.25});kSpray(cx,cy,20,0,Math.PI,600,PDF.lt,0,{life:.3,L:16});fuShake(1);hitStopFx(36);
-  for(let i=0;i<18;i++){const an=i/18*TAU,v=rnd(520,720);xFeather(cx,cy,rnd(38,48)*K,an,Math.cos(an)*v,Math.sin(an)*v*.8,rnd(0,.04),.45,{spin:rnd(-2,2),drag:2.2,fout:.15})}});
- fdHit(cx,cy,200*K,E,24*P,PDF.col)};
+FD.df2=()=>{const K=FK*1.25,P=FP,cx=p.x,cy=p.y-10,D=1.3,SH=1.05;
+ add({k:'fOrb',x:cx,y:cy,r:140*K,H:170*K,n:40,s:50*K,w0:3,w1:11,dur:D,shrink:SH,t:3});for(let i=0;i<3;i++)rS(i%2?'smoke_08':'smoke_10',i?'#5a32b0':'#8a5aff',cx,cy-20*K-i*40*K,(280-i*50)*K,i*.06,D-.05,{sy:.5,spin:-(4+i*1.5),a:.32,fin:.2,fout:.25,s0:120*K});kS('circle_05',PDF.col,cx,cy+16,300*K,0,D,{ground:1,sy:.45,a:.32,fin:.2,fout:.2});
+ for(let i=0;i<4;i++)rS(i%2?'smoke_08':'smoke_07',i%2?'#0e0818':'#24143e',cx,cy-i*34*K,(260-i*40)*K,i*.05,D-.05,{blend:'source-over',sy:.5,spin:-(3+i),a:.5,fin:.2,fout:.25,s0:120*K});
+ rS('twirl_02','#8a5aff',cx,cy,300*K,0,D,{sy:.42,spin:-9,a:.55,fin:.2,fout:.25,s0:100*K});kS('flare_01',PDF.col,cx,cy-40*K,150*K,.1,D-.1,{s0:60*K,a:.55,fin:.2,fout:.1});kS('flare_01',PDF.lt,cx,cy-40*K,60*K,.2,D-.2,{s0:20*K,a:.7,fin:.2,fout:.1});
+ for(let k=0;k<7;k++){fdPull(cx,cy,260*K,.12,.15+k*.13);fdHit(cx,cy,170*K,.18+k*.13,5*P,PDF.col)}
+ for(let i=0;i<10;i++)at(.2+i*.1,()=>{const an=rnd(0,TAU),r=rnd(60,130)*K;kS('spark_05',PDF.lt,cx+Math.cos(an)*r,cy+Math.sin(an)*r*.42,14,0,.3,{vx:-Math.cos(an)*r*2,vy:-Math.sin(an)*r-80,a:.9,fout:.1})});
+ at(D,()=>{kS('flare_01','#ffffff',cx,cy-20,180*K,0,.12,{a:1,fout:.08});kS('flare_01',PDF.col,cx,cy,480*K,0,.55,{s0:150*K,a:.55,fout:.4});rS('smoke_08','#0e0818',cx,cy,380*K,0,1.1,{blend:'source-over',spin:2.4,a:.55,fin:.04,fout:.7,s0:100*K});
+  kS('scorch_03','#08040e',cx,cy+14,300*K,0,2.2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.6,fin:.04,fout:1});
+  for(let i=0;i<34;i++){const an=i/34*TAU+rnd(-.1,.1),v=rnd(600,900);xFeather(cx,cy-20,rnd(38,52)*K,an,Math.cos(an)*v,Math.sin(an)*v*.8,rnd(0,.04),.5,{spin:rnd(-2,2),drag:2.2,fout:.18})}
+  for(let i=0;i<12;i++)at(.02+i*.03,()=>{const an=rnd(0,TAU),rr=rnd(20,90)*K;kS('bolt'+(i%3),i%2?PDF.lt:'#ffffff',cx+Math.cos(an)*rr,cy-20+Math.sin(an)*rr*.6,rnd(50,80)*K,0,.07,{ang:rnd(0,TAU),a:1,fout:.04})});fuShake(1);hitStopFx(50)});
+ fdHit(cx,cy,250*K,D+.04,28*P,PDF.col)};
+// 3: 깃털비 — 머리 위에 검은 깃털 구름이 끓어오르고 속에서 보랏빛이 번쩍임 → 깃털이 비처럼 비스듬히 쏟아져(연기 꼬리) 적들에게 꽂힘 → 마지막에 구름이 무너지며 요원 둘레로 깃털 폭풍
+FD.df3=()=>{const K=FK*1.25,P=FP,cx=p.x,cy=p.y-20,top=cy-280*K;
+ for(let i=0;i<8;i++)rS(['smoke_08','smoke_07','smoke_10'][i%3],i%2?'#0c0616':'#24143e',cx+(i-3.5)*55*K,top+rnd(-25,25),170*K,i*.03,1.5,{blend:'source-over',spin:rnd(-.6,.6),ang:rnd(0,TAU),a:.62,fin:.2,fout:.35,s0:80*K});
+ for(let i=0;i<7;i++)at(.15+i*.16,()=>{const x=cx+rnd(-180,180)*K,y=top+rnd(-20,20);kS('flare_01',PDF.col,x,y,170*K,0,.16,{s0:70*K,a:.6,fout:.12});kS('bolt'+(i%3),PDF.lt,x,y,rnd(60,90)*K,0,.06,{ang:rnd(0,TAU),a:.9,fout:.04})});
+ const tg=live().filter(e=>Math.hypot(e.x-cx,e.y-cy)<330*K);const n=26;
+ for(let i=0;i<n;i++){const e=tg.length?tg[i%tg.length]:null,tx=e?e.x+rnd(-14,14):cx+rnd(-260,260)*K,ty=e?e.y-6:cy+rnd(-200,200)*K,d=.3+i*.032,fly=.2;at(d,()=>dfShoot(tx-110*K,ty-330*K,tx,ty,rnd(42,54)*K,0,fly));if(e)fdHit1(e,d+fly,10*P,PDF.col)}
+ const E=.3+n*.032+.3;at(E,()=>{kS('flare_01','#ffffff',cx,cy,150*K,0,.1,{a:.9,fout:.08});kS('flare_01',PDF.col,cx,cy,420*K,0,.5,{s0:140*K,a:.55,fout:.35});rS('smoke_08','#0e0818',cx,cy,340*K,0,1,{blend:'source-over',spin:2,a:.55,fin:.04,fout:.6,s0:100*K});
+  for(let i=0;i<24;i++){const an=i/24*TAU,v=rnd(540,760);xFeather(cx,cy,rnd(40,52)*K,an,Math.cos(an)*v,Math.sin(an)*v*.8,rnd(0,.04),.48,{spin:rnd(-2,2),drag:2.2,fout:.16})}fuShake(1);hitStopFx(40)});
+ fdHit(cx,cy,220*K,E,24*P,PDF.col)};
 
 // 기본 효과의 'slash'(예전 호 선)를 스칼렛 칼날로: 색은 그 효과 색을 날 빛으로 쓰고 몸통은 검게, 면에 같은 계열 어두운 거친 터치
 const SLC2=new Map(),hx=c=>{c=String(c||'#ff2a30');if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return /^#[0-9a-f]{6}/i.test(c)?c.slice(0,7):'#ff2a30'},
@@ -520,7 +541,7 @@ window.__fdxRift=o=>{if(o._fx)return true;o._fx=1;const L=bladeL(o.color);
  for(const k of o.cuts){const nx=-Math.sin(k.a),ny=Math.cos(k.a);add({k:'slLine',x:o.x+nx*k.off,y:o.y+ny*k.off,ang:k.a,len:k.L*2.1,th:Math.max(12,o.r*.15),L,v:(Math.random()*3)|0,T:.07,hold:.1,fo:.22,dur:.45,delay:k.dl,t:3})}
  return true};
 // 그림 색 읽기(예전 칼날 그림의 색을 그대로 날 빛 색으로)
-const SPC=new WeakMap(),sprCol=spr=>{let c=SPC.get(spr);if(c)return c;try{const g=spr.getContext?spr.getContext('2d'):null;if(g){const d=g.getImageData(0,0,spr.width,spr.height).data;let r=0,gg=0,b=0,n=0;for(let i=0;i<d.length;i+=64){const a=d[i+3];if(a>120){r+=d[i];gg+=d[i+1];b+=d[i+2];n++}}if(n){const m=Math.max(r,gg,b)/n||1,k=255/m;c='#'+[r,gg,b].map(v=>Math.min(255,Math.round(v/n*k*.85)).toString(16).padStart(2,'0')).join('')}}}catch(_){}c=c||'#c08aff';SPC.set(spr,c);return c};
+const SPC=new WeakMap(),sprCol=spr=>{let c=SPC.get(spr);if(c)return c;try{const g=spr.getContext?spr.getContext('2d'):null;if(g){const d=g.getImageData(0,0,spr.width,spr.height).data;let r=0,gg=0,b=0,n=0;for(let i=0;i<d.length;i+=64){const a=d[i+3];if(a>120){r+=d[i];gg+=d[i+1];b+=d[i+2];n++}}if(n){let A=[r/n,gg/n,b/n];const mn=Math.min(...A);A=A.map(v=>v-mn*.75);const mx=Math.max(...A)||1;c='#'+A.map(v=>Math.min(255,Math.round(v/mx*235)).toString(16).padStart(2,'0')).join('')}}}catch(_){}c=c||'#c08aff';SPC.set(spr,c);return c};
 // 초승달 그림(drawSlash) 대신: 같은 자리, 같은 각, 같은 진행도로 스칼렛 칼날 호를 그림
 const FDD=new Map(),dupe=(x,y,ang)=>{const fr=Math.floor(performance.now()/14),key=fr+','+Math.round(x/10)+','+Math.round(y/10)+','+Math.round(ang*3);if(FDD.has(key))return true;FDD.set(key,1);if(FDD.size>400)FDD.clear();return false},whiteish=c=>{const v=parseInt(c.slice(1),16);return Math.min((v>>16)&255,(v>>8)&255,v&255)>185};
 window.__fdxArc=(c,spr,x,y,Rr,ang,k,al,dir,sq)=>{const col=sprCol(spr);if(whiteish(col)||dupe(x,y,ang))return true;const L=bladeL(col),span=2.1*(dir<0?-1:1),o={tex:'blade0',L,sw:span,th:Math.max(8,Rr*.2),r:Rr,Lf:1};const bk=slGet(o);if(!bk)return false;
@@ -551,5 +572,8 @@ window.__fdBossDie=e=>{const x=e.x,y=e.y-10,R0=Math.max(40,e.r||40),S=Math.max(2
  at(B+.08,()=>{kS('trace_01',C1,x,y-S*1.4,S*3.2,0,.9,{sx:2.2,a:.45,fin:.06,fout:.6});kS('trace_01',LT,x,y-S*1.3,S*2.8,.02,.6,{sx:.8,a:.6,fin:.05,fout:.4});
   for(let i=0;i<26;i++)kS('spark_05',i%3?C1:LT,x+rnd(-S,S),y+rnd(-S*.4,S*.4),rnd(8,14),rnd(0,1.2),rnd(1,1.8),{vx:rnd(-30,30),vy:-rnd(60,160),a:.9,fin:.1,fout:.6})});
  return true};
+// 채찍이 지나간 바닥 불(2026-12-11): 예전 f9tongue(코드로 그린 불 혀) 대신 칠한 불꽃 그림 + 바닥 달아오름 + 위로 흩어지는 연기, 불티
+window.__fdTongue=(x,y,h,dl)=>{at(dl,()=>{kS('circle_05','#ff6a24',x,y+6,h*1.8,0,.7,{ground:1,sy:.45,a:.3,fin:.05,fout:.45});kS('flame_01','#ff7a2a',x,y+6,h*1.5,0,.6,{anc:.9,a:.8,fin:.05,fout:.35,vy:-24,s0:h*.5});kS('flame_02','#ffc060',x+rnd(-5,5),y+4,h*1.05,.06,.45,{anc:.9,a:.6,fin:.05,fout:.3,vy:-30,s0:h*.4});
+ kS('smoke_07','#2a1a14',x+rnd(-6,6),y-h*.4,h*1.3,.22,1,{blend:'source-over',vy:-46,vx:rnd(-12,12),ang:rnd(0,TAU),a:.32,fin:.12,fout:.6,s0:h*.6});for(let i=0;i<2;i++)kS('spark_05',i?'#ffe0a0':'#ff9a4a',x+rnd(-8,8),y-h*.3,rnd(8,12),.1+i*.1,rnd(.5,.8),{vy:-rnd(60,120),vx:rnd(-20,20),a:.9,fout:.3})})};
 window.__fd3=FD;window.__fdR=R;window.__arc=arcThru;window.__live=live;try{window.__SKL=()=>SK.list.length;window.__SKK=()=>{const m={};for(const e of SK.list){const k=e.k+(e.tex?":"+e.tex:"");m[k]=(m[k]||0)+1}return m}}catch(_){}window.__fdx={xTornado,xWcut,xThorn,xEMoon,xFlash,xSlash,xCut,xGash,xClaw,xXg,xSplat,xMaw,xRift,xTwister,xBeam,xMoon,xTear,xImpact,xHits,fdHit,rS};
 try{window.__kTint=kTint}catch(_){}
