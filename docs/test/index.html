@@ -9549,6 +9549,8 @@ F.x3=lv=>{AG('exorcist');const K=SG_K[lv-1],P=KP(lv),t=uTarget(260),n=lv>=3?8:6,
 
 
 
+
+
 /*FU3G1211*/
 /* ===== 2026-12-11 새 융합 연출 시안 3종 x 3안 (실험실 전용, TEST에는 넣지 않음) =====
    6차: ① 사용자가 보낸 참고 그림(붉은 할퀸 자국+보랏빛 연기+핏방울, 붉은 번개 회오리, 보랏빛 불꽃 찌르기, 소울모 소용돌이)
@@ -9753,7 +9755,7 @@ const xFlash=(x,y,L,dl,o={})=>{const a1=o.a1??-.42,a2=o.a2??1.1,G=o.g||'#ff0820'
  kSpray(x,y,30,0,Math.PI,L*2.4,G,dl,{life:.35,L:26});kSpray(x,y,12,0,Math.PI,L*3,'#ffffff',dl,{life:.2,L:34});fdEnd(()=>{fuShake(1);hitStopFx(o.stop||60)},dl)};
 // ===== 스칼렛 크레센트 (세버 + 블러드 문) =====
 // 2: 표적 위 먹구름 속에 검붉은 보름달이 떠오르고 빛줄기가 표적에 떨어짐 → 검붉은 섬광이 '촹' 터짐 → 검붉은 가시 검격이 촹촹창촹촹촹 몰아침 → 마지막 큰 검격과 폭발
-FD.sc2=()=>{const t=fdT(),K=FK*1.25,P=FP,mx=t.x,my=t.y-230*K;
+FD.sc2=()=>{const t={x:p.x,y:p.y},K=FK*1.25,P=FP,mx=t.x,my=t.y-150*K;
  xEMoon(mx,my,40*K,t.x,t.y-8,0,.86);for(const d of [.4,.55,.7])fdHit(t.x,t.y,60*K,d,5*P,RED);
  const F=.74;xFlash(t.x,t.y-10,460*K,F);fdHit(t.x,t.y,190*K,F,30*P,RED);xHits(t.x,t.y,190*K,F,RED);
  kS('scorch_02','#140004',t.x,t.y,320*K,F,2.4,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.5,a:.75,fin:.04,fout:.9});
