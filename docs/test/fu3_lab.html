@@ -9599,7 +9599,7 @@ const SLPX=new Map(),slPx=(n,col)=>{const k=n+col;let d=SLPX.get(k);if(d)return 
 const slBake=o=>{const H=o.th/.16,sg=o.sw>=0?1:-1,aw=Math.abs(o.sw),Lf=o.Lf||.85,out=[],PX=[],Q4=[],r0=o.r-H*.3,r1=o.r+H*.3;
  // 호가 차지하는 범위만 구움
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<=32;k++){const a=o.a0+o.sw*k/32;for(const rr of [r0,r1]){const px=Math.cos(a)*rr,py=Math.sin(a)*rr;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}}
- x0-=4;y0-=4;x1+=4;y1+=4;const w=x1-x0,h=y1-y0,Q=Math.min(1.4,640/Math.max(w,h)),CW=Math.ceil(w*Q)+1,CH=Math.ceil(h*Q)+1;
+ x0-=4;y0-=4;x1+=4;y1+=4;const w=x1-x0,h=y1-y0,Q=Math.min(1.2,420/Math.max(w,h)),CW=Math.ceil(w*Q)+1,CH=Math.ceil(h*Q)+1;
  for(const [sfx,col,bl,al] of o.L){const px=slPx(o.tex+sfx,col);if(!px)return null;const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const g=cv.getContext('2d'),im=g.createImageData(CW,CH);PX.push(px);Q4.push([g,im]);out.push([cv,bl,al])}
  for(let y=0;y<CH;y++){const dy=y0+y/Q;for(let x=0;x<CW;x++){const dx=x0+x/Q,rad=Math.sqrt(dx*dx+dy*dy);if(rad<r0||rad>r1)continue;const v=.5-sg*(rad-o.r)/H;
    let d=(Math.atan2(dy,dx)-o.a0)*sg;d=((d%TAU)+TAU)%TAU;const pos=d/aw;if(pos>1)continue;const u=1-(1-pos)/Lf;if(u<=0||u>=1)continue;
@@ -9608,11 +9608,23 @@ const slBake=o=>{const H=o.th/.16,sg=o.sw>=0?1:-1,aw=Math.abs(o.sw),Lf=o.Lf||.85
  Q4.forEach(([g,im])=>g.putImageData(im,0,0));
  return {L:out,ox:x0,oy:y0,w,h,rb:o.r,Rr:r1*1.3}};
 // 같은 모양(휩쓴 각, 두께 비)은 한 번만 구워 크기만 바꿔 씀(구울 때 두께를 일정하게 맞춤)
-const SLBK=new Map(),slGet=o=>{const rb=o.r*44/o.th,k=[o.flat?1:0,o.tex,JSON.stringify(o.L),o.a0.toFixed(2),o.sw.toFixed(2),(o.th/o.r).toFixed(3),o.Lf||.85].join('|');let b=SLBK.get(k);if(!b){b=slBake({...o,r:rb,th:44});if(b&&o.flat){const cv=document.createElement('canvas');cv.width=b.L[0][0].width;cv.height=b.L[0][0].height;const g=cv.getContext('2d');for(const [c2,bl,al] of b.L){g.globalCompositeOperation=bl;g.globalAlpha=al;g.drawImage(c2,0,0)}b.L=[[cv,'source-over',1]]}if(b)SLBK.set(k,b)}return b};
+// 같은 모양은 한 번만 굽고 돌려 씀: 시작 각은 그릴 때 돌리고(굽기는 0도), 휩쓴 각과 두께 비는 몇 단계로 묶음 → 베기마다 새로 굽느라 멈추지 않게.
+// 같은 섞기 방식의 층은 하나로 합쳐 그리는 수를 줄임
+const SLBK=new Map(),RQ=[.06,.08,.11,.14,.18,.24,.32,.42],rqOf=x=>RQ.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a),swOf=x=>Math.max(.25,Math.round(Math.abs(x)/.25)*.25),
+slKey=(flat,tex,L,swq,rq,Lf)=>[flat?1:0,tex,JSON.stringify(L),swq.toFixed(2),rq.toFixed(2),Lf||.85].join('|'),
+slMake=(flat,tex,L,swq,rq,Lf)=>{const k=slKey(flat,tex,L,swq,rq,Lf);let b=SLBK.get(k);if(b)return b;const rb=44/rq;b=slBake({tex,L,a0:0,sw:swq,r:rb,th:44,Lf});if(!b)return null;
+ const G=[];for(const [c2,bl,al] of b.L){const last=G[G.length-1];if(last&&(flat||last.bl===bl)){last.g.globalCompositeOperation=bl;last.g.globalAlpha=al;last.g.drawImage(c2,0,0)}
+  else{const cv=document.createElement('canvas');cv.width=c2.width;cv.height=c2.height;const g=cv.getContext('2d');g.globalCompositeOperation=bl==='lighter'&&!flat?'source-over':bl;g.globalAlpha=al;g.drawImage(c2,0,0);G.push({cv,g,bl:flat?'source-over':bl})}}
+ b.L=G.map(q=>[q.cv,q.bl,1]);SLBK.set(k,b);return b},
+// 휩쓴 각은 0.25 단위, 두께 비는 정해 둔 단계로 묶고, 방향(부호)은 그릴 때 뒤집어 씀 → 같은 그림을 여러 번 재사용
+slGet=o=>{const swq=swOf(o.sw),rq=rqOf(o.th/o.r),b=slMake(o.flat,o.tex,o.L,swq,rq,o.Lf);return b?{...b,rb:44/rq}:null};
+// 미리 굽기: 쓰일 모양을 놀고 있을 때 하나씩 구워 둠(첫 베기에서 멈추지 않게)
+const SLQ=[],slWarm=(tex,L,sws,Lf)=>{for(const v of [0,1,2])for(const sw of sws)for(const rq of RQ.slice(0,6))SLQ.push([0,tex+v,L,sw,rq,Lf])},
+ slPump=()=>{let n=0;while(SLQ.length&&n<2){const q=SLQ[0];if(!slPx(q[1]+q[2][0][0],q[2][0][1])){setTimeout(slPump,300);return}slMake(...q);SLQ.shift();n++}if(SLQ.length)setTimeout(slPump,40)};
 R.slS=(c,o,q,age)=>{const T=o.T||.14,fo=o.fo||.22,h=clamp(age/T,0,1),hh=1-Math.pow(1-h,2.2),ex=age>T+(o.hold||0)?clamp((age-T-(o.hold||0))/fo,0,1):0;if(ex>=1)return;
  if(!o.bk){o.bk=slGet(o);if(!o.bk)return}const {L,ox,oy,w:bw,h:bh,rb,Rr}=o.bk,cx=o.x+(o.vx||0)*age,cy=o.y+(o.vy||0)*age,sc=(o.r+(o.vr||0)*age)/rb,sg=o.sw>=0?1:-1;
  const a1=o.a0+o.sw*hh,a0=o.a0+o.sw*Math.min(hh,ex*1.05)*(ex>0?1:0);c.save();c.translate(cx,cy);c.scale(sc,(o.sy||1)*sc);
- c.rotate(o.sw*(hh-1)+o.sw*ex*.12);
+ c.rotate(o.a0+(o.sw*(hh-1)+o.sw*ex*.12));if(o.sw<0)c.scale(1,-1);
  for(const [cv,bl,al] of L){c.globalCompositeOperation=bl;c.globalAlpha=clamp(al*(1-ex)*Math.min(1,h*3),0,1);c.drawImage(cv,ox,oy,bw,bh)}
  c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};
 // 점 (x,y)를 지나 방향 ang으로 길이 L만큼 그어지는 살짝 휜 베기(휨 cv 라디안). 휜 방향 bd=±1
@@ -9763,7 +9775,7 @@ FD.eh3=()=>{const t=fdT(),K=FK*1.25,P=FP,R=150*K;
 
 // 회오리 띠(twS): 결 있는 칼바람 띠를 납작한 고리로 구워, 높이마다 빠르게 돌림. 참고 — 사용자가 보낸 회오리(위로 넓어지는 깔때기, 흰 빛 띠와 짙은 파란 결이 감겨 돎, 찢어진 조각이 튐)
 R.twS=(c,o,q,age)=>{if(!o.bk){o.bk=slGet(o);if(!o.bk)return}const {L,ox,oy,w,h,rb}=o.bk,f=clamp(age/(o.fin||.2),0,1)*clamp((o.dur-age)/(o.fo||.3),0,1),gr=o.g0+(1-o.g0)*ease(clamp(age/.35,0,1));if(f<=0)return;
- c.save();c.translate(o.x+(o.dx||0)*Math.sin(age*o.wob+o.ph),o.y);c.scale(o.r/rb*gr,o.r/rb*gr*o.sy);c.rotate(o.ph+o.spin*age);
+ c.save();c.translate(o.x+(o.dx||0)*Math.sin(age*o.wob+o.ph),o.y);c.scale(o.r/rb*gr,o.r/rb*gr*o.sy);c.rotate(o.ph+o.spin*age);if(o.sw<0)c.scale(1,-1);
  for(const [cv,bl,al] of L){c.globalCompositeOperation=bl;c.globalAlpha=clamp(al*f*(o.a??1),0,1);c.drawImage(cv,ox,oy,w,h)}c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};
 SL.tw=[['_b','#0a1838','source-over',.9],['_b','#3a62d8','lighter',.95],['_e','#a8c4ff','lighter',.6],['_c','#f4f8ff','lighter',.4]];
 // 회오리(tor2): 참고 — 사용자가 보낸 회오리 두 장(유리처럼 빛나는 파란 띠가 사선으로 감겨 오르는 깔때기, 안쪽은 밝게 빛나고 띠 사이로 짙은 결, 바닥에 소용돌이 판, 유리 조각이 튐).
@@ -9787,13 +9799,13 @@ R.tor3=(c,o,q,age)=>{const f=clamp(age/.22,0,1)*clamp((o.dur-age)/.3,0,1);if(f<=
      lo.moveTo(a.x,a.yb-t1*1.3);lo.lineTo(b.x,b.yb-t1*1.3);lo.lineTo(b.x,b.yb);lo.lineTo(a.x,a.yb);lo.closePath()}
     c.globalCompositeOperation='lighter';c.globalAlpha=f*.4;c.fillStyle='#cfe6ff';c.fill(hi);c.globalCompositeOperation='source-over';c.globalAlpha=f*.35;c.fillStyle='#040c2a';c.fill(lo)}}};
  // 연기 뭉텅이(바람, 구름): 깔때기 나선을 따라 도는 연기 덩어리. 뒤쪽은 짙은 남색, 앞쪽은 밝은 하늘색
- if(!o.pf)o.pf=Array.from({length:o.np||48},(_,k)=>({u:Math.pow((k+.5)/(o.np||48),.8)+rnd(-.02,.02),t0:rnd(0,TAU),tex:['smoke_08','smoke_07','smoke_10','smoke_04','smoke_01','smoke_03'][k%6],s:rnd(1.1,1.6),k2:k%4===1,sp:rnd(-2,2),a0:rnd(0,TAU)}));
- const PF=o.pf.map(z=>{const u=clamp(z.u,0,1),r=rad(u),th=z.t0+o.spin*.8*age*(1.25-.5*u),d=Math.cos(th);return {z,x:cxu(u)+Math.sin(th)*r*.95,y:o.y-H*u+d*r*.26,d,S:r*1.45*z.s+10,u}}).sort((a,b)=>a.d-b.d);
+ if(!o.pf)o.pf=Array.from({length:o.np||34},(_,k)=>({u:Math.pow((k+.5)/(o.np||34),.8)+rnd(-.02,.02),t0:rnd(0,TAU),tex:['smoke_08','smoke_07','smoke_10','smoke_04','smoke_01','smoke_03'][k%6],s:rnd(1.1,1.6),k2:k%4===1,sp:rnd(-2,2),a0:rnd(0,TAU)}));
+ const PF=o.pf.map(z=>{const u=clamp(z.u,0,1),r=rad(u),th=z.t0+o.spin*.8*age*(1.25-.5*u),d=Math.cos(th);return {z,x:cxu(u)+Math.sin(th)*r*.95,y:o.y-H*u+d*r*.26,d,S:r*1.65*z.s+12,u}}).sort((a,b)=>a.d-b.d);
  const puff=(p,front)=>{const lv=front?(p.z.k2?0:p.d>.65?3:p.d>.3?2:1):0,col=['#020610','#2250c8','#5c90f2','#b8d6ff'][lv],t=kTint(p.z.tex,col);if(!t)return;c.save();c.translate(p.x,p.y);c.rotate(p.z.a0+p.z.sp*age);
   c.globalCompositeOperation='source-over';c.globalAlpha=clamp(f*(front?.7+.3*p.d:.85)*(p.u>.95?(1-p.u)/.05:1),0,1);c.drawImage(t,-p.S/2,-p.S/2,p.S,p.S);c.restore()};
  // 나선 연기 줄기: 연기를 나선을 따라 길게 늘여 이어 붙여 감겨 오르는 결을 만듦(선이 아니라 연기 결). 밝은 줄기는 한 방향, 짙은 줄기는 반대로 돎
- if(!o.sd){o.sd=[];const mk=(n,dk,dir,w)=>{for(let k=0;k<n;k++){const t0=k/n*TAU+rnd(-.3,.3);for(let i=0;i<16;i++){const u=(i+rnd(0,.6))/16;o.sd.push({u,t0,dk,dir,tex:['smoke_08','smoke_07','smoke_10','smoke_04'][(i+k)%4],a0:rnd(-.3,.3),s:rnd(.8,1.15)*w})}}};mk(4,0,1,1);mk(3,1,-.8,1.35)}
- const SD=o.sd.map(z=>{const u=z.u,r=rad(u),th=z.t0+o.spin*age*z.dir+(o.turns||2.2)*TAU*u*z.dir,d=Math.cos(th),x=cxu(u)+Math.sin(th)*r,y=o.y-H*u+d*r*.26,ang=Math.atan2(-Math.sin(th)*r*.26*z.dir-H*.03,d*r*z.dir+1e-3),fade=ss01(u/.15)*ss01((1-u)/.12);return {z,x,y,d,ang,S:r*1.15*z.s+10,u,fade}}).sort((a,b)=>a.d-b.d);
+ if(!o.sd){o.sd=[];const mk=(n,dk,dir,w)=>{for(let k=0;k<n;k++){const t0=k/n*TAU+rnd(-.3,.3);for(let i=0;i<11;i++){const u=(i+rnd(0,.6))/11;o.sd.push({u,t0,dk,dir,tex:['smoke_08','smoke_07','smoke_10','smoke_04'][(i+k)%4],a0:rnd(-.3,.3),s:rnd(.8,1.15)*w})}}};mk(4,0,1,1);mk(3,1,-.8,1.35)}
+ const SD=o.sd.map(z=>{const u=z.u,r=rad(u),th=z.t0+o.spin*age*z.dir+(o.turns||2.2)*TAU*u*z.dir,d=Math.cos(th),x=cxu(u)+Math.sin(th)*r,y=o.y-H*u+d*r*.26,ang=Math.atan2(-Math.sin(th)*r*.26*z.dir-H*.03,d*r*z.dir+1e-3),fade=ss01(u/.15)*ss01((1-u)/.12);return {z,x,y,d,ang,S:r*1.35*z.s+12,u,fade}}).sort((a,b)=>a.d-b.d);
  const strand=(p)=>{const fr=p.d>0,col=p.z.dk?(fr?'#010206':'#000104'):(fr?(p.d>.6?'#c8e0ff':p.d>.25?'#5f94ff':'#2450c8'):'#0c1e50'),t=kTint(p.z.tex,col);if(!t)return;
   c.save();c.translate(p.x,p.y);c.rotate(p.ang+p.z.a0*.3);c.globalCompositeOperation='source-over';c.globalAlpha=clamp(f*p.fade*(p.z.dk?(fr?.95:.7):(fr?.55+.4*p.d:.5)),0,1);c.drawImage(t,-p.S*1.25,-p.S*.42,p.S*2.5,p.S*.84);c.restore()};
  c.save();for(const p of PF)if(p.d<=0)puff(p,false);for(const p of SD)if(p.d<=0)strand(p);
@@ -9811,6 +9823,7 @@ const xTornado=(x,y,H,R0,R1,dl,dur,o={})=>{
 // 칼바람 베기: 참고 — 사용자가 보낸 번개 칼바람(결 있는 밝은 칼날 궤적 + 궤적을 따라 파직거리는 번개 + 밑에 번지는 먹물 같은 검은 자국 + 튀는 파편)
 // 칼바람 베기: 참고 — 사용자가 보낸 번개 칼바람(양끝이 날카롭게 빠지는 가는 결 여러 가닥이 모인 칼날, 흰 심 가닥, 결을 따라 파직이는 번개, 밑에 거칠게 번지는 먹물, 튀는 물방울 같은 빛 점) + 블루레드 칼날(밝은 칼날 뒤로 검은 칼날이 겹침, 검은 파편)
 const SLW={w:['#1cb8ff','#ffffff'],wr:['#ff2a40','#ffe0e4']};
+slWarm('blade',SL.t,[.5,.75,1],1);slWarm('stk',[['_b','#03050c','source-over',.92]],[.5,.75],.98);for(const pk of ['w','wr'])slWarm('stk',[['_b',SLW[pk][0],'lighter',.95],['_c',SLW[pk][1],'lighter',1]],[.5,.75],.98);setTimeout(slPump,1200);setTimeout(()=>{for(const tx of ['smoke_08','smoke_07','smoke_10','smoke_04','smoke_01','smoke_03'])for(const c of ['#020610','#2250c8','#5c90f2','#b8d6ff','#010206','#000104','#c8e0ff','#5f94ff','#2450c8','#0c1e50'])kTint(tx,c)},2500);
 const xWcut=(x,y,r,a0,sw,th,pk,dl,o={})=>{const sy=o.sy??.7,T=o.T||.1,[col,lt]=SLW[pk]||SLW.w,v=(Math.random()*3)|0,base={x,y,r,a0,sw,T,fo:.24,hold:.08,Lf:.98,sy,t:3};
  // 검은 칼날: 밝은 칼날 바깥쪽에 살짝 어긋나 겹침(더 굵고 길게, 조금 늦게)
  add({...base,k:'slS',tex:'stk'+((v+1)%3),L:[['_b','#03050c','source-over',.92]],r:r*1.04,th:th*1.25,fo:.3,dur:T+.4,delay:dl+.015});
@@ -9843,7 +9856,7 @@ FD.rw3=()=>{const t=fdT(),K=FK*1.25,P=FP,H=165*K,ty=t.y+6*K;xTornado(t.x,ty,H,15
   xWcut(a.cx,a.cy,a.r,a.a0,a.sw,rnd(12,15)*K,i%3===1?'wr':'w',d,{sy:1,T:.06});fdHit(px,py,90*K,d+.03,8*P,'#ffffff')});
  const E=1.25;for(const [ang,pk,dd] of [[-.75,'w',0],[.75,'wr',.06]])at(E+dd,()=>{const a=arcThru(t.x,t.y-20*K,ang,200*K,.6,ang>0?1:-1);xWcut(a.cx,a.cy,a.r,a.a0,a.sw,22*K,pk,0,{sy:1,T:.08})});
  for(let i=0;i<4;i++){const e=live().filter(e=>Math.hypot(e.x-t.x,e.y-t.y)<300*K)[i];if(e)xBeam(t.x,t.y-H*.4,e.x,e.y-10,3.5*K,PWR,E+.05+i*.04,.2)}
- xImpact(t.x,t.y,110*K,'#e8ecff',E+.08,{c2:WNDV,dark:'#101018',spikes:0,stop:54,spread:Math.PI});kRocks(t.x,t.y,16,420,E+.08,{c1:'#2a2a30',c2:'#08080c'});kEmit('smoke_03','#c8ccd4',t.x,t.y-H*.4,8,E,{v:520,life:.8,s:80*K,spread:Math.PI,blend:'source-over',a:.4});
+ xImpact(t.x,t.y,110*K,'#e8ecff',E+.08,{c2:WNDV,dark:'#101018',spikes:0,stop:54,spread:Math.PI});kRocks(t.x,t.y,16,420,E+.08,{c1:'#2a2a30',c2:'#08080c'});kEmit('smoke_03','#8a96b0',t.x,t.y-H*.4,6,E,{v:380,life:.6,s:40*K,spread:Math.PI,blend:'source-over',a:.4});
  fdHit(t.x,t.y,240*K,E+.08,56*P,'#ffffff');xHits(t.x,t.y,240*K,E+.08,'#ffffff')};
 window.__fd3=FD;window.__fdR=R;window.__arc=arcThru;window.__live=live;try{window.__SKL=()=>SK.list.length;window.__SKK=()=>{const m={};for(const e of SK.list){const k=e.k+(e.tex?":"+e.tex:"");m[k]=(m[k]||0)+1}return m}}catch(_){}window.__fdx={xTornado,xWcut,xThorn,xEMoon,xFlash,xSlash,xCut,xGash,xClaw,xXg,xSplat,xMaw,xRift,xTwister,xBeam,xMoon,xTear,xImpact,xHits,fdHit,rS};
 try{window.__kTint=kTint}catch(_){}
