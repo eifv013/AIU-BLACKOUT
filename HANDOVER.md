@@ -35,6 +35,11 @@ GitHub 자동 검사는 올린 뒤에 돌아서, 깨지면 사용자에게 실�
 
 
 
+## 2026-12-12 재화 보관함 개편 (TEST R112만)
+
+- materialsMenu를 새로 덮어씀(invMenu1212): 위에 고른 재화 상세(이름, 보유량, 설명, 획득·사용 — 누르면 그 화면으로 이동), 아래 4열 2줄 칸(크레딧, 에테르, 프리즘, 명예 점수 / 변칙 합금, 전술 데이터 코어, 잔류핵, 성장 가속권). 가속권 4종은 한 칸으로 묶고 상세에 시간별 보유 수.
+- 획득·사용처는 코드에서 확인한 것만: 정산(end, materialRewards, residualReward), 작전 임무 표(MT/BONUS), 별 보상(stagestar), 숙련 보상(MASTERY_REWARDS), 보급 상점(shopPurchase), 연구(startResearch CR/에테르), 영입(recruit), 성장 재료(DEV_MATERIAL), 가속(devAccelerate, 연구 가속), 명예 상점.
+
 ## 2026-12-12 연구개발 탭 내용이 계속 바뀌던 문제 2차 (TEST R111만)
 
 - 원인: 아래 연구개발 버튼(watchLabDock)이 탭이 그려질 때마다 연구 상태를 따로 확인 → 연구개발 화면의 확인(refreshLabModules)과 겹치면 뒤로 밀린 쪽이 실패로 처리되어 '서버 슬롯 확인 필요'로 바뀌었음(R107의 숨김 처리로는 못 막음).
