@@ -35,6 +35,12 @@ GitHub 자동 검사는 올린 뒤에 돌아서, 깨지면 사용자에게 실�
 
 
 
+## 2026-12-12 메인 화면 업데이트가 안 되던 문제 (TEST R120만)
+
+- 앱(GamePatch.java)은 메인 화면에서 60초마다 aiuCanUpdate()가 참일 때만 새 판을 받음. aiuPrepareUpdate가 저장(flushCloud)을 기다리는 사이 화면이 바뀌면 'saving'을 남긴 채 false를 돌려줬고, 앱의 aiuCancelUpdate도 mode가 'patching'일 때만 'idle'로 돌려서 aiuPatchState가 'saving'으로 굳음 → aiuCanUpdate가 계속 거짓 → 껐다 켜기 전까지 메인 화면 업데이트 불가.
+- 수정: aiuCancelUpdate는 언제 불려도 'ready'가 아니면 'idle'로, prepare가 중간에 그만둘 때도 'idle'로. 안전장치로 업데이트 화면이 아닌데 'idle'이 아닌 상태가 40초 이어지면 'idle'로.
+- 시험(업데이트 시작 → 저장 중 화면 바뀜 → 앱 취소): 이전 aiuCanUpdate 거짓으로 굳음 → 수정 후 참.
+
 ## 2026-12-12 유물 화살표에 상자 그림, 현재 시각·배터리 (TEST R115만)
 
 - 유물 방향 표시(화면 밖): 화살촉만으로는 무엇인지 몰라서 유물 상자 그림 + 그 바깥쪽 화살촉으로(동그라미, 글자 없음). 화면 안이면 상자 위 화살촉 그대로.
