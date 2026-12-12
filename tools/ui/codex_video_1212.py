@@ -19,8 +19,14 @@ GAME = Path(os.environ.get('CV_GAME') or ROOT / 'docs/test/index.html')
 MARK_A, MARK_B = '<!--CODEX_VIDEO BEGIN-->', '<!--CODEX_VIDEO END-->'
 
 REPL = [
+    ("if(tab==='basic'){for(const [id,w] of Object.entries(WEAPONS)){", "if(tab==='basic'){for(const [id,w] of (window.codexSkillOrder?codexSkillOrder():Object.entries(WEAPONS))){"),
+    ("else if(tab==='fusion'){for(const [id,f] of Object.entries(FUSIONS)){", "else if(tab==='fusion'||tab==='resonance'||tab==='awaken'){for(const [id,f] of (window.codexFusionOrder?codexFusionOrder(tab):Object.entries(FUSIONS))){"),
+    ("['fusion','융합 / 각성']", "['fusion','융합'],['resonance','공명'],['awaken','각성']"),
+    ("if(tab==='basic'||tab==='fusion')select('계열'", "if(tab==='basic'||tab==='fusion'||tab==='resonance'||tab==='awaken')select('계열'"),
+    ("brief:'공명 / '+P.name+' + '+Q.name,", "brief:tab==='awaken'?'공명 '+t.name+' Lv.'+RESO_MAX:'공명 / '+P.name+' + '+Q.name,"),
+    ("select('계열',[['all','전체 계열'],...Object.entries(WEAPONS).map(", "select('계열',[['all','전체 계열'],...(window.codexSkillOrder?codexSkillOrder():Object.entries(WEAPONS)).map("),
     ("rows.push({title:name+' → '+evo,brief:w.desc,", "rows.push({vk:'b:'+id,vn:name,title:name+' → '+evo,brief:w.desc,"),
-    ("rows.push({title:t.name+' → Ω '+t.awake,", "rows.push({vk:'r:'+id,title:t.name+' → Ω '+t.awake,"),
+    ("rows.push({title:t.name+' → Ω '+t.awake,", "rows.push({vk:(tab==='awaken'?'a:':'r:')+id,title:tab==='awaken'?'Ω '+t.awake:t.name+' → Ω '+t.awake,"),
     ("rows.push({title:f.name+' → Ω '+AWAKENINGS[id],", "rows.push({vk:'f:'+id,title:f.name+(AWAKENINGS[id]?' → Ω '+AWAKENINGS[id]:''),"),
     ("d.append(h);let detail=document.createElement('div');detail.className='codexDetail';for(const line of a.lines){",
      "d.append(h);let detail=document.createElement('div');detail.className='codexDetail';if(a.vk&&window.codexVideoBlock)codexVideoBlock(detail,d,a);else for(const line of a.lines){"),
@@ -63,8 +69,15 @@ function fxOf(t){return String(t||'').split(' / ')[0]}
 function stagesOf(a){const [k,id]=a.vk.split(':');
  if(k==='b')return [{lab:a.vn||WEAPONS[id].name,s:'base',c:'b_'+id,fx:WEAPONS[id].desc},...(SKILL_TRAITS[id]||[]).map((t,i)=>({lab:evolutionBranchName(id,i),s:'evo',c:'e_'+id+'_'+i,fx:fxOf(t[1])}))];
  if(k==='f')return [{lab:FUSIONS[id].name,s:'fus',c:'f_'+id,fx:FUSIONS[id].desc}];
- const t=TRIPLE_FUSIONS[id];return [{lab:t.name,s:'res',c:'r_'+id,fx:t.desc},{lab:t.awake,s:'awk',c:'a_'+id,fx:t.desc}]}
+ const t=TRIPLE_FUSIONS[id];return k==='a'?[{lab:t.awake,s:'awk',c:'a_'+id,fx:t.desc}]:[{lab:t.name,s:'res',c:'r_'+id,fx:t.desc}]}
 function modsOf(a){const [k,id]=a.vk.split(':');return (k==='b'?MODS[id]:FUSION_MODS[id])||[]}
+/* 순서: 요원 탭의 요원 순서(AGENTS). 기본 스킬 = 그 요원의 스킬, 융합 = 재료 스킬 주인 요원 순서, 공명 = 재료 융합 순서 */
+function agentRank(w){const i=AGENTS.findIndex(a=>a.weapon===w);return i<0?999:i}
+window.codexSkillOrder=function(){return Object.entries(WEAPONS).sort((x,y)=>agentRank(x[0])-agentRank(y[0]))};
+window.codexFusionOrder=function(tab){const e=Object.entries(FUSIONS),key=id=>{const f=FUSIONS[id];const r=[agentRank(f.a),agentRank(f.b)].sort((a,b)=>a-b);return r[0]*1000+r[1]};
+ const fu=e.filter(([id])=>!TRIPLE_FUSIONS[id]).sort((x,y)=>key(x[0])-key(y[0])),pos=Object.fromEntries(fu.map(([id],i)=>[id,i]));
+ const rk=id=>{const t=TRIPLE_FUSIONS[id],r=[pos[t.parent]??999,pos[t.partner]??999].sort((a,b)=>a-b);return r[0]*1000+r[1]};
+ const tr=e.filter(([id])=>TRIPLE_FUSIONS[id]).sort((x,y)=>rk(x[0])-rk(y[0]));return tab==='fusion'?fu:tab==='resonance'||tab==='awaken'?tr:fu.concat(tr)};
 let io=null;
 function watch(v){try{if(!io)io=new IntersectionObserver(es=>{for(const x of es){const v=x.target;if(!x.isIntersecting)v.pause();else if(v.closest('details')?.open&&v.dataset.on)v.play().catch(()=>{})}},{threshold:.3});io.observe(v)}catch(_){}}
 window.codexVideoBlock=function(detail,d,a){
@@ -76,7 +89,7 @@ window.codexVideoBlock=function(detail,d,a){
  const fx=document.createElement('div');fx.className='cvFx';box.append(fx);
  const stat=document.createElement('div');stat.className='cvStat';box.append(stat);
  const [k]=a.vk.split(':');
- if(k!=='b')for(const line of a.lines){if(/\(최대 \d+회\)$/.test(line)||st.some(x=>x.fx===line)||(k==='f'&&/^각성: 융합/.test(line)))continue;const t=document.createElement('small');t.className='cvLine';t.textContent=line;box.append(t)}
+ if(k!=='b')for(const line of a.lines){if(/\(최대 \d+회\)$/.test(line)||st.some(x=>x.fx===line)||(k==='f'&&/^각성: 융합/.test(line))||(k==='a'&&/^(두 융합|각성: 공명)/.test(line)))continue;const t=document.createElement('small');t.className='cvLine';t.textContent=line;box.append(t)}
  const mods=modsOf(a);if(mods.length){const h=document.createElement('div');h.className='cvHd';h.textContent='레벨업 때 올릴 수 있는 강화';box.append(h);for(const m of mods){const r=document.createElement('div');r.className='cvMod';const n=document.createElement('span');n.textContent=m[1];const i=document.createElement('i');i.textContent='최대 '+m[2]+'회';r.append(n,i);box.append(r)}}
  function show(i){cur=i;const s=st[i];const ok=!window.CODEX_VIDEO_CLIPS||CODEX_VIDEO_CLIPS.has(s.c);wait.hidden=ok;v.hidden=!ok;if(!ok){v.pause();v.removeAttribute('src');delete v.dataset.src;v.removeAttribute('poster')}else{v.poster=src(s.c,'jpg');v.dataset.src=src(s.c,'mp4')}
   tag.replaceChildren();if(TAG[s.s]){const e=document.createElement('em');e.style.color=COL[s.s];e.textContent=TAG[s.s];tag.append(e)}tag.append(document.createTextNode(s.lab));

@@ -1235,16 +1235,16 @@ const flBurst=(x,y,R,dl,K,n,o={})=>{kS('scorch_02','#0c0a08',x,y+4,R*1.6,dl,1.6,
 // 금빛 전류가 바닥을 기어감(두 점 사이 짧은 잔전기를 차례로)
 const flCrawl=(x0,y0,x1,y1,dl,T,K)=>{const n=6;for(let i=0;i<n;i++){const u=(i+.5)/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u;kImg('qzap'+(i%3),x,y,70*K,70*K,dl+T*u,.12,{ang:Math.atan2(y1-y0,x1-x0)+rnd(-.5,.5),blend:'lighter',a:.9});kS('flare_01',PFL.col,x,y,40*K,dl+T*u,.15,{a:.4})}};
 // 폴트 1: 단층 붕괴 — 표적 자리 땅이 떨리며 금빛 전류가 바닥에 번지고(잔전기 지직) → 땅이 위로 터지며 검은 흙 쐐기 12개가 사방으로 비스듬히 솟구침(범위 피해, 감속) → 쐐기 사이로 금빛 전류가 한 번 더 튐
-FD.fl1=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=160*K,B=.5;
+FD.ft1=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=160*K,B=.5;
  for(let i=0;i<5;i++){const a=rnd(0,TAU),r=R*rnd(.2,.8);kImg('qzap'+(i%3),x+Math.cos(a)*r,y+Math.sin(a)*r*.45,60*K,60*K,.06+i*.08,.1,{ang:rnd(0,TAU),blend:'lighter',a:.85})}at(.1,()=>fuShake(1));kSpray(x,y,10,-Math.PI/2,1.4,R*1.2,'#4a4038',.1,{life:.3,L:6,stag:.3,g:600});
  flBurst(x,y,R,B,K,12,{stop:60,zap:4});fdHit(x,y,R,B,16*P,PFL.col);at(B,()=>{for(const e of live())if(Math.hypot(e.x-x,e.y-y)<R)try{applySlow(e,2)}catch(_){}});
  for(let i=0;i<6;i++){const a=i/6*TAU;flCrawl(x,y,x+Math.cos(a)*R*.9,y+Math.sin(a)*R*.4,B+.15,.2,K)}};
 // 폴트 2: 단층선 — 요원 앞에서 표적까지 땅이 차례로 터지며 쐐기 무리가 줄지어 솟구침(금빛 전류가 앞서 기어감) → 표적 자리에서 가장 크게 터짐(범위 피해, 감속)
-FD.fl2=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=160*K,B=.2,x0=p.x+(x-p.x)*.15,y0=p.y+(y-p.y)*.15,n=5;flCrawl(x0,y0,x,y,0,B+.3,K);
+FD.ft2=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=160*K,B=.2,x0=p.x+(x-p.x)*.15,y0=p.y+(y-p.y)*.15,n=5;flCrawl(x0,y0,x,y,0,B+.3,K);
  for(let i=0;i<n;i++){const u=(i+1)/(n+1),bx=x0+(x-x0)*u,by=y0+(y-y0)*u,d=B+u*.4;flBurst(bx,by,R*.45,d,K,4,{deb:6,zap:1});fdHit(bx,by,R*.45,d,5*P,PFL.col)}
  const E=B+.5;flBurst(x,y,R*1.05,E,K,12,{stop:60,zap:4});fdHit(x,y,R,E,14*P,PFL.col);at(E,()=>{for(const e of live())if(Math.hypot(e.x-x,e.y-y)<R)try{applySlow(e,2)}catch(_){}})};
 // 폴트 3: 세 번의 땅울림 — 표적 둘레 땅이 세 번 크게 들썩이며(점점 세게) 매번 다른 자리에서 쐐기가 솟고 금빛 전류가 퍼짐 → 마지막에 둘레 전체가 한꺼번에 터짐(범위 피해, 감속)
-FD.fl3=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=160*K;
+FD.ft3=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=160*K;
  for(let k=0;k<3;k++){const d=.25+k*.3;for(let j=0;j<3;j++){const a=rnd(0,TAU),r=R*rnd(.25,.75),bx=x+Math.cos(a)*r,by=y+Math.sin(a)*r*.45;flBurst(bx,by,R*(.35+k*.06),d+j*.04,K,3+k,{deb:5,zap:1})}fdHit(x,y,R,d,(4+k*2)*P,PFL.col);at(d,()=>{for(const e of live())if(Math.hypot(e.x-x,e.y-y)<R)try{applySlow(e,1.5)}catch(_){}})}
  const E=1.25;flBurst(x,y,R*1.15,E,K,14,{stop:70,zap:5});fdHit(x,y,R*1.1,E,14*P,PFL.col)};
 
