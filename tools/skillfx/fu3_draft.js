@@ -1057,6 +1057,88 @@ window.__fdBossDie=e=>{const x=e.x,y=e.y-10,R0=Math.max(40,e.r||40),S=Math.max(2
 // 채찍이 지나간 바닥 불(2026-12-11): 예전 f9tongue(코드로 그린 불 혀) 대신 칠한 불꽃 그림 + 바닥 달아오름 + 위로 흩어지는 연기, 불티
 window.__fdTongue=(x,y,h,dl)=>{at(dl,()=>{kS('circle_05','#ff6a24',x,y+6,h*1.8,0,.7,{ground:1,sy:.45,a:.3,fin:.05,fout:.45});kS('flame_01','#ff7a2a',x,y+6,h*1.5,0,.6,{anc:.9,a:.8,fin:.05,fout:.35,vy:-24,s0:h*.5});kS('flame_02','#ffc060',x+rnd(-5,5),y+4,h*1.05,.06,.45,{anc:.9,a:.6,fin:.05,fout:.3,vy:-30,s0:h*.4});
  kS('smoke_07','#2a1a14',x+rnd(-6,6),y-h*.4,h*1.3,.22,1,{blend:'source-over',vy:-46,vx:rnd(-12,12),ang:rnd(0,TAU),a:.32,fin:.12,fout:.6,s0:h*.6});for(let i=0;i<2;i++)kS('spark_05',i?'#ffe0a0':'#ff9a4a',x+rnd(-8,8),y-h*.3,rnd(8,12),.1+i*.1,rnd(.5,.8),{vy:-rnd(60,120),vx:rnd(-20,20),a:.9,fout:.3})})};
+/* ===== 2026-12-12 다음 융합 3종(데빌 룰렛, 데드 시그널, 버닝 건틀릿) x 3안 =====
+   참고: 데빌 룰렛 = 핀터레스트 'card magic effect'(손 둘레로 붉게 빛나는 진홍 카드, 금빛 테두리), 데드 시그널 = 빙 '글리치'(가로로 찢겨 밀린 띠, 청록·자홍 색 번짐, 화소 덩어리),
+   버닝 건틀릿 = 아트스테이션 'fire punch vfx'(주먹 앞으로 굵은 불꽃 혀가 원뿔로 뻗고 불티가 앞으로 튐). 그림은 모두 직접 그림(rough/gen_next3.py) */
+const PDR={dk:'#1a0206',col:'#e0102a',mid:'#ff4a3a',lt:'#ffd9a0',gd:'#ffb84a'},PDS={dk:'#020a0e',col:'#28f0e0',mg:'#ff3ad0',lt:'#e8ffff'},PBG={dk:'#1e0a02',col:'#ff7a14',mid:'#ffb040',lt:'#fff0c8'};
+const fdKb=(x,y,R,d,dl)=>add({k:'kLater',dur:.05,delay:dl,fn:()=>{for(const e of live()){const dx=e.x-x,dy=e.y-y,L=Math.hypot(dx,dy);if(L>R+(e.r||0))continue;const f=d*(e.type==='boss'?.1:e.elite?.5:1)/(L||1);e.x+=dx*f;e.y+=dy*f}},t:3});
+// 도는 카드: n장이 가운데를 돌며(om) 반지름 r0→r1, 세로로 서서 뒤집히듯 폭이 좁아졌다 넓어짐, 카드 뒤로 붉은 빛
+R.drOrb=(c,o,q,age)=>{const T=KIMG.drcard;if(!T)return;const u=clamp(age/(o.T||o.dur),0,1),rr=o.r0+(o.r1-o.r0)*ease(u),f=clamp(age/.15,0,1)*clamp((o.dur-age)/(o.fo||.12),0,1);if(f<=.01)return;
+ const cs=[];for(let i=0;i<o.n;i++){const th=o.a0+i/o.n*TAU+o.om*age+(o.acc||0)*age*age;cs.push([th,o.cx+Math.cos(th)*rr,o.cy+Math.sin(th)*rr*.45])}cs.sort((a,b)=>a[2]-b[2]);
+ for(const [th,x,y] of cs){const sx=.35+.65*Math.abs(Math.cos(th*1.5+age*4)),W=o.w*sx,H=o.h;c.save();c.globalCompositeOperation='lighter';soft(c,o.gl||PDR.col,x,y,H*.9,.45*f);c.restore();
+  c.save();c.globalAlpha=f;c.translate(x,y);c.rotate(Math.sin(th)*.25);c.drawImage(T,-W/2,-H/2,W,H);c.restore()}c.globalAlpha=1;c.globalCompositeOperation='source-over'};
+const drOrb=(cx,cy,n,r0,r1,w,dl,dur,o={})=>add({k:'drOrb',cx,cy,n,r0,r1,w,h:w*1.5,a0:rnd(0,TAU),om:o.om??3,dur,delay:dl||0,t:3,...o});
+// 카드가 날아가 박히고 터짐(진홍 꽃잎 폭발 + 금빛 불티)
+const drFly=(x0,y0,x1,y1,K,dl,T)=>{const w=26*K;kImg('drcard',x0,y0,w,w*1.5,dl,T,{vx:(x1-x0)/T,vy:(y1-y0)/T,spin:rnd(9,14)*(Math.random()<.5?1:-1),fin:.03});kS('flare_01',PDR.col,x0,y0,60*K,dl,T,{vx:(x1-x0)/T,vy:(y1-y0)/T,a:.5})};
+const drBoom=(x,y,S,dl,big)=>{kS('flare_01','#ffffff',x,y-10,S*.9,dl,.08,{s0:S*.4,a:.7});kS('smoke_08','#3a020a',x,y-12,S*1.6,dl,.5,{blend:'source-over',ang:rnd(0,TAU),spin:1.2,s0:S*.5,a:.7,fin:.04,fout:.35});kS('flame_02','#c00818',x,y-12,S*1.8,dl+.02,.4,{ang:rnd(0,TAU),spin:2,s0:S*.6,a:.6,fout:.25});kImg('drburst',x,y-12,S*2.2,S*2.2,dl,.42,{blend:'lighter',s0:.3,gt:.14,ease:4,ang:rnd(0,TAU),spin:rnd(-2,2),fout:.25});
+ kS('flare_01',PDR.col,x,y-10,S*2.4,dl,.35,{s0:S,a:.55,fout:.25});kSpray(x,y-10,big?16:8,-Math.PI/2,Math.PI,S*5,PDR.gd,dl,{life:.4,L:18,g:420});
+ kS('smoke_07','#1a0408',x,y-S*.3,S*1.3,dl+.1,.8,{blend:'source-over',ang:rnd(0,TAU),vy:-40,s0:S*.6,a:.55,fin:.1,fout:.55});if(big)kS('scorch_02','#120206',x,y+4,S*2,dl,1.6,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.65,fin:.04,fout:.9})};
+const drNear=(x,y,R,n)=>live().filter(e=>Math.hypot(e.x-x,e.y-y)<R+(e.r||0)).sort(()=>Math.random()-.5).slice(0,n);
+
+// 룰렛 1: 카드 원무 — 요원 둘레로 진홍 카드 8장이 돌며 넓게 퍼짐 → 둘레 적에게 한 장씩 날아가 박혀 터짐(추가 폭발) → 요원 자리에서 크게 터짐(주변 광역)
+FD.dr1=()=>{const K=FK*1.25,P=FP,x=p.x,y=p.y-14,R=170*K,B=.7;drOrb(x,y,8,30*K,R*.55,30*K,0,B,{T:.55,om:4.5,fo:.05});kS('flare_01',PDR.col,x,y,R*1.2,0,B,{sy:.5,ground:1,a:.25,fin:.3,fout:.2});
+ const es=drNear(x,y,R*1.15,8);es.forEach((e,i)=>{const a=i/8*TAU,sx=x+Math.cos(a)*R*.55,sy=y+Math.sin(a)*R*.25,d=B+i*.03;drFly(sx,sy,e.x,e.y-12,K,d,.16);drBoom(e.x,e.y,46*K,d+.16,0);fdHit(e.x,e.y,60*K,d+.16,8*P,PDR.col)});
+ const E=B+.55;drBoom(x,y+14,110*K,E,1);fdHit(x,y+14,R,E,16*P,PDR.col);at(E,()=>{fuShake(1);hitStopFx(60)})};
+// 룰렛 2: 룰렛 회전 — 카드 10장이 점점 빨라지며 돌다가 가운데로 빨려 들어 큰 진홍 폭발(주변 광역) → 폭발에서 카드 6장이 사방으로 튀어 나가 둘레 적 위에서 터짐(추가 폭발)
+FD.dr2=()=>{const K=FK*1.25,P=FP,x=p.x,y=p.y-14,R=170*K,B=.85;drOrb(x,y,10,R*.85,R*.15,28*K,0,B,{T:B,om:2,acc:9,fo:.08});kS('flare_01',PDR.col,x,y,R*1.4,0,B,{sy:.5,ground:1,a:.2,fin:.4,fout:.1});
+ kS('flare_01',PDR.lt,x,y,90*K,B-.3,.3,{s0:20*K,a:.6,fin:.25});drBoom(x,y+14,130*K,B,1);fdHit(x,y+14,R,B,16*P,PDR.col);at(B,()=>{fuShake(1);hitStopFx(70)});
+ drNear(x,y,R*1.3,6).forEach((e,i)=>{const d=B+.08+i*.06;drFly(x,y,e.x,e.y-12,K,d,.16);drBoom(e.x,e.y,50*K,d+.16,0);fdHit(e.x,e.y,60*K,d+.16,8*P,PDR.col)})};
+// 룰렛 3: 데빌 딜 — 요원 머리 위로 카드 6장이 부채꼴로 펼쳐져 떠오름(붉은 빛) → 한 장씩 위에서 둘레 적에게 내리꽂혀 터짐(추가 폭발) → 마지막에 둘레 땅 전체가 진홍으로 터짐(주변 광역)
+FD.dr3=()=>{const K=FK*1.25,P=FP,x=p.x,y=p.y-14,R=170*K,B=.55,w=32*K;const es=drNear(x,y,R*1.2,6);
+ for(let i=0;i<6;i++){const a=(i/5-.5)*1.6,cx=x+Math.sin(a)*70*K,cy=y-70*K-Math.cos(a)*40*K,d=B+i*.09;kImg('drcard',cx,cy,w,w*1.5,i*.04,d-i*.04+.02,{ang:a*.6,s0:.2,gt:.2,ease:4,fin:.08,vy:-12});kS('flare_01',PDR.col,cx,cy,w*2.6,i*.04,d-i*.04,{a:.45,fin:.1});
+  const e=es[i];if(e){drFly(cx,cy,e.x,e.y-12,K,d,.12);drBoom(e.x,e.y,48*K,d+.12,0);fdHit(e.x,e.y,60*K,d+.12,8*P,PDR.col)}}
+ const E=B+.75;for(let i=0;i<6;i++){const a=i/6*TAU+rnd(-.2,.2),r=R*rnd(.45,.75);drBoom(x+Math.cos(a)*r,y+14+Math.sin(a)*r*.45,70*K,E+i*.02,0)}drBoom(x,y+14,90*K,E,1);fdHit(x,y+14,R,E,16*P,PDR.col);at(E,()=>{fuShake(1);hitStopFx(60)})};
+
+// 글리치: 띠·덩어리 그림이 0.05초마다 옆으로 툭툭 밀리며 깜빡임
+R.dsGl=(c,o,q,age)=>{const T=KIMG[o.img];if(!T)return;const fl=Math.floor(age/.05),h=Math.sin(fl*12.9898+o.sd)*43758.5453,r=h-Math.floor(h),f=clamp(age/.04,0,1)*clamp((o.dur-age)/(o.fout||.1),0,1)*(r<.15?.25:1)*(o.a??1);if(f<=.01)return;
+ const x=o.x+(r-.5)*o.j+(o.vx||0)*age,y=o.y+(o.vy||0)*age,W=o.w*(1+(o.gw||0)*clamp(age/(o.gt||.2),0,1)),H=o.h;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=clamp(f,0,1);c.translate(x,y);if(o.ang)c.rotate(o.ang);c.drawImage(T,-W/2,-H/2,W,H);c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};
+const dsGl=(img,x,y,w,h,dl,dur,o={})=>add({k:'dsGl',img,x,y,w,h,j:o.j??14,sd:rnd(0,99),dur,delay:dl||0,t:3,...o});
+const dsBand=(x,y,w,h,dl,dur,o)=>dsGl('dsband'+((Math.random()*3)|0),x,y,w,h,dl,dur,o);
+// 신호 끊김 폭발: 순간 검게 꺼짐 → 청록·자홍 띠가 위아래로 찢겨 벌어지고 화소 덩어리가 튐
+const dsBoom=(x,y,S,dl,big)=>{kS('circle_05','#010406',x,y-10,S*1.6,dl,.22,{blend:'source-over',a:.8,fout:.12});kS('flare_01',PDS.lt,x,y-10,S*1.1,dl+.04,.08,{a:.8});
+ for(let i=0;i<(big?4:3);i++){const yy=y-10+(i-(big?1.5:1))*S*.24;dsBand(x+rnd(-.2,.2)*S,yy,S*rnd(1.3,1.8),S*.3,dl+.04+i*.015,.3,{j:S*.25,vx:(i%2?1:-1)*S*.9,a:.6})}
+ for(let i=0;i<(big?3:2);i++)dsGl('dsblock'+(i%2),x+rnd(-.3,.3)*S,y-12+rnd(-.3,.3)*S,S*1.2,S*1.2,dl+.06+i*.04,.3,{j:S*.25,a:.8});kS('flare_01',PDS.col,x,y-10,S*1.8,dl+.04,.3,{s0:S,a:.25,fout:.2});
+ if(big)kS('smoke_08','#04141a',x,y-S*.2,S*1.8,dl+.1,.8,{blend:'source-over',ang:rnd(0,TAU),s0:S,a:.5,fin:.1,fout:.6})};
+// 시그널 1: 잡음 기둥 — 표적 자리에 찢긴 띠가 아래부터 차곡차곡 쌓이며 깜빡이는 기둥이 됨 → 기둥이 가로로 확 찢겨 사방으로 밀어냄(범위 피해, 넉백) → 둘레 적마다 신호 끊김
+FD.ds1=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=160*K,B=.6;
+ for(let i=0;i<9;i++){const yy=y-i*22*K;dsBand(x,yy,rnd(110,170)*K,26*K,i*.05,B-i*.05+.04,{j:20*K,fout:.04})}kS('flare_01',PDS.col,x,y,R*1.1,0,B,{sy:.4,ground:1,a:.3,fin:.3,fout:.1});
+ dsBoom(x,y-60*K,120*K,B,1);for(let i=0;i<4;i++)dsBand(x,y-30*K-i*34*K,R*1.7,28*K,B+.03+i*.02,.32,{j:30*K,vx:(i%2?1:-1)*240*K,a:.55});
+ fdHit(x,y,R,B,16*P,PDS.col);fdKb(x,y,R,110*K,B);at(B,()=>{fuShake(1);hitStopFx(60)});live().filter(e=>Math.hypot(e.x-x,e.y-y)<R).slice(0,8).forEach((e,i)=>dsBoom(e.x,e.y,40*K,B+.12+i*.03,0))};
+// 시그널 2: 화면 찢김 — 표적 둘레를 가로 띠가 위에서 아래로 연달아 훑고 지나가며 깜빡임(적이 잡음에 갇힘) → 가운데가 검게 꺼졌다 크게 찢겨 밀어냄(범위 피해, 넉백)
+FD.ds2=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=160*K,B=.75;
+ for(let i=0;i<10;i++){const yy=y-R*.55+i/9*R*1.0;dsBand(x+rnd(-30,30)*K,yy,R*rnd(1.6,2.3),rnd(20,34)*K,i*.06,.22,{j:40*K,vx:(i%2?1:-1)*180*K})}
+ for(let i=0;i<4;i++)dsGl('dsblock'+(i%2),x+rnd(-.5,.5)*R,y-10+rnd(-.35,.35)*R,70*K,70*K,.15+i*.12,.25,{j:20*K});
+ kS('circle_05','#010406',x,y-10,R*1.5,B-.2,.32,{blend:'source-over',s0:R*.4,a:.75,fin:.15,fout:.1});dsBoom(x,y,140*K,B,1);
+ for(let i=0;i<4;i++){const a=i/4*TAU+.4;dsBoom(x+Math.cos(a)*R*.6,y+Math.sin(a)*R*.3,60*K,B+.08+i*.04,0)}fdHit(x,y,R,B,16*P,PDS.col);fdKb(x,y,R,120*K,B);at(B,()=>{fuShake(1);hitStopFx(60)})};
+// 시그널 3: 블랙아웃 — 표적 자리 땅이 검게 꺼지고 화소 덩어리가 지직거리며 빨려 듦 → 청록·자홍이 어긋난 채 두 번 크게 터지며 밀어냄(범위 피해, 넉백)
+FD.ds3=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=160*K,B=.6;kS('circle_05','#010406',x,y+4,R*2.3,0,B+.2,{ground:1,blend:'source-over',sy:.45,s0:R,a:.85,fin:.2,fout:.2});
+ for(let i=0;i<8;i++){const a=rnd(0,TAU),r=R*rnd(.6,1);dsGl('dsblock'+(i%2),x+Math.cos(a)*r,y-10+Math.sin(a)*r*.45,54*K,54*K,i*.05,.3,{j:16*K,vx:-Math.cos(a)*r/.3,vy:-Math.sin(a)*r*.45/.3})}
+ for(let k=0;k<2;k++){const d=B+k*.22,S=(110+k*40)*K;kS('flare_01',PDS.col,x-10*K,y-10,S*1.6,d,.25,{s0:S*.5,a:.6,fout:.18});kS('flare_01',PDS.mg,x+10*K,y-10,S*1.6,d,.25,{s0:S*.5,a:.55,fout:.18});dsBoom(x,y,S,d,k===1);
+  fdHit(x,y,R,d,(k?12:8)*P,PDS.col);fdKb(x,y,R,(k?90:40)*K,d);at(d,()=>{fuShake(1);if(k)hitStopFx(60)})}};
+
+// 불 주먹: 주먹 자리에서 굵은 불꽃 혀가 앞으로 원뿔로 뻗음(참고: fire punch vfx)
+const bgCone=(x,y,a,L,H,dl,dur,o={})=>{const aa=a,ca=Math.cos(a),sa=Math.sin(a),cx=x+ca*L*.45,cy=y+sa*L*.45*.85;kImg('bgcone'+((Math.random()*2)|0),cx,cy,L,H,dl,dur,{ang:aa,blend:'lighter',s0:.25,gt:.08,ease:4,fin:.02,fout:dur*.4,a:(o.a??1)*.85,vx:ca*(o.push??60),vy:sa*(o.push??60)*.85});
+ kS('smoke_08','#1a0802',x+Math.cos(a)*L*.35,y+Math.sin(a)*L*.3,L*.55,dl,dur*.8,{blend:'source-over',ang:rnd(0,TAU),s0:L*.3,a:.45,fin:.06,fout:dur*.4});kS('flare_01',PBG.mid,x,y,H*.7,dl,.1,{s0:H*.3,a:.8,fout:.07});kS('smoke_07','#1a0e06',cx,cy-10,L*.7,dl+.1,.7,{blend:'source-over',ang:rnd(0,TAU),vx:ca*80,vy:-30,s0:L*.3,a:.4,fin:.1,fout:.5})};
+const bgBoom=(x,y,S,dl,big)=>{const yy=y-12;kS('flare_01','#ffffff',x,yy,S*1.1,dl,.08,{s0:S*.4,a:.8});for(let i=0;i<(big?5:3);i++){const a=-Math.PI/2+(i/((big?5:3)-1)-.5)*2.4;kImg('bgcone'+(i%2),x+Math.cos(a)*S*.35,yy+Math.sin(a)*S*.3,S*1.3,S*.75,dl+i*.012,.4,{ang:a,blend:'lighter',s0:.3,gt:.1,ease:4,fout:.25})}
+ kS('flare_01',PBG.col,x,yy,S*2.2,dl,.32,{s0:S*.8,a:.5,fout:.25});kSpray(x,yy,big?18:8,-Math.PI/2,Math.PI,S*5.5,PBG.mid,dl,{life:.45,L:16,g:520});
+ kS('smoke_07','#120a04',x,yy-S*.3,S*1.4,dl+.12,.9,{blend:'source-over',ang:rnd(0,TAU),vy:-50,s0:S*.6,a:.55,fin:.1,fout:.6});kS('scorch_02','#140802',x,y+4,S*1.8,dl,1.5,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.6,fin:.04,fout:.9})};
+const bgArm=(a,s)=>({x:p.x-Math.sin(a)*14*s,y:p.y-18+Math.cos(a)*10*s});
+// 건틀릿 1: 원투 — 양 주먹이 번갈아 두 번 불 주먹을 내지르고(앞으로 불꽃 혀) 세 번째로 크게 내지름. 줄 위 적마다 불 폭발(추가 폭발)
+FD.bg1=()=>{const t=fdT(),K=FK*1.25,P=FP,a=t.a,L=340*K,W=55*K,B=.2;
+ for(let k=0;k<3;k++){const d=B+k*.22,m=bgArm(a,k%2?1:-1),S=k<2?1:1.45;bgCone(m.x,m.y,a,L*.75*S,120*K*S,d,.4+k*.1);at(d,()=>{fuShake(1);if(k===2)hitStopFx(60)});
+  onLine(m.x,m.y,a,L*.9,W).forEach((e,i)=>{fdHit1(e,d+.05,(k<2?8:14)*P,PBG.col);if(k===2||i<3)bgBoom(e.x,e.y,(k<2?36:52)*K,d+.06+i*.03,k===2&&i===0)})}};
+// 건틀릿 2: 난타 — 짧은 불 주먹을 빠르게 6번 연타(좌우 번갈아, 각도 조금씩 흔들림) → 마지막에 바닥을 긁으며 크게 내질러 줄을 따라 불 폭발이 차례로 터짐(추가 폭발)
+FD.bg2=()=>{const t=fdT(),K=FK*1.25,P=FP,a=t.a,L=340*K,W=55*K,B=.15;
+ for(let k=0;k<6;k++){const d=B+k*.09,m=bgArm(a,k%2?1:-1),aa=a+rnd(-.12,.12);bgCone(m.x,m.y,aa,L*.55,90*K,d,.28,{push:30});onLine(m.x,m.y,a,L*.7,W).forEach(e=>fdHit1(e,d+.04,5*P,PBG.col));if(k%2)at(d,()=>fuShake(1))}
+ const E=B+.65,m=bgArm(a,1);bgCone(m.x,m.y,a,L*1.1,150*K,E,.55,{push:90});at(E,()=>{fuShake(1);hitStopFx(60)});
+ for(let i=0;i<5;i++){const u=(i+1)/5,bx=m.x+Math.cos(a)*L*u,by=m.y+Math.sin(a)*L*u*.85+18;bgBoom(bx,by,48*K,E+.05+i*.05,i===4);fdHit(bx,by,55*K,E+.05+i*.05,6*P,PBG.col)}
+ onLine(m.x,m.y,a,L,W).forEach(e=>fdHit1(e,E+.04,12*P,PBG.col))};
+// 건틀릿 3: 오버히트 — 두 팔에 열이 차오르며(주먹 둘레가 달아오르고 불티가 끓어오름) → 두 주먹을 모아 한 번에 거대한 불꽃 혀를 길게 내뿜음 → 끝자리와 줄 위 적마다 크게 터짐(추가 폭발)
+FD.bg3=()=>{const t=fdT(),K=FK*1.25,P=FP,a=t.a,L=360*K,W=60*K,B=.6,mx=p.x+Math.cos(a)*12,my=p.y-18;
+ for(const s of [-1,1]){const m=bgArm(a,s);kS('flare_01',PBG.col,m.x,m.y,60*K,0,B,{s0:10*K,a:.8,fin:.4});kS('flare_01',PBG.lt,m.x,m.y,26*K,.2,B-.2,{a:.9,fin:.3});kSpray(m.x,m.y,10,-Math.PI/2,.8,160*K,PBG.mid,0,{life:.35,L:10,stag:B*.8,g:-200})}
+ for(let j=0;j<2;j++)bgCone(mx,my,a+(j-.5)*.06,L*1.15,(170-j*30)*K,B+j*.05,.7,{push:70,a:j?.7:1});kS('flare_01',PBG.col,mx+Math.cos(a)*L*.5,my+Math.sin(a)*L*.42+20,L*1.1,B,.6,{ang:a,sy:.25,ground:1,a:.35,fin:.05,fout:.3});at(B,()=>{fuShake(1);hitStopFx(80)});
+ const es=onLine(mx,my,a,L,W);es.forEach((e,i)=>{fdHit1(e,B+.05,16*P,PBG.col);bgBoom(e.x,e.y,44*K,B+.12+i*.04,0)});const ex=mx+Math.cos(a)*L,ey=my+Math.sin(a)*L*.85+18;bgBoom(ex,ey,80*K,B+.3,1);fdHit(ex,ey,90*K,B+.3,10*P,PBG.col)};
+
 // 포크드 라이트닝 첫 사용 끊김 방지: 번개 질감과 쓰는 색 그림을 미리 만들어 둠
 setTimeout(()=>{try{zBake(PE2);for(const [t,cs] of [['flare_01',[PE2.col,PE2.lt,'#ffffff']],['star4',[PE2.lt]],['star4g',[PE2.col]],['bolt0',[PE2.lt,PE2.mid,'#ffffff']],['bolt1',[PE2.lt,PE2.mid,'#ffffff']],['bolt2',[PE2.lt,PE2.mid,'#ffffff']],['spark_05',[PE2.lt,PE2.mid]],['smoke_07',['#1a2a48']],['smoke_08',['#0c1428']],['circle_05',[PE2.col]],['scorch_03',['#060c1c']],['muzzle',[PE2.lt]]])for(const c of cs)kTint(t,c)}catch(_){}},2500);
 window.__fd3=FD;window.__fdR=R;window.__arc=arcThru;window.__live=live;try{window.__SKS=()=>SK.stats;window.__fsOK=()=>typeof FIRE_SHEET!=='undefined'&&FIRE_OK;window.__SKL=()=>SK.list.length;window.__SKK=()=>{const m={};for(const e of SK.list){const k=e.k+(e.tex?":"+e.tex:"");m[k]=(m[k]||0)+1}return m}}catch(_){}window.__fdx={xTornado,xWcut,xThorn,xEMoon,xFlash,xSlash,xCut,xGash,xClaw,xXg,xSplat,xMaw,xRift,xTwister,xBeam,xMoon,xTear,xImpact,xHits,fdHit,rS};
