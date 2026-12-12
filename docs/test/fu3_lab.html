@@ -3389,7 +3389,7 @@ function saveVisual(){try{localStorage.setItem('aiu-vfx',JSON.stringify(visual))
 function burst(x,y,color,count,speed){let limit=visual.quality==='high'?420:120;count=visual.quality==='high'?count:Math.ceil(count/3);for(let i=0;i<count&&particles.length<limit;i++){let a=Math.random()*Math.PI*2,v=speed*(.3+Math.random()*.7),life=.18+Math.random()*.35;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,color,life,max:life,size:1+Math.random()*3})}}
 function grantBarrier(amount,duration,source='skill'){let item=source==='item',key=item?'nextItemBarrier':'nextSkillBarrier';if(time<(p.nextAnyBarrier||0)||time<p[key]||p.barrier>0)return false;let cap=Math.min(p.maxHp*(item?.20:.15),item?40:25),value=Math.min(cap,Math.max(0,amount)*(1+(p.modules?.barrier||0))),life=Math.min(item?6:3,Math.max(0,duration));if(!(value>0&&life>0))return false;p.barrier=value;p.barrierTime=life;p[key]=time+(item?12:6);p.nextAnyBarrier=time+life+2;return true}
 function skillHeal(amount){if(time<p.nextSkillHeal||p.hp>=p.maxHp)return;p.hp=Math.min(p.maxHp,p.hp+Math.min(amount*(1+(p.modules?.heal||0)),p.maxHp*.025,5));p.nextSkillHeal=time+6}
-function damage(e,n,color,opts={}){if(e.hp<=0)return;if((p.breakables||[]).includes(e)){damageBreakable(e,n);return;}let critical=Math.random()<p.crit,weak=e.type==='boss'&&bossWeak(e);n*=personnelDamage(e,weak)*(e.elite&&e.type!=='boss'?1+p.advancedElite:1)*protocolDamage(e,critical,weak)*(1+Math.min(.12,artifactSynergies().length*.04)+fusionSynergyBonus())*(1+Math.min(.16,(e.elite&&e.type!=='boss'?artifactConditional('elite'):0)+(e.markUntil>time?artifactConditional('marked'):0)+(e.slow>0?artifactConditional('chilled'):0)));if(critical){if(p.hp<p.maxHp&&time>=p.nextSkillHeal&&protocolReady('critheal',12))skillHeal(1);n*=p.critMult;p.critHits++;if(p.itemCritHeal&&p.itemHealCd<=0){skillHeal(p.itemCritHeal);p.itemHealCd=6}}if(p.hp<=p.maxHp*.3)n*=1+p.itemLowHp;if(e.type!=='boss'&&e.maxHp&&e.hp<=e.maxHp*.2)n*=1+p.itemExecute;if(e.type==='boss')n*=1+p.itemBoss;if(weak){n*=1.35;p.weakHits++}else if(e.type==='boss')n*=BOSS_TUNING[diffIndex].guard;if(e.markUntil>time){n*=1.08;if(AGENTS[agentIndex].id==='vesper'&&e.type!=='boss'&&!e.elite&&e.hp>0&&time>=p.nextLockdown&&time>=(e.slowImmuneUntil||0)&&Math.random()<.2){e.lockUntil=time+.8;e.slowImmuneUntil=time+1.45;p.nextLockdown=time+5;effect('ring',e.x,e.y,e.r+12,'#d8baff')}}n*=e.type==='boss'?1+.12*traitValue(1)+.12*(p.tactical[1]||0):e.type==='tank'?1+.15*traitValue(6)+.15*(p.tactical[6]||0):1;n*=(e.type==='boss'?(1+progression.bossDamage*.05)*(AGENTS[agentIndex].id==='breaker'?1.2:1):e.elite?1+progression.eliteDamage*.05:1);let armor=(e.armor||0)*Math.max(0,1-.6*traitValue(6)-.1*(p.tactical[6]||0));n*=1-armor*(1-combatPierce((opts.pierceArmor||0)+p.itemPierce));let shieldHit=0;if(e.shield>0){let electric=opts.shieldMult||(color===WEAPONS.bolt.color||color==='#ffd184'?1.5:1),absorbed=Math.min(e.shield,n*electric*(1+p.itemShield+(hasProtocol('shielded')?.15:0)));e.shield-=absorbed;shieldHit=absorbed;n=Math.max(0,n-absorbed/(electric*(1+p.itemShield+(hasProtocol('shielded')?.15:0))));if(e.shield<=0)effect('ring',e.x,e.y,e.r+12,'#83dbff')}if(e.type==='boss'){const attempted=n;n=finalBossDamage(e,n,time);const audit=recordBossDamage(e,n,shieldHit,time);audit.blocked=(audit.blocked||0)+Math.max(0,attempted-n)}e.hp-=n;if(n>0||shieldHit>0){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;e.flash=.13;e.hitX=dx/dist;e.hitY=dy/dist;e.hitShield=shieldHit>0;}if(n>0)queueHitSound();burst(e.x,e.y,color,3,85);if((n>0||shieldHit>0)&&fx.length<180&&fx.filter(f=>f.kind==='impactSpark').length<48)fx.push({kind:'impactSpark',x:e.x,y:e.y,r:Math.min(28,e.r||12),color:critical?'#ffe099':shieldHit>0?'#83dbff':color,t:.16,max:.16,critical,shield:shieldHit>0});if(visual.numbers&&fx.length<360)fx.push({kind:'hit',x:e.x,y:e.y,t:.55,max:.55,color:critical?'#ff414b':weak?'#ffb1f1':shieldHit>0?'#83dbff':color,n:(weak?'WEAK ':'')+Math.round(n+shieldHit),critical})}
+function damage(e,n,color,opts={}){if(e.hp<=0)return;if((p.breakables||[]).includes(e)){damageBreakable(e,n);return;}/* 2026-12-12: 새 스킬 대부분이 부서지는 물건을 안 때려서 거의 안 부서졌음 → 스킬이 적을 맞힌 자리 근처(몸 크기+60) 물건도 같이 맞음(한 프레임에 한 번) */if(p.breakables&&p.breakables.length){for(const o of p.breakables){if(o.hp<=0||o._hitT===time)continue;if(Math.hypot(o.x-e.x,o.y-e.y)<(e.r||10)+60+o.r||(Math.hypot(o.x-p.x,o.y-p.y)<190&&!(o._pT>time-.4))){o._hitT=time;o._pT=time;damageBreakable(o,n)}}}let critical=Math.random()<p.crit,weak=e.type==='boss'&&bossWeak(e);n*=personnelDamage(e,weak)*(e.elite&&e.type!=='boss'?1+p.advancedElite:1)*protocolDamage(e,critical,weak)*(1+Math.min(.12,artifactSynergies().length*.04)+fusionSynergyBonus())*(1+Math.min(.16,(e.elite&&e.type!=='boss'?artifactConditional('elite'):0)+(e.markUntil>time?artifactConditional('marked'):0)+(e.slow>0?artifactConditional('chilled'):0)));if(critical){if(p.hp<p.maxHp&&time>=p.nextSkillHeal&&protocolReady('critheal',12))skillHeal(1);n*=p.critMult;p.critHits++;if(p.itemCritHeal&&p.itemHealCd<=0){skillHeal(p.itemCritHeal);p.itemHealCd=6}}if(p.hp<=p.maxHp*.3)n*=1+p.itemLowHp;if(e.type!=='boss'&&e.maxHp&&e.hp<=e.maxHp*.2)n*=1+p.itemExecute;if(e.type==='boss')n*=1+p.itemBoss;if(weak){n*=1.35;p.weakHits++}else if(e.type==='boss')n*=BOSS_TUNING[diffIndex].guard;if(e.markUntil>time){n*=1.08;if(AGENTS[agentIndex].id==='vesper'&&e.type!=='boss'&&!e.elite&&e.hp>0&&time>=p.nextLockdown&&time>=(e.slowImmuneUntil||0)&&Math.random()<.2){e.lockUntil=time+.8;e.slowImmuneUntil=time+1.45;p.nextLockdown=time+5;effect('ring',e.x,e.y,e.r+12,'#d8baff')}}n*=e.type==='boss'?1+.12*traitValue(1)+.12*(p.tactical[1]||0):e.type==='tank'?1+.15*traitValue(6)+.15*(p.tactical[6]||0):1;n*=(e.type==='boss'?(1+progression.bossDamage*.05)*(AGENTS[agentIndex].id==='breaker'?1.2:1):e.elite?1+progression.eliteDamage*.05:1);let armor=(e.armor||0)*Math.max(0,1-.6*traitValue(6)-.1*(p.tactical[6]||0));n*=1-armor*(1-combatPierce((opts.pierceArmor||0)+p.itemPierce));let shieldHit=0;if(e.shield>0){let electric=opts.shieldMult||(color===WEAPONS.bolt.color||color==='#ffd184'?1.5:1),absorbed=Math.min(e.shield,n*electric*(1+p.itemShield+(hasProtocol('shielded')?.15:0)));e.shield-=absorbed;shieldHit=absorbed;n=Math.max(0,n-absorbed/(electric*(1+p.itemShield+(hasProtocol('shielded')?.15:0))));if(e.shield<=0)effect('ring',e.x,e.y,e.r+12,'#83dbff')}if(e.type==='boss'){const attempted=n;n=finalBossDamage(e,n,time);const audit=recordBossDamage(e,n,shieldHit,time);audit.blocked=(audit.blocked||0)+Math.max(0,attempted-n)}e.hp-=n;if(n>0||shieldHit>0){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;e.flash=.13;e.hitX=dx/dist;e.hitY=dy/dist;e.hitShield=shieldHit>0;}if(n>0)queueHitSound();burst(e.x,e.y,color,3,85);if((n>0||shieldHit>0)&&fx.length<180&&fx.filter(f=>f.kind==='impactSpark').length<48)fx.push({kind:'impactSpark',x:e.x,y:e.y,r:Math.min(28,e.r||12),color:critical?'#ffe099':shieldHit>0?'#83dbff':color,t:.16,max:.16,critical,shield:shieldHit>0});if(visual.numbers&&fx.length<360)fx.push({kind:'hit',x:e.x,y:e.y,t:.55,max:.55,color:critical?'#ff414b':weak?'#ffb1f1':shieldHit>0?'#83dbff':color,n:(weak?'WEAK ':'')+Math.round(n+shieldHit),critical})}
 // COMBAT VFX 2.0: render-only layers, no gameplay RNG or simulation changes.
 // VFX-02/03: visual-only impact layer and weapon-specific palettes.
 const VFX_WEAPON_STYLE={rifle:'tracer',shield:'guard',halo:'holy',scan:'scan',break:'fracture',echo:'echo',flame:'ember',anchor:'chain',fire:'ember',bolt:'electric',ice:'crystal',blade:'crescent',gravity:'orbit'};
@@ -10704,11 +10704,14 @@ FD.dr2=()=>{const K=FK*1.25,P=FP,x=p.x,y=p.y-14,R=170*K,B=.95;
  drOrb(x,y,10,R*.7,R*.12,28*K,0,B,{T:B,om:2,acc:9,fo:.08});drOrb(x,y-6*K,6,R*.98,R*.2,24*K,.05,B-.05,{T:B-.05,om:-1.6,acc:-7,fo:.08,gl:'#ff6a40'});
  for(let i=0;i<4;i++){const a=i/4*TAU;kSpray(x+Math.cos(a)*R*.9,y+Math.sin(a)*R*.4,6,a+Math.PI+.6,.25,R*1.6,PDR.gd,.15+i*.1,{life:.45,L:14,stag:.2})}
  kS('flare_01',PDR.lt,x,y,100*K,B-.35,.35,{s0:20*K,a:.7,fin:.3});
+ {const w=70*K;kImg('drcard',x,y-120*K,w,w*1.5,0,B-.05,{s0:.2,gt:.3,ease:4,fin:.1,fout:.12,vy:-10,sway:.25,sw:9,ph:0});kS('flare_01',PDR.col,x,y-120*K,w*2.4,0,B-.05,{a:.45,fin:.2,fout:.12});kImg('drcard',x,y-120*K,w,w*1.5,B-.05,.2,{s0:1,gt:.2,vy:120*K/.2,a:.9,fout:.1})}
  drBoom(x,y+14,150*K,B,1);fdHit(x,y+14,R,B,16*P,PDR.col);at(B,()=>{fuShake(1);hitStopFx(70)});
+ for(let i=0;i<8;i++){const a=i/8*TAU+.2,v=R*2.2,w=20*K;kImg('drcard',x,y,w,w*1.5,B+.02,.45,{vx:Math.cos(a)*v,vy:Math.sin(a)*v*.5-60,g:300,spin:rnd(10,16)*(i%2?1:-1),fout:.2})}
  for(let i=0;i<6;i++){const a=i/6*TAU;kS('smoke_08','#2a0208',x+Math.cos(a)*30*K,y+14+Math.sin(a)*14*K,75*K,B+.02,.7,{blend:'source-over',vx:Math.cos(a)*R*1.3,vy:Math.sin(a)*R*.55,ang:rnd(0,TAU),spin:1,s0:40*K,a:.55,fin:.05,fout:.5})}
  drNear(x,y,R*1.3,6).forEach((e,i)=>{const d=B+.08+i*.06;drFly(x,y,e.x,e.y-12,K,d,.16);drBoom(e.x,e.y,50*K,d+.16,0);fdHit(e.x,e.y,60*K,d+.16,8*P,PDR.col)});
  const C=B+.55;for(let i=0;i<6;i++){const a=i/6*TAU+rnd(-.2,.2),r=R*rnd(.4,.85),tx=x+Math.cos(a)*r,ty=y+14+Math.sin(a)*r*.45,d=C+i*.07,w=30*K;kImg('drcard',tx,ty-260*K,w,w*1.5,d-.18,.18,{vy:260*K/.18,spin:rnd(-8,8),fin:.03});kS('flare_01',PDR.col,tx,ty-130*K,70*K,d-.18,.18,{vy:260*K/.18,sy:2,a:.5});drBoom(tx,ty,58*K,d,0);fdHit(tx,ty,60*K,d,6*P,PDR.col)}
- const E=C+.75;drBoom(x,y+14,120*K,E,1);fdHit(x,y+14,R,E,12*P,PDR.col);at(E,()=>{fuShake(1);hitStopFx(50)})};
+ const E=C+.7;{const w=90*K;kImg('drcard',x,y+14-300*K,w,w*1.5,E-.22,.22,{vy:300*K/.22,fin:.04,a:.95});kS('flare_01',PDR.col,x,y+14-150*K,w*1.6,E-.22,.22,{vy:300*K/.22,sy:2.2,a:.45});for(let i=0;i<10;i++){const a=rnd(-Math.PI,0),v=rnd(.6,1.4)*R*2,ww=w*rnd(.18,.28);kImg('drcard',x+rnd(-20,20)*K,y,ww,ww*1.5,E+.01,.5,{vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:900,spin:rnd(-14,14),fout:.22})}}
+ drBoom(x,y+14,130*K,E,1);fdHit(x,y+14,R,E,12*P,PDR.col);at(E,()=>{fuShake(1);hitStopFx(60)})};
 // 룰렛 3: 데빌 딜 — 요원 머리 위로 카드 6장이 부채꼴로 펼쳐져 떠오름(붉은 빛) → 한 장씩 위에서 둘레 적에게 내리꽂혀 터짐(추가 폭발) → 마지막에 둘레 땅 전체가 진홍으로 터짐(주변 광역)
 FD.dr3=()=>{const K=FK*1.25,P=FP,x=p.x,y=p.y-14,R=170*K,B=.55,w=32*K;const es=drNear(x,y,R*1.2,6);
  for(let i=0;i<6;i++){const a=(i/5-.5)*1.6,cx=x+Math.sin(a)*70*K,cy=y-70*K-Math.cos(a)*40*K,d=B+i*.09;kImg('drcard',cx,cy,w,w*1.5,i*.04,d-i*.04+.02,{ang:a*.6,s0:.2,gt:.2,ease:4,fin:.08,vy:-12});kS('flare_01',PDR.col,cx,cy,w*2.6,i*.04,d-i*.04,{a:.45,fin:.1});
@@ -10764,14 +10767,15 @@ FD.ds1=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y-10,R=160*K,B=.5,H=300*K;
  dsBody(x,y-H,70*K,0,B+.1,{sx:.5,sq:2.6,vy:H/B,pk:.15,ge:1,amp:40*K,g0:.4,a:.9,lay:1,core:1.3});kSpray(x,y-H*.5,10,Math.PI/2,.15,H*2,PDS.col,.1,{life:.3,L:20,stag:.3});
  dsBody(x,y,R*1.05,B-.03,.58,{pk:.06,ge:.5,amp:R*.6,g0:.6,sq:.55,lay:2});kS('flare_01','#ffffff',x,y,R*.5,B,.08,{a:.6});kSpray(x,y,16,0,Math.PI,R*3,PDS.col,B,{life:.3,L:16});kSpray(x,y,8,0,Math.PI,R*3,PDS.mg,B,{life:.3,L:16});
  fdHit(x,y+10,R,B,16*P,PDS.col);fdKb(x,y+10,R,110*K,B);at(B,()=>{fuShake(1);hitStopFx(60)});live().filter(e=>Math.hypot(e.x-x,e.y-y)<R).slice(0,8).forEach((e,i)=>dsHit(e,K,B+.15+i*.03))};
-// 시그널 2: 재밍 필드 — 표적 자리 바닥에 납작한 깨진 신호 장판이 퍼져 1.2초 동안 지직거리며 머묾(안의 적 계속 감속, 깨진 화소 알갱이가 피어오름)
-// → 장판이 한순간 멈칫하며(그리드락) 안의 적마다 신호가 끊기듯 찢기고 → 장판 전체가 터지며 바깥으로 밀어냄(범위 피해, 넉백)
-FD.ds2=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y+4,R=160*K,D=1.2;
- dsBody(x,y,R*1.1,0,D+.1,{sq:.32,pk:.3,ge:1,amp:R*.12,g0:.2,a:.75,lay:1,core:.4});
- for(let k=0;k<6;k++){const d=.2+k*.17;at(d,()=>{for(const e of live())if(Math.hypot(e.x-x,(e.y-y)/.55)<R)try{applySlow(e,2)}catch(_){}});for(let j=0;j<3;j++){const a=rnd(0,TAU),r=R*rnd(.2,.9);kS('flare_01',j%2?PDS.mg:PDS.col,x+Math.cos(a)*r,y+Math.sin(a)*r*.32,22*K,d,.5,{vy:-60*K,a:.8,fout:.3})}fdHit(x,y,R,d,3*P,PDS.col)}
- const G=D-.15;live().filter(e=>Math.hypot(e.x-x,(e.y-y)/.55)<R).slice(0,8).forEach((e,i)=>dsHit(e,K,G+i*.02));
- dsBody(x,y-10,R*1.2,D,.5,{sq:.5,pk:.05,ge:1,amp:R*.6,g0:.7,lay:2});kSpray(x,y-10,18,0,Math.PI,R*3.2,PDS.col,D,{life:.3,L:16});
- fdHit(x,y,R,D,12*P,PDS.col);fdKb(x,y,R,110*K,D);at(D,()=>{fuShake(1);hitStopFx(60)})};
+// 시그널 2: 재밍 타워 — 표적 자리에 세로로 선 깨진 신호 기둥이 솟아 0.3초마다 지직 하고 신호를 터뜨림(4번, 둘레 적 감속 + 작은 피해)
+// → 둘레 적마다 작은 깨진 신호가 달라붙어 묶임(그리드락) → 기둥이 옆으로 크게 찢겨 사라지며 약하게 밀어냄(범위 피해, 넉백)
+FD.ds2=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=160*K,D=1.3,cy=y-70*K;
+ dsBody(x,cy,60*K,0,D+.05,{sx:.45,sq:3,pk:.25,ge:1,amp:22*K,g0:.3,a:.9,lay:1,core:1.4});kS('flare_01',PDS.col,x,y+4,90*K,0,D,{sy:.4,ground:1,a:.35,fin:.25,fout:.15});
+ for(let k=0;k<4;k++){const d=.3+k*.25;dsBody(x,cy-20*K+k*12*K,46*K,d,.22,{sx:1.8,sq:.45,pk:.03,ge:1,amp:70*K,g0:.7,lay:2+k%2});kSpray(x,cy,8,0,Math.PI,R*2.4,k%2?PDS.mg:PDS.col,d,{life:.28,L:12});
+  at(d,()=>{for(const e of live())if(Math.hypot(e.x-x,e.y-y)<R)try{applySlow(e,1.5)}catch(_){}});fdHit(x,y,R,d,3*P,PDS.col)}
+ live().filter(e=>Math.hypot(e.x-x,e.y-y)<R).slice(0,6).forEach((e,i)=>{dsBody(e.x,e.y-16,26*K,.5+i*.05,D-.45-i*.05,{pk:.1,ge:1,amp:14*K,g0:.6,a:.75,lay:5+(i%3)})});
+ dsBody(x,cy,90*K,D,.4,{sx:1.6,sq:1.4,pk:.04,ge:1,amp:110*K,g0:.8,lay:8});kSpray(x,y-20*K,14,0,Math.PI,R*3,PDS.col,D,{life:.3,L:14});
+ fdHit(x,y,R,D,12*P,PDS.col);fdKb(x,y,R,40*K,D);at(D,()=>{fuShake(1);hitStopFx(50)})};
 // 시그널 3: 스캔 스윕 — 표적 왼쪽에 세로로 선 깨진 신호 벽이 나타나 오른쪽으로 훑고 지나가며 닿는 적을 같이 밀고 감(넉백) → 끝에서 벽이 옆으로 찢겨 흩어짐
 // → 반대로 한 번 더 빠르게 훑고 돌아옴(범위 피해 두 번)
 FD.ds3=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y-20,R=160*K,T=.45;
@@ -11711,7 +11715,7 @@ draw=function(){prevDraw.apply(this,arguments);try{if(!p||!(p.extract||p.down))r
 const prevEnd=end;
 end=function(win){try{if(mode==='play'&&p&&!p.cineDone&&!p.extract&&!p.down){if(win&&typeof gaugeMode==='function'&&gaugeMode()&&finalKilled){startExtract();return}if(!win&&p.hp<=0){startDown();return}}}catch(err){console.warn('cine',err)}return prevEnd.apply(this,arguments)};
 })();
-</script></html><div id="aiuTestBadge" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483647;pointer-events:none;font:400 10px/1.3 system-ui;letter-spacing:.03em;color:rgba(225,229,240,.55);text-shadow:none;background:none;border:0;padding:0">TEST ART-03 R112</div><script>(()=>{const b=document.getElementById('aiuTestBadge');const base=b.textContent;let last=null;function refresh(){const id=typeof currentIdentity==='function'?currentIdentity()?.id:null;const uid=typeof id==='string'&&/^[0-9]{10}$/.test(id)?id:'';if(uid===last)return;last=uid;const left=document.createElement('span'),right=document.createElement('span');left.className='testUid';left.textContent=uid?'UID '+uid:'';right.className='testRevision';right.textContent=base;b.replaceChildren(left,right);}refresh();setInterval(refresh,500);})();</script>
+</script></html><div id="aiuTestBadge" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483647;pointer-events:none;font:400 10px/1.3 system-ui;letter-spacing:.03em;color:rgba(225,229,240,.55);text-shadow:none;background:none;border:0;padding:0">TEST ART-03 R116</div><script>(()=>{const b=document.getElementById('aiuTestBadge');const base=b.textContent;let last=null;function refresh(){const id=typeof currentIdentity==='function'?currentIdentity()?.id:null;const uid=typeof id==='string'&&/^[0-9]{10}$/.test(id)?id:'';if(uid===last)return;last=uid;const left=document.createElement('span'),right=document.createElement('span');left.className='testUid';left.textContent=uid?'UID '+uid:'';right.className='testRevision';right.textContent=base;b.replaceChildren(left,right);}refresh();setInterval(refresh,500);})();</script>
 <style id="growthClean">
 /* 2026-12-09 레벨업 화면 정리(사용자 지적: 배치, 선): 테두리, 장식 줄, 안내 문장 없이 아이콘과 이름, 효과 한 줄만 */
 #panel.growthScreen .growthRay,#panel.growthScreen>p:not(.growthActionHint),#panel.growthScreen .choiceStage,#panel.growthScreen .choicePreview{display:none!important}
@@ -12527,6 +12531,8 @@ html body #panel#panel.shell.setPop > .uiwrap.uiwrap.uiwrap.uiwrap.uiwrap > :is(
 #panel .invHero .invChips>*{all:unset;box-sizing:border-box;font-size:13px;font-weight:700;color:#d8cdea;background:#120f1c;border-radius:8px;padding:7px 10px;line-height:1.2}
 #panel .invHero .invChips>button{color:#fff;background:#3a2a5e;cursor:pointer}
 #panel .invHero .invChips>button:active{background:#5a3f92}
+#panel .invHero .invChips>.best{background:linear-gradient(180deg,#8d2b4a,#5c1730);color:#fff;display:inline-flex;align-items:center;gap:6px}
+#panel .invHero .invChips>.best i{font-style:normal;font-size:11px;font-weight:900;color:#ffd0dc;background:#0006;border-radius:5px;padding:2px 5px}
 #panel .uiwrap.invMenu>.invGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 10px 0}
 #panel .invGrid>button{all:unset;box-sizing:border-box;display:grid;justify-items:center;gap:4px;padding:10px 4px 9px;border-radius:10px;background:#1a1626;cursor:pointer;min-width:0;text-align:center}
 #panel .invGrid>button .resourceIcon{width:38px!important;height:38px!important;min-width:38px;border-radius:10px}
@@ -12539,16 +12545,16 @@ html body #panel#panel.shell.setPop > .uiwrap.uiwrap.uiwrap.uiwrap.uiwrap > :is(
 </style>
 <script id="invMenu1212">
 (()=>{
- const T=(t,fn)=>[t,fn];
+ const T=(t,fn,best)=>[t,fn,best];const op=m=>()=>{try{operationMode=m}catch(_){}setup()};/* 2026-12-12 추천: 같은 시간에 가장 많이 얻는 곳(정산 공식 기준) */
  const goArmory=()=>armoryMenu(restoreAgent(),materialsMenu),goTrait=()=>personnelMenu(restoreAgent(),0,materialsMenu),goHq=()=>hqMenu(materialsMenu);
  const tk=h=>devState().tickets[h]||0;
  const LIST=()=>[
-  {k:'credits',v:()=>profile.credits,d:'연구, 성장, 영입에 두루 쓰는 기본 화폐',get:[T('작전 정산'),T('작전 임무',()=>missionMenu()),T('별 보상',()=>setup()),T('숙련 보상',()=>agentRoster()),T('보급 상점',()=>shopMenu())],use:[T('연구소',()=>researchMenu()),T('성장 작업',()=>developmentMenu()),T('요원 영입',()=>agentRoster()),T('보급 상점',()=>shopMenu())]},
-  {k:'cores',v:()=>progression.cores,d:'요원 영입과 연구에 쓰는 정제 재화',get:[T('근원체 격리 정산'),T('작전 임무',()=>missionMenu()),T('별 보상',()=>setup()),T('숙련 보상',()=>agentRoster()),T('보급 상점',()=>shopMenu())],use:[T('요원 영입',()=>agentRoster()),T('연구소',()=>researchMenu()),T('고급 전술 연구',()=>advancedResearchMenu()),T('보급 상점',()=>shopMenu())]},
-  {k:'prisms',v:()=>progression.prisms,d:'특수 상품과 시간 가속에 쓰는 희귀 재화',get:[T('작전 승리'),T('작전 임무 전부 완료',()=>missionMenu()),T('위험, Ω급 별 보상',()=>setup()),T('숙련 보상',()=>agentRoster()),T('보급 상점',()=>shopMenu())],use:[T('보급 상점',()=>shopMenu()),T('성장 작업 배속',()=>developmentMenu()),T('연구 가속',()=>researchMenu())]},
-  {k:'alloy',v:()=>progression.alloy,d:'무기 개조 전용 재료',get:[T('근원체 격리 정산'),T('작전 승리'),T('작전 임무',()=>missionMenu()),T('별 보상',()=>setup())],use:[T('무기 개조',goArmory)]},
-  {k:'tacticalData',v:()=>progression.tacticalData,d:'특성 연구 전용 재료',get:[T('처치 수 정산'),T('작전 시간 정산'),T('작전 승리')],use:[T('특성 연구',goTrait)]},
-  {k:'residualCore',v:()=>progression.residualCore,d:'본부 시설 확장 전용 재료',get:[T('근원체 격리 정산'),T('작전 승리')],use:[T('본부 시설',goHq)]},
+  {k:'credits',v:()=>profile.credits,d:'연구, 성장, 영입에 두루 쓰는 기본 화폐',get:[T('긴급 격리 정산',op('emergency'),1),T('작전 정산'),T('작전 임무',()=>missionMenu()),T('별 보상',op('campaign')),T('숙련 보상',()=>agentRoster()),T('보급 상점',()=>shopMenu())],use:[T('연구소',()=>researchMenu()),T('성장 작업',()=>developmentMenu()),T('요원 영입',()=>agentRoster()),T('보급 상점',()=>shopMenu())]},
+  {k:'cores',v:()=>progression.cores,d:'요원 영입과 연구에 쓰는 정제 재화',get:[T('근원체 연속 토벌',op('rush'),1),T('근원체 격리 정산'),T('작전 임무',()=>missionMenu()),T('별 보상',op('campaign')),T('숙련 보상',()=>agentRoster()),T('보급 상점',()=>shopMenu())],use:[T('요원 영입',()=>agentRoster()),T('연구소',()=>researchMenu()),T('고급 전술 연구',()=>advancedResearchMenu()),T('보급 상점',()=>shopMenu())]},
+  {k:'prisms',v:()=>progression.prisms,d:'특수 상품과 시간 가속에 쓰는 희귀 재화',get:[T('작전 승리',()=>setup(),1),T('작전 임무 전부 완료',()=>missionMenu()),T('위험, Ω급 별 보상',op('campaign')),T('숙련 보상',()=>agentRoster()),T('보급 상점',()=>shopMenu())],use:[T('보급 상점',()=>shopMenu()),T('성장 작업 배속',()=>developmentMenu()),T('연구 가속',()=>researchMenu())]},
+  {k:'alloy',v:()=>progression.alloy,d:'무기 개조 전용 재료',get:[T('근원체 연속 토벌',op('rush'),1),T('근원체 격리 정산'),T('작전 승리'),T('작전 임무',()=>missionMenu()),T('별 보상',op('campaign'))],use:[T('무기 개조',goArmory)]},
+  {k:'tacticalData',v:()=>progression.tacticalData,d:'특성 연구 전용 재료',get:[T('기밀 작전 승리',op('classified'),1),T('변칙 탐사 승리',op('exploration'),1),T('처치 수 정산'),T('작전 시간 정산'),T('작전 승리')],use:[T('특성 연구',goTrait)]},
+  {k:'residualCore',v:()=>progression.residualCore,d:'본부 시설 확장 전용 재료',get:[T('근원체 연속 토벌',op('rush'),1),T('근원체 격리 정산'),T('작전 승리')],use:[T('본부 시설',goHq)]},
   {k:'merit',v:()=>meritBalance(),d:'명예 상점 전용 점수',get:[T('칭호 수령',()=>honorMenu(materialsMenu))],use:[T('명예 상점',()=>honorShop(materialsMenu))]},
   {k:'tickets',name:'성장 가속권',icon:'ticket1',v:()=>['1','3','8','24'].reduce((n,h)=>n+tk(h),0),d:'성장 작업의 남은 시간을 바로 줄여 줘요',own:()=>['1','3','8','24'].map(h=>T(h+'시간 '+resourceNumber(tk(h))+'개')),get:[T('보급 상점',()=>shopMenu())],use:[T('성장 작업 시간 단축',()=>developmentMenu())]}];
  let sel='credits';
@@ -12557,13 +12563,66 @@ html body #panel#panel.shell.setPop > .uiwrap.uiwrap.uiwrap.uiwrap.uiwrap > :is(
   const hero=document.createElement('section');hero.className='invHero';root.append(hero);
   const grid=document.createElement('div');grid.className='invGrid';root.append(grid);
   const nameOf=x=>x.name||RESOURCE_UI[x.k]?.[0]||x.k,iconOf=x=>resourceIcon(x.icon||x.k),toneOf=x=>RESOURCE_UI[x.icon||x.k]?.[1]||'#e5c17d';
-  const chips=(label,list)=>{const r=document.createElement('div');r.className='invRow';const e=document.createElement('em');e.textContent=label;const c=document.createElement('div');c.className='invChips';for(const [t,fn] of list){const el=document.createElement(fn?'button':'span');if(fn){el.type='button';el.onclick=()=>{try{fn()}catch(err){console.warn(err)}}}el.textContent=t;c.append(el)}r.append(e,c);return r};
+  const chips=(label,list)=>{const r=document.createElement('div');r.className='invRow';const e=document.createElement('em');e.textContent=label;const c=document.createElement('div');c.className='invChips';for(const [t,fn,best] of list){const el=document.createElement(fn?'button':'span');if(fn){el.type='button';el.onclick=()=>{try{fn()}catch(err){console.warn(err)}}}if(best){el.className='best';const i=document.createElement('i');i.textContent='추천';el.append(i)}el.append(t);c.append(el)}r.append(e,c);return r};
   const paint=()=>{const x=L.find(v=>v.k===sel);hero.innerHTML='<div class="invTop">'+iconOf(x)+'<div class="invName"><b></b></div><strong class="invCount"></strong></div><p class="invDesc"></p>';hero.querySelector('b').textContent=nameOf(x);hero.querySelector('.invDesc').textContent=x.d;const n=hero.querySelector('.invCount');n.textContent=resourceNumber(x.v());n.style.color=toneOf(x);if(x.own)hero.append(chips('보유',x.own()));hero.append(chips('획득',x.get),chips('사용',x.use));
    grid.replaceChildren();for(const v of L){const b=document.createElement('button');b.type='button';b.className=v.k===sel?'on':'';b.innerHTML=iconOf(v)+'<small></small><strong></strong>';b.querySelector('small').textContent=nameOf(v);const c=b.querySelector('strong');c.textContent=resourceNumber(v.v());c.style.color=toneOf(v);b.onclick=()=>{sel=v.k;paint()};grid.append(b)}};
   paint();
   const h=document.createElement('div');h.className='invHist';root.append(h);uiButton(h,'재화 거래 이력','',walletHistoryMenu);
   if(typeof currentCombatServerMode==='function'&&currentCombatServerMode()==='server'&&typeof currentHonorSnapshot==='function'&&!currentHonorSnapshot()&&typeof refreshHonorSnapshot==='function')void refreshHonorSnapshot().then(ok=>{if(ok&&mode==='materials'&&root.isConnected)paint()});
   back(root,menu)};
+})();
+</script>
+<script id="markBrand1212">
+/* 2026-12-12 몬스터 표식: 머리 위 눈 → 몸에 박힌 눈 낙인(C) + 걸리는 순간 크게 번쩍(시안 F 확정). 받는 피해 +8% 효과는 그대로 */
+(()=>{
+ const OC=document.createElement('canvas'),ox=OC.getContext('2d');
+ function bodyLayer(e){const R=e.r*3.4,S=2,W=Math.ceil(R*2*S);if(W<2||W>1400)return null;if(OC.width!==W){OC.width=W;OC.height=W}else ox.clearRect(0,0,W,W);
+  ox.setTransform(S,0,0,S,(-e.x+R)*S,(-e.y+R)*S);const f=e.flash;e.flash=0;let ok=false;try{ok=drawCreatureBody(ox,e)}catch(_){}e.flash=f;ox.setTransform(1,0,0,1,0,0);return ok?{R,W,S}:null}
+ const PUFF=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');for(let i=0;i<7;i++){const px=20+Math.random()*24,py=20+Math.random()*24,r=10+Math.random()*12,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(196,18,44,.55)');g.addColorStop(1,'rgba(196,18,44,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()}return c})();
+ const fadeOf=e=>Math.max(0,Math.min(1,(e.markUntil-time)/.35,(time-(e._mkAt??time))/.25));
+ function brand(e,b){const k=fadeOf(e),pul=.5+.5*Math.sin(time*4.5+e.y*.01),sz=e.r*2.1*b.S*(1+.06*pul),cx=b.W/2,cy=b.W/2-e.r*.25*b.S;
+  ox.globalCompositeOperation='source-atop';ox.globalAlpha=.55;ox.fillStyle='#000';ox.fillRect(0,0,b.W,b.W);ox.globalAlpha=1;ox.drawImage(MARK_ICON,cx-sz/2,cy-sz/2,sz,sz);ox.globalCompositeOperation='destination-in';
+  const m=ox.createRadialGradient(cx,cy,sz*.2,cx,cy,sz*.6);m.addColorStop(0,'#000');m.addColorStop(1,'rgba(0,0,0,0)');ox.fillStyle=m;ox.fillRect(0,0,b.W,b.W);ox.globalCompositeOperation='source-over';
+  ctx.save();ctx.globalAlpha*=k;ctx.drawImage(OC,e.x-b.R,e.y-b.R,b.R*2,b.R*2);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=k*(.35+.45*pul);ctx.drawImage(OC,e.x-b.R,e.y-b.R,b.R*2,b.R*2);ctx.restore()}
+ drawEnemyMark=function(e){if(!(e.markUntil>time)||!MARK_ICON.complete||!MARK_ICON.naturalWidth)return;if(e._mkAt===undefined||!(e._mkPrev>time-.2))e._mkAt=time;e._mkPrev=time;
+  const t=time-e._mkAt,D=.7;
+  if(t<D){const q=t/D,ease=q*q,sz=e.r*(6.2-4.4*ease),a=q<.1?q/.1:1,cy=e.y-e.r*.25;ctx.save();
+   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*(1-q)*.5;ctx.drawImage(PUFF,e.x-sz*.6,cy-sz*.6,sz*1.2,sz*1.2);
+   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a*(1-q*.8);ctx.drawImage(MARK_ICON,e.x-sz/2,cy-sz/2,sz,sz);
+   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*(1-q)*.9;ctx.drawImage(MARK_ICON,e.x-sz/2,cy-sz/2,sz,sz);ctx.restore()}
+  const b=bodyLayer(e);if(b)brand(e,b);else{/* 몸 그림이 없는 몬스터: 눈 낙인을 몸 가운데에 */const k=fadeOf(e),sz=e.r*1.6;ctx.save();ctx.globalAlpha*=k*.9;ctx.drawImage(MARK_ICON,e.x-sz/2,e.y-e.r*.25-sz/2,sz,sz);ctx.restore()}};
+})();
+</script>
+<script id="artArrow1212">
+/* 2026-12-12 유물 봉인 방향 표시: 어두운 원 + 화살표 + '유물 123' 글자 → 돌발 임무와 같은 작은 빛 화살촉(화면 안이면 상자 위, 화면 밖이면 가장자리). 테두리 선, 글자 없음 */
+(()=>{
+ const head=col=>{ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(0,0,0,0,0,11);g.addColorStop(0,col+'55');g.addColorStop(1,col+'00');ctx.fillStyle=g;ctx.fillRect(-11,-11,22,22);ctx.globalCompositeOperation='source-over';ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(-4.6,-3.2);ctx.lineTo(4.6,-3.2);ctx.lineTo(0,3.6);ctx.closePath();ctx.fill();ctx.stroke()};
+ const COL='#d9b8ff';
+ drawArtifactDirection=function(){if(mode!=='play'||!p)return;let nearest=null,d=Infinity;for(const c of chests){if(!c.artifact)continue;const dist=Math.hypot(c.x-p.x,c.y-p.y);if(dist<d){d=dist;nearest=c}}if(!nearest)return;
+  const z=cameraZoom,sx=W/2+(nearest.x-p.x)*z,sy=H/2+(nearest.y-p.y)*z,topC=Math.min(H/2-12,Math.max(52,(typeof hudCover==='number'?hudCover:120)+26));
+  const on=Math.abs(sx-W/2)<W/2-24&&sy<H-24&&sy>topC+24;ctx.save();
+  if(on){const y=sy-46*z+Math.sin(time*3.2)*2;ctx.globalAlpha=.82+.18*Math.sin(time*3.2);ctx.translate(sx,y);head(COL)}
+  else{const dx=sx-W/2,dy=sy-H/2,cx=W/2,cy=H/2,k=Math.min(dx>0?(W-18-cx)/dx:dx<0?(18-cx)/dx:Infinity,dy>0?(H-60-cy)/dy:dy<0?(topC-cy)/dy:Infinity);if(!Number.isFinite(k)||k<0){ctx.restore();return}const ang=Math.atan2(dy,dx),bob=Math.sin(time*3.2)*2;ctx.translate(cx+dx*k-Math.cos(ang)*14,cy+dy*k-Math.sin(ang)*14);/* 무엇인지 알 수 있게 유물 상자 그림 + 그 바깥쪽에 화살촉 */ctx.globalAlpha=.95;try{if(!drawFieldArt(fieldArt.loot,6,3,0,0,26,1)){ctx.fillStyle='#8854aa';ctx.fillRect(-9,-7,18,14)}}catch(_){}ctx.rotate(ang-Math.PI/2);ctx.translate(0,20+bob);ctx.globalAlpha=.82+.18*Math.sin(time*3.2);head(COL)}
+  ctx.restore()};
+})();
+</script>
+<style id="statusClock1212">
+/* 2026-12-12 모든 화면 오른쪽 위에 현재 시각과 배터리(안에 숫자 + %, 남은 양 색 막대: 보통 흰빛, 충전 중 초록, 20% 이하 빨강) */
+#aiuStatus{position:fixed;top:calc(env(safe-area-inset-top,0px) + 2px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:2147483000;display:flex;align-items:center;gap:7px;font:700 11px/1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#f1ebfb;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+#aiuStatus .bat{display:flex;align-items:center}
+#aiuStatus .bat i{position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:13px;border-radius:3px;box-shadow:0 0 0 1.2px #f1ebfbcc,0 0 3px #000;overflow:hidden;font-style:normal}
+#aiuStatus .bat i b{position:absolute;left:0;top:0;bottom:0;background:#8d97b0}
+#aiuStatus .bat i span{position:relative;font-size:10px;font-weight:900;letter-spacing:-.3px;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+#aiuStatus .bat em{width:1.8px;height:4px;background:#f1ebfbcc;border-radius:0 1px 1px 0;margin-left:1px}
+#aiuStatus .bat.chg i b{background:#2fb46c}#aiuStatus .bat.low i b{background:#d63c3c}
+</style>
+<script id="statusClock1212">
+(()=>{const el=document.createElement('div');el.id='aiuStatus';el.innerHTML='<span class="t"></span><span class="bat" hidden><i><b></b><span></span></i><em></em></span>';
+ const add=()=>{if(!document.body)return setTimeout(add,50);document.body.append(el)};add();
+ const t=el.querySelector('.t'),bat=el.querySelector('.bat'),fill=el.querySelector('.bat b'),pct=el.querySelector('.bat i span');
+ const tick=()=>{const d=new Date();t.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,10000);
+ const show=b=>{const v=Math.round((b.level||0)*100);bat.hidden=false;fill.style.width=v+'%';pct.textContent=v+'%';bat.classList.toggle('chg',!!b.charging);bat.classList.toggle('low',!b.charging&&v<=20)};
+ try{if(navigator.getBattery)navigator.getBattery().then(b=>{show(b);b.addEventListener('levelchange',()=>show(b));b.addEventListener('chargingchange',()=>show(b))}).catch(()=>{})}catch(_){}
 })();
 </script>
 <script id="routeInfo1211">

@@ -1090,11 +1090,14 @@ FD.dr2=()=>{const K=FK*1.25,P=FP,x=p.x,y=p.y-14,R=170*K,B=.95;
  drOrb(x,y,10,R*.7,R*.12,28*K,0,B,{T:B,om:2,acc:9,fo:.08});drOrb(x,y-6*K,6,R*.98,R*.2,24*K,.05,B-.05,{T:B-.05,om:-1.6,acc:-7,fo:.08,gl:'#ff6a40'});
  for(let i=0;i<4;i++){const a=i/4*TAU;kSpray(x+Math.cos(a)*R*.9,y+Math.sin(a)*R*.4,6,a+Math.PI+.6,.25,R*1.6,PDR.gd,.15+i*.1,{life:.45,L:14,stag:.2})}
  kS('flare_01',PDR.lt,x,y,100*K,B-.35,.35,{s0:20*K,a:.7,fin:.3});
+ {const w=70*K;kImg('drcard',x,y-120*K,w,w*1.5,0,B-.05,{s0:.2,gt:.3,ease:4,fin:.1,fout:.12,vy:-10,sway:.25,sw:9,ph:0});kS('flare_01',PDR.col,x,y-120*K,w*2.4,0,B-.05,{a:.45,fin:.2,fout:.12});kImg('drcard',x,y-120*K,w,w*1.5,B-.05,.2,{s0:1,gt:.2,vy:120*K/.2,a:.9,fout:.1})}
  drBoom(x,y+14,150*K,B,1);fdHit(x,y+14,R,B,16*P,PDR.col);at(B,()=>{fuShake(1);hitStopFx(70)});
+ for(let i=0;i<8;i++){const a=i/8*TAU+.2,v=R*2.2,w=20*K;kImg('drcard',x,y,w,w*1.5,B+.02,.45,{vx:Math.cos(a)*v,vy:Math.sin(a)*v*.5-60,g:300,spin:rnd(10,16)*(i%2?1:-1),fout:.2})}
  for(let i=0;i<6;i++){const a=i/6*TAU;kS('smoke_08','#2a0208',x+Math.cos(a)*30*K,y+14+Math.sin(a)*14*K,75*K,B+.02,.7,{blend:'source-over',vx:Math.cos(a)*R*1.3,vy:Math.sin(a)*R*.55,ang:rnd(0,TAU),spin:1,s0:40*K,a:.55,fin:.05,fout:.5})}
  drNear(x,y,R*1.3,6).forEach((e,i)=>{const d=B+.08+i*.06;drFly(x,y,e.x,e.y-12,K,d,.16);drBoom(e.x,e.y,50*K,d+.16,0);fdHit(e.x,e.y,60*K,d+.16,8*P,PDR.col)});
  const C=B+.55;for(let i=0;i<6;i++){const a=i/6*TAU+rnd(-.2,.2),r=R*rnd(.4,.85),tx=x+Math.cos(a)*r,ty=y+14+Math.sin(a)*r*.45,d=C+i*.07,w=30*K;kImg('drcard',tx,ty-260*K,w,w*1.5,d-.18,.18,{vy:260*K/.18,spin:rnd(-8,8),fin:.03});kS('flare_01',PDR.col,tx,ty-130*K,70*K,d-.18,.18,{vy:260*K/.18,sy:2,a:.5});drBoom(tx,ty,58*K,d,0);fdHit(tx,ty,60*K,d,6*P,PDR.col)}
- const E=C+.75;drBoom(x,y+14,120*K,E,1);fdHit(x,y+14,R,E,12*P,PDR.col);at(E,()=>{fuShake(1);hitStopFx(50)})};
+ const E=C+.7;{const w=90*K;kImg('drcard',x,y+14-300*K,w,w*1.5,E-.22,.22,{vy:300*K/.22,fin:.04,a:.95});kS('flare_01',PDR.col,x,y+14-150*K,w*1.6,E-.22,.22,{vy:300*K/.22,sy:2.2,a:.45});for(let i=0;i<10;i++){const a=rnd(-Math.PI,0),v=rnd(.6,1.4)*R*2,ww=w*rnd(.18,.28);kImg('drcard',x+rnd(-20,20)*K,y,ww,ww*1.5,E+.01,.5,{vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:900,spin:rnd(-14,14),fout:.22})}}
+ drBoom(x,y+14,130*K,E,1);fdHit(x,y+14,R,E,12*P,PDR.col);at(E,()=>{fuShake(1);hitStopFx(60)})};
 // 룰렛 3: 데빌 딜 — 요원 머리 위로 카드 6장이 부채꼴로 펼쳐져 떠오름(붉은 빛) → 한 장씩 위에서 둘레 적에게 내리꽂혀 터짐(추가 폭발) → 마지막에 둘레 땅 전체가 진홍으로 터짐(주변 광역)
 FD.dr3=()=>{const K=FK*1.25,P=FP,x=p.x,y=p.y-14,R=170*K,B=.55,w=32*K;const es=drNear(x,y,R*1.2,6);
  for(let i=0;i<6;i++){const a=(i/5-.5)*1.6,cx=x+Math.sin(a)*70*K,cy=y-70*K-Math.cos(a)*40*K,d=B+i*.09;kImg('drcard',cx,cy,w,w*1.5,i*.04,d-i*.04+.02,{ang:a*.6,s0:.2,gt:.2,ease:4,fin:.08,vy:-12});kS('flare_01',PDR.col,cx,cy,w*2.6,i*.04,d-i*.04,{a:.45,fin:.1});
@@ -1150,14 +1153,15 @@ FD.ds1=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y-10,R=160*K,B=.5,H=300*K;
  dsBody(x,y-H,70*K,0,B+.1,{sx:.5,sq:2.6,vy:H/B,pk:.15,ge:1,amp:40*K,g0:.4,a:.9,lay:1,core:1.3});kSpray(x,y-H*.5,10,Math.PI/2,.15,H*2,PDS.col,.1,{life:.3,L:20,stag:.3});
  dsBody(x,y,R*1.05,B-.03,.58,{pk:.06,ge:.5,amp:R*.6,g0:.6,sq:.55,lay:2});kS('flare_01','#ffffff',x,y,R*.5,B,.08,{a:.6});kSpray(x,y,16,0,Math.PI,R*3,PDS.col,B,{life:.3,L:16});kSpray(x,y,8,0,Math.PI,R*3,PDS.mg,B,{life:.3,L:16});
  fdHit(x,y+10,R,B,16*P,PDS.col);fdKb(x,y+10,R,110*K,B);at(B,()=>{fuShake(1);hitStopFx(60)});live().filter(e=>Math.hypot(e.x-x,e.y-y)<R).slice(0,8).forEach((e,i)=>dsHit(e,K,B+.15+i*.03))};
-// 시그널 2: 재밍 필드 — 표적 자리 바닥에 납작한 깨진 신호 장판이 퍼져 1.2초 동안 지직거리며 머묾(안의 적 계속 감속, 깨진 화소 알갱이가 피어오름)
-// → 장판이 한순간 멈칫하며(그리드락) 안의 적마다 신호가 끊기듯 찢기고 → 장판 전체가 터지며 바깥으로 밀어냄(범위 피해, 넉백)
-FD.ds2=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y+4,R=160*K,D=1.2;
- dsBody(x,y,R*1.1,0,D+.1,{sq:.32,pk:.3,ge:1,amp:R*.12,g0:.2,a:.75,lay:1,core:.4});
- for(let k=0;k<6;k++){const d=.2+k*.17;at(d,()=>{for(const e of live())if(Math.hypot(e.x-x,(e.y-y)/.55)<R)try{applySlow(e,2)}catch(_){}});for(let j=0;j<3;j++){const a=rnd(0,TAU),r=R*rnd(.2,.9);kS('flare_01',j%2?PDS.mg:PDS.col,x+Math.cos(a)*r,y+Math.sin(a)*r*.32,22*K,d,.5,{vy:-60*K,a:.8,fout:.3})}fdHit(x,y,R,d,3*P,PDS.col)}
- const G=D-.15;live().filter(e=>Math.hypot(e.x-x,(e.y-y)/.55)<R).slice(0,8).forEach((e,i)=>dsHit(e,K,G+i*.02));
- dsBody(x,y-10,R*1.2,D,.5,{sq:.5,pk:.05,ge:1,amp:R*.6,g0:.7,lay:2});kSpray(x,y-10,18,0,Math.PI,R*3.2,PDS.col,D,{life:.3,L:16});
- fdHit(x,y,R,D,12*P,PDS.col);fdKb(x,y,R,110*K,D);at(D,()=>{fuShake(1);hitStopFx(60)})};
+// 시그널 2: 재밍 타워 — 표적 자리에 세로로 선 깨진 신호 기둥이 솟아 0.3초마다 지직 하고 신호를 터뜨림(4번, 둘레 적 감속 + 작은 피해)
+// → 둘레 적마다 작은 깨진 신호가 달라붙어 묶임(그리드락) → 기둥이 옆으로 크게 찢겨 사라지며 약하게 밀어냄(범위 피해, 넉백)
+FD.ds2=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=160*K,D=1.3,cy=y-70*K;
+ dsBody(x,cy,60*K,0,D+.05,{sx:.45,sq:3,pk:.25,ge:1,amp:22*K,g0:.3,a:.9,lay:1,core:1.4});kS('flare_01',PDS.col,x,y+4,90*K,0,D,{sy:.4,ground:1,a:.35,fin:.25,fout:.15});
+ for(let k=0;k<4;k++){const d=.3+k*.25;dsBody(x,cy-20*K+k*12*K,46*K,d,.22,{sx:1.8,sq:.45,pk:.03,ge:1,amp:70*K,g0:.7,lay:2+k%2});kSpray(x,cy,8,0,Math.PI,R*2.4,k%2?PDS.mg:PDS.col,d,{life:.28,L:12});
+  at(d,()=>{for(const e of live())if(Math.hypot(e.x-x,e.y-y)<R)try{applySlow(e,1.5)}catch(_){}});fdHit(x,y,R,d,3*P,PDS.col)}
+ live().filter(e=>Math.hypot(e.x-x,e.y-y)<R).slice(0,6).forEach((e,i)=>{dsBody(e.x,e.y-16,26*K,.5+i*.05,D-.45-i*.05,{pk:.1,ge:1,amp:14*K,g0:.6,a:.75,lay:5+(i%3)})});
+ dsBody(x,cy,90*K,D,.4,{sx:1.6,sq:1.4,pk:.04,ge:1,amp:110*K,g0:.8,lay:8});kSpray(x,y-20*K,14,0,Math.PI,R*3,PDS.col,D,{life:.3,L:14});
+ fdHit(x,y,R,D,12*P,PDS.col);fdKb(x,y,R,40*K,D);at(D,()=>{fuShake(1);hitStopFx(50)})};
 // 시그널 3: 스캔 스윕 — 표적 왼쪽에 세로로 선 깨진 신호 벽이 나타나 오른쪽으로 훑고 지나가며 닿는 적을 같이 밀고 감(넉백) → 끝에서 벽이 옆으로 찢겨 흩어짐
 // → 반대로 한 번 더 빠르게 훑고 돌아옴(범위 피해 두 번)
 FD.ds3=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y-20,R=160*K,T=.45;
