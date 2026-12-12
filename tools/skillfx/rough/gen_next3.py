@@ -153,7 +153,7 @@ def crack():
     save_rgba(OUT + '/bgcrack.png', out, A, (W, H))
 
 card()
-for sd in range(3): band(sd)
-for sd in range(2): block(sd)
-for sd in range(2): cone(sd)
+
+
+
 print('ok')
