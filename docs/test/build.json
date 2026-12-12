@@ -1,9 +1,9 @@
 {
   "channel": "TEST",
-  "source_commit": "e7dd448287db05136ce1429af5c924ab53f9d28f",
-  "game_blob": "0de901162c916b33874d4c01c1af2b58643064b2",
-  "patch": "neutral-walking-all-27-1210",
+  "source_commit": "fc27dac91f662c198d5b332bce2477cc32daf924",
+  "game_blob": "9406ecbdd1137403824afed5b2b04fec6705fff6",
+  "patch": "test-r121-motion-v7",
   "visual_verified": false,
   "public_deployment_verification_requested": true,
-  "public_deployment_verification_revision": "neutral-walking-all-27-1210"
+  "public_deployment_verification_revision": "test-r121-motion-v7"
 }
