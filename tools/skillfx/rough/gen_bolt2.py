@@ -26,24 +26,15 @@ def bolt(seed):
         s, c = cv.layer()
         for p in pathset: c.set_line_width(w); c.set_source_rgba(1, 1, 1, a); poly(c, p); c.stroke()
         cv.add(s, col, gain, blur)
-    draw(strands, 34, BL, .6, 22, 1.3)          # 넓은 푸른 빛무리
-    draw(strands[:1], 13, CY, 1, 4, 1.5); draw(strands[1:], 8, CY, .9, 3, 1.1)            # 하늘빛 몸통
-    draw(strands[:1], 5.5, WH, 1, .8, 2.0); draw(strands[1:], 2.4, WH, 1, .6, 1.2)   # 흰 심
+    draw(strands, 16, BL, .6, 9, 1.0)          # 넓은 푸른 빛무리
+    draw(strands[:1], 7, CY, 1, 2.5, 1.4); draw(strands[1:], 4.5, CY, .9, 2, 1.0)            # 하늘빛 몸통
+    draw(strands[:1], 3, WH, 1, .5, 1.8); draw(strands[1:], 2.4, WH, 1, .6, 1.2)   # 흰 심
     draw(branches, 6, CY, .6, 3, .9); draw(branches, 1.6, WH, .9, .4, 1.1)
     # 꽂힌 자리: 하얗게 타는 빛 + 바닥 빛
     Y, X = np.mgrid[0:H * 2, 0:W * 2].astype(np.float32) / 2
     g = np.exp(-((X - gx) / 34) ** 2 - ((Y - gy) / 26) ** 2)
-    floor = np.exp(-((X - gx) / 150) ** 2 - ((Y - gy - 6) / 14) ** 2) * (Y > gy - 20)
+    floor = np.exp(-((X - gx) / 80) ** 2 - ((Y - gy - 6) / 12) ** 2)
     cv.add_arr(g[..., None] * np.array([1.3, 1.5, 1.7], np.float32) + floor[..., None] * np.array([.15, .35, .9], np.float32) * .9)
-    # 깨진 바닥 조각: 각진 조각(하늘빛 가장자리, 속은 옅게)
-    s, c = cv.layer(); s2, c2 = cv.layer()
-    for _ in range(26):
-        r = rng.uniform(80, 170) * rng.random() ** .5; an = rng.uniform(-np.pi, 0); cx, cy = gx + np.cos(an) * r * 1.2, gy + np.sin(an) * r * .9
-        sz = rng.uniform(4, 11); n = rng.integers(4, 6); rot = rng.uniform(0, 6.3)
-        pts = [(cx + np.cos(rot + t * 6.283 / n) * sz * rng.uniform(.6, 1.2), cy + np.sin(rot + t * 6.283 / n) * sz * rng.uniform(.6, 1.2)) for t in range(n)]
-        poly(c, pts); c.close_path(); c.set_source_rgba(1, 1, 1, .25); c.fill_preserve(); c.set_line_width(1.4); c.set_source_rgba(1, 1, 1, .9); c.stroke()
-        poly(c2, pts); c2.close_path(); c2.set_source_rgba(1, 1, 1, 1); c2.fill()
-    cv.add(s, CY, .9); cv.add(s2, BL, .4, 6)
     # 불티: 바깥으로 날아가는 짧은 빛줄기(끝 날카롭게)
     s, c = cv.layer()
     for _ in range(90):
@@ -57,7 +48,7 @@ def bolt(seed):
     cv.add_arr(smk[..., None] * np.array([.12, .2, .35], np.float32))
     # 위로 길게 흐려지며 하늘로 사라짐
     fade = np.clip(Y / (H * .25), 0, 1) ** 1.2
-    cv.acc *= fade[..., None]
+    cv.acc *= (fade * np.clip(X / 40, 0, 1) * np.clip((W - X) / 40, 0, 1) * np.clip((H - Y) / 20, 0, 1))[..., None]
     cv.save_add(OUT + '/refbolt%d.png' % seed)
 for sd in range(3): bolt(sd)
 print('ok')
