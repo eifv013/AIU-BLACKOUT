@@ -742,7 +742,7 @@ const fsFloor=(x,y,R,dl,dur,c,v,o={})=>add({k:'fsFlrG',x,y,R,dur,delay:dl||0,t:3
 const FLR_K={img:'reffl_k'},FLR_S={img:'reffl_s'};/* 직접 그린 소용돌이 발판(tools/skillfx/rough/gen_floor2.py: 카르마 검정+붉은 결, 세라프 남색+보라 결) */
 // 테슬라 낙뢰(2026-12-11, 사용자 참고 그림): 하늘에서 굵게 엉킨 번개 여러 가닥이 한 묶음으로 내리꽂힘(흰 심 + 하늘빛) → 땅에서 눈부신 폭발, 사방으로 튀는 푸른 불티 줄, 떠도는 전기 알갱이, 바닥이 푸르게 달아오르고 밑동에서 짧은 번개가 위로 튐, 연기
 // 테슬라 낙뢰: 직접 그린 낙뢰 그림 세 장(refbolt0~2, tools/skillfx/rough/gen_bolt2.py — 굵게 꼬인 번개 + 곁가지 + 하얗게 타는 착탄 + 바닥 조각 + 불티)을 착탄 자리에 세워 더하기로 그림. 0.05초마다 다른 장으로 바꾸고 좌우 뒤집기, 밝기 떨림으로 지지직
-R.refBolt=(c,o,q,age)=>{const fl=Math.floor(age/.05),T=KIMG['refbolt'+(((o.seed|0)+fl)%3)];if(!T)return;const f=clamp(age/.03,0,1)*clamp((o.dur-age)/.12,0,1);if(f<=0)return;fx=((o.seed+fl)%2)?-1:1,fk=.68+.2*((o.seed*7+fl*13)%5)/4,H=o.H*(.92+.08*clamp(age/.06,0,1)),W=H*420/532;
+R.refBolt=(c,o,q,age)=>{const fl=Math.floor(age/.05),T=KIMG['refbolt'+(((o.seed|0)+fl)%3)];if(!T)return;const f=clamp(age/.03,0,1)*clamp((o.dur-age)/.12,0,1);if(f<=0)return;const fx=(((o.seed|0)+fl)%2)?-1:1,fk=.68+.2*(((o.seed|0)*7+fl*13)%5)/4,H=o.H*(.92+.08*clamp(age/.06,0,1)),W=H*420/532;
  c.save();c.globalCompositeOperation='lighter';c.translate(o.x,o.y);c.scale(fx,1);c.globalAlpha=f*fk;c.drawImage(T,-W*.5,-H*.9,W,H);c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};
 const tbStrike=(x,y,K,dl,big)=>{add({k:'refBolt',x,y:y+4,H:(big?340:250)*K,dur:big?.5:.34,delay:dl,seed:(Math.random()*99)|0,t:3});
  at(dl,()=>{kS('scorch_03','#050a18',x,y+8,(big?200:150)*K,0,1.8,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.6,fin:.04,fout:.9});kS('smoke_07','#2a3a5a',x,y-10,(big?130:100)*K,.12,.9,{blend:'source-over',vy:-40,ang:rnd(0,TAU),a:.35,fin:.12,fout:.6})})};
