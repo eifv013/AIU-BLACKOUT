@@ -122,25 +122,22 @@ def wave():
 
 # ---------- 버닝 건틀릿 ----------
 def cone(seed):
-    rng = np.random.default_rng(seed); W, H = 360, 200; cv = Canvas(W, H); ox, oy = 20, H / 2
-    s, c = cv.layer(); s2, c2 = cv.layer()
-    for k in range(18):   # 앞으로 뻗는 날카로운 불꽃 혀(원뿔로 퍼지며 끝은 날카롭게)
-        an = rng.normal(0, .22); L = rng.uniform(.45, 1) * (W - 30) * (1 - abs(an)); t = np.linspace(0, 1, 18); wob = rng.uniform(-.25, .25)
-        th = an + wob * np.sin(t * 3.1); xs = ox + np.cos(th) * L * t; ys = oy + np.sin(th) * L * t + np.sin(t * rng.uniform(4, 9)) * rng.uniform(2, 7) * t
-        w0 = rng.uniform(16, 34) * (1 - abs(an))
-        cc = c if k % 3 else c2
-        pts = np.stack([xs, ys], 1); mid = 4
-        taper_stroke(cc, pts[mid::-1], w0 * .6, w0, (1, 1, 1, rng.uniform(.5, 1))); taper_stroke(cc, pts[mid:], w0, .3, (1, 1, 1, rng.uniform(.5, 1)))
-    cv.add(s, (1, .22, 0), .7, 3); cv.add(s, (1, .45, .05), .4, .8); cv.add(s2, (1, .65, .15), .45, 1); cv.add(s2, (.9, .2, 0), .45, 5)
-    Y, X = np.mgrid[0:H * 2, 0:W * 2].astype(np.float32) / 2
-    cv.add_arr(np.exp(-(((X - ox - 20) / 40) ** 2 + ((Y - oy) / 26) ** 2))[..., None] * np.array([1.0, .6, .25], np.float32))
-    s, c = cv.layer()
-    for k in range(60):   # 앞으로 튀는 불티
-        an = rng.normal(0, .35); r0 = rng.uniform(60, W - 20); x0, y0 = ox + np.cos(an) * r0, oy + np.sin(an) * r0; L = rng.uniform(4, 12)
-        taper_stroke(c, np.linspace([x0, y0], [x0 + np.cos(an) * L, y0 + np.sin(an) * L], 4), 2, .2, (1, 1, 1, 1))
-    cv.add(s, (1, .7, .3), 1.2)
-    cv.acc *= (ss(W, W - 30, X) * ss(0, 8, X))[..., None]
-    cv.save_add(OUT + '/bgcone%d.png' % seed)
+    """불꽃 혀를 가닥으로 긋지 않고, 원뿔 덩어리 안을 흐르는 거친 불 결(잡음)로 칠함 — 가닥이 문어발처럼 보이지 않게"""
+    rng = np.random.default_rng(seed); W, H = 360, 200
+    Y, X = np.mgrid[0:H, 0:W].astype(np.float32); u = X / W; v = (Y - H / 2) / (H / 2)
+    n1 = cv2.resize(fbm((H, W // 4), 5, rng, 4), (W, H)); n2 = cv2.resize(fbm((H, W // 2), 4, rng, 3), (W, H))
+    hw = (.18 + .82 * np.power(u, .6)) * (1 - np.power(u, 2.2)) * .95 + (n1 - .5) * .6 * u   # 원뿔 반폭(끝은 거칠게 찢김)
+    env = ss(0, .25, hw - np.abs(v))
+    d = env * np.clip(n2 * 1.8 - .45, 0, 1.2) * ss(1, .72, u + (n1 - .5) * .25) * ss(0, .04, u)
+    core = np.exp(-(v / (.12 + .25 * u)) ** 2) * ss(.85, .1, u)
+    t = np.clip(d * .62 + core * .45, 0, 1.3)
+    ramp = lambda t: np.dstack([np.clip(t * 2.2, 0, 1), np.clip(t * 1.6 - .35, 0, 1), np.clip(t * 1.6 - 1.0, 0, 1)])
+    img = ramp(t) * np.clip(t * 1.5, 0, 1)[..., None]
+    img += cv2.GaussianBlur(img, (0, 0), 6) * np.array([.9, .35, .05], np.float32) * .6
+    for k in range(50):   # 앞으로 튀는 불티(짧은 점)
+        an = rng.normal(0, .3); r0 = rng.uniform(.3, .95) * W; x0 = int(20 + np.cos(an) * r0); y0 = int(H / 2 + np.sin(an) * r0 * .5)
+        if 0 <= x0 < W - 4 and 0 <= y0 < H: cv2.line(img, (x0, y0), (x0 + 3, y0), (1, .7, .3), 1, cv2.LINE_AA)
+    Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).save(OUT + '/bgcone%d.png' % seed)
 
 def crack():
     rng = np.random.default_rng(4); W, H = 400, 80; cv = Canvas(W, H); cy = H / 2
@@ -155,7 +152,7 @@ def crack():
     Y, X = np.mgrid[0:H * 2, 0:W * 2].astype(np.float32) / 2; f = ss(0, 30, X) * ss(W, W - 30, X); A = A * f; out = out * f[..., None]
     save_rgba(OUT + '/bgcrack.png', out, A, (W, H))
 
-card(); burst()
+card()
 for sd in range(3): band(sd)
 for sd in range(2): block(sd)
 for sd in range(2): cone(sd)

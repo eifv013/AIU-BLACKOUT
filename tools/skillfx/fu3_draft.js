@@ -1070,9 +1070,12 @@ R.drOrb=(c,o,q,age)=>{const T=KIMG.drcard;if(!T)return;const u=clamp(age/(o.T||o
 const drOrb=(cx,cy,n,r0,r1,w,dl,dur,o={})=>add({k:'drOrb',cx,cy,n,r0,r1,w,h:w*1.5,a0:rnd(0,TAU),om:o.om??3,dur,delay:dl||0,t:3,...o});
 // 카드가 날아가 박히고 터짐(진홍 꽃잎 폭발 + 금빛 불티)
 const drFly=(x0,y0,x1,y1,K,dl,T)=>{const w=26*K;kImg('drcard',x0,y0,w,w*1.5,dl,T,{vx:(x1-x0)/T,vy:(y1-y0)/T,spin:rnd(9,14)*(Math.random()<.5?1:-1),fin:.03});kS('flare_01',PDR.col,x0,y0,60*K,dl,T,{vx:(x1-x0)/T,vy:(y1-y0)/T,a:.5})};
-const drBoom=(x,y,S,dl,big)=>{kS('flare_01','#ffffff',x,y-10,S*.9,dl,.08,{s0:S*.4,a:.7});kS('smoke_08','#3a020a',x,y-12,S*1.6,dl,.5,{blend:'source-over',ang:rnd(0,TAU),spin:1.2,s0:S*.5,a:.7,fin:.04,fout:.35});kS('flame_02','#c00818',x,y-12,S*1.8,dl+.02,.4,{ang:rnd(0,TAU),spin:2,s0:S*.6,a:.6,fout:.25});kImg('drburst',x,y-12,S*2.2,S*2.2,dl,.42,{blend:'lighter',s0:.3,gt:.14,ease:4,ang:rnd(0,TAU),spin:rnd(-2,2),fout:.25});
- kS('flare_01',PDR.col,x,y-10,S*2.4,dl,.35,{s0:S,a:.55,fout:.25});kSpray(x,y-10,big?16:8,-Math.PI/2,Math.PI,S*5,PDR.gd,dl,{life:.4,L:18,g:420});
- kS('smoke_07','#1a0408',x,y-S*.3,S*1.3,dl+.1,.8,{blend:'source-over',ang:rnd(0,TAU),vy:-40,s0:S*.6,a:.55,fin:.1,fout:.55});if(big)kS('scorch_02','#120206',x,y+4,S*2,dl,1.6,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.65,fin:.04,fout:.9})};
+// 카드 폭발(문어발처럼 뻗는 줄기 없이): 흰 섬광 → 진홍 폭발 질감 + 검붉은 연기 → 카드 조각이 흩어져 떨어짐 + 금빛 불티
+const drBoom=(x,y,S,dl,big)=>{const yy=y-12;kS('flare_01','#ffffff',x,yy,S*.9,dl,.08,{s0:S*.4,a:.7});
+ kS('scorch_03',PDR.col,x,yy,S*2.4,dl,.4,{s0:S*.6,ang:rnd(0,TAU),a:1,fout:.25});kS('scorch_01','#ff5a3a',x,yy,S*1.9,dl+.03,.36,{s0:S*.5,ang:rnd(0,TAU),a:.8,fout:.22});kS('flame_02','#d0101e',x,yy,S*2.1,dl+.02,.42,{s0:S*.7,ang:rnd(0,TAU),spin:2.2,a:.8,fout:.25});
+ kS('smoke_08','#3a020a',x,yy,S*1.6,dl+.02,.6,{blend:'source-over',ang:rnd(0,TAU),spin:.8,s0:S*.6,a:.6,fin:.05,fout:.4});kS('flare_01',PDR.col,x,yy,S*2.2,dl,.3,{s0:S,a:.4,fout:.22});
+ for(let i=0;i<(big?4:2);i++){const an=rnd(-Math.PI,0),v=rnd(.8,1.6)*S*2.2,w=S*rnd(.12,.16);kImg('drcard',x,yy,w,w*1.5,dl+.02,.55,{vx:Math.cos(an)*v,vy:Math.sin(an)*v,g:900,spin:rnd(-12,12),a:.9,fout:.25})}
+ kSpray(x,yy,big?14:7,-Math.PI/2,Math.PI,S*4.5,PDR.gd,dl,{life:.4,L:14,g:420});if(big)kS('scorch_02','#120206',x,y+4,S*2,dl,1.6,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.65,fin:.04,fout:.9})};
 const drNear=(x,y,R,n)=>live().filter(e=>Math.hypot(e.x-x,e.y-y)<R+(e.r||0)).sort(()=>Math.random()-.5).slice(0,n);
 
 // 룰렛 1: 카드 원무 — 요원 둘레로 진홍 카드 8장이 돌며 넓게 퍼짐 → 둘레 적에게 한 장씩 날아가 박혀 터짐(추가 폭발) → 요원 자리에서 크게 터짐(주변 광역)
@@ -1119,8 +1122,11 @@ FD.ds3=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,R=160*K,B=.6;kS('circle_05'
 // 불 주먹: 주먹 자리에서 굵은 불꽃 혀가 앞으로 원뿔로 뻗음(참고: fire punch vfx)
 const bgCone=(x,y,a,L,H,dl,dur,o={})=>{const aa=a,ca=Math.cos(a),sa=Math.sin(a),cx=x+ca*L*.45,cy=y+sa*L*.45*.85;kImg('bgcone'+((Math.random()*2)|0),cx,cy,L,H,dl,dur,{ang:aa,blend:'lighter',s0:.25,gt:.08,ease:4,fin:.02,fout:dur*.4,a:(o.a??1)*.85,vx:ca*(o.push??60),vy:sa*(o.push??60)*.85});
  kS('smoke_08','#1a0802',x+Math.cos(a)*L*.35,y+Math.sin(a)*L*.3,L*.55,dl,dur*.8,{blend:'source-over',ang:rnd(0,TAU),s0:L*.3,a:.45,fin:.06,fout:dur*.4});kS('flare_01',PBG.mid,x,y,H*.7,dl,.1,{s0:H*.3,a:.8,fout:.07});kS('smoke_07','#1a0e06',cx,cy-10,L*.7,dl+.1,.7,{blend:'source-over',ang:rnd(0,TAU),vx:ca*80,vy:-30,s0:L*.3,a:.4,fin:.1,fout:.5})};
-const bgBoom=(x,y,S,dl,big)=>{const yy=y-12;kS('flare_01','#ffffff',x,yy,S*1.1,dl,.08,{s0:S*.4,a:.8});for(let i=0;i<(big?5:3);i++){const a=-Math.PI/2+(i/((big?5:3)-1)-.5)*2.4;kImg('bgcone'+(i%2),x+Math.cos(a)*S*.35,yy+Math.sin(a)*S*.3,S*1.3,S*.75,dl+i*.012,.4,{ang:a,blend:'lighter',s0:.3,gt:.1,ease:4,fout:.25})}
- kS('flare_01',PBG.col,x,yy,S*2.2,dl,.32,{s0:S*.8,a:.5,fout:.25});kSpray(x,yy,big?18:8,-Math.PI/2,Math.PI,S*5.5,PBG.mid,dl,{life:.45,L:16,g:520});
+// 불 폭발(문어발 줄기 없이): 흰 섬광 → 주황 폭발 질감 → 위로 솟는 불길 몇 가닥(질감) → 검은 연기, 불티, 그을음
+const bgBoom=(x,y,S,dl,big)=>{const yy=y-12;kS('flare_01','#ffffff',x,yy,S*1.1,dl,.08,{s0:S*.4,a:.8});
+ kS('scorch_03',PBG.col,x,yy,S*1.7,dl,.36,{s0:S*.5,ang:rnd(0,TAU),a:.7,fout:.22});kS('scorch_01',PBG.mid,x,yy,S*1.4,dl+.03,.32,{s0:S*.4,ang:rnd(0,TAU),a:.55,fout:.2});
+ for(let i=0;i<(big?4:2);i++)kS('flame_01',i%2?PBG.col:PBG.mid,x+rnd(-.3,.3)*S,y,S*rnd(1,1.4),dl+i*.03,.45,{anc:.92,sx:.55,ang:rnd(-.2,.2),s0:S*.3,a:.8,fin:.03,fout:.28,vy:-60});
+ kS('flare_01',PBG.col,x,yy,S*2.2,dl,.32,{s0:S*.8,a:.45,fout:.25});kSpray(x,yy,big?16:8,-Math.PI/2,Math.PI,S*5.5,PBG.mid,dl,{life:.45,L:16,g:520});
  kS('smoke_07','#120a04',x,yy-S*.3,S*1.4,dl+.12,.9,{blend:'source-over',ang:rnd(0,TAU),vy:-50,s0:S*.6,a:.55,fin:.1,fout:.6});kS('scorch_02','#140802',x,y+4,S*1.8,dl,1.5,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.6,fin:.04,fout:.9})};
 const bgArm=(a,s)=>({x:p.x-Math.sin(a)*14*s,y:p.y-18+Math.cos(a)*10*s});
 // 건틀릿 1: 원투 — 양 주먹이 번갈아 두 번 불 주먹을 내지르고(앞으로 불꽃 혀) 세 번째로 크게 내지름. 줄 위 적마다 불 폭발(추가 폭발)

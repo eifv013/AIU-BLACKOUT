@@ -4283,3 +4283,4 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 그림: tools/skillfx/rough/gen_next3.py → drcard, drburst, dsband0-2, dsblock0-1, bgcone0-1 (모두 직접 그림).
 - fu3_draft.js: FD.dr1-3(카드 원무 / 룰렛 회전 / 데빌 딜), FD.ds1-3(잡음 기둥 / 화면 찢김 / 블랙아웃), FD.bg1-3(원투 / 난타 / 오버히트). 새 렌더러 R.drOrb(도는 카드), R.dsGl(툭툭 밀리는 글리치), 넉백 fdKb.
 - 실험실(fu3_lab.html) L = nf14, nf15, nf16. 효과 수 최대 98, 4배 감속 평균 23~34ms, 오류 0.
+- (12-12 수정) 문어발처럼 뻗는 곡선 줄기 타격(drburst, 불 주먹 방사 줄기, 가닥 불꽃 원뿔)을 전부 뺌. 카드·불 폭발은 통과된 폭발 질감(scorch, flame, 연기, 불티) + 카드 조각으로, 불 주먹 원뿔은 가닥 없이 잡음 불 결 덩어리로 다시 그림. 앞으로 타격에 곡선 촉수형 줄기 금지.
