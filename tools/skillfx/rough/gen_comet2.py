@@ -9,7 +9,8 @@ from paint import Canvas, taper_stroke, poly, jag, fbm
 from PIL import Image
 OUT = sys.argv[1]
 
-def crystal(name, W, H, warm, seed):
+def crystal(name, W, H, warm, seed, ft=0.0):
+    """ft(0~1): 움직임 한 바퀴 중 위치 — 띠의 물결이 위로 흘러 오르고 꼬임이 돌며, 꽃잎·가루가 떠오름(장마다 그려 돌려 보여 줌)"""
     rng = np.random.default_rng(seed); cv = Canvas(W, H)
     cx, by = W / 2, H * .94
     core = np.array([1, .86, .62] if warm else [.85, .9, 1], np.float32)
@@ -22,9 +23,9 @@ def crystal(name, W, H, warm, seed):
     for k in range(7):
         top = H * rng.uniform(.04, .3); n = 70; t = np.linspace(0, 1, n)
         amp = W * rng.uniform(.12, .3); fr = rng.uniform(1.2, 2.2); ph = rng.uniform(0, 6.3); lean = rng.uniform(-.15, .15) * W
-        xs = cx + np.sin(t * fr * 3.14 + ph) * amp * np.sin(t * 3.14) ** .7 + lean * t
+        xs = cx + np.sin(t * fr * 3.14 + ph - ft * 6.283) * amp * np.sin(t * 3.14) ** .7 + lean * t
         ys = by - (by - top) * t
-        tw = rng.uniform(1.5, 3.5); wd = W * rng.uniform(.03, .08) * np.abs(np.cos(t * tw * 3.14 + ph)) * (1 - t) ** .5 + 1.5
+        tw = rng.uniform(1.5, 3.5); wd = W * rng.uniform(.03, .08) * np.abs(np.cos(t * tw * 3.14 + ph - ft * 6.283 * 1.5)) * (1 - t) ** .5 + 1.5
         nx = np.gradient(ys); ny = -np.gradient(xs); L = np.hypot(nx, ny) + 1e-6; nx, ny = nx / L, ny / L
         A = np.stack([xs + nx * wd, ys + ny * wd], 1); B = np.stack([xs - nx * wd, ys - ny * wd], 1)
         s, c = cv.layer(); poly(c, np.vstack([A, B[::-1]])); c.close_path(); c.set_source_rgba(1, 1, 1, .32); c.fill(); cv.add(s, core, 1.0, 2.5)
@@ -40,14 +41,14 @@ def crystal(name, W, H, warm, seed):
     # 수정 꽃잎 조각: 끝이 뾰족한 길쭉한 조각(가장자리 밝게), 위쪽으로 튐
     s, c = cv.layer(); s2, c2 = cv.layer()
     for k in range(26):
-        x = cx + rng.normal(0, W * .22); y = by - rng.uniform(.15, .85) * H; L = rng.uniform(6, 16); w = L * rng.uniform(.25, .4); an = rng.uniform(0, 6.3)
+        x = cx + rng.normal(0, W * .22); y = by - ((rng.uniform(.15, .85) + ft * .25 - .15) % .7 + .15) * H; L = rng.uniform(6, 16); w = L * rng.uniform(.25, .4); an = rng.uniform(0, 6.3)
         c.save(); c.translate(x, y); c.rotate(an); c.move_to(-L, 0); c.curve_to(-L * .3, -w, L * .3, -w, L, 0); c.curve_to(L * .3, w, -L * .3, w, -L, 0); c.close_path(); c.restore()
         c.set_source_rgba(1, 1, 1, .5); c.fill_preserve(); c.set_line_width(.8); c.set_source_rgba(1, 1, 1, .9); c.stroke()
     cv.add(s, edge, .9, .5); cv.add(s, core, .5, 3)
     # 반짝이 가루 + 별빛 몇 개
     s, c = cv.layer()
     for k in range(260):
-        x = cx + rng.normal(0, W * .2); y = by - rng.random() ** .8 * H * .95; c.arc(x, y, rng.uniform(.4, 1.3), 0, 6.3); c.set_source_rgba(1, 1, 1, rng.uniform(.3, 1)); c.fill()
+        x = cx + rng.normal(0, W * .2); y = by - ((rng.random() ** .8 + ft * .3) % 1) * H * .95; c.arc(x, y, rng.uniform(.4, 1.3), 0, 6.3); c.set_source_rgba(1, 1, 1, rng.uniform(.3, 1)); c.fill()
     cv.add(s, edge, 1.0)
     for k in range(5):
         x = cx + rng.normal(0, W * .15); y = by - rng.uniform(.1, .7) * H; sz = rng.uniform(6, 13); s, c = cv.layer()
@@ -81,11 +82,14 @@ def cfloor(seed):
     cv.acc *= np.clip(1 - np.hypot((X - cx) / (W * .5), (Y - cy) / (H * .5)), 0, 1)[..., None] ** .6
     cv.save_add(OUT + '/refcfl.png')
 
-def pillar(seed):
+def pillar(seed, f=0, nf=1):
+    """f번째 장: 세로 결이 위로 흘러 오르고 방전 결이 장마다 바뀜(검은 결은 첫 장만)"""
     rng = np.random.default_rng(seed); W, H = 368, 450; cv = Canvas(W, H)
     Y, X = np.mgrid[0:H * 2, 0:W * 2].astype(np.float32) / 2; cx, by = W / 2, H * .9
     fm = fbm((H * 2, W * 2), 6, rng, 3)
     vstreak = cv2.resize(rng.random((8, 90)).astype(np.float32), (W * 2, H * 2), interpolation=cv2.INTER_CUBIC)   # 세로 결
+    vstreak = np.roll(vstreak, -int(H * 2 * f / max(nf, 1)), axis=0)   # 위로 흘러 오름
+    rng2 = np.random.default_rng(seed * 100 + f)   # 방전 결은 장마다 다르게
     wid = 20 + 8 * (Y / H)
     core = np.exp(-((X - cx) / wid) ** 4) * (.75 + .5 * vstreak) * np.clip(Y / (H * .3), 0, 1) ** 1.3
     core = core * np.clip((by + 14 - Y) / 30, 0, 1); cv.add_arr(core[..., None] * np.array([1.3, 1.3, 1.35], np.float32))
@@ -93,15 +97,16 @@ def pillar(seed):
     # 기둥 타고 오르는 가는 방전 결 + 밑동 부채꼴
     s, c = cv.layer()
     for k in range(16):
-        x0 = cx + rng.uniform(-36, 36); y0 = by - rng.uniform(0, .7) * H; L = rng.uniform(60, 200); ang = rng.normal(0, .25) + (x0 - cx) / 160
+        x0 = cx + rng2.uniform(-36, 36); y0 = by - rng2.uniform(0, .7) * H; L = rng2.uniform(60, 200); ang = rng2.normal(0, .25) + (x0 - cx) / 160
         p = jag((x0, y0), (x0 + np.sin(ang) * L, y0 - np.cos(ang) * L), .06, 5, rng); taper_stroke(c, p, 1.4, .2, (1, 1, 1, .8))
     for k in range(34):
-        an = rng.uniform(-np.pi * .97, -np.pi * .03); L = rng.uniform(60, 190) * (.5 + .5 * abs(np.cos(an)))
+        an = rng2.uniform(-np.pi * .97, -np.pi * .03); L = rng2.uniform(60, 190) * (.5 + .5 * abs(np.cos(an)))
         p = jag((cx + np.cos(an) * 20, by - 6), (cx + np.cos(an) * L * 1.1, by - 6 + np.sin(an) * L * .45), .06, 5, rng); taper_stroke(c, p, 2.2, .2, (1, 1, 1, .9))
     cv.add(s, (1, 1, 1), 1.1); cv.add(s, (.7, .75, .9), .6, 3)
     g = np.exp(-((X - cx) / 90) ** 2 - ((Y - by) / 14) ** 2); cv.add_arr(g[..., None] * np.array([1.3, 1.3, 1.4], np.float32))
     cv.acc *= (np.clip(Y / (H * .25), 0, 1) ** 1.2 * np.clip((W / 2 - np.abs(X - cx)) / 50, 0, 1) * np.clip((H - Y) / 8, 0, 1))[..., None]
-    cv.save_add(OUT + '/refpil_l.png')
+    cv.save_add(OUT + '/refpil_l%d.png' % f)
+    if f: return
     # 검은 결: 기둥 둘레에서 불꽃처럼 위로 솟는 거친 검은 붓 결(끝 날카롭게), 밑동에서 바깥으로 휨
     ds, dc = cv.layer()
     for k in range(90):   # 기둥 둘레에 들러붙어 위·바깥으로 휘며 솟는 검은 불꽃 결(길이·높이 제각각, 끝 날카롭게)
@@ -117,5 +122,8 @@ def pillar(seed):
     col = rgb / np.maximum(cv.arr(ds)[1][..., None], 1e-3)
     Image.fromarray(np.dstack([np.clip(col, 0, 1) * 255, a * 255]).astype(np.uint8), 'RGBA').resize((W, H), Image.LANCZOS).save(OUT + '/refpil_d.png')
 
-crystal('refcry_w', 330, 515, False, 5); crystal('refcry_g', 300, 494, True, 9); cfloor(3); pillar(7)
+FR = 8   # 움직이는 장 수(게임에서 초당 16장으로 돌림)
+for f in range(FR): crystal('refcry_w%d' % f, 330, 515, False, 5, f / FR); crystal('refcry_g%d' % f, 300, 494, True, 9, f / FR)
+cfloor(3)
+for f in range(6): pillar(7, f, 6)
 print('ok')

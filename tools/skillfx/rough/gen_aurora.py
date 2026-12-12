@@ -27,16 +27,16 @@ def arc(name, seed, span=4.2):
     u = th / span                                           # 띠 길이 방향 0~1
     R0 = 120 + 30 * np.sin(u * 4 + seed) ; Wd = 46 * np.maximum(np.sin(np.clip(u, 0, 1) * np.pi), 0) ** .6 + 8
     v = (r - R0) / Wd                                       # 띠 두께 방향(0 바깥 밝은 가장자리 → 1 안쪽 흐림)
-    inside = (u >= 0) & (u <= 1) & (v > -.15) & (v < 1.2)
-    prof = ss(-.15, .05, v) * (1 - ss(.05, 1.2, v)) ** 1.4  # 바깥 가장자리 밝고 안쪽으로 흐려짐
+    inside = (u >= 0) & (u <= 1) & (v > -.4) & (v < 1.2)
+    prof = ss(-.4, .15, v) * (1 - ss(.1, 1.2, v)) ** 1.6   # 가장자리도 부드럽게(선처럼 보이지 않게, 12-12)  # 바깥 가장자리 밝고 안쪽으로 흐려짐
     cur = curtain(u, rng)                                    # 커튼 결
     low = .6 + .6 * fbm((S * 2, S * 2), 40, rng, 3)
     ends = ss(0, .12, u) * ss(1, .8, u)                      # 끝은 날카롭게 흐려짐
     b = prof * cur * low * ends * inside
     col = grad3(u * .9 + .05 * v)
     cv.add_arr(b[..., None] * col * 1.2); cv.add_arr(b[..., None] * col * .8, 1, 6)
-    edge = np.exp(-(v / .06) ** 2) * ends * inside * (.6 + .4 * cur)   # 바깥 가장자리 흰빛
-    cv.add_arr(edge[..., None] * np.array([.8, 1, .95], np.float32) * .7, 1, .8)
+    edge = np.exp(-(v / .14) ** 2) * ends * inside * (.6 + .4 * cur)   # 바깥 가장자리 흰빛(옅고 넓게)
+    cv.add_arr(edge[..., None] * np.array([.8, 1, .95], np.float32) * .25, 1, 2.5)
     cv.save_add(OUT + '/' + name + '.png')
 
 def vortex(seed):

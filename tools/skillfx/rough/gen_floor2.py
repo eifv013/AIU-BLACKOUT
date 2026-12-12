@@ -67,5 +67,5 @@ def floor(name, dark, glow, glow2, base, seed, stars=False):
     im = Image.fromarray(np.dstack([np.clip(rgb, 0, 1) * 255, a * 255]).astype(np.uint8), 'RGBA').resize((S, S), Image.LANCZOS)
     im.save(OUT + '/' + name + '.png')
 floor('reffl_k', (.06, .02, .03), (1, .12, .1), (1, .55, .35), (.6, .05, .04), 11)
-floor('reffl_s', (.05, .04, .14), (.75, .25, 1), (1, .55, .9), (.45, .12, .7), 23, stars=True)
+floor('reffl_s', (.03, .04, .12), (.25, .45, 1), (.65, .85, 1), (.12, .25, .7), 23, stars=True)   # 세라프 혼불 색(남색 바탕 + 푸른 결 + 하늘빛 불티) — 혼불 불꽃과 맞춤(12-12)
 print('ok')
