@@ -25,7 +25,7 @@ def crystal(name, W, H, warm, seed, ft=0.0):
         amp = W * rng.uniform(.12, .3); fr = rng.uniform(1.2, 2.2); ph = rng.uniform(0, 6.3); lean = rng.uniform(-.15, .15) * W
         xs = cx + np.sin(t * fr * 3.14 + ph - ft * 6.283) * amp * np.sin(t * 3.14) ** .7 + lean * t
         ys = by - (by - top) * t
-        tw = rng.uniform(1.5, 3.5); wd = W * rng.uniform(.03, .08) * np.abs(np.cos(t * tw * 3.14 + ph - ft * 6.283 * 1.5)) * (1 - t) ** .5 + 1.5
+        tw = rng.uniform(1.5, 3.5); wd = W * rng.uniform(.03, .08) * np.abs(np.cos(t * tw * 3.14 + ph - ft * 6.283)) * (1 - t) ** .5 + 1.5
         nx = np.gradient(ys); ny = -np.gradient(xs); L = np.hypot(nx, ny) + 1e-6; nx, ny = nx / L, ny / L
         A = np.stack([xs + nx * wd, ys + ny * wd], 1); B = np.stack([xs - nx * wd, ys - ny * wd], 1)
         s, c = cv.layer(); poly(c, np.vstack([A, B[::-1]])); c.close_path(); c.set_source_rgba(1, 1, 1, .32); c.fill(); cv.add(s, core, 1.0, 2.5)
@@ -122,8 +122,8 @@ def pillar(seed, f=0, nf=1):
     col = rgb / np.maximum(cv.arr(ds)[1][..., None], 1e-3)
     Image.fromarray(np.dstack([np.clip(col, 0, 1) * 255, a * 255]).astype(np.uint8), 'RGBA').resize((W, H), Image.LANCZOS).save(OUT + '/refpil_d.png')
 
-FR = 8   # 움직이는 장 수(게임에서 초당 16장으로 돌림)
+FR = 12   # 움직이는 장 수(게임에서 초당 20장으로 돌림, 한 바퀴가 끊김 없이 이어지게)
 for f in range(FR): crystal('refcry_w%d' % f, 330, 515, False, 5, f / FR); crystal('refcry_g%d' % f, 300, 494, True, 9, f / FR)
 cfloor(3)
-for f in range(6): pillar(7, f, 6)
+# 빛기둥은 뺌(12-12, 사용자: 안 어울림)
 print('ok')

@@ -901,7 +901,7 @@ const svBurst=(x,y,S,dl,P)=>{S*=1.3;at(dl,()=>{kS('flare_01','#ffffff',x,y-14,S*
 // 날아가는 은빛 혜성(작은 것): 은빛 불꽃 머리 + 흰 핵이 두 점 사이를 날아감, 뒤로 반짝이 가루
 // 날아가는 별빛 혜성(불꽃 대신): 반짝이는 별빛 머리 + 흰 핵 + 뒤로 길게 흩날리는 반짝이 가루와 작은 별빛
 // 수정 불꽃(직접 그린 refcry_w 흰빛, refcry_g 금빛 — tools/skillfx/rough/gen_comet2.py): 바닥에서 솟아 피었다 사그라짐, 더하기로 그림
-const svCry=(x,y,H,dl,g,big)=>{kImg(g?'refcry_g':'refcry_w',x,y+6,H*(g?.61:.64),H,dl,big?.85:.55,{fr:8,fps:16,f0:(Math.random()*8)|0,anc:.97,blend:'lighter',s0:.25,gt:.14,ease:5,a:.9,fin:.02,fout:big?.45:.3,sway:.06,sw:6,ph:rnd(0,6)});
+const svCry=(x,y,H,dl,g,big)=>{kImg(g?'refcry_g':'refcry_w',x,y+6,H*(g?.61:.64),H,dl,big?1.0:.6,{fr:12,fps:20,f0:(Math.random()*12)|0,anc:.97,blend:'lighter',s0:.15,gt:big?.3:.2,ease:4,a:.9,fin:.06,fout:big?.55:.35,vy:-24,sway:.05,sw:4,ph:rnd(0,6)});
  // 수정 불꽃이 피어오를 때 꽃잎 조각과 빛 가루가 위로 솟구쳐 흩어짐(움직이는 알갱이)
  at(dl,()=>{kSpray(x,y-H*.15,big?14:6,-Math.PI/2,1.1,H*4,g?'#fff0c8':'#e8f2ff',0,{life:big?.6:.4,L:big?14:9,g:-120});for(let i=0;i<(big?5:2);i++)starQ(g?'#ffe6a8':'#dfe9ff',x+rnd(-.2,.2)*H,y-rnd(.2,.7)*H,H*rnd(.08,.14),rnd(0,.15),rnd(.35,.55),{vy:-rnd(40,90),s0:4,fout:.2})})};
 const svFly=(x0,y0,x1,y1,S,dl,T)=>{S*=1.6;const vx=(x1-x0)/T,vy=(y1-y0)/T,a=Math.atan2(vy,vx);starQ(PSV.mid,x0,y0,S*3.4,dl,T,{vx,vy,ang:rnd(0,TAU),spin:6,s0:S*2,ease:1,fin:.02,fout:.03});kS('flare_01',PSV.gd,x0,y0,S*3.4,dl,T,{vx,vy,a:.3});kS('flare_01','#ffffff',x0,y0,S*1.1,dl,T,{vx,vy,a:1});kS('flare_01',PSV.col,x0,y0,S*2.6,dl,T,{vx,vy,a:.55});kS('flare_01',PSV.gd,x0,y0,S*1.8,dl,T,{vx,vy,a:.4});
@@ -920,7 +920,7 @@ FD.sv2=()=>{const t=fdT(),K=FK*1.25,P=FP,x=t.x,y=t.y,top=y-240*K,n=6,B=.75;const
  const q=stars[n-1],d=B+(n-1)*.1+.08,T=.28;at(d,()=>svFly(q.x,q.y,x,y-12,56*K,0,T));svBurst(x,y,180*K,d+T,34*P);
  // 사용자 참고 그림 생김새대로 직접 그림(2026-12-12, gen_comet2.py): 떨어져 터지는 순간 수정 불꽃(흰빛·금빛 두 겹 + 반짝이는 바닥) → 그 뒤 검은 결 사이로 흰 폭발 빛기둥이 치솟음
  svCry(x,y,240*K,d+T,0,1);svCry(x+12*K,y,200*K,d+T+.03,1,1);kImg('refcfl',x,y+6,340*K,60*K,d+T,1.3,{blend:'lighter',s0:.3,gt:.15,ease:4,a:.8,fin:.02,fout:.7});
- at(d+T+.38,()=>{kImg('refpil_d',x,y+8,260*K,480*K,0,1.05,{anc:.9,s0:.35,gt:.12,ease:5,a:.85,fin:.03,fout:.5});kImg('refpil_l',x,y+8,240*K,480*K,0,1.05,{fr:6,fps:18,anc:.9,blend:'lighter',s0:.35,gt:.12,ease:5,a:.55,fin:.02,fout:.5});for(let i=0;i<16;i++)kS('spark_05',i%3?'#ffffff':'#cfd8ff',x+rnd(-34,34)*K,y-rnd(0,60)*K,rnd(10,16),rnd(0,.7),rnd(.35,.55),{vy:-rnd(600,1000)*K,vx:rnd(-30,30),a:.95,fout:.2});kSpray(x,y,12,-Math.PI/2,Math.PI*.95,700*K,'#e8ecff',0,{life:.5,L:16,g:600});kS('flare_01','#ffffff',x,y-20,180*K,0,.14,{s0:60*K,a:.8,fout:.1});fuShake(1);hitStopFx(90)});
+
  at(d+T+.05,()=>{for(let i=0;i<7;i++){const an=i/7*TAU+rnd(-.2,.2),v=rnd(300,420)*K;starQ(i%2?PSV.mid:PSV.gd,x,y-14,rnd(50,70)*K,rnd(0,.05),rnd(.45,.6),{vx:Math.cos(an)*v,vy:Math.sin(an)*v*.55,s0:20*K,fout:.25})}kS('scorch_02','#14162a',x,y+8,260*K,0,2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.5,fin:.04,fout:1});kS('circle_05',PSV.col,x,y+6,380*K,0,1.2,{ground:1,sy:.45,a:.35,fin:.02,fout:.9});fuShake(1);hitStopFx(100)});
  at(d+T+.45,()=>{for(let i=0;i<10;i++){const px=x+rnd(-200,200)*K,py=y+rnd(-90,90)*K;kS('spark_05',i%2?PSV.lt:PSV.gd,px,py-rnd(150,250)*K,rnd(9,12),rnd(0,.6),rnd(.6,.9),{vy:rnd(220,320),a:.95,fin:.05,fout:.2})}})};
 
