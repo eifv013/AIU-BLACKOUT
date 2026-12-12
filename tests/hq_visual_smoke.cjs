@@ -8,7 +8,7 @@ const pos=src.lastIndexOf(marker);
 assert(pos>=0,'boot marker missing');
 // Test-only local boot. Never authenticate, send network requests or modify deployed HTML.
 const html=src.slice(0,pos)+"window.aiuPatchBootOK=true;window.aiuBoot?.finish();menu();"+src.slice(pos+marker.length);
-const server=http.createServer((req,res)=>{if(req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html)}else{res.writeHead(404);res.end()}});
+const server=http.createServer((req,res)=>{if(req.url.split('?')[0]==='/build.json'){res.writeHead(200,{'Content-Type':'application/json'});res.end(fs.readFileSync('docs/test/build.json'));return}if(req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html)}else{res.writeHead(404);res.end()}});
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const url='http://127.0.0.1:'+server.address().port+'/';
