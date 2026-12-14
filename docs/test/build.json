@@ -1,9 +1,9 @@
 {
   "channel": "TEST",
-  "source_commit": "8b63b317430e120cd8c14a757bae695d22f4c726",
-  "game_blob": "c8401615b7c4c8c9196a2e88e7494eef95acdd44",
-  "patch": "test-r125-monsters-hd",
+  "source_commit": "397932a5ddb3a23c9c878e29e4c026917a33e3cf",
+  "game_blob": "ace135636d38aa8fcde27ec60b1d33cb02eb0961",
+  "patch": "test-r126-awakenings",
   "visual_verified": false,
   "public_deployment_verification_requested": true,
-  "public_deployment_verification_revision": "test-r125-monsters-hd"
+  "public_deployment_verification_revision": "test-r126-awakenings"
 }
