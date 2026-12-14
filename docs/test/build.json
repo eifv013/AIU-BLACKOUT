@@ -1,9 +1,9 @@
 {
   "channel": "TEST",
-  "source_commit": "1b061fbbbcd5faa8bd13e99f8a5cd7adcf479236",
-  "game_blob": "f4fe7d1cc1a96ac647e47b5b07662bcad8ef83a0",
-  "patch": "test-r123-ice-b",
+  "source_commit": "8c64c3557f2bfe805f8fa40ed0a2480b536463c0",
+  "game_blob": "77839124447107105c989accb6f6060a04475a1d",
+  "patch": "test-r124-whiteout",
   "visual_verified": false,
   "public_deployment_verification_requested": true,
-  "public_deployment_verification_revision": "test-r123-ice-b"
+  "public_deployment_verification_revision": "test-r124-whiteout"
 }
