@@ -1,9 +1,9 @@
 {
   "channel": "TEST",
-  "source_commit": "397932a5ddb3a23c9c878e29e4c026917a33e3cf",
-  "game_blob": "ace135636d38aa8fcde27ec60b1d33cb02eb0961",
-  "patch": "test-r126-awakenings",
+  "source_commit": "4c25ed7596d9c0c7aa9912ef272e2406451518ac",
+  "game_blob": "39b352ca7db1eeb58ae352d7d43562148c96ffc8",
+  "patch": "test-r127-contracts",
   "visual_verified": false,
   "public_deployment_verification_requested": true,
-  "public_deployment_verification_revision": "test-r126-awakenings"
+  "public_deployment_verification_revision": "test-r127-contracts"
 }
