@@ -4110,45 +4110,17 @@ function emissionPoint(angle){
 // R121 • TEST. V7 rigs baked at review time. Decode just one operative and one district.
 const fieldMotion121=(()=>{
  const uniforms=["fx/r122/a00.webp", "fx/r122/a01.webp", "fx/r122/a02.webp", "fx/r122/a03.webp", "fx/r122/a04.webp", "fx/r122/a05.webp", "fx/r122/a06.webp", "fx/r122/a07.webp", "fx/r122/a08.webp", "fx/r122/a09.webp", "fx/r122/a10.webp", "fx/r122/a11.webp", "fx/r122/a12.webp", "fx/r122/a13.webp", "fx/r122/a14.webp", "fx/r122/a15.webp", "fx/r122/a16.webp", "fx/r122/a17.webp", "fx/r122/a18.webp", "fx/r122/a19.webp", "fx/r122/a20.webp", "fx/r122/a21.webp", "fx/r122/a22.webp", "fx/r122/a23.webp", "fx/r122/a24.webp", "fx/r122/a25.webp", "fx/r122/a26.webp"];
- const packs=["fx/r122/m00.webp", "fx/r122/m01.webp", "fx/r122/m02.webp", "fx/r122/m03.webp", "fx/r122/m04.webp", "fx/r122/m05.webp", "fx/r122/m06.webp", "fx/r122/m07.webp", "fx/r122/m08.webp", "fx/r122/m09.webp", "fx/r122/m10.webp", "fx/r122/m11.webp", "fx/r122/m12.webp", "fx/r122/m13.webp", "fx/r122/m14.webp", "fx/r122/m15.webp", "fx/r122/m16.webp", "fx/r122/m17.webp", "fx/r122/m18.webp", "fx/r122/m19.webp"];
+ const packs=["fx/r125/m00.webp", "fx/r125/m01.webp", "fx/r125/m02.webp", "fx/r125/m03.webp", "fx/r125/m04.webp", "fx/r125/m05.webp", "fx/r125/m06.webp", "fx/r125/m07.webp", "fx/r125/m08.webp", "fx/r125/m09.webp", "fx/r125/m10.webp", "fx/r125/m11.webp", "fx/r125/m12.webp", "fx/r125/m13.webp", "fx/r125/m14.webp", "fx/r125/m15.webp", "fx/r125/m16.webp", "fx/r125/m17.webp", "fx/r125/m18.webp", "fx/r125/m19.webp"];
  const bounds=[[0.5, 0.48214, 0.90476], [0.5, 0.50595, 0.90476], [0.5, 0.50595, 0.90476], [0.5, 0.5119, 0.90476], [0.5, 0.50595, 0.92857], [0.5, 0.5, 0.90476], [0.5119, 0.50595, 0.90476], [0.50595, 0.5, 0.89286], [0.5, 0.53571, 0.90476], [0.50595, 0.48214, 0.89286], [0.5, 0.5, 0.92857], [0.5, 0.5, 0.90476], [0.5, 0.49405, 0.92857], [0.5, 0.5, 0.90476], [0.4881, 0.49405, 0.91667], [0.50595, 0.49405, 0.91667], [0.49405, 0.52381, 0.89286], [0.5, 0.49405, 0.92857], [0.5, 0.5, 0.88095], [0.5, 0.5, 0.90476], [0.5, 0.49405, 0.84524], [0.50595, 0.5, 0.89286], [0.49405, 0.5, 0.86905], [0.5, 0.5, 0.90476], [0.50595, 0.48214, 0.89286], [0.5, 0.5, 0.92857], [0.49405, 0.50595, 0.86905], [0.50595, 0.5, 0.89286], [0.5, 0.5, 0.88095], [0.50595, 0.50595, 0.89286], [0.50595, 0.5, 0.89286], [0.5, 0.49405, 0.92857], [0.50595, 0.5, 0.89286], [0.50595, 0.50595, 0.89286], [0.50595, 0.5, 0.89286], [0.5, 0.5, 0.92857], [0.50595, 0.48214, 0.89286], [0.5, 0.49405, 0.88095], [0.5, 0.4881, 0.85714], [0.50595, 0.5, 0.89286], [0.5, 0.5, 0.92857], [0.50595, 0.5, 0.89286], [0.50595, 0.49405, 0.89286], [0.5, 0.4881, 0.88095], [0.5, 0.5, 0.92857], [0.50595, 0.50595, 0.89286], [0.5, 0.5, 0.88095], [0.50595, 0.50595, 0.89286], [0.49405, 0.48214, 0.86905], [0.5, 0.5, 0.92857], [0.5119, 0.4881, 0.90476], [0.49405, 0.4881, 0.86905], [0.5, 0.49405, 0.92857], [0.5, 0.49405, 0.92857], [0.5, 0.5, 0.88095], [0.5, 0.49405, 0.88095], [0.5119, 0.5, 0.90476], [0.5, 0.5, 0.92857], [0.5, 0.49405, 0.92857], [0.50595, 0.5, 0.89286], [0.4974, 0.5, 0.92708], [0.4974, 0.5, 0.92708], [0.4974, 0.5, 0.92708], [0.5, 0.5, 0.92708], [0.5, 0.5, 0.92708], [0.4974, 0.5, 0.92708], [0.4974, 0.5, 0.92708], [0.4974, 0.5, 0.92708], [0.5, 0.5, 0.92708], [0.5, 0.5, 0.92708], [0.4974, 0.5, 0.92708], [0.5, 0.4974, 0.92708], [0.5, 0.5, 0.92708], [0.4974, 0.5, 0.92708], [0.5, 0.5, 0.92708], [0.5, 0.4974, 0.92708], [0.5, 0.5, 0.92708], [0.5, 0.4974, 0.92708], [0.4974, 0.5, 0.92708], [0.5, 0.5, 0.92708], [0.5, 0.4974, 0.94792], [0.5, 0.4974, 0.94792], [0.5, 0.5, 0.94792], [0.5, 0.5, 0.94792], [0.5026, 0.5, 0.94792], [0.5026, 0.5, 0.94792], [0.5, 0.5, 0.94792], [0.5, 0.5, 0.94792], [0.5, 0.5, 0.94792], [0.5, 0.5, 0.94792], [0.5, 0.4974, 0.94792], [0.5026, 0.5, 0.94792], [0.5, 0.4974, 0.94792], [0.5, 0.4974, 0.94792], [0.5, 0.5, 0.94792], [0.5026, 0.5, 0.94792], [0.5, 0.4974, 0.94792], [0.5026, 0.5, 0.94792], [0.5, 0.5, 0.94792], [0.5, 0.5, 0.94792]];
  const {sin,cos,PI,hypot,max,min,abs}=Math,tau=PI*2,cl=x=>max(0,min(1,x))
  const fxArt=new Image()
  let row=-1,sector=-1,actor=null,foes=null,id=0,bursts=[],signals=[]
  function load(uri){const image=new Image();image.src=uri;return image}
-// Build once per district. Preserve alpha and use a bounded two-scale luminance correction.
-let detailSheet=null,detailRows=0
-function sharpen(sheet){
- if(sheet!==foes||!sheet.naturalWidth)return
- const el=document.createElement('canvas');el.width=sheet.width;el.height=sheet.height
- const g=el.getContext('2d',{willReadFrequently:true})
- g.drawImage(sheet,0,0)
- let y=0
- function strip(){
-  if(sheet!==foes)return
-  const w=el.width,h=y<432?144:256,im=g.getImageData(0,y,w,h),d=im.data
-  const lum=new Float32Array(w*h)
-  for(let i=0;i<lum.length;i++)lum[i]=.24*d[4*i]+.65*d[4*i+1]+.11*d[4*i+2]
-  for(let i=w*4;i<w*(h-4);i++){
-   if(d[4*i+3]<50)continue
-   const v=lum[i]
-   let gain=0
-   for(let step=1;step<=3;step+=2){
-    const a=i-step,b=i+step,c=i-step*w,f=i+step*w
-    const mean=(lum[a]+lum[b]+lum[c]+lum[f])*.25
-    gain+=(v-mean)*(step===1?1.24:.54)*Math.min(d[4*a+3],d[4*b+3],d[4*c+3],d[4*f+3])/255
-   }
-   gain=Math.max(-31,Math.min(36,gain))
-   for(let j=i*4;j<i*4+3;j++)d[j]+=gain
-  }
-  g.putImageData(im,0,y);y+=h;detailRows=y;detailSheet=el
-  if(y<el.height)requestAnimationFrame(strip)
- }
- requestAnimationFrame(strip)
-}
+// R125: one HD atlas per district. Align contact points after skinning.
+ const sole125=[[[0.7969,0.7969,0.7969,0.7969,0.7969,0.7891,0.7656,0.7813],[0.8906,0.8906,0.8906,0.8906,0.8906,0.8906,0.8906,0.8906],[0.7813,0.7773,0.7578,0.7656,0.7813,0.7813,0.7773,0.7773],[0.9187,0.9125,0.8719,0.8969,0.9187,0.9187,0.9187,0.9187],[0.8812,0.8812,0.8812,0.8812,0.8812,0.8781,0.8562,0.8625]],[[0.8242,0.8242,0.8242,0.8047,0.7891,0.7969,0.8242,0.8242],[0.8555,0.8555,0.8555,0.8477,0.8398,0.832,0.8555,0.8555],[0.8877,0.8877,0.8877,0.8877,0.8877,0.8877,0.8877,0.8877],[0.8844,0.8812,0.8562,0.8719,0.8844,0.8844,0.8844,0.8844],[0.866,0.866,0.866,0.866,0.866,0.866,0.866,0.866]],[[0.8936,0.8936,0.8936,0.8936,0.8936,0.8936,0.8936,0.8936],[0.8193,0.8193,0.8193,0.8193,0.8193,0.8193,0.8193,0.8193],[0.812,0.812,0.812,0.812,0.812,0.812,0.812,0.812],[0.9219,0.9156,0.9094,0.9125,0.9219,0.9125,0.9094,0.9156],[0.8594,0.8562,0.8562,0.8562,0.8594,0.8531,0.8531,0.8594]],[[0.7383,0.7383,0.7344,0.7344,0.7227,0.7188,0.7305,0.7305],[0.8711,0.8711,0.875,0.8516,0.8633,0.8594,0.875,0.875],[0.7852,0.7813,0.7695,0.7734,0.7891,0.7891,0.7891,0.7891],[0.875,0.8656,0.8562,0.8406,0.8406,0.8531,0.875,0.875],[0.85,0.8469,0.8469,0.85,0.8469,0.8438,0.8406,0.8469]],[[0.9214,0.9214,0.9214,0.9214,0.9214,0.9214,0.9214,0.9214],[0.9219,0.9219,0.9219,0.9219,0.9219,0.9219,0.9219,0.9219],[0.8281,0.8086,0.8242,0.8281,0.8281,0.8281,0.8281,0.8281],[0.9125,0.9063,0.9063,0.9063,0.9125,0.9094,0.9031,0.9094],[0.9195,0.9195,0.9195,0.9195,0.9195,0.9195,0.9195,0.9195]],[[0.8516,0.8477,0.8398,0.8477,0.8516,0.832,0.8242,0.8281],[0.9102,0.9063,0.9063,0.9102,0.9141,0.8984,0.875,0.8789],[0.8853,0.8853,0.8853,0.8853,0.8853,0.8853,0.8853,0.8853],[0.9187,0.9125,0.9125,0.9125,0.9187,0.9187,0.9187,0.9187],[0.9031,0.8969,0.8906,0.8938,0.9031,0.9031,0.9031,0.9031]],[[0.9141,0.9102,0.9102,0.9102,0.9102,0.9063,0.9063,0.9063],[0.8867,0.8828,0.8789,0.8828,0.8867,0.8867,0.8867,0.8867],[0.8633,0.8555,0.8555,0.8555,0.8633,0.8633,0.8633,0.8633],[0.9219,0.9219,0.9156,0.9187,0.925,0.9187,0.9156,0.9187],[0.8844,0.8812,0.8812,0.8812,0.8844,0.8781,0.8688,0.875]],[[0.8945,0.8828,0.875,0.8789,0.8945,0.8945,0.8945,0.8945],[0.8906,0.8906,0.8906,0.8906,0.8945,0.8867,0.8828,0.8906],[0.8477,0.8438,0.8242,0.832,0.8516,0.8477,0.8477,0.8477],[0.9274,0.9274,0.9274,0.9274,0.9274,0.9274,0.9274,0.9274],[0.9063,0.9031,0.9031,0.9031,0.9063,0.9031,0.8969,0.8969]],[[0.7739,0.7739,0.7739,0.7739,0.7739,0.7739,0.7739,0.7739],[0.7744,0.7744,0.7744,0.7744,0.7744,0.7744,0.7744,0.7744],[0.8398,0.8438,0.8438,0.832,0.8281,0.8242,0.8438,0.8398],[0.9,0.9,0.9,0.9,0.8844,0.8781,0.875,0.8969],[0.8644,0.8644,0.8644,0.8644,0.8644,0.8644,0.8644,0.8644]],[[0.8633,0.8633,0.8594,0.8633,0.8633,0.8516,0.8398,0.8477],[0.8984,0.8984,0.8984,0.8945,0.8828,0.875,0.8867,0.9023],[0.8281,0.8281,0.8281,0.8281,0.8281,0.8164,0.7891,0.8125],[0.8781,0.8781,0.8688,0.9,0.9031,0.9031,0.9031,0.9063],[0.8594,0.8594,0.8594,0.8594,0.8625,0.8469,0.8438,0.8469]],[[0.874,0.874,0.874,0.874,0.874,0.874,0.874,0.874],[0.8315,0.8315,0.8315,0.8315,0.8315,0.8315,0.8315,0.8315],[0.832,0.8164,0.793,0.8164,0.832,0.832,0.832,0.832],[0.9219,0.9219,0.9219,0.9219,0.9219,0.9219,0.9219,0.9219],[0.884,0.884,0.884,0.884,0.884,0.884,0.884,0.884]],[[0.8906,0.8867,0.8867,0.8867,0.8867,0.8828,0.8672,0.875],[0.8359,0.832,0.8164,0.8242,0.8359,0.8359,0.8359,0.8359],[0.8789,0.875,0.875,0.8828,0.8828,0.8828,0.8789,0.8633],[0.9031,0.9031,0.9031,0.9031,0.8969,0.8969,0.8969,0.9],[0.9063,0.9031,0.9031,0.9063,0.8969,0.8969,0.8969,0.9031]],[[0.854,0.854,0.854,0.854,0.854,0.854,0.854,0.854],[0.8413,0.8413,0.8413,0.8413,0.8413,0.8413,0.8413,0.8413],[0.7993,0.7993,0.7993,0.7993,0.7993,0.7993,0.7993,0.7993],[0.8594,0.8562,0.8562,0.8594,0.8562,0.85,0.8438,0.85],[0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85]],[[0.8555,0.8555,0.8398,0.8398,0.8594,0.8594,0.8555,0.8594],[0.9189,0.9189,0.9189,0.9189,0.9189,0.9189,0.9189,0.9189],[0.875,0.8711,0.8711,0.8711,0.8711,0.8594,0.8438,0.8516],[0.9238,0.9238,0.9238,0.9238,0.9238,0.9238,0.9238,0.9238],[0.8969,0.8969,0.8969,0.8969,0.8969,0.8938,0.8844,0.8875]],[[0.9063,0.8828,0.9023,0.9023,0.9063,0.9023,0.8984,0.9063],[0.8672,0.8516,0.8555,0.8789,0.8789,0.8828,0.8867,0.8906],[0.8511,0.8511,0.8511,0.8511,0.8511,0.8511,0.8511,0.8511],[0.9281,0.9281,0.9281,0.9281,0.9281,0.9281,0.9281,0.9281],[0.8906,0.8969,0.8719,0.8938,0.8969,0.8938,0.8938,0.9]],[[0.832,0.832,0.832,0.832,0.832,0.8281,0.8242,0.8242],[0.7813,0.7813,0.7813,0.7813,0.7813,0.7695,0.7695,0.7695],[0.8125,0.8125,0.8125,0.8125,0.8125,0.8008,0.7891,0.8047],[0.875,0.8719,0.8594,0.8625,0.875,0.875,0.875,0.875],[0.8938,0.8906,0.875,0.8781,0.8938,0.8938,0.8938,0.8938]],[[0.9048,0.9048,0.9048,0.9048,0.9048,0.9048,0.9048,0.9048],[0.8574,0.8574,0.8574,0.8574,0.8574,0.8574,0.8574,0.8574],[0.8271,0.8271,0.8271,0.8271,0.8271,0.8271,0.8271,0.8271],[0.8656,0.8656,0.8656,0.8469,0.8406,0.8469,0.8656,0.8625],[0.8344,0.8313,0.8313,0.8438,0.8406,0.8375,0.8438,0.8375]],[[0.8579,0.8579,0.8579,0.8579,0.8579,0.8579,0.8579,0.8579],[0.9253,0.9253,0.9253,0.9253,0.9253,0.9253,0.9253,0.9253],[0.8389,0.8389,0.8389,0.8389,0.8389,0.8389,0.8389,0.8389],[0.8836,0.8836,0.8836,0.8836,0.8836,0.8836,0.8836,0.8836],[0.8812,0.8781,0.8688,0.875,0.8844,0.8812,0.8781,0.8812]],[[0.9258,0.9258,0.918,0.9219,0.9258,0.918,0.9141,0.9141],[0.8672,0.8711,0.8672,0.8711,0.8672,0.8555,0.8281,0.8477],[0.8809,0.8809,0.8809,0.8809,0.8809,0.8809,0.8809,0.8809],[0.9125,0.9125,0.9094,0.9125,0.9125,0.9031,0.8906,0.8938],[0.8844,0.8844,0.8844,0.8844,0.8844,0.8812,0.8688,0.8719]],[[0.9219,0.918,0.9102,0.9141,0.9219,0.918,0.9063,0.9102],[0.9072,0.9072,0.9072,0.9072,0.9072,0.9072,0.9072,0.9072],[0.8281,0.8242,0.8242,0.8242,0.8164,0.8047,0.8125,0.8086],[0.9262,0.9262,0.9262,0.9262,0.9262,0.9262,0.9262,0.9262],[0.8985,0.8985,0.8985,0.8985,0.8985,0.8985,0.8985,0.8985]]]
  function prepare(r){
   if(row!==r&&uniforms[r]){row=r;actor=load(uniforms[r])}
-  if(sector!==stageIndex&&packs[stageIndex]){sector=stageIndex;detailSheet=null;detailRows=0;foes=load(packs[sector]);const sheet=foes;sheet.decode().then(()=>sharpen(sheet)).catch(()=>{})}
+  if(sector!==stageIndex&&packs[stageIndex]){sector=stageIndex;foes=load(packs[sector])}
  }
  function reset(){midnight124.reset();bursts=[];signals=[];prepare(agentSpriteRows.get(AGENTS[agentIndex].id))}
  function hero(c,r,s){
@@ -4162,20 +4134,20 @@ function sharpen(sheet){
   return true
  }
  function creature(c,e,s,size,active){
-  if(!foes||sector!==stageIndex||foes.naturalWidth!==2048||foes.naturalHeight!==944)return false
+  if(!foes||sector!==stageIndex||foes.naturalWidth!==2560||foes.naturalHeight!==1408)return false
   const boss=e.type==='boss',slot=boss?(e.final?4:3):sectorPacks[sector].indexOf(e.species)
   if(slot<0)return false
   const idx=boss?(e.final?80:60)+sector:e.species
-  const cell=boss?256:144,srcY=boss?432+(slot-3)*256:slot*144
+  const cell=boss?320:256,srcY=boss?768+(slot-3)*320:slot*256
   const fr=active?Math.floor(s.phase*8)%8:0
-  const [cx,cy,span]=bounds[idx],d=span*size*1.4*cell/(cell-10)
-  const floor=boss?(e.final?fieldSoles.source[sector]:fieldLieutenantSoles[sector]):residentBaseline(idx)[0]
+  const [cx,,span]=bounds[idx],d=span*size*1.4/1.18
+  const floor=sole125[sector][slot][fr]
   const pose=poses123.get(e)
   c.save()
   if(active&&pose&&pose.at===time){
    c.translate(-5*pose.pulse+7*pose.kick,0);c.scale(1+.05*pose.pulse,1-.085*pose.pulse+.05*pose.kick);c.rotate(.04*pose.pulse-.065*pose.kick)
   }
-  c.imageSmoothingEnabled=true;c.imageSmoothingQuality=boss?"high":"medium";c.drawImage(detailRows>=srcY+cell?detailSheet:foes,cell*fr,srcY,cell,cell,(cx-.5)*size-d/2,(cy-floor)*size-d/2,d,d);c.restore()
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality=boss?"high":"medium";c.drawImage(foes,cell*fr,srcY,cell,cell,(cx-.5)*size-d/2,-floor*d,d,d);c.restore()
   return true
  }
  const colors='ff6179 4fdde8 e78dff fba75e ff537d 62f0be 99db6c f089ca 4aaeff b0eb66 e1c181 ff763d 8ed5ff b19afd fbd785 79dfff 40ebc6 cb77ff ff606a e451ff'.split(' ').map(x=>'#'+x)
@@ -12304,7 +12276,7 @@ draw=function(){prevDraw.apply(this,arguments);try{if(!p||!(p.extract||p.down))r
 const prevEnd=end;
 end=function(win){try{if(mode==='play'&&p&&!p.cineDone&&!p.extract&&!p.down){if(win&&typeof gaugeMode==='function'&&gaugeMode()&&finalKilled){startExtract();return}if(!win&&p.hp<=0){startDown();return}}}catch(err){console.warn('cine',err)}return prevEnd.apply(this,arguments)};
 })();
-</script></html><div id="aiuTestBadge" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483647;pointer-events:none;font:400 10px/1.3 system-ui;letter-spacing:.03em;color:rgba(225,229,240,.55);text-shadow:none;background:none;border:0;padding:0">TEST ART-03 R124</div><script>(()=>{const b=document.getElementById('aiuTestBadge');const base=b.textContent;let last=null;function refresh(){const id=typeof currentIdentity==='function'?currentIdentity()?.id:null;const uid=typeof id==='string'&&/^[0-9]{10}$/.test(id)?id:'';if(uid===last)return;last=uid;const left=document.createElement('span'),right=document.createElement('span');left.className='testUid';left.textContent=uid?'UID '+uid:'';right.className='testRevision';right.textContent=base;b.replaceChildren(left,right);}refresh();setInterval(refresh,500);})();</script>
+</script></html><div id="aiuTestBadge" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483647;pointer-events:none;font:400 10px/1.3 system-ui;letter-spacing:.03em;color:rgba(225,229,240,.55);text-shadow:none;background:none;border:0;padding:0">TEST ART-03 R125</div><script>(()=>{const b=document.getElementById('aiuTestBadge');const base=b.textContent;let last=null;function refresh(){const id=typeof currentIdentity==='function'?currentIdentity()?.id:null;const uid=typeof id==='string'&&/^[0-9]{10}$/.test(id)?id:'';if(uid===last)return;last=uid;const left=document.createElement('span'),right=document.createElement('span');left.className='testUid';left.textContent=uid?'UID '+uid:'';right.className='testRevision';right.textContent=base;b.replaceChildren(left,right);}refresh();setInterval(refresh,500);})();</script>
 <style id="growthClean">
 /* 2026-12-09 레벨업 화면 정리(사용자 지적: 배치, 선): 테두리, 장식 줄, 안내 문장 없이 아이콘과 이름, 효과 한 줄만 */
 #panel.growthScreen .growthRay,#panel.growthScreen>p:not(.growthActionHint),#panel.growthScreen .choiceStage,#panel.growthScreen .choicePreview{display:none!important}
