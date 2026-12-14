@@ -1,9 +1,9 @@
 {
   "channel": "TEST",
-  "source_commit": "8c64c3557f2bfe805f8fa40ed0a2480b536463c0",
-  "game_blob": "77839124447107105c989accb6f6060a04475a1d",
-  "patch": "test-r124-whiteout",
+  "source_commit": "8b63b317430e120cd8c14a757bae695d22f4c726",
+  "game_blob": "c8401615b7c4c8c9196a2e88e7494eef95acdd44",
+  "patch": "test-r125-monsters-hd",
   "visual_verified": false,
   "public_deployment_verification_requested": true,
-  "public_deployment_verification_revision": "test-r124-whiteout"
+  "public_deployment_verification_revision": "test-r125-monsters-hd"
 }
