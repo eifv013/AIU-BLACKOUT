@@ -1,9 +1,9 @@
 {
   "channel": "TEST",
-  "source_commit": "dc681f795b0e14af60c98fe7e089af371d63f599",
-  "game_blob": "e69155d09f4f8f83aa80e61c2b4b281c5b1dc582",
-  "patch": "test-r122-field",
+  "source_commit": "1b061fbbbcd5faa8bd13e99f8a5cd7adcf479236",
+  "game_blob": "f4fe7d1cc1a96ac647e47b5b07662bcad8ef83a0",
+  "patch": "test-r123-ice-b",
   "visual_verified": false,
   "public_deployment_verification_requested": true,
-  "public_deployment_verification_revision": "test-r122-field"
+  "public_deployment_verification_revision": "test-r123-ice-b"
 }
