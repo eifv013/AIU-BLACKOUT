@@ -1,5 +1,9 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-15 (Claude) 반복 임무 '정예 개체 제거' 보상 조정
+- 정예가 한 판에 300마리쯤 잡혀 30마리당 코어 2가 한 판 코어 20이 됨(사용자 지적) → 1,500마리당 크레딧 500으로 변경. TEST DB aiu_mission_table + 화면 MT 같은 값
+- 이미 받은 횟수(repeatClaims.eliteKills)는 새 목표 기준으로 다시 맞춤(TEST 저장 1건). 이미 받은 코어는 그대로 둠. LIVE 변경 없음
+
 ## 2026-12-15 (Claude) 작전 임무 메뉴 시안 2종 (게임 미반영, 사용자 선택 대기)
 - tools/menu-cand/mission1215/mock.js, run.py: TEST 화면 위에 시안을 그려 휴대폰 크기로 찍음
 - 공통: 게임에 이미 있는 그림만 사용(몬스터 원화 fx/r125, 임무 물건 map/mission.webp, 가죽 띠 막대 hud/bar_track + 성운 채움 hud/menu_fill, 융합 아이콘). 칸 테두리 없음, '모두 완료'는 위쪽 4칸 진행 띠로
