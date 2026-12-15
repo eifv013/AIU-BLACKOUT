@@ -1,9 +1,9 @@
 {
   "channel": "TEST",
-  "source_commit": "0a130e36fc2773e7a8c32d6baa9a639875269892",
-  "game_blob": "92214150294f847ac912b0426420f8f0fa3ab8ad",
-  "patch": "test-r129-pulse-portal",
+  "source_commit": "36dcc1bb1260899bce0a340ac6a532380d9fdf1b",
+  "game_blob": "eaddc18b2260f3dc14615faa250f913ceb1b55e8",
+  "patch": "test-r130-agent-mastery",
   "visual_verified": false,
   "public_deployment_verification_requested": true,
-  "public_deployment_verification_revision": "test-r129-pulse-portal"
+  "public_deployment_verification_revision": "test-r130-agent-mastery"
 }

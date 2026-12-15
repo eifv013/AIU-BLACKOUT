@@ -42,7 +42,7 @@ const server=http.createServer((req,res)=>{if(req.url.split('?')[0]==='/build.js
    assert(Math.abs(actual.footer.bottom-actual.badge.bottom)<=2,'footer baseline');
    assert(actual.footer.bottom<=height+1,'footer visible');
    await page.locator('.hqSwap').click();await page.locator('.rosterHQ').waitFor({state:'visible'});
-   assert(await page.locator('.rosterActions button.primary').count()===1,'deploy button');
+   assert(await page.locator('.rosterBody > button.deploy130.primary').count()===1,'deploy button');
    assert(await page.locator('.rosterActions .rosterFeature').count()===2,'trait and armory');
    await page.waitForFunction(()=>document.querySelectorAll('.rosterTile .hqPortrait.hasPortrait').length===27);
    assert.equal(await page.locator('.rosterTile').count(),27,'all agents');
@@ -51,9 +51,18 @@ const server=http.createServer((req,res)=>{if(req.url.split('?')[0]==='/build.js
    assert.equal(art.profiles,27);assert.equal(art.fullbody,27);assert.equal(art.decoded,54);
    await page.waitForFunction(()=>[...document.querySelectorAll('.rosterTile img')].filter(img=>Object.values(agentArtPack.profiles).includes(img.src)).length===27);
    assert.equal(await page.locator('.rosterArtEntry').count(),1,'full-body archive entry');
-   const roster=await page.evaluate(()=>{const body=document.querySelector('.rosterBody'),dock=document.querySelector('.rosterDock'),footer=document.querySelector('.rosterV5 footer');const r=body.getBoundingClientRect();body.scrollTop=body.scrollHeight;const t=document.querySelector('.rosterTile:last-child').getBoundingClientRect();return {bodyBottom:r.bottom,dockTop:dock.getBoundingClientRect().top,footerBottom:footer.getBoundingClientRect().bottom,lastBottom:t.bottom,scroll:body.scrollHeight>body.clientHeight}});assert(roster.bodyBottom<=roster.dockTop+1,'dock does not obscure roster');assert(roster.footerBottom<=height+1,'roster footer visible');assert(roster.lastBottom<=roster.bodyBottom+1,'last agent accessible');
+   const roster=await page.evaluate(()=>{const body=document.querySelector('.rosterBody'),dock=document.querySelector('.rosterDock'),footer=document.querySelector('.rosterV5 footer');const grid=document.querySelector('.rosterGrid'),toolbar=document.querySelector('.rosterToolbar'),before=toolbar.getBoundingClientRect().top;const r=body.getBoundingClientRect();grid.scrollTop=grid.scrollHeight;const t=document.querySelector('.rosterTile:last-child').getBoundingClientRect();return {bodyBottom:r.bottom,dockTop:dock.getBoundingClientRect().top,footerBottom:footer.getBoundingClientRect().bottom,lastBottom:t.bottom,scroll:grid.scrollHeight>grid.clientHeight,fixed:toolbar.getBoundingClientRect().top===before}});assert(roster.fixed,'fixed search');assert(roster.bodyBottom<=roster.dockTop+1,'dock does not obscure roster');assert(roster.footerBottom<=height+1,'roster footer visible');assert(roster.lastBottom<=roster.bodyBottom+1,'last agent accessible');
    await page.locator('.rosterRoleFilters button[data-role="defense"]').click();assert(await page.locator('.rosterTile').count()>0);assert(await page.locator('.rosterTile').count()<27);await page.locator('.rosterRoleFilters button[data-role="all"]').click();
    await page.screenshot({path:'hq-visual-results/'+label+'-roster.png',fullPage:false});
+   await page.evaluate(()=>{progression.mastery.nightfall=594000;agentRoster('nightfall')});
+   await page.locator('.rewards130').click();
+   assert.equal(await page.locator('.mRow').count(),8);
+   await page.locator('.mRow').last().locator('button').click();
+   await page.locator('.mRow').last().getByText('장착 중').waitFor({timeout:3500});
+   await page.waitForFunction(()=>document.querySelector('#aiuMastery130 img')?.naturalWidth>0);assert(await page.evaluate(()=>{let p=document.querySelector('#aiuMastery130');return p.scrollWidth<=p.clientWidth+1}),'popup width');
+   await page.screenshot({path:'hq-visual-results/'+label+'-mastery.png'});
+   await page.locator('#aiuMastery130 header button').click();
+   assert.equal(await page.locator('.tag130').innerText(),'암전의 전설');
    await page.locator('.rosterDock button').filter({hasText:'본부'}).click();
    await page.locator('.hqRedesign').waitFor({state:'visible'});
    assert.deepEqual(errors,[],label+' runtime errors');
