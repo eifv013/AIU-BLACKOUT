@@ -2,7 +2,7 @@
 
 ## 2026-12-15 (Claude) 작전 임무: 빨간 점 버그, 반복 임무 2종 추가, 중첩 상한 제거
 - 화면: tools/ui/mission_1215.py (멱등). 서버: supabase/CLAUDE_1215_REPEAT_MISSIONS.sql — TEST DB에만 적용(마이그레이션 claude_1215_repeat_missions). LIVE DB와 LIVE 화면은 그대로
-- 버그: missionRewardCount('daily')가 모든 탭을 합쳐 세서, 반복 임무만 받을 수 있어도 일일 탭에 빨간 점이 켜졌음 → 탭마다 자기 것만 셈. 본부 '작전 임무' 카드의 점은 전체 합계(missionRewardCount()) 그대로
+- 버그: missionRewardCount('daily')가 모든 탭을 합쳐 세서, 반복 임무만 받을 수 있어도 일일 탭에 빨간 점이 켜졌음 → 탭마다 자기 것만 셈. 본부 '작전 임무' 카드의 점은 전체 합계(aiuMissionReady) 그대로
 - 반복 임무 추가: 정예 개체 제거 30 → 코어 2 (progression.eliteKills), 스킬 융합 10 → 합금 1 (progression.fusionCount). 둘 다 정산(aiu_growth_r127)이 쌓는 누적 값
 - 중첩: aiu_claim_mission의 least(50, …) 상한 제거, 화면도 Math.min(50) 제거. 받지 않으면 ×N으로 계속 쌓이고 한 번에 받음. 막대는 다음 목표 진행도를 보여 줌
 - 확인(390 휴대폰): 반복만 받을 수 있을 때 일일 탭 점 없음, 일일만일 때 반복 탭 점 없음, ×400 표시, 가로 넘침 0, 오류 0. 실제 서버 수령은 실기기 미확인

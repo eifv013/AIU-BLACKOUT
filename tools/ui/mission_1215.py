@@ -1,5 +1,5 @@
 """작전 임무 패치 (멱등, TEST)
-1) 탭 빨간 점 버그: missionRewardCount('daily')가 모든 탭을 합쳐 세던 것 → 그 탭만 셈. 본부 카드는 전체 합계를 그대로 씀
+1) 탭 빨간 점 버그: missionRewardCount('daily')가 모든 탭을 합쳐 세던 것 → 그 탭만 셈. 본부 카드는 전체 합계(aiuMissionReady)를 그대로 씀
 2) 반복 임무 2종 추가(정예 개체 제거, 스킬 융합) - 서버 aiu_mission_table과 같은 값
 3) 반복 임무 중첩 상한(50회) 제거, 쌓인 횟수(×N)와 다음 목표 진행도를 함께 표시
 """
@@ -12,7 +12,9 @@ def rep(a,b):
     if s.count(a)!=1: sys.exit('못 찾음: '+a[:60])
     s=s.replace(a,b)
 rep("const tabs=tab&&tab!=='daily'?[tab]:TABS.map(t=>t[0]);","const tabs=tab?[tab]:TABS.map(t=>t[0]);/*MS1215*/")
-rep("ready=missionRewardCount('daily')}","ready=missionRewardCount()}")
+if "ready=missionRewardCount()}" in s: s=s.replace("ready=missionRewardCount()}","ready=missionRewardCount('daily')}")
+rep("ready=missionRewardCount('daily')}","ready=window.aiuMissionReady?aiuMissionReady():missionRewardCount('daily')}")
+rep("window.aiuDailyStatus=function(){","window.aiuMissionReady=()=>missionRewardCount();window.aiuDailyStatus=function(){")
 rep("['clears','격리 성공',5,{alloy:1}]]};","['clears','격리 성공',5,{alloy:1}],['eliteKills','정예 개체 제거',30,{cores:2}],['fusionCount','스킬 융합',10,{alloy:1}]]};")
 rep("return {id,name,goal,rw,value:have?goal:cur,times:Math.min(50,have),ready:have>0,done:false}","return {id,name,goal,rw,value:cur,times:have,ready:have>0,done:false,rep:true}")
 rep("if(r.times>1){const x=el('em','','×'+r.times)","if(r.rep?r.times>0:r.times>1){const x=el('em','','×'+resourceNumber(r.times))")
