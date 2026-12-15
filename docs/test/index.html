@@ -13813,7 +13813,7 @@ html body #panel.missions2 .msWrap{padding-bottom:120px!important}
 (function(){
 const COL={base:'#d9d2ea',evo:'#f2c25e',fus:'#52b4ff',res:'#b48cff',awk:'#ff5c7a'};
 const TAG={evo:'진화',fus:'융합',res:'공명',awk:'각성'};
-function src(n,ext){return (window.AIU_ASSET_ROOT||'')+'codex-video/'+n+'.'+ext+(['a_nr_D','a_nr_E'].includes(n)?'?v=126':'')}
+function src(n,ext){return (window.AIU_ASSET_ROOT||'')+'codex-video/'+n+'.'+ext+(['a_nr_D','a_nr_E'].includes(n)?'?v=126':'?v=1215')}
 function pct(st){if(!st||!st.hit)return '-';return '공격력의 '+Math.round(st.hit/st.atk*100)+'%'}
 function sec(st){return st&&st.cd?(Math.round(st.cd*10)/10)+'초':'-'}
 function fxOf(t){return String(t||'').split(' / ')[0]}
@@ -13831,7 +13831,7 @@ window.codexFusionOrder=function(tab){const e=Object.entries(FUSIONS),key=id=>{c
  const tr=e.filter(([id])=>TRIPLE_FUSIONS[id]).sort((x,y)=>rk(x[0])-rk(y[0]));return tab==='fusion'?fu:tab==='resonance'||tab==='awaken'?tr:fu.concat(tr)};
 let io=null;
 function watch(v){try{if(!io)io=new IntersectionObserver(es=>{for(const x of es){const v=x.target;if(!x.isIntersecting)v.pause();else if(v.closest('details')?.open&&v.dataset.on)v.play().catch(()=>{})}},{threshold:.3});io.observe(v)}catch(_){}}
-window.codexVideoBlock=function(detail,d,a){
+window.codexVideoBlock=function(detail,d,a){try{window.codexRow1215&&codexRow1215(d,a)}catch(_){}
  const st=stagesOf(a),S=window.CODEX_VIDEO_STATS||{};let cur=0;
  const box=document.createElement('div');box.className='cvBox';detail.append(box);const f127=FUSIONS[a.vk.split(':')[1]];if(f127?.focus127)previewFocus127(box,d,f127);
  const vb=document.createElement('div');vb.className='cvVid';const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='none';
@@ -13852,6 +13852,45 @@ window.codexVideoBlock=function(detail,d,a){
  watch(v);show(0)};
 })();
 </script><!--CODEX_VIDEO END-->
+<!--CODEX_UI1215 BEGIN--><style>
+#panel .codexTabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+#panel .codexTabs button{padding:9px 1px;font-size:12px;white-space:nowrap;letter-spacing:-.3px}
+#panel .codexControls{grid-template-columns:minmax(0,1fr) 36%;align-items:stretch;gap:5px}
+#panel .codexControls .authfield{margin:0;min-width:0;padding:9px 10px;font-size:13px}
+#panel .codexControls .codexFilters select{padding:9px 6px}
+#panel .codexCount{margin:2px 2px 0}
+#panel .codexEntry{padding:8px 9px}
+#panel .codexEntry summary{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;padding-right:18px}
+#panel .codexEntry summary:after{top:50%;transform:translateY(-50%);font-size:16px}
+#panel .cxIc{width:46px;height:46px;border-radius:8px;background:#0e0c14;overflow:hidden;position:relative;display:block}
+#panel .cxIc img{width:100%;height:100%;object-fit:cover;display:block}
+#panel .cxIc.two img{position:absolute;width:33px;height:33px;border-radius:6px}
+#panel .cxIc.two img:first-child{left:0;top:0}
+#panel .cxIc.two img:last-child{right:0;bottom:0;box-shadow:0 0 0 2px #1b1e2c}
+#panel .cxIc .cxOm{position:absolute;left:1px;bottom:0;font-size:13px;font-weight:900;color:#ff5c7a;text-shadow:0 0 3px #000,0 0 6px #000;line-height:1}
+#panel .cxTx{min-width:0;display:block}
+#panel .cxTx>b{font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#panel .cxTx>small{margin-top:3px;font-size:11.5px;line-height:1.35}
+#panel .cxCh{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#panel .cxCh i{font-style:normal;font-size:11px;font-weight:800;color:#f2c25e;background:#2a2333;border-radius:4px;padding:2px 6px;line-height:1.35}
+#panel .codexEntry .cvBox{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#panel .codexEntry .cvBox>*{grid-column:1/-1}
+#panel .codexEntry .cvBox>.cvMod{grid-column:auto;display:flex;justify-content:space-between;align-items:center;gap:4px;background:#141320;border-radius:6px;padding:7px 8px;font-size:12px}
+#panel .codexEntry .cvBox>.cvMod i{font-style:normal;font-size:11px;color:#9a93b0;white-space:nowrap}
+#panel .codexEntry .cvFx{font-size:14px;font-weight:800;color:#f2ecff}
+#panel .codexEntry .cvHd{font-size:12.5px;font-weight:800;color:#cfc8dc;margin-top:2px}
+#panel .codexEntry .cvLine{margin:0;font-size:12px}
+</style><script>
+window.codexRow1215=function(d,a){const h=d.querySelector('summary');if(!h||h.dataset.r1215)return;h.dataset.r1215=1;const [k,id]=String(a.vk).split(':');
+ const wi=w=>(typeof WEAPON_ICONS!=='undefined'&&WEAPON_ICONS[w])||(String(w).startsWith('sg_')&&typeof AGENT_ICONS!=='undefined'&&AGENT_ICONS[w.slice(3)])||'';
+ const img=s=>{const i=new Image();i.src=s;i.alt='';i.decoding='async';return i};
+ const ic=document.createElement('span');ic.className='cxIc';
+ if(k==='b'){const s=wi(id);if(s)ic.append(img(s))}
+ else if(k==='f'&&FUSIONS[id]){const f=FUSIONS[id];const ss=[wi(f.a),wi(f.b)].filter(Boolean);if(ss.length===2)ic.classList.add('two');ss.forEach(s=>ic.append(img(s)))}
+ else{const t=typeof TRIPLE_FUSIONS!=='undefined'&&TRIPLE_FUSIONS[id],P=t&&FUSIONS[t.origin127||t.parent];const ss=P?[wi(P.a),wi(P.b)].filter(Boolean):[];if(ss.length===2){ic.classList.add('two');ss.forEach(s=>ic.append(img(s)))}else{const s=typeof GROWTH_ICONS!=='undefined'&&GROWTH_ICONS.awakening;if(s)ic.append(img(s))}const o=document.createElement('b');o.className='cxOm';o.textContent='Ω';ic.append(o)}
+ const body=document.createElement('span');body.className='cxTx';while(h.firstChild)body.append(h.firstChild);h.append(ic,body);
+ if(k==='b'&&WEAPONS[id]){const t=body.querySelector('b');if(t)t.textContent=a.vn||WEAPONS[id].name;const ch=document.createElement('span');ch.className='cxCh';(SKILL_TRAITS[id]||[]).forEach((x,i)=>{const e=document.createElement('i');e.textContent=evolutionBranchName(id,i);ch.append(e)});if(t&&ch.children.length)t.after(ch)}};
+</script><!--CODEX_UI1215 END-->
 <style>
 #panel .uiwrap.rosterV5 .rosterBody{overflow:hidden!important;gap:5px;padding-bottom:1px}
 #panel .uiwrap.rosterV5 .rosterGrid{flex:1 1 0!important;min-height:0;overflow:auto;align-content:start;overscroll-behavior:contain;touch-action:pan-y;padding:2px}
