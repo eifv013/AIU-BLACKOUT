@@ -1,5 +1,10 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-15 (Claude) 작전 임무 메뉴 시안 2종 (게임 미반영, 사용자 선택 대기)
+- tools/menu-cand/mission1215/mock.js, run.py: TEST 화면 위에 시안을 그려 휴대폰 크기로 찍음
+- 공통: 게임에 이미 있는 그림만 사용(몬스터 원화 fx/r125, 임무 물건 map/mission.webp, 가죽 띠 막대 hud/bar_track + 성운 채움 hud/menu_fill, 융합 아이콘). 칸 테두리 없음, '모두 완료'는 위쪽 4칸 진행 띠로
+- 시안 1 가로 줄(왼쪽 그림, 띠 막대 안 숫자, 오른쪽 보상과 받기), 시안 2 2칸 카드(스크롤 없이 한 화면)
+
 ## 2026-12-15 (Claude) 작전 임무: 빨간 점 버그, 반복 임무 2종 추가, 중첩 상한 제거
 - 화면: tools/ui/mission_1215.py (멱등). 서버: supabase/CLAUDE_1215_REPEAT_MISSIONS.sql — TEST DB에만 적용(마이그레이션 claude_1215_repeat_missions). LIVE DB와 LIVE 화면은 그대로
 - 버그: missionRewardCount('daily')가 모든 탭을 합쳐 세서, 반복 임무만 받을 수 있어도 일일 탭에 빨간 점이 켜졌음 → 탭마다 자기 것만 셈. 본부 '작전 임무' 카드의 점은 전체 합계(aiuMissionReady) 그대로
