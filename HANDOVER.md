@@ -1,5 +1,9 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 (Claude) 요원 영입 연출 TEST 반영
+- tools/ui/recruit_reveal_1215.py (멱등, `/*REVEAL1215*/`): joined127(영입 성공 알림)을 확정 시안으로 교체. 화면 어두워짐 → 가운데 가로 빛줄(요원 고유 색) → 줄이 벌어지며 현재 프로필 → 이름, 소속, 패시브. 누르면 닫힘, 5초 뒤 자동 닫힘. 움직임 줄이기 설정이면 완성 화면만
+- 확인(390): 재생, 누르면 닫힘, 오류 0. 영입 확인 창(confirm)은 그대로
+
 ## 2026-12-15 (Claude) 요원 영입 '합류' 알림 그림 수정 + 영입 연출 시안
 - tools/ui/recruit_face_1215.py (멱등): joined127 알림이 예전 내장 그림(HQ_PORTRAITS)을 쓰던 것 → 현재 프로필(agentArtPack.profiles), 못 받았으면 받아서 교체. 확인: 현재 프로필과 같은 그림으로 나옴, 오류 0
 - 영입 연출 시안(게임 미반영, 선택 대기): tools/menu-cand/recruit1215/mock_template.html. 화면 어두워짐 → 가운데 가로 빛줄 → 줄이 위아래로 벌어지며 프로필 → 이름, 소속, 패시브
