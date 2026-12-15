@@ -1,9 +1,9 @@
 {
   "channel": "TEST",
-  "source_commit": "4c25ed7596d9c0c7aa9912ef272e2406451518ac",
-  "game_blob": "39b352ca7db1eeb58ae352d7d43562148c96ffc8",
-  "patch": "test-r127-contracts",
+  "source_commit": "97e092ab53322a01996ea834fb18ade547727662",
+  "game_blob": "42c49262cf98e206511db060b1d90e475ceb683d",
+  "patch": "test-r128-manual-portal",
   "visual_verified": false,
   "public_deployment_verification_requested": true,
-  "public_deployment_verification_revision": "test-r127-contracts"
+  "public_deployment_verification_revision": "test-r128-manual-portal"
 }
