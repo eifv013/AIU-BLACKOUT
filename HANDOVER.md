@@ -1,5 +1,15 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 (Claude) 옛날 그림, 이펙트, 메뉴 사용처 점검 (확인만, 게임 변경 없음)
+- 도구: tools/audit/old1216/ (drawImage를 가로채 화면에 실제로 그려진 그림을 출처별로 기록. 메뉴 84곳, 스킬 231종, 구역 19곳)
+- 옛 그림이 아직 나오는 곳:
+  - 몬스터가 쓰러질 때(drawFallenCreature): 예전 몬스터 묶음 residentAtlas, districtFauna. 보스가 쓰러질 때는 districtLieutenants, sourceAtlas(코드 확인). 살아 있을 땐 R125 새 그림
+  - 요원 일러스트를 오려 쓴 스킬 그림: KART_SRC.shield(수호 방벽 기본+3갈래, 12-10 교체 전 예전 이지스 일러스트), KART_SRC.drill(거신 강타 기본), KART.scythe(데스 사이드 기본, 블러드 문), KART.sun(월식 구체 기본, 선 오빗, 코로나 블룸), B5ART(정화 파동 3갈래 부적, 벨 톨 방울, 거신 강타 아이 빔 머리, 스팀 버스트 다리, 오버히트 팔)
+  - HQ_PORTRAITS 26장: agent-art 프로필을 못 받았을 때 대체
+- 옛 이펙트: 각성 focus_* '처단' 31종(GPT R127)이 게임 기본 softFx(빛 덩이 + 고리)만 그림, 이름도 '융합 이름 · 처단' 임시
+- 옛 목록식 메뉴(들어갈 수 있음): 전술 탭(버튼 2개), 작전 기록, 칭호 및 업적, 명예 상점, 작전 검증 상태, 계정 관리, 요원 프로필, 대표 요원 변경, 요원 특성 연구, 고유 무기 개조, 전신 일러스트, 통합 도감, 요원 도감(이름 세로 깨짐), 요원 고유 무기, 전술 아이템 도감, 이상현상 유물 도감, 이상현상 도감, 작전 안내, 전술 모듈 체험, 기본 전술 모듈, 고급 전술 연구, 재화 거래 이력, 요원 영입. 들어가는 길 없음: 아지트
+- 안 쓰는 그림: agentAtlas 780KB(27명 모두 V7 걷기), creatureAtlas 342KB, 컷인 cut_judge/cut_requiem 61KB, KART.rifle 19KB
+
 ## 2026-12-16 (Claude) Supabase 보안 경고(rls_disabled_in_public) 처리 — TEST DB
 - 원인: TEST 전용 디버그 표 public._cc_log(4줄, 게임과 함수 어디서도 안 씀)에 RLS가 꺼져 있고 로그인 사용자에게 읽기/쓰기 권한이 있었음
 - 조치(마이그레이션 claude_1216_lock_cc_log): RLS 켬 + anon, authenticated 권한 회수. 표는 지우지 않음
