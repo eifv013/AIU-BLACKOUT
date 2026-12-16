@@ -4660,3 +4660,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
   - 고객센터 aiu_support_tickets(유형 bug/idea/account/payment/balance/etc, 하루 5건), aiu_support_submit_r132, aiu_support_list_r132, 스크린샷 비공개 버킷 aiu-support(uid/ 폴더만). 답변은 표에서 status='answered', answer 채우기
 - 클라: 설정 쿠폰 입력/고객센터 창(window.aiuCoupon1216, aiuSupport1216), 특별 보급관 맨 위 모듈 뽑기권 1장/10장, 재화 보관함 칸, mod2 보급 버튼이 뽑기권 있으면 뽑기권으로(tools/ui/mod2/mod2.js 3곳)
 - (2026-12-16) 프리즘 부족 → window.aiuNeedPrisms(): '프리즘 부족' 창(보유 수) + [프리즘 충전] = 특별 보급관 프리즘 충전 칸으로 이동. 연결한 곳: 모듈 보급/슬롯 개방(mod2.js), 특별 보급관 뽑기권, 보급관 프리즘 상품, 연구 배속, 작업 배속, 닉네임 변경(이 버튼들은 프리즘 부족이어도 눌리게 바꿈)
+
+## 2026-12-16 Claude — 보급관 개편(시안 반영), 연구개발 위 탭 2개, 탭 누를 때 스크롤 튐
+- 보급관 + 특별 보급관 → 한 화면(tools/ui/shop1216/shop.js, shop.css, conv_1216.py가 함께 넣음): 왼쪽 분류 막대 일일/주간/모듈/패스/프리즘/외형/보관함 + 상품 2칸 격자. 구매 흐름(shopPurchase, 확인 창)은 원래 그대로. premiumSupplyMenu()는 shopMenu('pass'), 프리즘 부족 창의 [프리즘 충전]은 shopMenu('prism')
+- 연구개발 위 탭: 연구 / 시설 개발 두 개(기초, 고급은 아래 '연구 유형')
+- 스크롤 튐: conv.js 끝 shell() 감싸기 — 같은 화면(mode, 연구=고급연구, 도감 계열 묶음)을 다시 그리면 #panel, .tabBody 스크롤 위치 유지

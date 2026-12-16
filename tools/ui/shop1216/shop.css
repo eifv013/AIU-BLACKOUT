@@ -1,0 +1,32 @@
+.sv16Root .svWrap{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;min-height:520px;margin-top:8px}
+.sv16Root .svRail{display:flex;flex-direction:column;gap:6px;position:sticky;top:72px;align-self:start}
+html body #panel#panel .sv16Root .svRail button{all:unset;box-sizing:border-box!important;position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:14px 0!important;border-radius:12px!important;background:#15101f!important;font-size:13px!important;font-weight:800!important;color:#9b8fb3!important;cursor:pointer!important;text-align:center!important;border:0!important;box-shadow:none!important;min-height:0!important;text-transform:none!important}
+html body #panel#panel .sv16Root .svRail button.on{background:linear-gradient(180deg,#5b3591,#3a2160)!important;color:#fff!important}
+.sv16Root .svRail button i{position:absolute;top:5px;right:7px;width:8px;height:8px;border-radius:50%;background:#ff5d73}
+.sv16Root .svMain{min-width:0}
+.sv16Root .svHd{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px}.sv16Root .svHd b{font-size:16px;color:#fff}.sv16Root .svHd small{font-size:12px;color:#bfb3d6;font-weight:700}.sv16Root .svHd small em{font-style:normal;color:#f3d796}
+.sv16Root .svGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sv16Root .svT{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 8px;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#2b1f44,#15101f 70%);text-align:center;min-width:0}
+.sv16Root .svT .ic{width:56px;height:56px;border-radius:14px;background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center}
+.sv16Root .svT .ic .resourceIcon{width:34px!important;height:34px!important}.sv16Root .svT .ic img{width:56px;height:56px;border-radius:12px}
+.sv16Root .svT b{font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sv16Root .svT small{font-size:11px;color:#cfc3e4;font-weight:600;white-space:nowrap}
+.sv16Root .svT .lim{position:absolute;top:7px;right:8px;font-size:10px;font-weight:900;color:#d6cbe8;background:rgba(8,6,14,.7);border-radius:6px;padding:1px 5px}
+html body #panel#panel .sv16Root .svT .pr{all:unset;box-sizing:border-box!important;margin-top:4px!important;width:100%!important;height:34px!important;border-radius:10px!important;background:#5b3591!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;font-size:13px!important;font-weight:900!important;color:#fff!important;cursor:pointer!important;border:0!important;box-shadow:none!important;min-height:0!important;text-transform:none!important}
+html body #panel#panel .sv16Root .svT .pr.free{background:#f0c766!important;color:#2a1606!important}
+html body #panel#panel .sv16Root .svT .pr:disabled{background:#2c2340!important;color:#9b8fb0!important;cursor:default!important}
+.sv16Root .svT .pr .resourceIcon{width:16px!important;height:16px!important}
+.sv16Root .svT.out{opacity:.5}
+.sv16Root .svT.wide{grid-column:1/-1;flex-direction:row;text-align:left;gap:12px;padding:12px}
+.sv16Root .svT.wide .tx{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;align-items:flex-start}
+html body #panel#panel .sv16Root .svT.wide .pr{width:auto!important;min-width:84px!important;margin:0!important;padding:0 12px!important;border:0!important;box-shadow:none!important;min-height:0!important;text-transform:none!important}
+.sv16Root .svT.wide .ic{width:64px;height:64px;flex:none}
+.sv16Root .svT.wide b{white-space:normal;line-height:1.25;word-break:keep-all}.sv16Root .svT.wide small{white-space:normal;word-break:keep-all}
+.sv16Root .svT .tag{position:absolute;top:7px;left:8px;font-size:10px;font-weight:900;color:#2a1606;background:#f0c766;border-radius:6px;padding:1px 5px;z-index:1}
+.sv16Root .svT.wide .tag{top:-6px;left:10px}
+.sv16Root .svStock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sv16Root .svStock div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:12px;background:#15101f;text-align:center}
+.sv16Root .svStock .resourceIcon{width:28px!important;height:28px!important}.sv16Root .svStock img{width:30px;height:30px;border-radius:8px}
+.sv16Root .svWrap .resourceIcon{position:static!important;display:inline-flex!important;flex:none!important;margin:0!important;transform:none!important}
+.sv16Root .svStock b{font-size:12px;color:#e8e0f4}.sv16Root .svStock strong{font-size:14px;color:#f3d796}
+.sv16Root .cvTkMsg{margin:0 2px 8px;font-size:12px;color:#f3d796;text-align:left}

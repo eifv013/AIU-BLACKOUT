@@ -118,6 +118,7 @@ window.aiuSupport1216=function(tab){tab=tab||'write';const w=$('div','csWrap');c
   catch(e){btn.disabled=false;msg.classList.add('err');msg.textContent=errText(e)}};
  dlg('고객센터',w,[['닫기',o=>o.remove(),1],['보내기',send]])};
 /* 특별 보급관: 모듈 뽑기권 상품 */
+window.__svBuyTickets=(n,again)=>buyTickets(n,again);
 async function buyTickets(n,again){const price=n===1?30:270;
  if(server()){try{if((Number(progression.prisms)||0)<price){aiuNeedPrisms();return}const d=await rpc('aiu_module_ticket_buy_r132',{p_count:n,p_expected_version:cloudVersion});takeSave(d);try{sound('ui-reward')}catch(_){}window.__cvShopMsg='모듈 뽑기권 '+n+'장을 샀어요'}catch(e){window.__cvShopMsg=String(e?.message)==='sync'?'저장 동기화 뒤 다시 눌러 주세요':errText(e)}}
  else{if((Number(progression.prisms)||0)<price){aiuNeedPrisms();return}else if(typeof localGrowthAllowed==='function'&&!localGrowthAllowed()){window.__cvShopMsg='잠시 뒤 다시 시도해 주세요'}else{progression.prisms-=price;progression.moduleTickets=tickets()+n;try{saveProgress()}catch(_){}try{sound('ui-reward')}catch(_){}window.__cvShopMsg='모듈 뽑기권 '+n+'장을 샀어요'}}
@@ -128,4 +129,10 @@ if(typeof premiumSupplyMenu==='function'){const pm=premiumSupplyMenu;premiumSupp
   for(const n of [1,10]){const b=$('button','cvTkBuy','<b></b><span>'+resourceIcon('prisms')+'<i></i></span>');b.type='button';b.querySelector('b').textContent='모듈 뽑기권 '+n+'장';b.querySelector('i').textContent=n===1?'30':'270';b.onclick=ev=>{ev.stopPropagation();buyTickets(n,again)};g.append(b)}
   if(window.__cvShopMsg){const m=$('p','cvTkMsg');m.textContent=window.__cvShopMsg;window.__cvShopMsg='';g.append(m)}}catch(e){console.warn('ticket shop',e)}return r}}
 })();
+/* 2026-12-16 같은 메뉴 안에서 탭(분류, 유형, 표시 조건 등)을 눌러 다시 그릴 때 스크롤이 맨 위로 튀던 것: 같은 메뉴면 위치 유지 */
+(()=>{if(typeof shell!=='function')return;const GRP={advancedResearch:'research',database:'db',codex:'db',artifactCodex:'db',agentCodex:'db',anomalyCodex:'db',itemCodex:'db',signatureCodex:'db'};const key=()=>GRP[mode]||mode;let lastKey=null,lastRoot=null;
+ const sc=()=>{const pn=document.getElementById('panel');return {pn:pn?pn.scrollTop:0,tb:pn?.querySelector('.tabBody')?.scrollTop||0}};
+ const put=v=>{const pn=document.getElementById('panel');if(!pn)return;const tb=pn.querySelector('.tabBody');if(tb&&v.tb)tb.scrollTop=v.tb;if(v.pn)pn.scrollTop=v.pn};
+ const _sh=shell;shell=function(){const k=key();const pn=document.getElementById('panel');const same=k===lastKey&&lastRoot&&pn&&pn.firstElementChild===lastRoot&&lastRoot.isConnected;const v=same?sc():null;const r=_sh.apply(this,arguments);lastKey=k;lastRoot=r;
+  if(v&&(v.pn||v.tb)){queueMicrotask(()=>put(v));requestAnimationFrame(()=>{if(lastRoot===r)put(v)})}return r}})();
 /*CONV1216 END*/

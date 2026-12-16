@@ -26,6 +26,7 @@ for a,b in REPL:
     if a in s: s=s.replace(a,b)
     else: raise SystemExit('없음: '+a[:60])
 js=(D/'conv.js').read_text(encoding='utf-8');css=(D/'conv.css').read_text(encoding='utf-8')
+S=D.parent/'shop1216';js+='\n(()=>{const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};\n'+(S/'shop.js').read_text(encoding='utf-8')+'\n})();';css+='\n'+(S/'shop.css').read_text(encoding='utf-8')
 blk='<!--CONV1216 BEGIN--><style id="conv1216css">'+css+'</style><script id="conv1216">'+js+'</script><!--CONV1216 END-->'
 if '<!--CONV1216 BEGIN-->' in s: s=re.sub(r'<!--CONV1216 BEGIN-->.*?<!--CONV1216 END-->',lambda m:blk,s,flags=re.S)
 else:
