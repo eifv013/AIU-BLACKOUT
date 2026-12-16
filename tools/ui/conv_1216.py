@@ -34,3 +34,20 @@ if '<!--CONV1216 BEGIN-->' in s: s=re.sub(r'<!--CONV1216 BEGIN-->.*?<!--CONV1216
 else:
     i=s.rfind('</body>');s=s[:i]+blk+s[i:] if i>=0 else s+blk
 P.write_text(s,encoding='utf-8');print('ok',len(blk)//1024,'KB')
+
+# 2026-12-17 ui/res, ui/mod 그림을 index.html 안에 넣음(앱은 index.html 한 장만 읽어서 바깥 파일이 깨짐).
+# 그림 주소 'ui/res/x.webp?v=..' 를 넣어 둔 data 주소로 바꿔 주는 작은 장치를 <head> 맨 앞에 둠.
+import base64
+s=P.read_text(encoding='utf-8')
+UI=P.parent/'ui';M={}
+for f in sorted(UI.rglob('*.webp')):
+    M[f.parent.name+'/'+f.stem]='data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode()
+import json as _j
+shim=('<!--UIRES BEGIN--><script id="uires">(()=>{const M='+_j.dumps(M)+';const map=v=>{if(typeof v!=="string")return v;const m=v.match(/^(?:\\.\\/)?ui\\/(res|mod)\\/([^?.]+)\\.webp/);return m&&M[m[1]+"/"+m[2]]||v};window.__uires=map;'
+ 'const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,map(v))}});'
+ 'const fix=n=>{if(n.nodeType!==1)return;const a=n.tagName==="IMG"?[n]:n.querySelectorAll?n.querySelectorAll("img"):[];for(const i of a){const s=i.getAttribute("src");if(s&&/^(\\.\\/)?ui\\//.test(s)){const t=map(s);if(t!==s)i.setAttribute("src",t)}}};'
+ 'new MutationObserver(l=>{for(const r of l){if(r.type==="attributes")fix(r.target);else r.addedNodes.forEach(fix)}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]})})()</script><!--UIRES END-->')
+if '<!--UIRES BEGIN-->' in s: s=re.sub(r'<!--UIRES BEGIN-->.*?<!--UIRES END-->',lambda m:shim,s,flags=re.S)
+else:
+    i=s.find('<head>');i=i+6 if i>=0 else 0;s=s[:i]+shim+s[i:]
+P.write_text(s,encoding='utf-8');print('uires',len(M),len(shim)//1024,'KB')
