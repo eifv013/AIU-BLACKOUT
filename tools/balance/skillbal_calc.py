@@ -34,7 +34,7 @@ aw={r[1]:(G(r[4]),r[3]) for r in rows if r[0]=='각성만'}
 fname={r[1]:r[2] for r in rows if r[0]=='융합5'};byname={v:k for k,v in fname.items()}
 for aid,(g,origin) in aw.items():
   fid=byname.get(origin);t=ftgt.get(fid);T['a'][aid]=round(t/g,3) if t else 1
-T['l']['sg_aegis'][0]=1;T['e']['sg_aegis'][0]=1  # 썬더 월은 피해가 늦게 들어가 스킬 이름이 안 붙음 → 배율 대신 내려찍기 피해 추가로 처리
+T['l']['sg_aegis'][0]=1;T['e']['sg_aegis'][0]=1.2  # 썬더 월은 피해가 늦게 들어가 스킬 이름이 안 붙음 → 배율 대신 내려찍기 피해 추가로 처리
 json.dump(T,open('/home/claude/aiu-main/tools/balance/skillbal_1216.json','w'),ensure_ascii=False)
 print('median B L E',round(mB),round(mL),round(mE));
 for k in T:
