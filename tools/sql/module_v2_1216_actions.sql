@@ -53,7 +53,7 @@ begin
  a:=public.aiu_module_v2_begin(p_revision);
  if s.save_version is distinct from p_expected_version then raise exception 'Save version conflict'; end if;
  select count(*) into cnt from public.aiu_module_items where user_id=uid;
- if cnt+p_count>300 then raise exception 'Module bag full'; end if;
+ if cnt+p_count>500 then raise exception 'Module bag full'; end if;
  bal:=public.aiu_growth_safe_integer(s.save_data#>'{progression,prisms}');
  if bal<price then raise exception 'Insufficient prisms'; end if;
  w:=public.aiu_wallet_snapshot(s.save_data);
@@ -129,7 +129,7 @@ create or replace function public.aiu_module_v2_dismantle(p_items bigint[],p_rev
 declare uid uuid:=auth.uid(); a public.aiu_tactical_module_accounts%rowtype; n int; gained bigint;
 begin
  a:=public.aiu_module_v2_begin(p_revision);
- if cardinality(p_items) is null or cardinality(p_items)<1 or cardinality(p_items)>300 then raise exception 'Invalid dismantle list'; end if;
+ if cardinality(p_items) is null or cardinality(p_items)<1 or cardinality(p_items)>500 then raise exception 'Invalid dismantle list'; end if;
  select count(*),coalesce(sum(public.aiu_module_v2_salvage(grade,plus)),0) into n,gained from public.aiu_module_items where user_id=uid and id=any(p_items) and equipped_slot is null and not locked;
  if n<>(select count(distinct x) from unnest(p_items) x) then raise exception 'Invalid dismantle materials'; end if;
  delete from public.aiu_module_items where user_id=uid and id=any(p_items);
@@ -170,7 +170,7 @@ begin
  for i in 1..n loop
   g:=public.aiu_module_v2_roll_grade(probs); if win and i=n and bosses>0 and g<2 then g:=2; end if;
   m:=public.aiu_module_v2_roll_module();
-  if (a.auto_dismantle and g=0) or cnt>=300 then gained:=gained+public.aiu_module_v2_salvage(g,0); got:=got||jsonb_build_array(jsonb_build_object('m',m,'g',g,'auto',true));
+  if (a.auto_dismantle and g=0) or cnt>=500 then gained:=gained+public.aiu_module_v2_salvage(g,0); got:=got||jsonb_build_array(jsonb_build_object('m',m,'g',g,'auto',true));
   else nid:=public.aiu_module_v2_new_item(uid,m,g,'drop'); cnt:=cnt+1; got:=got||jsonb_build_array(jsonb_build_object('id',nid,'m',m,'g',g)); end if;
  end loop;
  insert into public.aiu_module_drop_claims(run_id,user_id,items) values(p_run,uid,got);

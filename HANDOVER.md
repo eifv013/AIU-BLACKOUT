@@ -1,5 +1,8 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 Claude — 모듈 가방 300 → 500칸 (사용자 지시)
+- 클라 mod2.js BAG=500, 서버 gacha/claim_drops/dismantle 의 300 → 500 (마이그레이션 module_v2_bag_500)
+
 ## 2026-12-16 Claude — 전술 모듈 v2 (아이템 단위: 보급, 합성, 강화, 분해, 초월, 전투 드롭) TEST 반영
 - 서버(TEST biqeyjrcrushhbsndlnr, LIVE 손대지 않음): tools/sql/module_v2_1216_core.sql, module_v2_1216_actions.sql (적용 완료, 마이그레이션 module_v2_items_core / module_v2_actions / module_v2_run_snapshot)
   - 표: aiu_module_items(아이템: module_id, grade 0~4, plus 0~15, stars 0~5, subs, fail_bonus, equipped_slot, locked), aiu_module_drop_claims(run_id 1회 지급)
@@ -11,7 +14,7 @@
   - 부품: 강화 (강화+1)x[1,2,3,4,6], 합성 [10,25,60,150], 합성 실패 환급 [5,12,30,80], 분해 [5,12,30,80,200] + 강화에 쓴 부품 절반
   - 드롭: 모듈 종류는 섹터별 3종(window.AIU_SECTOR_MODULES = 서버 aiu_module_v2_sector_pool). 보스 처치마다 1개(최대 3), 처치 수 500마다 4% 굴림(최대 2, 정예 수가 보고서에 없어서), 승리 시 마지막 1개 희귀 이상. 난이도별 등급 확률, 챕터 3~4(구역 10~19) 일반 2% → 기밀
 - 클라이언트: tools/ui/mod2_1216.py + tools/ui/mod2/{mod2.js,mod2.css,fx.js,assets.js}
-  - 전술 탭 = 새 화면(장착 링 8칸, 세트 6종, 가방 300칸, 보급/합성/분해 줄, 상세 창에서 강화/장착/잠금/초월/분해). 옛 serverModuleMenu/localModuleMenu/modulePreviewMenu 는 새 화면으로 보냄
+  - 전술 탭 = 새 화면(장착 링 8칸, 세트 6종, 가방 500칸, 보급/합성/분해 줄, 상세 창에서 강화/장착/잠금/초월/분해). 옛 serverModuleMenu/localModuleMenu/modulePreviewMenu 는 새 화면으로 보냄
   - 연출(fx.js)은 시안 35e1d2ef 를 실제 결과로 재생(화면 터치로 건너뜀)
   - serverModuleCombatSnapshot 이 v2 를 받음. moduleDuration 상한 .35, 회피 .15, 융합 증폭 .45 로 올림
   - 로컬 작전: progression.mod2 에 같은 규칙, 스냅샷 mod2LocalState(), 로컬 보상 상한도 서버와 같게, 결과 화면에 '획득 모듈'

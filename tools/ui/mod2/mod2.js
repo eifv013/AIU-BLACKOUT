@@ -11,7 +11,7 @@ const MULT=[.4,.55,.7,.85,1];
 const SETS={atk:['섬멸',['fire',.06],['critpower',.15]],sur:['철벽',['health',.08],['armor',.06]],tec:['전술',['cool',.04],['range',.12]],mob:['질주',['speed',.06],['magnet',.30]],grw:['보급',['xp',.08],['credit',.15]],spc:['사냥',['elite',.08],['boss',.15]]};
 const SUBS=[['fire',1,3],['crit',1,2],['critpower',2,5],['pierce',1,3],['health',1,3],['cool',1,2],['range',1,3],['speed',1,2],['xp',1,3],['boss',2,4],['elite',2,4]];
 const ENH=[100,100,100,90,85,80,70,65,60,50,45,40,30,25,20];
-const BAG=300;
+const BAG=500;
 const r4=v=>Math.round(v*10000)/10000;
 const pct=v=>{const n=Math.round(v*1000)/10;return (Number.isInteger(n)?n:n.toFixed(1))+'%'};
 const cat=id=>DEF[id][0];
