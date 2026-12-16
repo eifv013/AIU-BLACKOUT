@@ -1,5 +1,13 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 (Claude) 연구개발 개편 TEST 반영
+- tools/ui/research_1216.py (소스 tools/ui/research1216/, 시설 오브젝트 그림 8장은 맵 소품 시트 p04, p09, p11, p16에서 오림). 칩 그림은 tactics1216의 window.__T1216C를 같이 씀
+- 아래 메뉴 '연구개발'(developmentMenu) → 바로 연구 탭(researchMenu). 위에 연구/고급 연구/시설 탭(시설 = hqMenu)
+- 연구 목록(.labResearchCompact)과 고급 연구 버튼을 칩 카드 2칸 격자로(이름, Lv, 효과, 막대, 기존 연구 버튼 그대로)
+- 시설 그림(hqArt)을 선 그림 → 칠한 오브젝트 그림(조종 콘솔, 장갑복 보관함, 로봇 팔, 의료 캡슐, 서버, 격리 캡슐, 가스 탱크, 용광로)
+- 탭과 겹치는 '고급 전술 연구' 버튼, 긴 안내 문장 숨김
+- 주의: index.html 끝에 </body></html>가 없어(5473dad 이후) 예전 방식(rfind('</body>'))으로 넣으면 마지막 HTML 주석 안에 들어가 실행이 안 됨. research/tactics 스크립트는 닫는 태그가 없으면 파일 끝에 붙이게 고침
+
 ## 2026-12-16 (Claude) 유물 밸런스 개편 TEST 반영
 - tools/balance/relic_balance_1216.py (/*RELIC1216*/, 멱등): ARTIFACTS 80개 수치와 설명 교체(시안 표 그대로), Ω 등급에 bonus [키, 값] 추가
 - applyArtifact/upgradeArtifact를 artifactStat1216 하나로 처리. 등급 올리기는 예전 효과를 빼고 새 효과를 넣음. 생체 표본은 최대 체력 %(더한 양을 a._hp1216에 기억해 뺄 때 사용)

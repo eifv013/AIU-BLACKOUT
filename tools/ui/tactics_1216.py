@@ -6,6 +6,8 @@ chips={k:'data:image/webp;base64,'+base64.b64encode(open(os.path.join(D,f'chip_{
 js='<script id="tactics1216">window.__T1216C='+json.dumps(chips)+';\n'+open(os.path.join(D,'tactics.js'),encoding='utf-8').read()+'</script>'
 css='<style id="tactics1216css">'+open(os.path.join(D,'tactics.css'),encoding='utf-8').read()+'</style>'
 s=re.sub(r'<script id="tactics1216">.*?</script>','',s,flags=re.S);s=re.sub(r'<style id="tactics1216css">.*?</style>','',s,flags=re.S)
-i=s.rfind('</head>');s=s[:i]+css+s[i:]
-i=s.rfind('</body>');s=s[:i]+js+s[i:]
+def put(s,tag,chunk):
+    i=s.rfind(tag)
+    return s[:i]+chunk+s[i:] if i>=0 else s.rstrip('\n')+'\n'+chunk+'\n'  # 닫는 태그가 없으면 파일 끝에 붙임(주석, 문자열 안에 끼지 않게)
+s=put(s,'</head>',css);s=put(s,'</body>',js)
 open(P,'w',encoding='utf-8').write(s);print('ok')

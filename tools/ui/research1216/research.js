@@ -1,0 +1,25 @@
+/*RESEARCH1216 BEGIN — 연구개발 개편(사용자 시안 TEST 반영): 연구/고급 연구/시설 탭, 연구 칩 카드, 시설 오브젝트 그림*/
+(()=>{
+const PR=window.__R1216P;
+const DEP={'전투 연구':'atk','생존 연구':'sur','성장 및 회수':'grw','이상현상 연구':'spc','시설 연구':'tec','전투공학부':'atk','생체공학부':'sur','변칙연구부':'spc','전술분석부':'tec','군수지원부':'grw','차원연구부':'mob','시설관리부':'tec'};
+const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const rootNow=()=>panel.firstElementChild;
+function tabs(on){const w=$('div','m16Tabs r16Tabs');for(const [k,l,f] of [['res','연구',()=>{researchTier='basic';researchMenu()}],['adv','고급 연구',()=>advancedResearchMenu()],['fac','시설',()=>hqMenu(()=>menu())]]){const b=$('button',k===on?'on':'');b.type='button';b.textContent=l;/* 아래 메뉴 화면 틀의 버튼 스타일보다 앞서게 */b.style.setProperty('background',k===on?'linear-gradient(180deg,#5b3591,#3a2160)':'#1a1226','important');b.style.setProperty('color',k===on?'#fff':'#9b8fb3','important');b.onclick=ev=>{ev.stopPropagation();if(k!==on)f()};w.append(b)}return w}
+function head(root,on,title){root.classList.add('r16Root');root.querySelectorAll('.navTitle small').forEach(e=>e.textContent='AIU / RESEARCH');root.querySelectorAll('.navTitle b').forEach(e=>e.textContent='연구개발');
+ const ref=root.querySelector(':scope>.resourceMetrics')||root.querySelector(':scope>.navTop');ref&&ref.after(tabs(on));
+ root.querySelectorAll(':scope>.uicard.details').forEach(e=>e.classList.add('m16Hide'));
+ /* 탭과 겹치는 '고급 전술 연구' 버튼, 긴 안내 문장은 숨김 */
+ root.querySelectorAll('button').forEach(b=>{if(b.textContent.trim()==='고급 전술 연구')b.classList.add('m16Hide')});
+ root.querySelectorAll('p,small').forEach(e=>{const t=e.textContent||'';if(t.length>60&&/배속|서버 연구 시간|한도를 공유/.test(t))e.classList.add('m16Hide')})}
+function cards(root,cat){root.querySelectorAll('.uicard, button').forEach(c=>{if(c.tagName==='BUTTON'&&!(c.querySelector(':scope>b')&&c.querySelector(':scope>.progressTrack')))return;const hb=c.querySelector(':scope>b');if(!c.classList.contains('labResearchCompact')&&!(hb&&/ \/ Lv\.\d+\/\d+$/.test(hb.textContent)&&c.querySelector(':scope>.progressTrack')))return;if(c.dataset.r16)return;c.dataset.r16=1;c.classList.add('r16Card');const b=c.querySelector(':scope>b');if(b){const m=b.textContent.match(/^(.*) \/ Lv\.(\d+)\/(\d+)$/);if(m){b.textContent=m[1];const em=$('em','r16Lv');em.textContent='Lv.'+m[2]+' / '+m[3];b.after(em);if(+m[2]>=+m[3])c.classList.add('max')}}
+  const im=$('img','r16Chip');im.alt='';im.src=(window.__T1216C||{})[DEP[cat]||'tec']||'';c.prepend(im);
+  const d=c.querySelector(':scope>small');if(d){let t=d.textContent.replace(/^레벨당 /,'').replace(/ \/ 예정 .*$/,'');const cm=t.match(/^(.*) \/ ([\d,]+ (?:CR|에테르|CORE))$/);t=(cm?cm[1]:t).replace(/\s*\(.*\)/,'');d.textContent=t;if(cm&&c.tagName==='BUTTON'){const k=$('small','r16Cost');k.textContent=cm[2];c.append(k)}}
+  c.parentElement?.classList.add('r16Grid')})}
+const _rm=researchMenu;researchMenu=function(){const r=_rm.apply(this,arguments);const root=rootNow();if(root&&mode==='research'){const adv=typeof researchTier!=='undefined'&&researchTier==='advanced';head(root,adv?'adv':'res');cards(root,adv?(typeof advancedCategory!=='undefined'?advancedCategory:''):researchCategory)}return r};
+const _am=advancedResearchMenu;advancedResearchMenu=function(cat){const r=_am.apply(this,arguments);const root=rootNow();if(root&&mode==='advancedResearch'){head(root,'adv');cards(root,cat||'전투공학부')}return r};
+const _hm=hqMenu;hqMenu=function(ret){const r=_hm.call(this,ret||(()=>menu()));const root=rootNow();if(root&&mode==='hqFacilities'){head(root,'fac');root.classList.add('r16Fac')}return r};
+const _ha=hqArt;hqArt=function(id,lv){if(!PR[id])return _ha.apply(this,arguments);const w=$('div','r16Art');const im=$('img');im.alt='';im.src=PR[id];w.append(im);return w};
+/* 아래 메뉴 '연구개발'은 바로 연구 탭으로 (특성, 무기 개조는 요원 탭, 시설은 시설 탭) */
+developmentMenu=function(){researchTier='basic';return researchMenu()};
+})();
+/*RESEARCH1216 END*/

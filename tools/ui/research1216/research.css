@@ -1,0 +1,12 @@
+.r16Root .r16Grid{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
+#panel .r16Card{position:relative;display:grid;justify-items:center;text-align:center;padding:10px 6px 8px!important;border:0!important;border-radius:12px!important;background:linear-gradient(180deg,#1f1530,#130d1c)!important;box-shadow:none!important;margin:0!important}
+.r16Card .r16Chip{width:52px;height:52px}.r16Card>b{font-size:13px;color:#f1eafc;margin-top:2px;white-space:nowrap}.r16Card .r16Lv{font-style:normal;font-size:11px;color:#d9b8ff}.r16Card.max .r16Lv{color:#f3d796}
+.r16Card>small{font-size:11px;color:#b9aecd;white-space:nowrap}.r16Card>.progressTrack{width:80%;margin:5px 0}
+#panel .r16Card>button{width:100%!important;margin:4px 0 0!important;padding:7px 4px!important;min-height:0!important;border-radius:9px!important;font-size:12px!important}
+#panel .r16Card>button small{font-size:10px!important}
+.r16Art{display:grid;place-items:center;height:130px;margin:6px 0;border-radius:12px;background:radial-gradient(ellipse at 50% 55%,#3a2458,#140d1d 72%)}
+.r16Art img{max-height:120px;max-width:70%;object-fit:contain;filter:drop-shadow(0 6px 8px #000)}
+#panel .r16Root .m16Tabs button{background:#1a1226!important;color:#9b8fb3!important;border:0!important;box-shadow:none!important}#panel .r16Root .m16Tabs button.on{background:linear-gradient(180deg,#5b3591,#3a2160)!important;color:#fff!important}
+html body #panel .m16Tabs>button{background:#1a1226!important;color:#9b8fb3!important;border:0!important;box-shadow:none!important}
+html body #panel .m16Tabs>button.on{background:linear-gradient(180deg,#5b3591,#3a2160)!important;color:#fff!important}
+#panel button.r16Card{width:auto!important;min-height:0!important}#panel button.r16Card:disabled{opacity:1!important;filter:none!important}.r16Card .r16Cost{margin-top:2px;font-size:11px!important;color:#f3d796!important;font-weight:800}
