@@ -78,3 +78,22 @@ html body #panel .uiwrap.tabAgent>.tabBody.m2Root .m2Bar .m2Quick button{padding
 .m2DropIt{display:grid;justify-items:center;gap:2px;width:76px}.m2DropIt b{font-size:11px;color:#efe7f7;white-space:nowrap}.m2DropIt small{font-size:10px;font-weight:800}
 .m2DropP{text-align:center;font-size:12px;color:#9cc0ff;margin:6px 0 0}
 html body #panel .uiwrap.tabAgent>.tabBody.m2Root>.m2Met{position:sticky!important;top:-1px;z-index:5;background:#0d0914;margin:0 0 2px!important;padding:2px 0 8px!important;box-shadow:-12px 0 0 #0d0914,12px 0 0 #0d0914,0 8px 10px #0d0914}
+
+/* Ω 확정, 마일리지 */
+.m2Gc{display:flex;gap:6px;align-items:stretch;margin:2px 0 8px}
+.m2Gc>span{flex:1 1 0;display:grid;justify-items:center;padding:6px 0;border-radius:10px;background:#150f20}
+.m2Gc small{font-size:10.5px;color:#9b8fb3}.m2Gc b{font-size:14px;color:#ffb3a8}
+html body #panel .uiwrap.tabAgent>.tabBody.m2Root .m2Mile{flex:0 0 76px;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:10px!important;background:#21172f!important;color:#7d7192!important;font-size:13px!important;font-weight:800!important}
+html body #panel .uiwrap.tabAgent>.tabBody.m2Root .m2Mile.on{background:linear-gradient(180deg,#a8423a,#5e1d1a)!important;color:#fff!important}
+/* 초월 창 */
+#m2Sheet h4{margin:12px 0 6px;font-size:13px;color:#cdbbe8}
+.m2Mats{display:flex;gap:6px;flex-wrap:wrap}
+#m2Sheet .m2Mat{padding:4px;border:0;border-radius:10px;background:#150f20}#m2Sheet .m2Mat.on{background:#3a1c22;box-shadow:inset 0 0 0 2px #ff6a5c}
+.m2Mat .m2Chip{width:46px;height:46px}
+.m2Pick{display:grid;gap:4px}
+#m2Sheet .m2Opt{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:#150f20;color:#cdbbe8;font-size:13px;text-align:left}
+#m2Sheet .m2Opt b{margin-left:auto;color:#f3d796}#m2Sheet .m2Opt.on{background:#3a1c22;box-shadow:inset 0 0 0 2px #ff6a5c;color:#fff}#m2Sheet .m2Opt:disabled{opacity:.35}
+#m2Sheet .m2MileG{max-height:52dvh;overflow:auto;margin-bottom:10px}
+#m2Sheet .m2It{position:relative;display:grid;justify-items:center;gap:1px;padding:8px 2px 6px;border:0;border-radius:11px;background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 16%,#1a1226),#120c1b);color:#f1eafc;min-width:0}
+#m2Sheet .m2It b{font-size:11px;white-space:nowrap;max-width:100%;overflow:hidden}#m2Sheet .m2It small{font-size:10px;color:#9b8fb3}#m2Sheet .m2It.sel{box-shadow:inset 0 0 0 2px #f3d796}
+#m2Sheet .m2It .m2Chip{width:44px;height:44px}

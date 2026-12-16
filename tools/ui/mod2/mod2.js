@@ -10,7 +10,8 @@ const GN=['일반','고급','희귀','기밀','Ω'],GC=['#aab4c4','#72b5ed','#c5
 const MULT=[.4,.55,.7,.85,1];
 const SETS={atk:['섬멸',['fire',.06],['critpower',.15]],sur:['철벽',['health',.08],['armor',.06]],tec:['전술',['cool',.04],['range',.12]],mob:['질주',['speed',.06],['magnet',.30]],grw:['보급',['xp',.08],['credit',.15]],spc:['사냥',['elite',.08],['boss',.15]]};
 const SUBS=[['fire',1,3],['crit',1,2],['critpower',2,5],['pierce',1,3],['health',1,3],['cool',1,2],['range',1,3],['speed',1,2],['xp',1,3],['boss',2,4],['elite',2,4]];
-const ENH=[100,100,100,90,85,80,70,65,60,50,45,40,30,25,20];
+const ENH=[100,100,100,85,70,60,50,40,30,25,20,15,10,8,5];
+const CAP={fire:.40,crit:.20,critpower:.65,pierce:.40,boss:.30};const capOf=k=>CAP[k]??Math.round(DEF[k][1]*1.25*2*10000)/10000;
 const BAG=500;
 const r4=v=>Math.round(v*10000)/10000;
 const pct=v=>{const n=Math.round(v*1000)/10;return (Number.isInteger(n)?n:n.toFixed(1))+'%'};
@@ -18,58 +19,62 @@ const cat=id=>DEF[id][0];
 /* ── 규칙(서버 함수와 같은 수식) ── */
 const M={DEF,GN,GC,
  value:(id,g,p,s)=>r4(DEF[id][1]*MULT[g]*(.3+.7*p/15)*(1+.05*(s||0))),
- rate:(g,to,id,fb)=>{const b=ENH[to-1];if(b>=100)return 100;return Math.min(100,b-[0,0,2,4,6][g]-(cat(id)==='spc'?3:0)+(fb||0))},
+ rate:(g,to,id)=>{const b=ENH[to-1];if(b>=100)return 100;return Math.max(1,b-[0,0,2,4,6][g]-(cat(id)==='spc'?3:0))},
  cost:(g,p)=>(p+1)*[1,2,3,4,6][g],
  salvage:(g,p)=>[5,12,30,80,200][g]+Math.floor([1,2,3,4,6][g]*p*(p+1)/2*.5),
- fuseRate:(g,same,id)=>[80,60,35,12][g]+(same?10:0)-(cat(id)==='spc'?5:0),
+ fuseRate:(g,same,id)=>[80,55,30,10][g]+(same?10:0)-(cat(id)==='spc'?5:0),
  fuseCost:g=>[10,25,60,150][g],refund:g=>[5,12,30,80][g],
- effects(st){const e={},add=(k,v)=>e[k]=(e[k]||0)+v;const eq=st.items.filter(i=>i.slot&&i.slot<=st.slots);
+ effects(st){const e={},add=(k,v)=>e[k]=(e[k]||0)+v;const seen=new Set();const eq=st.items.filter(i=>i.slot&&i.slot<=st.slots).sort((a,b)=>a.slot-b.slot).filter(i=>!seen.has(i.m)&&seen.add(i.m));
   for(const i of eq){add(i.m,M.value(i.m,i.g,i.p,i.s));for(const [k,v] of i.subs)add(k,v)}
   const cnt={};for(const i of eq)cnt[cat(i.m)]=(cnt[cat(i.m)]||0)+1;
   for(const [c,n] of Object.entries(cnt)){if(n>=2)add(SETS[c][1][0],SETS[c][1][1]);if(n>=4)add(SETS[c][2][0],SETS[c][2][1])}
-  for(const k in e)e[k]=r4(Math.min(1,e[k]));return e}};
+  for(const k in e)e[k]=r4(Math.min(capOf(k),e[k]));return e},cap:capOf};
 window.MOD2=M;
 /* ── 로컬 작전용 저장 ── */
 const lsave=()=>{try{localPut('aiu-progression-v2',JSON.stringify(progression))}catch(_){}};
-function lstate(){let s=progression.mod2;if(!s||!Array.isArray(s.items)){s=progression.mod2={rev:0,parts:0,pity:0,auto:false,slots:3,next:1,items:[]};
+function lstate(){let s=progression.mod2;if(!s||!Array.isArray(s.items)){s=progression.mod2={rev:0,parts:0,pity:0,mileage:0,auto:false,slots:3,next:1,items:[]};
   const eq=(Array.isArray(progression.localModuleLoadout)?progression.localModuleLoadout:['fire','health','magnet']).filter(id=>DEF[id]);
   ['fire','health','magnet'].forEach(id=>{const it=lnew(s,id,0);const k=eq.indexOf(id);it.slot=k>=0&&k<3?k+1:null});lsave()}
  return s}
 window.mod2LocalState=()=>{const s=lstate();return {v2:true,slots:s.slots,items:s.items}};
-function rsub(ex,g){const c=SUBS.filter(x=>!ex.includes(x[0]));if(!c.length)return null;const q=c[Math.floor(Math.random()*c.length)];const v=Math.round((q[1]+Math.random()*(q[2]-q[1]))*10)/10*(g===4?1.5:1);return [q[0],r4(v/100)]}
+function rsub(ex,g){const c=SUBS.filter(x=>!ex.includes(x[0]));if(!c.length)return null;const q=c[Math.floor(Math.random()*c.length)];const v=Math.round((q[1]+Math.random()*(q[2]-q[1]))*10)/10*(g===4?1.2:1);return [q[0],r4(v/100)]}
 function rmod(){const ks=Object.keys(DEF).sort();let tot=0;ks.forEach(k=>tot+=cat(k)==='spc'?.5:1);let r=Math.random()*tot;for(const k of ks){const w=cat(k)==='spc'?.5:1;if(r<w)return k;r-=w}return 'fire'}
 function rgrade(p){let r=Math.random()*100;for(let i=0;i<5;i++){if(r<p[i])return i;r-=p[i]}return 0}
 function lnew(s,m,g){const subs=[],ex=[m];for(let i=0;i<g;i++){const q=rsub(ex,g);if(!q)break;subs.push(q);ex.push(q[0])}const it={id:s.next++,m,g,p:0,s:0,subs,fb:0,slot:null,lk:false};s.items.push(it);return it}
 const need=(c,t)=>{if(!c)throw Error(t)};
 const LOCAL={
- equip(s,id,slot){need(slot>=1&&slot<=s.slots,'slot');for(const i of s.items)if(i.slot===slot||i.id===id)i.slot=null;if(id){const it=s.items.find(i=>i.id===id);need(it,'item');it.slot=slot}return {}},
+ equip(s,id,slot){need(slot>=1&&slot<=s.slots,'slot');if(id){const it=s.items.find(i=>i.id===id);need(it,'item');need(!s.items.some(i=>i.m===it.m&&i.id!==id&&i.slot&&i.slot!==slot),'Same module equipped')}for(const i of s.items)if(i.slot===slot||i.id===id)i.slot=null;if(id){const it=s.items.find(i=>i.id===id);need(it,'item');it.slot=slot}return {}},
  lock(s,id,v){const it=s.items.find(i=>i.id===id);need(it,'item');it.lk=!!v;return {}},
  settings(s,v){s.auto=!!v;return {}},
  gacha(s,n){const price=n===1?30:270;const tk=Math.floor(Number(progression.moduleTickets)||0);need(tk>=n||(progression.prisms||0)>=price,'Insufficient prisms');need(s.items.length+n<=BAG,'Module bag full');if(tk>=n)progression.moduleTickets=tk-n;else progression.prisms-=price;const res=[];let gained=0;
-  for(let i=0;i<n;i++){s.pity++;const g=s.pity>=50?4:rgrade([50,30,15,4.5,.5]);if(g===4)s.pity=0;const m=rmod();if(s.auto&&g===0){gained+=M.salvage(0,0);res.push({m,g,auto:true})}else{const it=lnew(s,m,g);res.push({id:it.id,m,g})}}
+  const gs=[];for(let i=0;i<n;i++){s.pity=(s.pity||0)+1;const g=s.pity>=100?4:rgrade([55,30,11.5,3,.5]);if(g===4)s.pity=0;gs.push(g)}if(n===10&&Math.max(...gs)<2)gs[9]=2;s.mileage=(s.mileage||0)+n;
+  for(const g of gs){const m=rmod();if(s.auto&&g===0){gained+=M.salvage(0,0);res.push({m,g,auto:true})}else{const it=lnew(s,m,g);res.push({id:it.id,m,g})}}
   s.parts+=gained;return {results:res,parts_gained:gained}},
- enhance(s,id){const it=s.items.find(i=>i.id===id);need(it&&it.p<15,'Module max level');const cost=M.cost(it.g,it.p);need(s.parts>=cost,'Insufficient parts');const rate=M.rate(it.g,it.p+1,it.m,it.fb);const ok=Math.random()*100<rate;let sub=null;
-  if(ok){if((it.p+1)%3===0){if(it.subs.length<4){const q=rsub([it.m,...it.subs.map(x=>x[0])],it.g);if(q){it.subs.push(q);sub='add:'+q[0]}}else{const k=Math.floor(Math.random()*it.subs.length);const q=rsub(SUBS.map(x=>x[0]).filter(x=>x!==it.subs[k][0]),it.g);it.subs[k][1]=r4(it.subs[k][1]+q[1]);sub='up:'+it.subs[k][0]}}it.p++;it.fb=0}else it.fb=Math.min(100,it.fb+5);
+ enhance(s,id){const it=s.items.find(i=>i.id===id);need(it&&it.p<15,'Module max level');const cost=M.cost(it.g,it.p);need(s.parts>=cost,'Insufficient parts');const rate=M.rate(it.g,it.p+1,it.m);const ok=Math.random()*100<rate;let sub=null;
+  if(ok){if((it.p+1)%3===0){if(it.subs.length<4){const q=rsub([it.m,...it.subs.map(x=>x[0])],it.g);if(q){it.subs.push(q);sub='add:'+q[0]}}else{const k=Math.floor(Math.random()*it.subs.length);const q=rsub(SUBS.map(x=>x[0]).filter(x=>x!==it.subs[k][0]),it.g);it.subs[k][1]=r4(it.subs[k][1]+q[1]*.5);sub='up:'+it.subs[k][0]}}it.p++}
   s.parts-=cost;return {ok,rate,cost,sub,item_id:it.id,plus:it.p}},
  fuse(s,ids){const its=ids.map(id=>s.items.find(i=>i.id===id));need(its.length===3&&its.every(i=>i&&!i.slot&&!i.lk)&&new Set(its.map(i=>i.g)).size===1,'Invalid fusion materials');const g=its[0].g;need(g<4,'Max grade');const cost=M.fuseCost(g);need(s.parts>=cost,'Insufficient parts');
   const same=new Set(its.map(i=>i.m)).size===1,m=its[Math.floor(Math.random()*3)].m,rate=M.fuseRate(g,same,m),ok=Math.random()*100<rate;let nid,refund=0;
   if(ok){s.items=s.items.filter(i=>!ids.includes(i.id));nid=lnew(s,m,g+1).id}else{const keep=its.slice().sort((a,b)=>b.p-a.p||a.id-b.id)[0];s.items=s.items.filter(i=>!ids.includes(i.id)||i.id===keep.id);nid=keep.id;refund=M.refund(g)}
   s.parts+=refund-cost;return {ok,rate,cost,refund,item_id:nid,module:m,grade:ok?g+1:g}},
  dismantle(s,ids){const its=s.items.filter(i=>ids.includes(i.id)&&!i.slot&&!i.lk);need(its.length===new Set(ids).size,'Invalid dismantle materials');const gained=its.reduce((a,i)=>a+M.salvage(i.g,i.p),0);s.items=s.items.filter(i=>!ids.includes(i.id));s.parts+=gained;return {count:its.length,parts_gained:gained}},
- transcend(s,id,mid){const t=s.items.find(i=>i.id===id),m=s.items.find(i=>i.id===mid);need(t&&m&&t!==m&&t.g===4&&m.g===4&&t.m===m.m&&t.s<5&&!m.slot&&!m.lk,'Invalid transcend');s.items=s.items.filter(i=>i!==m);t.s++;return {item_id:t.id,stars:t.s}},
+ transcend(s,id,mid,take,rep){const t=s.items.find(i=>i.id===id),m=s.items.find(i=>i.id===mid);need(t&&m&&t!==m&&t.g===4&&m.g===4&&t.m===m.m&&t.s<5&&!m.slot&&!m.lk,'Invalid transcend');
+  if(take!=null){const sub=m.subs[take];need(sub&&sub[0]!==t.m&&rep>=0&&rep<=Math.min(3,t.subs.length),'Invalid sub');need(!t.subs.some((x,i)=>x[0]===sub[0]&&i!==rep),'Same sub type');t.subs[rep]=[sub[0],sub[1]]}
+  s.items=s.items.filter(i=>i!==m);t.s++;return {item_id:t.id,stars:t.s}},
+ mileage(s,mid){need(DEF[mid],'Invalid module');need((s.mileage||0)>=200,'Insufficient mileage');need(s.items.length<BAG,'Module bag full');s.mileage-=200;const it=lnew(s,mid,4);return {item_id:it.id}},
  expand(s){const slot=s.slots+1,price=MODULE_PREVIEW_SLOT_COSTS[slot-1];need(slot<=8,'max');need((progression.prisms||0)>=price,'Insufficient prisms');progression.prisms-=price;s.slots=slot;return {}}};
 /* ── 상태 ── */
 let st=null,busy=false,tab='all',selMode='',sel=new Set(),pend=null,msgText='',sheetId=null;
 const sv=()=>currentCombatServerMode()==='server';
 const blocked=()=>busy||(typeof serverRecoveryBusy!=='undefined'&&serverRecoveryBusy)||(typeof serverRecoveryBlocked!=='undefined'&&serverRecoveryBlocked)||runAudit?.serverManaged||(typeof combatFinishPending!=='undefined'&&combatFinishPending)||(typeof combatFinishSending!=='undefined'&&combatFinishSending);
 function norm(d,kind){const items=(d.items||[]).map(i=>({id:i.id,m:i.m,g:i.g,p:i.p,s:i.s||0,subs:(i.subs||[]).map(x=>[x[0],Number(x[1])]),fb:i.fb||0,slot:i.slot||null,lk:!!i.lk})).filter(i=>DEF[i.m]);
- return {kind,slots:d.slots,revision:d.revision??d.rev??0,parts:Number(d.parts)||0,pity:d.pity||0,auto:!!(d.auto_dismantle??d.auto),items}}
+ return {kind,slots:d.slots,revision:d.revision??d.rev??0,parts:Number(d.parts)||0,pity:d.pity||0,mileage:d.mileage||0,auto:!!(d.auto_dismantle??d.auto),items}}
 async function load(){if(sv()){const q=await cloud.rpc('aiu_module_v2_status');if(q.error)throw q.error;st=norm(q.data,'server')}else if(currentCombatServerMode()==='local'){st=norm(lstate(),'local')}else st=norm({slots:3,items:[{id:1,m:'fire',g:0,p:0,slot:1},{id:2,m:'health',g:0,p:0,slot:2},{id:3,m:'magnet',g:0,p:0,slot:3}]},'preview');return st}
-const ERR={'Insufficient prisms':'프리즘이 부족해요','Insufficient parts':'모듈 부품이 부족해요','Module bag full':'가방이 가득 찼어요','Module max level':'최대 강화예요','Max grade':'최고 등급이에요','HQ level insufficient':'본부 성장이 부족해요'};
+const ERR={'Same module equipped':'같은 모듈은 1개만 장착할 수 있어요','Insufficient mileage':'마일리지가 부족해요','Same sub type':'같은 부옵션은 그 칸에만 넣을 수 있어요','Insufficient prisms':'프리즘이 부족해요','Insufficient parts':'모듈 부품이 부족해요','Module bag full':'가방이 가득 찼어요','Module max level':'최대 강화예요','Max grade':'최고 등급이에요','HQ level insufficient':'본부 성장이 부족해요'};
 function errText(e){const m=String(e?.message||e||'');for(const k in ERR)if(m.includes(k))return ERR[k];if(m.includes('revision conflict')||m.includes('version conflict')||m.includes('Module version'))return '정보를 새로 불러왔어요';return '서버 확인이 필요해요'}
 const RPC={equip:['aiu_module_v2_equip',(id,slot)=>({p_item:id,p_slot:slot})],lock:['aiu_module_v2_lock',(id,v)=>({p_item:id,p_locked:v})],settings:['aiu_module_v2_settings',v=>({p_auto:v})],
  gacha:['aiu_module_v2_gacha',n=>({p_count:n,p_expected_version:cloudVersion})],enhance:['aiu_module_v2_enhance',id=>({p_item:id})],fuse:['aiu_module_v2_fuse',ids=>({p_items:ids})],
- dismantle:['aiu_module_v2_dismantle',ids=>({p_items:ids})],transcend:['aiu_module_v2_transcend',(id,mid)=>({p_item:id,p_material:mid})]};
+ dismantle:['aiu_module_v2_dismantle',ids=>({p_items:ids})],transcend:['aiu_module_v2_transcend',(id,mid,take,rep)=>({p_item:id,p_material:mid,p_take:take??null,p_replace:take==null?null:rep})],mileage:['aiu_module_v2_mileage_claim',mid=>({p_module:mid})]};
 async function act(op,...a){if(blocked()||!st||st.kind==='preview')return null;busy=true;
  try{if(st.kind==='local'){const s=lstate();const r=LOCAL[op](s,...a);s.rev=(s.rev||0)+1;lsave();st=norm(s,'local');return r}
   if((op==='gacha'||op==='expand')&&(cloudBusy||cloudDirty||cloudConflict)){msgText='저장 동기화 뒤 다시 눌러 주세요';return null}
@@ -93,7 +98,7 @@ window.tactics1216=async function(keep){if(!keep){pend=null}
  /* 2026-12-16 검은 화면 깜빡임 수정: 모듈 정보를 먼저 받고 화면을 갈아 끼움(받는 동안 이전 화면 유지). 연달아 누르면 마지막 것만 */
  let loadErr=null;if(!keep||!st){const tk=window.__m2tk=(window.__m2tk||0)+1,m0=mode;try{await load()}catch(e){loadErr=e||1}if(tk!==window.__m2tk||(mode!==m0&&mode!=='tactics1216'))return}
  mode='tactics1216';const wrap=shell('');wrap.dataset.tabAgent='tactical';wrap.classList.add('tabAgent','t16Wrap','m2Wrap');
- const head=$('header','rosterHead rosterBrand tabHead','<div><div class="eyebrow">AIU : BLACKOUT / SURVIVORS</div><h2>전술 <small>TACTICS</small></h2></div>');
+ const head=$('header','rosterHead rosterBrand tabHead','<div><div class="eyebrow">AIU : BLACKOUT / SURVIVORS</div><h2>모듈 <small>MODULE</small></h2></div>');
  const root=$('div','tabBody t16Root m2Root');wrap.append(head,root);
  const dock=$('nav','rosterDock');dock.setAttribute('aria-label','주요 메뉴');const later=[];
  for(const [key,label,fn] of hqPrimaryRoutes()){const b=uiButton(dock,label,'',fn,key==='tactical'?'active':'');b.insertAdjacentHTML('afterbegin',hqGlyph(key));if(key==='tactical')b.setAttribute('aria-current','page');if(key==='research')later.push(b);if(key==='supply')try{rewardMark(b,clockUsable()&&!shopState().daily.free?1:0)}catch(_){}}
@@ -121,6 +126,7 @@ function draw(root){
  const sl=$('div','m2Sets');for(const c of Object.keys(SETS)){const n=cnt[c]||0;const b=$('span','m2Set'+(n>=4?' on4':n>=2?' on':''));b.innerHTML='<b></b><i>'+n+'/4</i>';b.querySelector('b').textContent=SETS[c][0];sl.append(b)}
  const eb=$('button','m2Eff','능력치');eb.type='button';eb.onclick=effSheet;sl.append(eb);root.append(sl);
  /* 가방 */
+ const gc=$('div','m2Gc');gc.innerHTML='<span><small>Ω 확정</small><b>'+st.pity+' / 100</b></span><span><small>마일리지</small><b>'+st.mileage+' / 200</b></span>';if(st.kind!=='preview'){const mb=$('button','m2Mile'+(st.mileage>=200?' on':''),'Ω 받기');mb.type='button';mb.disabled=st.mileage<200;mb.onclick=mileSheet;gc.append(mb)}root.append(gc);
  const bh=$('div','m2BagH');bh.innerHTML='<b>가방</b><span>'+st.items.length+' / '+BAG+'</span>';const au=$('button','m2Auto'+(st.auto?' on':''),'일반 자동 분해');au.type='button';au.onclick=async()=>{if(await act('settings',!st.auto))sound('equip');rerender()};bh.append(au);root.append(bh);
  const tb=$('div','m16Tabs t16Cat m2Tabs');for(const [k,l] of [['all','전체'],...Object.entries(CATN)]){const b=$('button',k===tab?'on':'');b.type='button';b.textContent=l;b.onclick=()=>{tab=k;rerender()};tb.append(b)}root.append(tb);
  const list=st.items.filter(i=>tab==='all'||cat(i.m)===tab).sort((x,y)=>(!!y.slot-!!x.slot)||y.g-x.g||y.p-x.p||y.s-x.s||x.id-y.id);
@@ -162,9 +168,9 @@ function sheet(id){const it=st.items.find(i=>i.id===id);if(!it)return closeSheet
   en.innerHTML='<div><small>강화</small><b>+'+it.p+' → +'+(it.p+1)+'</b></div><div><small>성공 확률</small><b>'+rate+'%</b></div><div><small>부품</small><b class="'+(st.parts<cost?'no':'')+'">'+partsIcon()+cost+'</b></div>';
   const eb=$('button','m2Go','강화');eb.type='button';eb.disabled=st.parts<cost;eb.onclick=()=>doEnhance(it.id);en.append(eb);inn.append(en)}
  const bt=$('div','bt');
- if(st.kind!=='preview'){const b1=$('button','',it.slot?'해제':'장착');b1.type='button';b1.onclick=()=>{if(it.slot)return doEquip(null,it.slot);const free=[...Array(st.slots)].map((_,i)=>i+1).find(n=>!st.items.some(q=>q.slot===n));if(free)return doEquip(it.id,free);pend=it.id;closeSheet();msgText='바꿀 장착 칸을 누르세요';rerender()};bt.append(b1);
+ if(st.kind!=='preview'){const b1=$('button','',it.slot?'해제':'장착');b1.type='button';b1.onclick=()=>{if(it.slot)return doEquip(null,it.slot);const dup=st.items.find(q=>q.m===it.m&&q.slot&&q.id!==it.id);if(dup)return doEquip(it.id,dup.slot);const free=[...Array(st.slots)].map((_,i)=>i+1).find(n=>!st.items.some(q=>q.slot===n));if(free)return doEquip(it.id,free);pend=it.id;closeSheet();msgText='바꿀 장착 칸을 누르세요';rerender()};bt.append(b1);
   const b2=$('button','',it.lk?'잠금 해제':'잠금');b2.type='button';b2.onclick=async()=>{await act('lock',it.id,!it.lk);rerender()};bt.append(b2);
-  if(it.g===4&&it.s<5){const mats=st.items.filter(q=>q.id!==it.id&&q.g===4&&q.m===it.m&&!q.slot&&!q.lk);const b3=$('button','',  '초월');b3.type='button';b3.disabled=!mats.length;b3.onclick=()=>doTrans(it.id,mats.sort((a,b)=>a.p-b.p||a.s-b.s)[0].id);bt.append(b3)}
+  if(it.g===4&&it.s<5){const mats=st.items.filter(q=>q.id!==it.id&&q.g===4&&q.m===it.m&&!q.slot&&!q.lk);const b3=$('button','',  '초월');b3.type='button';b3.disabled=!mats.length;b3.onclick=()=>transSheet(it.id);bt.append(b3)}
   if(!it.slot&&!it.lk){const b4=$('button','dz','분해');b4.type='button';b4.onclick=()=>{sel=new Set([it.id]);closeSheet();doDis()};bt.append(b4)}}
  inn.append(bt);ov.onclick=e=>{if(e.target===ov)closeSheet()};document.body.append(ov)}
 function effSheet(){document.getElementById('m2Sheet')?.remove();const e=M.effects(st);const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in');ov.append(inn);
@@ -191,12 +197,35 @@ async function doFuse(){const ids=[...sel];if(ids.length!==3||busy)return;const 
 async function doDis(){const ids=[...sel];if(!ids.length||busy)return;const its=ids.map(id=>st.items.find(i=>i.id===id)).filter(Boolean);
  if(its.some(i=>i.g>=2)&&!confirm('희귀 이상 모듈이 들어 있어요. 분해할까요?'))return;
  const r=await act('dismantle',ids);if(!r){rerender();return}selMode='';sel.clear();await fx('dismantle',true,{items:its.sort((a,b)=>b.g-a.g).map(i=>({k:cat(i.m),g:i.g})),total:r.parts_gained});rerender()}
-async function doTrans(id,mid){const it=st.items.find(i=>i.id===id);if(!confirm('같은 Ω 모듈 1개를 써서 ★'+(it.s+1)+'로 초월할까요?'))return;const r=await act('transcend',id,mid);if(!r){rerender();return}
+async function doTrans(id,mid,take,rep){const it=st.items.find(i=>i.id===id);const r=await act('transcend',id,mid,take,rep);if(!r){rerender();return}
  closeSheet();await fx('fuse',true,{mats:[cat(it.m),cat(it.m),cat(it.m)],g0:3,res:cat(it.m),refund:0});sheetId=id;rerender()}
+/* 초월 창: 재료 Ω 고르기 → 재료 부옵션 1개 고르기(안 가져와도 됨) → 바꿀 메인 칸 고르기 */
+function transSheet(id,mid,take){const it=st.items.find(i=>i.id===id);if(!it)return;const mats=st.items.filter(q=>q.id!==id&&q.g===4&&q.m===it.m&&!q.slot&&!q.lk).sort((a,b)=>a.p-b.p||a.s-b.s);if(!mats.length)return;
+ mid=mid??mats[0].id;const mt=st.items.find(q=>q.id===mid);document.getElementById('m2Sheet')?.remove();const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in m2Tr');ov.append(inn);inn.style.setProperty('--gc',GC[4]);
+ const top=$('div','top');top.append(chipEl(it,'big'));const tx=$('div','tx','<small>초월</small><b></b><span class="gd"></span>');tx.querySelector('b').textContent=NAME[it.m]+(it.p?' +'+it.p:'');const gd=tx.querySelector('.gd');gd.textContent='★'+it.s+' → ★'+(it.s+1);gd.style.color=GC[4];top.append(tx);
+ const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);
+ inn.append($('h4','','재료'));const ml=$('div','m2Mats');for(const q of mats){const b=$('button','m2Mat'+(q.id===mid?' on':''));b.type='button';b.append(chipEl(q));b.onclick=()=>transSheet(id,q.id,null);ml.append(b)}inn.append(ml);
+ inn.append($('h4','','가져올 부옵션'));const sl=$('div','m2Pick');const none=$('button','m2Opt'+(take==null?' on':''),'<span>가져오지 않음</span>');none.type='button';none.onclick=()=>transSheet(id,mid,null);sl.append(none);
+ mt.subs.forEach(([k,v],i)=>{const ok=k!==it.m;const b=$('button','m2Opt'+(take===i?' on':''),'<span></span><b>+'+pct(v)+'</b>');b.querySelector('span').textContent=STAT(k);b.type='button';b.disabled=!ok;b.onclick=()=>transSheet(id,mid,i);sl.append(b)});inn.append(sl);
+ let rep=null;const bt=$('div','bt');const go=$('button','m2Go','초월');go.type='button';
+ if(take!=null){const sub=mt.subs[take];inn.append($('h4','','바꿀 칸'));const rl=$('div','m2Pick');const same=it.subs.findIndex(x=>x[0]===sub[0]);
+  const slots=Math.min(4,it.subs.length+1);for(let i=0;i<slots;i++){const cur=it.subs[i];const b=$('button','m2Opt','<span></span><b></b>');b.type='button';b.querySelector('span').textContent=cur?STAT(cur[0]):'빈 칸';b.querySelector('b').textContent=cur?'+'+pct(cur[1]):'';b.disabled=same>=0&&same!==i;
+   b.onclick=()=>{rep=i;rl.querySelectorAll('.m2Opt').forEach(e=>e.classList.remove('on'));b.classList.add('on');go.disabled=false};rl.append(b)}
+  inn.append(rl);go.disabled=true;if(same>=0){rep=same;rl.children[same].classList.add('on');go.disabled=false}}
+ go.onclick=()=>{if(take!=null&&rep==null)return;doTrans(id,mid,take,rep)};bt.append(go);inn.append(bt);ov.onclick=e=>{if(e.target===ov)closeSheet()};document.body.append(ov)}
+/* 마일리지 200: Ω 모듈 골라 받기 */
+function mileSheet(){document.getElementById('m2Sheet')?.remove();const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in');ov.append(inn);
+ const top=$('div','top','<div class="tx"><b>Ω 모듈 골라 받기</b><span class="gd"></span></div>');top.querySelector('.gd').textContent='마일리지 '+st.mileage+' / 200';top.querySelector('.gd').style.color=GC[4];const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);
+ let pick=null;const g=$('div','m2Grid m2MileG');const go=$('button','m2Go','받기');go.type='button';go.disabled=true;
+ for(const id of Object.keys(DEF)){const c=$('button','m2It');c.type='button';c.style.setProperty('--gc',GC[4]);c.append(chipEl({m:id,g:4,p:0,s:0}));const n=$('b');n.textContent=NAME[id];c.append(n);const sm=$('small');sm.textContent=CATN[cat(id)];c.append(sm);
+  c.onclick=()=>{pick=id;g.querySelectorAll('.m2It').forEach(e=>e.classList.remove('sel'));c.classList.add('sel');go.disabled=false};g.append(c)}
+ inn.append(g);go.onclick=async()=>{if(!pick)return;const r=await act('mileage',pick);if(!r){closeSheet();rerender();return}closeSheet();await fx('gacha',true,{items:[{k:cat(pick),g:4}]});sheetId=r.item_id;rerender()};
+ const bt=$('div','bt');bt.append(go);inn.append(bt);ov.onclick=e=>{if(e.target===ov)closeSheet()};document.body.append(ov)}
 /* ── 옛 모듈 화면은 새 화면으로 ── */
 try{serverModuleMenu=function(){return window.tactics1216()}}catch(_){}
 try{localModuleMenu=function(){return window.tactics1216()}}catch(_){}
 try{modulePreviewMenu=function(){return window.tactics1216()}}catch(_){}
+try{const _r=hqPrimaryRoutes;hqPrimaryRoutes=function(){return _r.apply(this,arguments).map(x=>x[0]==='tactical'?[x[0],'모듈',x[2]]:x)}}catch(_){}
 const _hub=hqHub;hqHub=function(kind){if(kind==='tactical')return window.tactics1216();return _hub.apply(this,arguments)};
 /* ── 전투: v2 스냅샷(수치 그대로)과 상한 ── */
 const _smcs=serverModuleCombatSnapshot;serverModuleCombatSnapshot=function(l){if(l&&typeof l==='object'&&!Array.isArray(l)&&l._v2===1){const e=l.e&&typeof l.e==='object'?l.e:{};const ent=Object.entries(e);if(ent.length>40||ent.some(([k,v])=>!Object.hasOwn(MODULE_PREVIEW_STATS,k)||typeof v!=='number'||!Number.isFinite(v)||v<0||v>1))throw Error('Invalid module snapshot');return Object.freeze(Object.fromEntries(ent))}return _smcs(l)};
@@ -213,7 +242,7 @@ function dropSection(results,parts){const root=document.querySelector('#panel .c
 if(typeof renderServerCombatResult==='function'){const _rs=renderServerCombatResult;renderServerCombatResult=function(pending,a){const out=_rs.apply(this,arguments);const run=pending?.payload?.p_run;
  if(run)(async()=>{try{const q=await cloud.rpc('aiu_module_v2_claim_drops',{p_run:run});if(q.error)throw q.error;if(q.data?.status)st=norm(q.data.status,'server');dropSection(q.data?.results||[],q.data?.parts_gained||0)}catch(e){console.warn('module drop',e)}})();return out}}
 function localDrops(win){const s=lstate();const bosses=Math.min(3,Number(runBosses)||0),k=Number(kills)||0,d=Number(diffIndex)||0;let n=bosses;for(let i=0;i<Math.min(2,Math.floor(k/500));i++)if(Math.random()<.04)n++;
- const probs=d===2?[25,35,27,11,2]:d===1?[45,35,16,4,0]:[70,25,5,0,0];if((Number(stageIndex)||0)>=10&&(Number(stageIndex)||0)<=19){probs[0]-=2;probs[3]+=2}
+ const probs=d===2?[40,33,20,6.5,.5]:d===1?[55,30,12,3,0]:[75,22,3,0,0];if((Number(stageIndex)||0)>=10&&(Number(stageIndex)||0)<=19){probs[0]-=2;probs[3]+=2}
  const res=[];let gained=0;for(let i=1;i<=n;i++){let g=rgrade(probs);if(win&&i===n&&bosses>0&&g<2)g=2;const pool=(window.AIU_SECTOR_MODULES||[])[Math.max(0,Math.min(19,Number(stageIndex)||0))];const m=pool&&pool.length?pool[Math.floor(Math.random()*pool.length)]:rmod();if((s.auto&&g===0)||s.items.length>=BAG){gained+=M.salvage(g,0);res.push({m,g,auto:true})}else{lnew(s,m,g);res.push({m,g})}}
  s.parts+=gained;s.rev=(s.rev||0)+1;lsave();return [res,gained]}
 let dropArmed=false;

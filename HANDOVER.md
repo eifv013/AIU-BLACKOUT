@@ -1,5 +1,17 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 Claude — 모듈 밸런스 반영 + 메뉴 이름 '전술' → '모듈' (사용자 OK)
+- 서버(TEST): tools/sql/module_v2_1216_balance.sql (마이그레이션 module_v2_balance_1216_a, _b). 천장 카운트는 새 열 pity100(옛 pity 열은 안 씀), mileage 열 추가
+  - 보급 55/30/11.5/3/0.5, Ω 100회 확정, 10회 보급 희귀 이상 1개 확정, 보급 1회마다 마일리지 +1, 200 → aiu_module_v2_mileage_claim(p_module) 로 Ω 골라 받기
+  - 드롭 Ω급 40/33/20/6.5/0.5, 위험 55/30/12/3/0, 일반 75/22/3/0/0. 합성 80/55/30/10
+  - 강화 룬식 표 100,100,100,85,70,60,50,40,30,25,20,15,10,8,5 − 등급(희귀 2, 기밀 4, Ω 6) − 특수 3, 최저 1%, 실패 보정 없음(fail_bonus 안 씀)
+  - Ω 부옵션 1.2배, 4칸 찬 뒤 오를 때 절반. 효과 합계 상한 aiu_module_v2_cap: 스킬 피해 40, 치명 확률 20, 치명 피해 65, 관통 40, 근원체 30, 나머지 Ω+15★5 주 효과 2배
+  - 같은 모듈 1개만 장착(equip 에서 'Same module equipped', effects 도 모듈당 1개만)
+  - 초월 aiu_module_v2_transcend(p_item,p_material,p_take,p_replace,p_revision): 재료 부옵션 1개를 메인 칸 1개와 바꿈(같은 종류는 그 칸만). 옛 3인자 함수는 권한만 회수
+- 클라 tools/ui/mod2: 같은 규칙(로컬 작전 포함), 화면에 Ω 확정 n/100, 마일리지 n/200 + 'Ω 받기', 초월 창(재료, 가져올 부옵션, 바꿀 칸)
+- 메뉴 이름: hqPrimaryRoutes 의 tactical 라벨 '전술' → '모듈'(mod2.js 에서 감쌈), 화면 제목 '모듈 MODULE'
+- 남은 것: 연구개발 화면(서버)에 옛 '모듈 연구'(레벨 연구) 슬롯과 버튼이 남아 있음. TEST 진행 중 작업 1건. 사용자 확인 뒤 정리
+
 ## 2026-12-16 Claude — 모듈 가방 300 → 500칸 (사용자 지시)
 - 클라 mod2.js BAG=500, 서버 gacha/claim_drops/dismantle 의 300 → 500 (마이그레이션 module_v2_bag_500)
 
