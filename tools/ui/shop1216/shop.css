@@ -43,3 +43,9 @@ html body #panel#panel .sv16Root .svT.wide .pr{width:auto!important;min-width:84
 .sv16Root .svT .ic .m2Pi{width:56px;height:56px}
 html body #panel#panel .sv16Root .svT .pr.free{background:linear-gradient(180deg,#7a45b8,#4c2780)!important;color:#fff!important}
 .sv16Root .svT .tag{background:#a8423a!important;color:#fff!important}
+
+.sv16Root .svT .ic img{object-fit:contain;border-radius:0!important}
+.sv16Root .svT.wide .ic img{width:64px;height:64px}
+.sv16Root .svT:not(.wide) .ic{width:84px!important;height:72px!important}
+.sv16Root .svT:not(.wide) .ic img{width:84px!important;height:72px!important}
+.sv16Root .svT.wide b{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
