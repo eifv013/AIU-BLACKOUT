@@ -89,14 +89,16 @@ function chipEl(it,cls){const d=$('div','m2Chip '+(cls||''));d.style.setProperty
 const stars=n=>n?' ★'+n:'';
 /* ── 화면 ── */
 window.tactics1216=async function(keep){if(!keep){pend=null}
- const prevSc=document.querySelector('#panel .t16Root')?.scrollTop||0;mode='tactics1216';const wrap=shell('');wrap.dataset.tabAgent='tactical';wrap.classList.add('tabAgent','t16Wrap','m2Wrap');
+ const prevSc=document.querySelector('#panel .t16Root')?.scrollTop||0;
+ /* 2026-12-16 검은 화면 깜빡임 수정: 모듈 정보를 먼저 받고 화면을 갈아 끼움(받는 동안 이전 화면 유지). 연달아 누르면 마지막 것만 */
+ let loadErr=null;if(!keep||!st){const tk=window.__m2tk=(window.__m2tk||0)+1,m0=mode;try{await load()}catch(e){loadErr=e||1}if(tk!==window.__m2tk||(mode!==m0&&mode!=='tactics1216'))return}
+ mode='tactics1216';const wrap=shell('');wrap.dataset.tabAgent='tactical';wrap.classList.add('tabAgent','t16Wrap','m2Wrap');
  const head=$('header','rosterHead rosterBrand tabHead','<div><div class="eyebrow">AIU : BLACKOUT / SURVIVORS</div><h2>전술 <small>TACTICS</small></h2></div>');
  const root=$('div','tabBody t16Root m2Root');wrap.append(head,root);
  const dock=$('nav','rosterDock');dock.setAttribute('aria-label','주요 메뉴');const later=[];
  for(const [key,label,fn] of hqPrimaryRoutes()){const b=uiButton(dock,label,'',fn,key==='tactical'?'active':'');b.insertAdjacentHTML('afterbegin',hqGlyph(key));if(key==='tactical')b.setAttribute('aria-current','page');if(key==='research')later.push(b);if(key==='supply')try{rewardMark(b,clockUsable()&&!shopState().daily.free?1:0)}catch(_){}}
  wrap.append(dock);for(const b of later)try{watchLabDock(b)}catch(_){}const ft=$('footer');ft.textContent='AIU : BLACKOUT v'+(typeof DISPLAY_VERSION!=='undefined'?DISPLAY_VERSION:'');wrap.append(ft);
- if(!keep||!st){try{await load()}catch(e){root.append($('p','t16Msg','모듈 정보를 불러오지 못했어요'));return}}
- if(mode!=='tactics1216'||!root.isConnected)return;
+ if(loadErr||!st){root.append($('p','t16Msg','모듈 정보를 불러오지 못했어요'));return}
  draw(root);root.scrollTop=prevSc;if(sheetId!=null&&st.items.some(i=>i.id===sheetId))sheet(sheetId)};
 function rerender(){window.tactics1216(true)}
 function draw(root){

@@ -42,6 +42,11 @@ if(typeof setup==='function'){const base=setup;setup=function(){const r=base.app
  rd[0].replaceWith(conv);rd[1].replaceWith(map)}catch(e){console.warn('conv1216',e)}return r}}
 /* 아이언사이드 영입 조건: 쓴 크레딧은 서버 표에서 읽음 */
 async function spent(){try{if(!cloudUser||!cloud)return;const q=await cloud.rpc('aiu_credits_spent_r131');if(!q.error&&Number.isFinite(Number(q.data))){const v=Number(q.data);const ch=v!==window.__r131spent;window.__r131spent=v;return ch}}catch(_){}return false}
-if(typeof agentRoster==='function'){const ar=agentRoster;let busy=false;agentRoster=function(){const args=arguments,r=ar.apply(this,args);if(!busy){busy=true;spent().then(ch=>{busy=false;if(ch&&mode==='roster'){busy=true;try{agentRoster.apply(this,args)}finally{busy=false}}})}return r}}
+/* 화면을 다시 그리지 않고 값만 미리 받아 둠 (요원 탭 두 번 그리기 = 깜빡임 방지) */
+if(typeof menu==='function'){const mn=menu;menu=function(){const r=mn.apply(this,arguments);spent();return r}}
 })();
+/* 메뉴 전환 깜빡임: 새로 들어온 그림은 그릴 때 바로 풀어서(동기 디코딩) 빈 칸이 한 프레임 보이지 않게 */
+(()=>{const fix=n=>{if(!n||n.nodeType!==1)return;if(n.tagName==='IMG'){n.decoding='sync';return}if(n.firstElementChild)n.querySelectorAll('img').forEach(i=>{i.decoding='sync'})};
+ const pn=document.getElementById('panel');const ob=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)fix(n)});
+ if(pn){ob.observe(pn,{childList:true,subtree:true});fix(pn)}ob.observe(document.body,{childList:true})})();
 /*CONV1216 END*/

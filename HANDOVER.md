@@ -4592,3 +4592,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
   - MAP: 챕터 로드맵 열기. 로드맵 아래에 고른 섹터의 획득 모듈 3종(window.AIU_SECTOR_MODULES, menu1216/menu.js)
 - 출격 장비 heal(최대 체력 +10) → cool(냉각 장치 지원, 스킬 쿨타임 -5%): 클라 SHOP_GOODS/SUPPLY_IDS/효과, DB supabase/test/r131_supply_cool.sql
 - 버그 수정 supabase/test/r131_credits_spent_table.sql: r130 쓴 크레딧 트리거가 save_data를 BEFORE에서 고쳐 서버 함수 결과와 행이 달라짐(보급 구매 'canonical result mismatch' 등). 표 aiu_credits_spent_r131 + AFTER 트리거로 바꿈, 읽기 RPC aiu_credits_spent_r131()
+
+## 2026-12-16 메뉴 전환 검은 화면 깜빡임 수정 (TEST)
+- 전술(모듈) 탭(tools/ui/mod2/mod2.js): tactics1216()이 빈 화면을 먼저 띄우고 모듈 정보(load)를 기다려서, 받는 동안 몸통이 검게 비었음 → 먼저 받고 화면을 갈아 끼우게 바꿈. 연달아 눌러도 마지막 요청만 그림(window.__m2tk)
+- 모든 메뉴: 새로 들어온 <img>는 decoding='sync'로(그림이 풀리기 전 빈 칸이 한 프레임 보이는 것 방지) — conv1216/conv.js 끝 MutationObserver
+- 요원 탭: 아이언사이드 쓴 크레딧을 받고 요원 탭 전체를 한 번 더 그리던 것 제거(본부 화면에서 미리 받아 둠)
