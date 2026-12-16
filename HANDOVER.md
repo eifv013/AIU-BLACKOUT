@@ -1,5 +1,13 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 (Claude) 메뉴 개편 시안 반영: 챕터 로드맵, 도감, 기록실, 요원 상세 (TEST)
+- tools/ui/menu_1216.py (소스 tools/ui/menu1216/menu.js, menu.css, 그림 4장). <script id="menu1216">, <style id="menu1216css">를 매번 새로 넣음(멱등)
+- 전투 준비: 챕터 이름이나 구역 번호(.b2ChName, .b2Dot)를 누르면 로드맵 팝업(aiuRoadmap1216). 깬 구역만 보스 그림(fx/r125 보스 칸), 현재 구역은 검은 태양, 못 간 구역은 '미확인 구역'. 구역을 고르고 '이동'하면 stageIndex 바뀜
+- 도감: databaseMenu를 분류 탭(요원/무기/스킬/아이템/유물/이상현상) 화면으로 교체. 요원 탭은 프로필 카드 4칸 격자, 누르면 요원 탭으로. 다른 분류는 기존 화면 위에 같은 탭을 얹음
+- 기록실: honorMenu, recordsMenu, honorShop 위에 업적/작전 기록/명예 상점 탭. 업적 줄은 보상 칸, 버튼 칸 폭 고정(받기/진행/장착)
+- 요원 상세: personnelMenu, armoryMenu 위에 프로필 크게 + 정보/특성/무기/숙련 탭. 흰 기본 선택 상자, 설명 칸 숨김. 무기 칸은 스킬 그림 + 개조 단계 5칸. 전신 일러스트는 판매용이라 쓰지 않음
+- 명예 점수 아이콘(resourceIcon('merit'))은 칠한 금빛 별 그림
+
 ## 2026-12-16 (Claude) 각성 갈래 이름 확정, 메인 화면 가운데 그림 교체 (TEST)
 - tools/ui/awaken_names_1216.py + awaken_names_1216.json (/*AWNAME1216*/): 집중 갈래 41개 새 이름(focus127), 이름이 겹치던 광역 갈래 20개 새 이름(wide127), 집중 설명 가운뎃점 제거. 각성 이름 82개 중복 0
 - tools/ui/hq_agent_face_1216.py (/*HQFACE1216*/): 본부 가운데 보석 선 그림 → 현재 출격 요원 프로필(사용자 시안 8-2 선택)

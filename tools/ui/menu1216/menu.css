@@ -1,0 +1,55 @@
+/*MENU1216CSS*/
+.m16Hide{display:none!important}
+.m16Tabs{display:flex!important;gap:6px;margin:6px 0 10px}.m16Tabs button{flex:1;position:relative;padding:10px 0;border:0;border-radius:10px;background:#1a1226;color:#9b8fb3;font-size:13px;font-weight:700;box-shadow:none}
+.m16Tabs button.on{background:linear-gradient(180deg,#5b3591,#3a2160);color:#fff}.m16Tabs button.lk{opacity:.4}
+.m16Dot{position:absolute;top:5px;right:8px;width:7px;height:7px;border-radius:50%;background:#ff4d5e}
+.resourceIcon.m16Paint{background:none!important;border:0!important;padding:0}.resourceIcon.m16Paint img{width:100%;height:100%;object-fit:contain;display:block}
+.m16Cat{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:2px 0 10px}.m16Cat button{position:relative;display:grid;justify-items:center;gap:4px;padding:8px 0;border:0;border-radius:10px;background:#1a1226;color:#9b8fb3;font-size:11px;font-weight:700}
+.m16Cat button.on{background:linear-gradient(180deg,#5b3591,#3a2160);color:#fff}.m16Cat svg{width:22px;height:22px}
+.m16Col{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:linear-gradient(90deg,#2a1b40,#170f22);margin-bottom:10px}.m16Col>div:first-child{flex:1}
+.m16Col small{display:block;color:#b9aecd;font-size:11px}.m16Col b{font-size:20px;color:#fff}.m16Bn{text-align:right}.m16Bn b{font-size:13px;color:#f3d796}
+.m16Bar{display:block;height:7px;border-radius:4px;background:#0c0812;margin-top:6px;overflow:hidden}.m16Bar i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#d7a8ff)}
+.m16Grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.m16Card{position:relative;aspect-ratio:3/4;border:0;padding:0;border-radius:10px;overflow:hidden;background:#140d1d}
+.m16Card img{width:100%;height:100%;object-fit:cover;display:block}.m16Card b{position:absolute;left:0;right:0;bottom:0;padding:14px 5px 4px;font-size:11px;color:#fff;text-align:left;background:linear-gradient(transparent,#000d)}
+.m16Card.lock img{filter:grayscale(1) brightness(.35)}.m16Card .m16Dot{top:4px;right:4px}
+.m16Rec .honorCard{display:grid;grid-template-columns:1fr 56px 60px;grid-template-areas:"t r b" "p r b" "d r b";align-items:center;column-gap:8px;row-gap:3px;padding:10px 12px;border:0!important;border-radius:12px;background:linear-gradient(90deg,#211630,#150e1f)}
+.m16Rec .honorCard>b{grid-area:t;font-size:14px;color:#f1eafc}.m16Rec .honorCard>.progressTrack{grid-area:p;margin:0}.m16Rec .honorCard>small:not(.honorMeritReward){grid-area:d;font-size:11px;color:#b9aecd}
+.m16Rec .honorCard>.honorMeritReward{grid-area:r;display:flex;align-items:center;gap:4px;font-weight:700;color:#f3d796;font-size:13px}.m16Rec .honorMeritReward .resourceIcon{width:22px;height:22px;flex:none}
+.m16Rec .honorCard>button{grid-area:b;margin:0;padding:9px 0;width:60px;min-height:0;border:0;border-radius:9px;background:#2a2036;color:#8d81a3;font-size:13px;font-weight:700}
+.m16Rec .honorCard>button small{display:none}.m16Rec .honorCard>button.m16Go{background:linear-gradient(180deg,#f0c766,#c58d2c);color:#2a1606}
+.m16Hero{position:relative;height:290px;margin:0 -12px 8px;overflow:hidden}.m16Hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.m16Hero:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 55%,#0d0914)}.m16HN{position:absolute;left:14px;bottom:14px;z-index:2}.m16HN small{display:block;color:#c9b4ee;font-size:12px}.m16HN b{font-size:30px;color:#fff;letter-spacing:1px}
+.m16Rep{position:absolute;right:12px;top:12px;z-index:2;padding:7px 11px;border-radius:9px;background:#000a;color:#f3d796;font-size:12px;font-weight:700}
+.m16Wp{display:grid;justify-items:center;padding:6px 0 4px}.m16WpArt{position:relative;width:112px;height:112px;display:grid;place-items:center}.m16WpArt:before{content:'';position:absolute;inset:-18px;background:radial-gradient(circle,#b77bff66,#5a2aa022 45%,transparent 70%)}
+.m16WpArt img,.m16WpArt .skillGlyph{position:relative;width:100px;height:100px;object-fit:contain;-webkit-mask:radial-gradient(circle,#000 58%,transparent 72%);mask:radial-gradient(circle,#000 58%,transparent 72%)}
+.m16WpN{text-align:center;margin-top:2px}.m16WpN b{display:block;font-size:20px;color:#fff;letter-spacing:1px;text-shadow:0 0 12px #a46cf5}.m16WpN small{color:#d9b8ff;font-size:12px}
+.m16Tier{display:flex;gap:5px;margin:9px 0 8px}.m16Tier i{width:38px;height:7px;transform:skewX(-24deg);background:#241a31}.m16Tier i.on{background:linear-gradient(90deg,#9a62f0,#e2c0ff);box-shadow:0 0 10px #b47cff}
+#m16Road{position:fixed;inset:0;z-index:9000;background:#05030acc;display:grid;place-items:center}
+.m16RP{position:relative;width:min(92vw,440px);height:88%;border-radius:18px;overflow:hidden;background:#0d0914;box-shadow:0 0 60px #7b3fd055,0 30px 80px #000}
+.m16RBg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.55}.m16RBg:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 30%,#0d0914 85%)}
+.m16RX{position:absolute;right:10px;top:8px;z-index:3;width:38px;height:38px;border:0;background:none;color:#d9c8f2;font-size:22px}
+.m16RH{position:relative;z-index:2;padding:16px 16px 4px}.m16RH small{color:#c79bff;letter-spacing:3px;font-size:11px;font-weight:700}.m16RH b{display:block;font-size:24px;color:#fff;margin-top:2px;text-shadow:0 0 14px #9a5cf0}
+.m16RT{position:relative;z-index:2;padding:0 14px;margin:6px 0 0}.m16RT button{padding:8px 0;font-size:12px;background:#1a1226cc}
+.m16RM{position:absolute;left:0;right:0;top:132px;bottom:66px;z-index:1}
+.m16RN{position:absolute;width:118px;transform:translate(-50%,-50%);border:0;background:none;padding:0;text-align:center;color:inherit;display:grid;justify-items:center}
+.m16RDisc{position:relative;display:block;width:94px;height:94px;border-radius:50%;background-size:180%;background-position:center;box-shadow:0 6px 18px #000c,inset 0 0 26px #000e}
+.m16RDisc.sun{background-size:cover}.m16RDisc img{position:absolute;left:50%;bottom:6px;width:102px;height:102px;transform:translateX(-50%);object-fit:contain;filter:drop-shadow(0 4px 6px #000)}
+.m16RN.lock .m16RDisc{opacity:.75}.m16RN.cur .m16RDisc.sun{animation:m16p 2.4s ease-in-out infinite}@keyframes m16p{50%{box-shadow:0 0 44px #c48bffee,0 0 90px #8a4fe088,inset 0 0 22px #000c}}
+.m16RN.sel .m16RDisc{box-shadow:0 0 0 3px #f3d79699,0 0 30px #f3d79655,inset 0 0 22px #000c}
+.m16RTag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:2;padding:3px 9px;border-radius:7px;background:linear-gradient(180deg,#f0c766,#c58d2c);color:#2a1606;font-size:11px;font-weight:800}
+.m16RName{margin-top:6px;font-size:13px;font-weight:800;color:#f1eafc;text-shadow:0 2px 4px #000}.m16RName small{display:block;font-size:10px;color:#b79be0;letter-spacing:2px}.m16RN.lock .m16RName b{color:#8a7fa0}
+.m16RStar{font-size:12px;color:#f3c55c;letter-spacing:1px}.m16RStar em{font-style:normal;color:#4a4058}
+.m16RS{font-size:11px;font-weight:800}.m16RS.ok{color:#f3d796}.m16RS.go{color:#d7a8ff}.m16RS.no{color:#6d6380;font-weight:600}
+.m16RD{position:absolute;width:6px;height:6px;border-radius:50%;background:#c9a4ff;box-shadow:0 0 8px #b77bff;transform:translate(-50%,-50%)}.m16RD.dim{background:#3a3048;box-shadow:none}
+.m16RF{position:absolute;left:14px;right:14px;bottom:12px;z-index:2;display:flex;justify-content:space-between;align-items:center}.m16RF b{color:#f1eafc;font-size:14px}
+.m16RGo{padding:11px 26px;border:0;border-radius:11px;background:linear-gradient(180deg,#f0c766,#c58d2c);color:#2a1606;font-weight:800;font-size:15px}.m16RGo:disabled{opacity:.4}
+
+#panel .m16Tabs button,#m16Road .m16Tabs button{width:auto!important;min-width:0!important;flex:1 1 0!important;margin:0!important;border:0!important;box-shadow:none!important;background:#1a1226!important;color:#9b8fb3!important;min-height:0!important}
+#panel .m16Tabs button.on,#m16Road .m16Tabs button.on{background:linear-gradient(180deg,#5b3591,#3a2160)!important;color:#fff!important}
+#m16Road .m16Tabs button.lk{opacity:.4}
+#panel .m16Cat button{width:auto!important;min-width:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:#1a1226!important;color:#9b8fb3!important;min-height:0!important;white-space:nowrap;font-size:10.5px!important;letter-spacing:-.3px}
+#panel .m16Cat button.on{background:linear-gradient(180deg,#5b3591,#3a2160)!important;color:#fff!important}
+#panel .m16Card{width:auto!important;min-height:0!important;margin:0!important;border:0!important}
+#panel .m16Rec .honorCard>button{width:60px!important;min-height:0!important;margin:0!important;border:0!important;box-shadow:none!important}
+#panel .m16Rec .honorCard>button.m16Go{background:linear-gradient(180deg,#f0c766,#c58d2c)!important;color:#2a1606!important}
+#panel .m16Rec .honorCard>button:not(.m16Go){background:#2a2036!important;color:#8d81a3!important}
