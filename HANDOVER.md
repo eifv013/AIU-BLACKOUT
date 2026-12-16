@@ -1,5 +1,9 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 (Claude) 요원 특성, 무기 탭: 메뉴 머리줄과 재화 줄 고정 (TEST)
+- tools/ui/menu1216/menu.js agentHead: 특성(personnelMenu), 무기(armoryMenu) 화면만 .navTop + .resourceMetrics 고정, 나머지(프로필, 탭, 내용)는 .m16Scroll 안에서 스크롤. 정보(요원 탭), 숙련 팝업은 그대로
+- 작업 폴더에 출처 모를 고정 코드(프로필과 탭까지 고정)가 커밋 안 된 채 있어 사용자 지시(재화까지만 고정)에 맞게 바꿈
+
 ## 2026-12-16 (Claude) 숙련 보상 팝업 바깥 누르면 닫힘 (TEST)
 - tools/ui/mastery_close_1216.py (/*MCLOSE1216*/): mPopup130이 왼쪽 바깥만 닫히던 것을 위, 아래, 왼쪽, 오른쪽 바깥 어디든 닫히게. 팝업 안을 누르면 그대로
 - 다른 팝업 점검: 작전 유형/지원 장비 선택, 요원 변경, 작전 안내, 각성 선택, 챕터 로드맵은 이미 바깥 누르면 닫힘. 확인/취소 창(gameDlg open)은 실수 방지로 그대로 둠

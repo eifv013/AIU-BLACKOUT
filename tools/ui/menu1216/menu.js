@@ -78,10 +78,14 @@ function agentHead(root,a,on,ret){root.classList.add('m16Root','m16Agent');
  if(currentIdentity()?.representative===a.id)h.append($('span','m16Rep','대표 요원'));
  const tabs=tabsEl([['info','정보',()=>agentRoster(a.id)],['trait','특성',()=>personnelMenu(a,0,ret)],['arm','무기',()=>armoryMenu(a,ret)],['mas','숙련',()=>mPopup130(a,()=>agentRoster(a.id)),masteryRewardCount(a)>0]],on);
  const ref=root.querySelector(':scope>.resourceMetrics')||root.querySelector(':scope>.navTop');ref.after(h);h.after(tabs);
+ /* 특성, 무기 탭: 메뉴 머리줄과 재화 줄까지만 고정, 프로필부터 아래는 모두 스크롤 (2026-12-16 사용자 지시). 정보, 숙련은 건드리지 않음 */
+ if(on==='trait'||on==='arm'){const nav=root.querySelector(':scope>.navTop'),rm=root.querySelector(':scope>.resourceMetrics');const sc=$('div','m16Scroll');
+  [...root.children].filter(e=>e!==nav&&e!==rm&&!e.classList.contains('navOriginalTitle')).forEach(e=>sc.append(e));root.append(sc);root.classList.add('m16Fix');
+  const key='m16s_'+mode+'_'+a.id;sc.scrollTop=window[key]||0;sc.addEventListener('scroll',()=>{window[key]=sc.scrollTop},{passive:true});panel.scrollTop=0}
  if(!agentArtPack)void loadAgentArtPack().then(pk=>{const s=pk?.profiles?.[a.id];if(s&&im.isConnected)im.src=s})}
 const _pm=personnelMenu;personnelMenu=function(a,branch,ret){const r=_pm.apply(this,arguments);const root=rootNow();a=a||restoreAgent();if(root&&mode==='personnelTree')agentHead(root,a,'trait',ret);return r};
 const _am=armoryMenu;armoryMenu=function(a,ret){const r=_am.apply(this,arguments);const root=rootNow();a=a||restoreAgent();if(root&&mode==='armory'){agentHead(root,a,'arm',ret);
-  const sc=[...root.querySelectorAll(':scope>.uicard')].find(c=>c.querySelector('small')?.textContent.startsWith('SIGNATURE ARMORY'));
+  const sc=[...root.querySelectorAll('.uicard')].find(c=>c.querySelector('small')?.textContent.startsWith('SIGNATURE ARMORY'));
   if(sc){const v=armoryState(a),lv=v.selected===null?0:v.levels[v.selected];const w=$('div','m16Wp');const art=$('div','m16WpArt');const g=skillGlyph(a.weapon);const gi=g.querySelector('img');if(gi){const i2=$('img');i2.alt='';i2.src=gi.src;art.append(i2)}else art.append(g);w.append(art);
    const nm=$('div','m16WpN','<b></b><small></small>');nm.querySelector('b').textContent=signatureName(a);nm.querySelector('small').textContent=ARMORY_RANKS[lv]+' / 개조 '+lv+' / 5';w.append(nm);
    const t=$('div','m16Tier');for(let i=1;i<=5;i++)t.append($('i',i<=lv?'on':''));w.append(t);sc.replaceWith(w)}}
