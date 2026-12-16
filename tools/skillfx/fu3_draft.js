@@ -565,7 +565,7 @@ FD.df3=()=>{const K=FK*1.25,P=FP,cx=p.x,cy=p.y-20,top=cy-280*K;
 // 기본 효과의 'slash'(예전 호 선)를 스칼렛 칼날로: 색은 그 효과 색을 날 빛으로 쓰고 몸통은 검게, 면에 같은 계열 어두운 거친 터치
 const SLC2=new Map(),hx=c=>{c=String(c||'#ff2a30');if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return /^#[0-9a-f]{6}/i.test(c)?c.slice(0,7):'#ff2a30'},
  mixC=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),r=x=>(x>>16)&255,g=x=>(x>>8)&255,bb=x=>x&255,m=(u,v)=>Math.round(u+(v-u)*t);return '#'+[m(r(A),r(B)),m(g(A),g(B)),m(bb(A),bb(B))].map(v=>v.toString(16).padStart(2,'0')).join('')},
- bladeL=col=>{col=hx(col);let L=SLC2.get(col);if(!L){L=[['_g',mixC(col,'#000000',.25),'lighter',.6],['_k',mixC(col,'#000000',.94),'source-over',.97],['_t',mixC(col,'#000000',.55),'source-over',.95],['_c',col,'lighter',.9],['_u',mixC(col,'#ffffff',.2),'lighter',.75],['_r',col,'lighter',.95]];SLC2.set(col,L)}return L};
+ bladeL=col=>{col=hx(col);let L=SLC2.get(col);if(!L){L=[['_g',col,'lighter',.95],['_k',mixC(col,'#000000',.78),'source-over',.72],['_t',mixC(col,'#000000',.3),'source-over',.85],['_c',mixC(col,'#ffffff',.15),'lighter',1],['_u',mixC(col,'#ffffff',.45),'lighter',.95],['_r',mixC(col,'#ffffff',.1),'lighter',1]]/*BRIGHT1217*/;SLC2.set(col,L)}return L};
 window.__fdxSlash=(x,y,r,color)=>{const L=bladeL(color),a0=rnd(0,TAU),dir=Math.random()<.5?1:-1,sw=dir*rnd(1.9,2.4),th=Math.max(10,r*.26);
  add({k:'slS',tex:'blade'+((Math.random()*3)|0),L,x,y:y-8,r:r*.82,a0,sw,th,T:.07,fo:.18,hold:.06,Lf:1,sy:.78,dur:.33,delay:0,t:3});
  add({k:'slS',tex:'blade'+((Math.random()*3)|0),L,x:x+rnd(-.1,.1)*r,y:y-8+rnd(-.1,.1)*r,r:r*.7,a0:a0+dir*rnd(1.2,2),sw:-sw*.9,th:th*.85,T:.07,fo:.18,hold:.05,Lf:1,sy:.78,dur:.32,delay:.06,t:3});return true};
