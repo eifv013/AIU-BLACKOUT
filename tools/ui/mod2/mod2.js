@@ -106,54 +106,94 @@ window.tactics1216=async function(keep){if(!keep){pend=null}
  if(loadErr||!st){root.append($('p','t16Msg','모듈 정보를 불러오지 못했어요'));return}
  draw(root);root.scrollTop=prevSc;if(sheetId!=null&&st.items.some(i=>i.id===sheetId))sheet(sheetId)};
 function rerender(){window.tactics1216(true)}
+/* 2026-12-16 시안대로 탭 화면: 장착, 가방, 합성, 분해, 보급 */
+let page='equip',bagSort='all';
+const PAGES=[['equip','장착'],['bag','가방'],['fuse','합성'],['dis','분해'],['gacha','보급']];
+function go2(k){page=k;selMode=k==='fuse'?'fuse':k==='dis'?'dis':'';sel.clear();pend=null;const r=document.querySelector('#panel .t16Root');if(r)r.scrollTop=0;rerender()}
 function draw(root){
+ if(pend)page='equip';selMode=page==='fuse'?'fuse':page==='dis'?'dis':'';
+ const top=$('div','m2Top');
  const met=$('div','resourceMetrics m2Met');met.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
  met.innerHTML='<div class="metric resourceMetric" data-resource="prisms">'+resourceIcon('prisms')+'<div style="min-width:0"><small>프리즘</small><strong style="color:#c9a3ff">'+resourceNumber(progression.prisms||0)+'</strong></div></div>'
-  +'<div class="metric resourceMetric m2PartsM">'+partsIcon()+'<div style="min-width:0"><small>모듈 부품</small><strong style="color:#9cc0ff">'+resourceNumber(st.parts)+'</strong></div></div>';root.append(met);
+  +'<div class="metric resourceMetric m2PartsM">'+partsIcon()+'<div style="min-width:0"><small>모듈 부품</small><strong style="color:#9cc0ff">'+resourceNumber(st.parts)+'</strong></div></div>';top.append(met);
+ const pt=$('div','m2Pg');for(const [k,l] of PAGES){const b=$('button',k===page?'on':'');b.type='button';b.textContent=l;if(k==='gacha'&&st.mileage>=200)b.append($('i','dot'));b.onclick=()=>{if(k!==page)go2(k)};pt.append(b)}top.append(pt);root.append(top);
  const msg=$('p','t16Msg');msg.textContent=msgText;msgText='';root.append(msg);
- /* 장착 링 */
+ ({equip:pgEquip,bag:pgBag,fuse:pgFuse,dis:pgDis,gacha:pgGacha})[page](root);
+ if(st.kind==='preview')root.append($('p','t16Msg','로그인하면 모듈을 모을 수 있어요'));
+ try{blackLabEntry(root)}catch(_){}
+ if(typeof fitShort==='function')fitShort(root)}
+/* 장착 */
+function pgEquip(root){
  const a=restoreAgent();const rig=$('div','t16Rig');const ag=$('div','t16Ag');const ai=$('img');ai.alt='';ai.src=agentArtPack?.profiles?.[a.id]||HQ_PORTRAITS?.[a.id]||'';ag.append(ai);rig.append(ag);
  const bySlot={};for(const i of st.items)if(i.slot)bySlot[i.slot]=i;
  for(let i=0;i<8;i++){const an=-Math.PI/2+i*Math.PI/4,x=50+Math.cos(an)*36,y=50+Math.sin(an)*40,n=i+1,open=n<=st.slots,it=bySlot[n];
   const s=$('button','t16Sl m2Sl'+(open?'':' lk')+(open&&!it?' em':'')+(pend&&open?' pick':''));s.type='button';s.style.left=x+'%';s.style.top=y+'%';
   if(it&&open){s.append(chipEl(it));s.onclick=()=>{if(pend)return doEquip(pend,n);sheet(it.id)}}
-  else if(open){s.innerHTML='<span class="pl">+</span>';s.onclick=()=>{if(pend)doEquip(pend,n);else{msgText='가방에서 모듈을 눌러 장착하세요';rerender()}}}
+  else if(open){s.innerHTML='<span class="pl">+</span>';s.onclick=()=>{if(pend)doEquip(pend,n);else go2('bag')}}
   else{s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';if(n===st.slots+1){const hq=HQ_FACILITIES.reduce((m,v)=>m+hqLevel(v[0]),0),free=st.kind==='server'&&hq>=(n-3)*5;s.insertAdjacentHTML('beforeend','<small>'+(free?'개방':resourceIcon('prisms')+MODULE_PREVIEW_SLOT_COSTS[n-1])+'</small>');s.onclick=()=>expandSheet(n,free)}}
   rig.append(s)}
  root.append(rig);
- /* 세트 */
+ /* 세트 카드 2개 */
  const eq=st.items.filter(i=>i.slot&&i.slot<=st.slots),cnt={};for(const i of eq)cnt[cat(i.m)]=(cnt[cat(i.m)]||0)+1;
- const sl=$('div','m2Sets');for(const c of Object.keys(SETS)){const n=cnt[c]||0;const b=$('span','m2Set'+(n>=4?' on4':n>=2?' on':''));b.innerHTML='<b></b><i>'+n+'/4</i>';b.querySelector('b').textContent=SETS[c][0];sl.append(b)}
- const eb=$('button','m2Eff','능력치');eb.type='button';eb.onclick=effSheet;sl.append(eb);root.append(sl);
- /* 가방 */
- const gc=$('div','m2Gc');gc.innerHTML='<span><small>Ω 확정</small><b>'+st.pity+' / 100</b></span><span><small>마일리지</small><b>'+st.mileage+' / 200</b></span>';if(st.kind!=='preview'){const mb=$('button','m2Mile'+(st.mileage>=200?' on':''),'Ω 받기');mb.type='button';mb.disabled=st.mileage<200;mb.onclick=mileSheet;gc.append(mb)}root.append(gc);
- const bh=$('div','m2BagH');bh.innerHTML='<b>가방</b><span>'+st.items.length+' / '+BAG+'</span>';const au=$('button','m2Auto'+(st.auto?' on':''),'일반 자동 분해');au.type='button';au.onclick=async()=>{if(await act('settings',!st.auto))sound('equip');rerender()};bh.append(au);root.append(bh);
- const tb=$('div','m16Tabs t16Cat m2Tabs');for(const [k,l] of [['all','전체'],...Object.entries(CATN)]){const b=$('button',k===tab?'on':'');b.type='button';b.textContent=l;b.onclick=()=>{tab=k;rerender()};tb.append(b)}root.append(tb);
- const list=st.items.filter(i=>tab==='all'||cat(i.m)===tab).sort((x,y)=>(!!y.slot-!!x.slot)||y.g-x.g||y.p-x.p||y.s-x.s||x.id-y.id);
- const g=$('div','m2Grid');
- for(const it of list){const c=$('button','m2It'+(it.slot?' eq':'')+(sel.has(it.id)?' sel':'')+(selMode&&!canPick(it)?' dim':''));c.type='button';c.style.setProperty('--gc',GC[it.g]);
-  c.append(chipEl(it));const n=$('b');n.textContent=NAME[it.m];c.append(n);const gd=$('small');gd.textContent=GN[it.g];c.append(gd);
+ const order=Object.keys(SETS).sort((x,y)=>(cnt[y]||0)-(cnt[x]||0)).slice(0,2);const sc=$('div','m2SetC');
+ for(const c of order){const n=cnt[c]||0,[nm,a2,a4]=SETS[c],on=n>=2,b=n>=4?a4:a2;const d=$('div',on?'on':'','<small></small><b></b>');d.querySelector('small').textContent=nm+(n>=4?' 4세트':n>=2?' 2세트':' '+n+' / 2');d.querySelector('b').textContent=STAT(b[0])+' +'+pct(b[1]);sc.append(d)}
+ root.append(sc);
+ /* 모듈 효과 합계 */
+ const e=M.effects(st),ks=Object.keys(e).sort((x,y)=>e[y]-e[x]);
+ const sum=$('button','m2Sum','<span>모듈 효과 합계</span><b></b>');sum.type='button';sum.querySelector('b').textContent=ks.length?STAT(ks[0])+' +'+pct(e[ks[0]]):'없음';sum.onclick=effSheet;root.append(sum);
+ if(ks.length>1){const l=$('p','m2SumL');l.textContent=ks.slice(1,4).map(k=>STAT(k)+' +'+pct(e[k])).join(', ');root.append(l)}}
+/* 가방 */
+function pgBag(root){
+ const h=$('div','m2Fl');for(const [k,l] of [['all','전체'],['grade','등급'],['cat','분류']]){const b=$('button',k===bagSort?'on':'');b.type='button';b.textContent=l;b.onclick=()=>{bagSort=k;rerender()};h.append(b)}
+ h.append($('span','n',st.items.length+' / '+BAG));root.append(h);
+ const co=Object.keys(CATN);const list=st.items.slice().sort(bagSort==='grade'?(x,y)=>y.g-x.g||y.p-x.p||y.s-x.s||x.id-y.id:bagSort==='cat'?(x,y)=>co.indexOf(cat(x.m))-co.indexOf(cat(y.m))||y.g-x.g||y.p-x.p||x.id-y.id:(x,y)=>(!!y.slot-!!x.slot)||y.g-x.g||y.p-x.p||y.s-x.s||x.id-y.id);
+ root.append(grid5(list,it=>sheet(it.id)));
+ const au=$('button','m2Tg'+(st.auto?' on':''),'<span>일반 등급 자동 분해</span><i></i>');au.type='button';au.disabled=st.kind==='preview';au.onclick=async()=>{if(await act('settings',!st.auto))sound('equip');rerender()};root.append(au)}
+function grid5(list,click,pick){const g=$('div','m2G5');
+ for(const it of list){const c=$('button','m2C5'+(it.slot?' eq':'')+(pick&&sel.has(it.id)?' sel':'')+(pick&&!canPick(it)?' dim':''));c.type='button';c.style.setProperty('--gc',GC[it.g]);c.append(chipEl(it));
   if(it.slot)c.append($('span','tg','장착'));if(it.lk)c.append($('span','lkI','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'));
-  c.onclick=()=>{if(selMode){if(!canPick(it))return;if(sel.has(it.id))sel.delete(it.id);else{if(selMode==='fuse'&&sel.size>=3)return;sel.add(it.id)}rerender();return}if(pend){pend=null}sheet(it.id)};g.append(c)}
- if(!list.length)g.append($('p','m2Empty','모듈이 없어요'));
- root.append(g);
- /* 아래 동작 줄 */
- const bar=$('div','m2Bar');
- if(selMode==='fuse'){const its=[...sel].map(id=>st.items.find(i=>i.id===id)).filter(Boolean);const g0=its[0]?.g;
-  const info=$('div','m2BarInfo');if(its.length===3){const same=new Set(its.map(i=>i.m)).size===1;const rs=its.map(i=>M.fuseRate(g0,same,i.m));const lo=Math.min(...rs),hi=Math.max(...rs);info.innerHTML='<span>성공 확률</span><b>'+(lo===hi?lo:lo+'~'+hi)+'%</b><span>'+partsIcon()+M.fuseCost(g0)+'</span>'}else info.innerHTML='<span>같은 등급 3개</span><b>'+its.length+' / 3</b>';bar.append(info);
-  const go=$('button','m2Go','합성');go.type='button';go.disabled=its.length!==3||st.parts<M.fuseCost(g0);go.onclick=doFuse;const cx=$('button','m2Cx','취소');cx.type='button';cx.onclick=()=>{selMode='';sel.clear();rerender()};bar.append(cx,go)}
- else if(selMode==='dis'){const its=[...sel].map(id=>st.items.find(i=>i.id===id)).filter(Boolean);const gain=its.reduce((n,i)=>n+M.salvage(i.g,i.p),0);
-  const q=$('div','m2Quick');for(const gg of [0,1]){const b=$('button','',GN[gg]+' 전체');b.type='button';b.onclick=()=>{const pick=st.items.filter(i=>i.g===gg&&canPick(i));const all=pick.every(i=>sel.has(i.id));pick.forEach(i=>all?sel.delete(i.id):sel.add(i.id));rerender()};q.append(b)}bar.append(q);
-  const info=$('div','m2BarInfo');info.innerHTML='<span>'+its.length+'개</span><b>'+partsIcon()+'+'+gain+'</b>';bar.append(info);
-  const go=$('button','m2Go','분해');go.type='button';go.disabled=!its.length;go.onclick=doDis;const cx=$('button','m2Cx','취소');cx.type='button';cx.onclick=()=>{selMode='';sel.clear();rerender()};bar.append(cx,go)}
- else{const gaCost=n=>{const tk=Math.floor(Number(progression.moduleTickets)||0);return tk>=n?resourceIcon('moduleTickets')+n:resourceIcon('prisms')+(n===1?30:270)};const p1=$('button','m2Ga','<b>보급</b><span>'+gaCost(1)+'</span>');p1.type='button';p1.disabled=st.kind==='preview';p1.onclick=()=>doGacha(1);
-  const p10=$('button','m2Ga','<b>10회 보급</b><span>'+gaCost(10)+'</span>');p10.type='button';p10.disabled=st.kind==='preview';p10.onclick=()=>doGacha(10);
-  const f=$('button','m2Md','합성');f.type='button';f.disabled=st.kind==='preview';f.onclick=()=>{selMode='fuse';sel.clear();rerender()};
-  const d=$('button','m2Md','분해');d.type='button';d.disabled=st.kind==='preview';d.onclick=()=>{selMode='dis';sel.clear();rerender()};bar.append(p1,p10,f,d)}
- root.append(bar);
- if(st.kind==='preview')root.append($('p','t16Msg','로그인하면 모듈을 모을 수 있어요'));
- try{blackLabEntry(root)}catch(_){}
- if(typeof fitShort==='function')fitShort(root)}
+  c.onclick=()=>click(it);g.append(c)}
+ if(!list.length)g.append($('p','m2Empty','모듈이 없어요'));return g}
+/* 합성 */
+function fuseAuto(){sel.clear();for(let g=0;g<4;g++){const ok=st.items.filter(i=>i.g===g&&!i.slot&&!i.lk);if(ok.length<3)continue;const by={};for(const i of ok)(by[i.m]=by[i.m]||[]).push(i);const same=Object.values(by).find(v=>v.length>=3);const pick=(same||ok).slice().sort((a,b)=>a.p-b.p||a.id-b.id).slice(0,3);pick.forEach(i=>sel.add(i.id));return true}return false}
+function pgFuse(root){
+ const its=[...sel].map(id=>st.items.find(i=>i.id===id)).filter(Boolean);const g0=its[0]?.g;
+ const ring=$('div','m2Fu');const mid=$('div','q','?');ring.append(mid);
+ for(let i=0;i<3;i++){const it=its[i];const b=$('button','m2FuS s'+i+(it?'':' em'));b.type='button';if(it){b.append(chipEl(it));b.onclick=()=>{sel.delete(it.id);rerender()}}else{b.innerHTML='<span class="pl">+</span>';b.onclick=fusePick}ring.append(b)}
+ const lb=$('p','m2FuL');if(g0!=null){lb.textContent=GN[g0+1]+' 등급 1개';lb.style.color=GC[g0+1]}else lb.textContent='같은 등급 3개';ring.append(lb);root.append(ring);
+ const rows=$('div','m2Rows');
+ const r1=$('div','','<span>재료</span><b></b>');r1.querySelector('b').textContent=g0!=null?GN[g0]+' '+its.length+'개':its.length+' / 3';rows.append(r1);
+ if(its.length===3){const same=new Set(its.map(i=>i.m)).size===1;const rs=its.map(i=>M.fuseRate(g0,same,i.m));const lo=Math.min(...rs),hi=Math.max(...rs);const r2=$('div','','<span>성공 확률</span><b></b>');r2.querySelector('b').textContent=(lo===hi?lo:lo+'~'+hi)+'%';rows.append(r2)}
+ rows.append($('div','note','<span>결과 분류는 재료 중 하나, 강화 수치는 0부터</span>'));root.append(rows);
+ const need=g0!=null?M.fuseCost(g0):0;const cost=$('p','m2Cost');cost.innerHTML=partsIcon()+'<b class="'+(st.parts<need?'no':'')+'">'+resourceNumber(st.parts)+' / '+need+'</b>';root.append(cost);
+ const bt=$('div','m2Bt');const af=$('button','sub','자동 채우기');af.type='button';af.disabled=st.kind==='preview';af.onclick=()=>{if(!fuseAuto())msgText='합성할 모듈이 부족해요';rerender()};
+ const goB=$('button','m2Go','합성');goB.type='button';goB.disabled=st.kind==='preview'||its.length!==3||st.parts<need;goB.onclick=doFuse;bt.append(af,goB);root.append(bt)}
+function fusePick(){document.getElementById('m2Sheet')?.remove();const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in');ov.append(inn);
+ const top=$('div','top','<div class="tx"><b>재료 고르기</b></div>');const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);
+ const list=st.items.filter(i=>canPick(i)&&!sel.has(i.id)).sort((a,b)=>a.g-b.g||a.m.localeCompare(b.m)||a.p-b.p);
+ const g=grid5(list,it=>{sel.add(it.id);closeSheet();rerender()});g.classList.add('m2PickG');inn.append(g);ov.onclick=e=>{if(e.target===ov)closeSheet()};document.body.append(ov)}
+/* 분해 */
+function pgDis(root){
+ const its=[...sel].map(id=>st.items.find(i=>i.id===id)).filter(Boolean);
+ const h=$('div','m2Fl');const q=[[GN[0]+' 전부',i=>i.g===0],[GN[1]+' 전부',i=>i.g===1],['강화 0만',i=>i.p===0]];
+ for(const [l,f] of q){const pick=st.items.filter(i=>f(i)&&canPick(i));const all=pick.length&&pick.every(i=>sel.has(i.id));const b=$('button',all?'on':'');b.type='button';b.textContent=l;b.onclick=()=>{pick.forEach(i=>all?sel.delete(i.id):sel.add(i.id));rerender()};h.append(b)}
+ h.append($('span','n','선택 '+its.length+'개'));root.append(h);
+ const list=st.items.slice().sort((x,y)=>(!!x.slot-!!y.slot)||(!!x.lk-!!y.lk)||x.g-y.g||x.p-y.p||x.id-y.id);
+ root.append(grid5(list,it=>{if(!canPick(it))return;if(sel.has(it.id))sel.delete(it.id);else sel.add(it.id);rerender()},true));
+ const gain=its.reduce((n,i)=>n+M.salvage(i.g,i.p),0);const gb=$('div','m2Gain');gb.innerHTML=partsIcon()+'<b>+'+gain+'</b>';root.append(gb);
+ const bt=$('div','m2Bt');const goB=$('button','m2Go','분해');goB.type='button';goB.disabled=st.kind==='preview'||!its.length;goB.onclick=doDis;bt.append(goB);root.append(bt)}
+/* 보급 */
+function pgGacha(root){
+ const A=window.__M2A||{};const bn=$('div','m2Ban');if(A.sun){const s=$('img','sun');s.alt='';s.src=A.sun;bn.append(s)}
+ [['atk',4,'14%','30%'],['spc',3,'30%','8%'],['sur',2,'70%','14%'],['tec',1,'86%','36%'],['atk',3,'10%','58%']].forEach(([k,g,l,t])=>{const c=chipEl({m:Object.keys(DEF).find(m=>cat(m)===k),g,p:0,s:0},'fl');c.style.left=l;c.style.top=t;bn.append(c)});
+ bn.append($('div','tt','<b>모듈 보급</b><span>검은 태양 아래 회수된 전술 모듈</span>'));root.append(bn);
+ const pr=$('div','m2Pr');[55,30,11.5,3,.5].forEach((p,g)=>{const d=$('div','','<small></small><b>'+p+'%</b>');d.querySelector('small').textContent=GN[g];d.querySelector('small').style.color=GC[g];pr.append(d)});root.append(pr);
+ const pb=$('div','m2Pity','<div class="bar"><i></i></div><span>Ω 확정까지 <b>'+st.pity+'</b> / 100</span>');pb.querySelector('i').style.width=Math.min(100,st.pity)+'%';root.append(pb);
+ const ml=$('div','m2MlR','<span>마일리지 <b>'+st.mileage+'</b> / 200</span>');if(st.kind!=='preview'){const mb=$('button','m2Mile'+(st.mileage>=200?' on':''),'Ω 받기');mb.type='button';mb.disabled=st.mileage<200;mb.onclick=mileSheet;ml.append(mb)}root.append(ml);
+ const tk=Math.floor(Number(progression.moduleTickets)||0);const cost=n=>tk>=n?resourceIcon('moduleTickets')+n:resourceIcon('prisms')+(n===1?30:270);
+ const bt=$('div','m2Bt m2GaB');const p1=$('button','one','<b>1회</b><span>'+cost(1)+'</span>');p1.type='button';p1.disabled=st.kind==='preview';p1.onclick=()=>doGacha(1);
+ const p10=$('button','ten','<b>10회</b><span>'+cost(10)+'</span>');p10.type='button';p10.disabled=st.kind==='preview';p10.onclick=()=>doGacha(10);bt.append(p1,p10);root.append(bt)}
+
 function canPick(it){if(it.slot||it.lk)return false;if(selMode==='fuse'){if(it.g>=4)return false;const f=[...sel][0];if(f!=null&&!sel.has(it.id)){const fi=st.items.find(i=>i.id===f);if(fi&&fi.g!==it.g)return false}}return true}
 /* ── 상세 창 ── */
 function closeSheet(){document.getElementById('m2Sheet')?.remove();sheetId=null}
