@@ -27,14 +27,15 @@ const server=http.createServer((req,res)=>{if(req.url.split('?')[0]==='/build.js
    const actual=await page.evaluate(()=>{
     const q=s=>document.querySelector(s),style=(s,p)=>getComputedStyle(q(s),p);
     const rect=s=>{const r=q(s).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,right:r.right}};
-    return {revision:q('#aiuTestBadge').textContent,profile:style('.hqIdentity').display,headerArt:style('.hqBrand','::before').backgroundImage.includes('data:image/webp'),opArt:style('.hqOperation').backgroundImage.includes('data:image/webp'),opFrame:style('.hqOperation','::after').backgroundImage.includes('data:image/svg+xml'),opTitle:parseFloat(style('.hqOperation>b').fontSize),emblem:q('.hqAgentMark svg')!==null,heroPortrait:q('.hqHeroPortrait')!==null,footer:rect('.hqRedesign footer'),badge:rect('#aiuTestBadge'),root:rect('.hqRedesign'),order:['.hqBrand','.hqIdentity','.hqAgent','.hqWallet','.hqCards','.hqOperation','.hqDock'].map(s=>rect(s).y),tabs:[...q('.hqDock').querySelectorAll('b')].map(x=>x.textContent),horizontal:q('#panel').scrollWidth>q('#panel').clientWidth+1};
+    return {revision:q('#aiuTestBadge').textContent,profile:style('.hqIdentity').display,headerArt:style('.hqBrand','::before').backgroundImage.includes('data:image/webp'),opArt:style('.hqOperation').backgroundImage.includes('data:image/webp'),opFrame:style('.hqOperation','::after').backgroundImage.includes('data:image/svg+xml'),opTitle:parseFloat(style('.hqOperation>b').fontSize),emblem:q('.hqAgentMark.hqFace1216 img')!==null,heroPortrait:q('.hqHeroPortrait')!==null,footer:rect('.hqRedesign footer'),badge:rect('#aiuTestBadge'),root:rect('.hqRedesign'),order:['.hqBrand','.hqIdentity','.hqAgent','.hqWallet','.hqCards','.hqOperation','.hqDock'].map(s=>rect(s).y),tabs:[...q('.hqDock').querySelectorAll('b')].map(x=>x.textContent),horizontal:q('#panel').scrollWidth>q('#panel').clientWidth+1};
    });
    fs.writeFileSync('hq-visual-results/'+label+'.json',JSON.stringify({actual,errors},null,2));
    await page.screenshot({path:'hq-visual-results/'+label+'.png',fullPage:false});
    // 화면 버전(ART-02, ART-03 …)은 패치마다 바뀌므로 특정 번호 대신 형식만 확인한다.
    assert(/ART-\d+/.test(actual.revision),label+' revision');
    assert.equal(actual.profile,'grid');assert(actual.headerArt&&actual.opArt&&actual.opFrame,'art/frame CSS');
-   assert(actual.opTitle>=26);assert(actual.emblem&&!actual.heroPortrait);
+   assert(actual.opTitle>=26);// 2026-12-16: 가운데 보석 선 그림 → 현재 출격 요원 프로필(사용자 선택 8-2). 프로필 그림 칸이 있어야 함
+   assert(actual.emblem&&!actual.heroPortrait);
    assert.deepEqual(actual.tabs,['전술','요원','본부','연구개발','보급']);
    // 세로 순서 검사는 휴대폰 폭에서만 한다. 넓은 화면(desktop)은 의도적으로 두 칸 배치라 같은 높이에 놓인다.
    if(width<600)assert(actual.order.every((v,i,a)=>!i||v>a[i-1]),label+' vertical order');
