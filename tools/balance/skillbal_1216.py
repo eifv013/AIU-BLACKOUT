@@ -13,6 +13,10 @@ const _d=damage;damage=function(e,n,c,o){const id=typeof vfxWeaponContext!=='und
 try{const S=window.CODEX_VIDEO_STATS;if(S&&!S.__bal1216){S.__bal1216=1;for(const k of Object.keys(S)){const v=S[k];if(!v||typeof v.hit!=='number')continue;let m=1,q;if(q=k.match(/^b_(.+)$/))m=T.b[q[1]]??1;else if(q=k.match(/^e_(.+)_(\d)$/))m=(T.e[q[1]]||[])[+q[2]]??(T.b[q[1]]??1);else if(q=k.match(/^f_(.+)$/))m=T.f[q[1]]??1;v.hit*=m;if(typeof v.max==='number')v.max*=m}}}catch(_){}
 })();</script>"""
 s=open(P,encoding='utf8').read()
+# 각성은 그 융합 칸을 바꾸는 단계(사용자 설계): 각성하면 바탕 융합은 사라지고 각성 스킬만 그 칸에 남음
+A2="p.fusions[id]=3;p.awakened[id]=1;p.cooldowns[id]=0;runAwakenings++\n}"
+if '/*AWREPL1216*/' not in s:
+    assert s.count(A2)==1;s=s.replace(A2,"p.fusions[id]=3;p.awakened[id]=1;p.cooldowns[id]=0;runAwakenings++;/*AWREPL1216*/if(p.lastAw127)p.lastAw127[id]=p.lastAw127[key];delete p.fusions[key];delete p.fusionMods[key];delete p.cooldowns[key]\n}")
 # 썬더 월: 첫 기둥 줄이 요원에게서 140 떨어져 있어 가까이 붙은 적은 한 번도 안 맞던 것 → 방패를 내려찍는 자리(이미 있는 연출)에 범위 피해 추가
 A="dustRing(x0,y0,90*K,T1);add({k:'kLater',dur:.05,delay:T1,fn:()=>{fuShake(1);hitStopFx(30)},t:3});"
 if '/*TW1216*/' not in s:
