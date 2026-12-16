@@ -309,9 +309,9 @@ const _hub=hqHub;hqHub=function(kind){if(kind==='tactical')return window.tactics
 /* ── 전투: v2 스냅샷(수치 그대로)과 상한 ── */
 const _smcs=serverModuleCombatSnapshot;serverModuleCombatSnapshot=function(l){if(l&&typeof l==='object'&&!Array.isArray(l)&&l._v2===1){const e=l.e&&typeof l.e==='object'?l.e:{};const ent=Object.entries(e);if(ent.length>40||ent.some(([k,v])=>!Object.hasOwn(MODULE_PREVIEW_STATS,k)||typeof v!=='number'||!Number.isFinite(v)||v<0||v>1))throw Error('Invalid module snapshot');return Object.freeze(Object.fromEntries(ent))}return _smcs(l)};
 const _mcs=moduleCombatSnapshot;moduleCombatSnapshot=function(s){if(s&&s.v2)return Object.freeze(M.effects(s));return _mcs(s)};
-moduleDuration=function(seconds,mods){return Math.max(0,seconds)*(1+Math.max(0,Math.min(.35,Number(mods?.duration)||0)))};
-moduleIncomingDamage=function(amount,taken,mods){return Math.max(0,amount)*taken*(1-Math.max(0,Math.min(.15,Number(mods?.evade)||0)))};
-moduleFusionPower=function(mods){return 1+Math.max(0,Math.min(.45,Number(mods?.velocity)||0))};
+moduleDuration=function(seconds,mods){return Math.max(0,seconds)*(1+Math.max(0,Math.min(capOf('duration'),Number(mods?.duration)||0)))};
+moduleIncomingDamage=function(amount,taken,mods){return Math.max(0,amount)*taken*(1-Math.max(0,Math.min(capOf('evade'),Number(mods?.evade)||0)))};
+moduleFusionPower=function(mods){return 1+Math.max(0,Math.min(capOf('velocity'),Number(mods?.velocity)||0))};
 /* ── 전투 드롭 ── */
 function dropSection(results,parts){const root=document.querySelector('#panel .combatResult');if(!root||!results)return;document.getElementById('m2Drop')?.remove();
  const box=$('section','m2Drop');box.id='m2Drop';box.innerHTML='<h3 class="resultTitle">획득 모듈</h3>';const row=$('div','row');
