@@ -85,6 +85,13 @@ let lastCr=null;const _sp=saveProfile;saveProfile=function(){try{if(!cloudUser||
 """
 
 CSS = """
+#panel button.deploy130 small{color:#ffc2c9!important;font-size:12px!important;font-weight:800!important;opacity:1!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#panel button.deploy130:not(:disabled) small{color:#a6f7c9!important}
+#panel .rosterTile small{font-size:10px!important;color:#e6e1f2!important;text-shadow:0 1px 2px #000,0 0 5px #000}
+#panel .rosterTile.recruitReady small{color:#a6f7c9!important}
+#panel .rosterTile .rosterOwnership{font-size:10px!important;font-weight:800!important;color:#fff!important;background:rgba(8,6,14,.82)!important}
+#panel .rosterTile.recruitReady .rosterOwnership{color:#a6f7c9!important}
+#panel .rosterState{font-size:11px!important;font-weight:800!important}
 .rosterActions .rosterUnlock.rc130m{grid-column:1/-1;display:grid!important;height:auto!important;min-height:0!important;max-height:none!important;line-height:1.2!important;overflow:visible!important;white-space:normal!important;grid-template-columns:1fr auto;align-items:end;gap:5px 8px;background:rgba(8,6,14,.62)!important;border-radius:8px!important;padding:8px 10px 9px!important;margin-top:6px!important}
 .rosterActions .rc130m .rc130t{font-size:14.5px;font-weight:900;color:#fff;line-height:1.25}
 .rosterActions .rc130m .rc130n{font-size:14px;font-weight:900;color:#ffd27a;white-space:nowrap}
