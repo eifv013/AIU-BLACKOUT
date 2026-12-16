@@ -146,7 +146,7 @@ gacha(ok,o){const n=o.items.length===1?1:10;const grades=o.items.map(q=>q.g);con
    if(fall>=1){glow(it.x,it.y,(big?150:55)*(hi?1.4:1),GC[it.g],.22+.12*Math.sin(t*5+it.d));if(hi&&t-it.d<.5)flash(cl(.7-(t-it.d-.26)*3),GC[it.g])}
    chip(it.k,it.x,yy,sz,1,it.g>=1?GC[it.g]:null,false,it.g);
    if(fall>=1){if(hi&&Math.random()<(big?.3:.1))spark({x:it.x+R(-sz*.5,sz*.5),y:it.y+R(-sz*.5,sz*.5),c:Math.random()<.4?'#fff':GC[it.g],life:R(.5,.9),s:R(8,18)});textAt(GN[it.g],it.x,it.y+(big?92:44),big?18:11,GC[it.g],land)}}
-  const end=lastD+1.3;if(t>end-.6)text(n===1?'보급 완료':'10회 보급 완료',H-50,20,'#fff',cl((t-end+.6)*3));
+  const end=lastD+1.3;if(t>end-.6)text(n===1?'각인 완료':'10회 각인 완료',H-50,20,'#fff',cl((t-end+.6)*3));
   return t<end+1.5}},
 dismantle(ok,o){const ch=o.items.slice(0,6).map((c,i)=>({k:c.k,g:c.g,x:80+(i%3)*115,y:CY-70+Math.floor(i/3)*120}));const tx=CX-40,ty=H-90;let fired={},count=0,lastC=0,pop=0;
  // 칩을 큰 조각(쐐기) 6~7개로 나눔: 가운데에서 바깥 들쭉날쭉한 테두리까지

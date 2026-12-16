@@ -4698,3 +4698,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - ChatGPT 완성품 30개(분류 6 × 등급 5) → docs/test/ui/mod/{atk,sur,tec,mob,grw,spc}_{0-4}.webp (원본 tools/ui/ref/mod4/)
 - 등급마다 틀이 다름: 일반 둥근 강철 / 고급 황동 클램프 / 희귀 팔각 칩 / 기밀 금테+가시 / Ω 가시 마름모
 - mod2.js chipEl, fx.js chip()에 등급(gg) 인자 추가 → 연출(뽑기, 강화, 합성, 분해)도 같은 아이콘
+
+## 2026-12-17 뽑기 이름 '각인', 마일리지 '잔재' (TEST)
+- 모듈 탭 뽑기 칸 '각인', 화면 제목 '모듈 각인', 연출 글 '각인 완료', 확률표 설명 문구 각인으로.
+- 마일리지 '잔재'(MN), 특별 보급관 레일 탭 '잔재', 부족 문구 '잔재가 부족해요'.
+- 잔재 아이콘: ChatGPT 완성품(각인 자국이 남은 금속 조각) → docs/test/ui/res/remnant.webp (원본 tools/ui/ref/gpt_remnant.webp 3번째 칸)
