@@ -95,7 +95,7 @@ async function act(op,...a){if(blocked()||!st||st.kind==='preview')return null;b
  finally{busy=false}}
 /* ── 그림 조각 ── */
 const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
-const PARTS_IMG=(window.__M2A||{}).parts||'';
+const PARTS_IMG='ui/res/parts.webp?v=1216b';
 const partsIcon=()=>'<img class="m2Pi" alt="" src="'+PARTS_IMG+'">';
 function chipEl(it,cls){const d=$('div','m2Chip '+(cls||''));d.style.setProperty('--gc',GC[it.g]);const im=$('img');im.alt='';im.src=CH[cat(it.m)]||'';d.append(im);if(it.p)d.append($('span','pl','+'+it.p));if(it.s)d.append($('span','st','★'+it.s));return d}
 const stars=n=>n?' ★'+n:'';
@@ -206,10 +206,12 @@ function pgGacha(root){
  const pb=$('button','m2ProbB','확률 보기');pb.type='button';pb.onclick=()=>probSheet('grade');bn.append(pb);root.append(bn);
  const py=$('div','m2Pity m2Pity2','<span><em>Ω 모듈</em> 확정까지 <b></b> / 100</span><div class="bar"><i></i></div>');py.querySelector('b').textContent=st.pity||0;py.querySelector('i').style.width=Math.min(100,st.pity||0)+'%';root.append(py);
  const tk=Math.floor(Number(progression.moduleTickets)||0);const cost=n=>tk>=n?resourceIcon('moduleTickets')+'<i>'+n+'</i>':resourceIcon('prisms')+'<i>'+(n===1?30:270)+'</i>';
- const bt=$('div','m2Bt m2GaB m2GaB3');
- const ad=$('button','ad','<b>무료 1회</b><span></span>');ad.type='button';ad.querySelector('span').textContent=mshop.ad_used?'오늘 완료':'광고';ad.disabled=st.kind==='preview'||mshop.ad_used;ad.onclick=doAd;
- const p1=$('button','one','<b>1회</b><span>'+cost(1)+'</span>');p1.type='button';p1.disabled=st.kind==='preview';p1.onclick=()=>doGacha(1);
- const p10=$('button','ten','<b>10회</b><span>'+cost(10)+'</span>');p10.type='button';p10.disabled=st.kind==='preview';p10.onclick=()=>doGacha(10);bt.append(ad,p1,p10);root.append(bt);
+ const bt=$('div','m2Bt m2GaB m2GaB2');
+ /* 2026-12-16 하루 1회 광고: 1회 칸이 먼저 광고(무료), 본 뒤에는 원래 1회. 남은 시간은 한국 자정 기준 */
+ const adOn=st.kind!=='preview'&&!mshop.ad_used;
+ const p1=$('button','one'+(adOn?' adOn':''),adOn?'<b>1회</b><span><i class="adI">광고</i></span>':'<b>1회</b><span>'+cost(1)+'</span>');p1.type='button';p1.disabled=st.kind==='preview';p1.onclick=()=>adOn?doAd():doGacha(1);
+ if(!adOn&&st.kind!=='preview'){const tm=$('em','m2AdT');p1.append(tm);let iv=0;const f=()=>{if(iv&&!tm.isConnected)return clearInterval(iv);const l=window.aiuDayLeft?aiuDayLeft():'';tm.textContent='광고 '+l;if(l==='00:00:00'){clearInterval(iv);mshop.ad_used=false;setTimeout(rerender,1200)}};f();iv=setInterval(f,1000)}
+ const p10=$('button','ten','<b>10회</b><span>'+cost(10)+'</span>');p10.type='button';p10.disabled=st.kind==='preview';p10.onclick=()=>doGacha(10);bt.append(p1,p10);root.append(bt);
  if(!pgGacha.loaded&&st.kind!=='preview'){pgGacha.loaded=1;loadShop().then(()=>{if(page==='gacha'&&document.querySelector('#panel .m2GaB3'))rerender()})}}
 /* 확률표: 등급별 / 모듈별(서버 aiu_module_v2_roll_module과 같은 가중치: 특수 0.5, 나머지 1) */
 function probSheet(kind){document.getElementById('m2Sheet')?.remove();const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in m2Prob');ov.append(inn);

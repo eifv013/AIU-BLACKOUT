@@ -3,6 +3,8 @@ import re,pathlib
 R=pathlib.Path(__file__).resolve().parents[2];P=R/'docs/test/index.html';D=pathlib.Path(__file__).parent/'conv1216'
 s=P.read_text(encoding='utf-8')
 REPL=[
+ ("['free','일일 무료 보급','매일 100 CR 지급','CR',0,1,'daily','credit',100]","['free','일일 무료 보급','매일 1,000 크레딧','CR',0,1,'daily','credit',1000],['freeprism','일일 무료 프리즘','매일 프리즘 20','CR',0,1,'daily','prism',20]"),
+ ("if(item==='credit')profile.credits+=n;else if(item==='core')progression.cores+=n;","if(item==='credit')profile.credits+=n;else if(item==='prism')progression.prisms+=n;else if(item==='core')progression.cores+=n;"),
  ("['heal','응급 의료 지원','다음 출격 최대 체력 +10','CR',350,3,'daily','heal',1]","['cool','냉각 장치 지원','다음 출격 쿨타임 -5%','CR',350,3,'daily','cool',1]"),
  ("'의료, 탄약, 회수 지원 각 1개'","'냉각, 탄약, 회수 지원 각 1개'"),
  ("'heal','ammo','scan'","'cool','ammo','scan'"),

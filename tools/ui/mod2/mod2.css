@@ -235,3 +235,12 @@ html body #panel#panel .m2GaB3 .ten{background:linear-gradient(180deg,#8a3fb8,#5
 .m2MShop .top .x{position:absolute;right:0;top:50%;transform:translateY(-50%)}
 .m2MBal{margin-right:0}
 html body #panel#panel .m2Ban2 .m2MlChip,html body #panel#panel .m2Ban2 .m2ProbB{border:0!important;box-shadow:none!important;outline:0!important;min-height:0!important;width:auto!important;margin:0!important;background:rgba(8,5,14,.78)!important}
+
+.m2GaB2{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.m2GaB2 button{position:relative;min-height:64px}
+html body #panel#panel .m2GaB2 .ten{background:linear-gradient(180deg,#8a3fb8,#55237a)!important;color:#fff!important}
+html body #panel#panel .m2GaB2 .one.adOn{background:linear-gradient(180deg,#3a7d5c,#1f4a36)!important;color:#fff!important}
+.m2GaB2 .adI{font-style:normal;font-size:12px;font-weight:900;padding:1px 8px;border-radius:6px;background:rgba(0,0,0,.35)}
+.m2GaB2 span i{font-style:normal;font-weight:900}
+.m2AdT{position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:10px;font-weight:800;color:#cfe9dc;background:#1f4a36;padding:2px 8px;border-radius:8px;font-variant-numeric:tabular-nums}
+html body #panel#panel .m2GaB span .resourceIcon.resPaint{width:22px!important;height:22px!important}

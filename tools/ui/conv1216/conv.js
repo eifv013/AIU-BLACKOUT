@@ -5,7 +5,7 @@ const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=nul
 /* 2026-12-16 재화 아이콘을 선 도형 대신 그림으로 통일(ChatGPT 그림 ui/res/*.webp, 냉각/탄약/회수는 출격 장비 그림) */
 const RES_IMG=['credits','cores','prisms','supplyPass','moduleTickets','artifact','ticket1','ticket3','ticket8','ticket24','alloy','tacticalData','residualCore','boost','merit'];
 const RES_PASS={cool:'cool',ammo:'power',scan:'magnet'};
-const _ri=resourceIcon;resourceIcon=function(k){let src='';if(RES_PASS[k]&&typeof PASSIVE_ICONS!=='undefined'&&PASSIVE_ICONS[RES_PASS[k]])src=PASSIVE_ICONS[RES_PASS[k]];else if(RES_IMG.includes(k))src='ui/res/'+k+'.webp?v=1216';
+const _ri=resourceIcon;resourceIcon=function(k){let src='';if(RES_PASS[k]&&typeof PASSIVE_ICONS!=='undefined'&&PASSIVE_ICONS[RES_PASS[k]])src=PASSIVE_ICONS[RES_PASS[k]];else if(RES_IMG.includes(k))src='ui/res/'+k+'.webp?v=1216b';
  if(src)return '<span class="resourceIcon m16Paint resPaint" aria-hidden="true"><img alt="" decoding="async" src="'+src+'"></span>';return _ri.apply(this,arguments)};
 if(typeof skillCooldown==='function'){const _sc=skillCooldown;skillCooldown=function(){const v=_sc.apply(this,arguments);const c=(typeof p!=='undefined'&&p&&p.supplyCool)||0;return c>0?v*(1-c):v}}
 /* 장비 그림: 칠한 패시브 아이콘이 있으면 그걸 씀 */

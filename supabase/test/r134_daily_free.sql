@@ -1,0 +1,4 @@
+-- 2026-12-16 r134 (TEST 적용): aiu_shop_purchase 설정만 바꿈
+--  free 일일 무료 크레딧 100 -> 1000
+--  freeprism 일일 무료 프리즘 20 추가(item 'prism' -> progression.prisms 증가)
+-- 적용은 함수 정의의 values 줄과 item 분기에 위 두 가지를 넣는 방식(현재 정의를 읽어 replace 후 execute)

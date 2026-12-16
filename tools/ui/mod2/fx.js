@@ -4,7 +4,7 @@ window.M2FX=(()=>{
 // 성능: 매 프레임 shadowBlur·그라디언트 생성 없음. 빛, 불티, 반짝임, 칩 빛, 글씨를 미리 그려 둔 그림(스프라이트)으로 찍음. 파티클 상한 MAXP.
 const W=390,H=620,cv=document.createElement('canvas'),x=cv.getContext('2d');const DPR=Math.min(2,devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;
 const GC=['#aab4c4','#72b5ed','#c59afa','#e8c783','#ff6a5c'],GN=['일반','고급','희귀','기밀','Ω'];
-const A=Object.assign({},window.__T1216C||{},(window.__M2A||{}).chips||{},window.__M2A||{});delete A.chips;const IM={};for(const k in A){IM[k]=new Image();IM[k].src=A[k]}
+const A=Object.assign({},window.__T1216C||{},(window.__M2A||{}).chips||{},window.__M2A||{});delete A.chips;const IM={};for(const k in A){IM[k]=new Image();IM[k].src=A[k]}IM.parts=new Image();IM.parts.src='ui/res/parts.webp?v=1216b';
 const R=(a,b)=>a+Math.random()*(b-a),ease=t=>1-Math.pow(1-t,3),ein=t=>t*t*t,cl=v=>Math.max(0,Math.min(1,v));
 let MAXP=240,LOW=false,ema=16;// 느린 기기: 프레임이 계속 늦으면 파티클 수를 줄임(저사양 모드)
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h||w;return [c,c.getContext('2d')]};

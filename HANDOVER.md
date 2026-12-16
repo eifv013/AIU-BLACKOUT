@@ -4671,3 +4671,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 모듈 보급 화면(tools/ui/mod2/mod2.js pgGacha): 배너 그림 ui/res/gacha_ban.webp(ChatGPT), 오른쪽 위 흑점 칸(누르면 흑점 상점), 오른쪽 아래 '확률 보기'(등급별/모듈별 표), 'Ω 모듈 확정까지 N / 100', 버튼 3개(무료 1회 광고 / 1회 / 10회). 등급 % 줄과 마일리지 Ω 받기는 뺌. 탭 이름 '보급'과 '흑점'은 사용자 선택 대기(MN, PAGES)
 - 서버 supabase/test/r133_module_mileage_shop_ad.sql(TEST 적용): aiu_module_v2_mileage_claim 닫음(Ω 안 줌), aiu_module_mileage_shop_r133(), aiu_module_mileage_buy_r133(item, ver, rev) 주간 한도(뽑기권 40/3, 부품100 10/10, 에테르10 10/5, 크레딧1만 5/5, 8시간 가속권 15/3), aiu_module_ad_gacha_r133(ver, rev) 하루 1회(KST). 광고는 현재 3, 2, 1 뒤 바로 보급
 - 보급관 왼쪽 막대에 '흑점' 탭(같은 상점), 모듈 탭 머리에 흑점 수. 금색 무료 버튼, 금색 할인 표시는 보라/빨강으로
+
+## 2026-12-16 Claude — 재화 아이콘 다시(깔끔), 모듈 부품 아이콘, 1회 광고, 일일 무료 크레딧/프리즘
+- 재화 아이콘 다시: ChatGPT 투명 배경 시트(tools/ui/ref/res2/*: 검정/흰 바탕 두 번 찍어 투명도 계산) → docs/test/ui/res/*.webp 16개(모듈 부품 parts.webp 추가). 거친 질감, 번개, 배경 없음. 주소 ?v=1216b
+- 모듈 보급: 버튼 2개. 1회 칸이 하루 1번 먼저 '광고'(3, 2, 1 → 무료 1회), 본 뒤엔 원래 1회 + 위에 '광고 남은 시간'(한국 자정 기준, window.aiuDayLeft)
+- 서버 aiu_shop_purchase(TEST): free 100 → 1000 크레딧, freeprism(일일 무료 프리즘 20) 추가. 클라 SHOP_GOODS 같이(conv_1216.py REPL), 보급관 일일 무료 칸과 프리즘 탭 맨 위 무료 칸은 받은 뒤 남은 시간 표시
+- 시안만(게임 미반영): 모듈 아이콘(사용자 참고 그림 틀 3종 x 분류 문양 6종, 등급 색), 뽑기 자리(하단 칸/보급 안/본부 배너), 이름 후보 8쌍
