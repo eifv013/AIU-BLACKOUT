@@ -276,7 +276,7 @@ function pgGacha(root){
  const A=window.__M2A||{};const bn=$('div','m2Ban m2Ban2');const s0=$('img','art');s0.alt='';s0.decoding='sync';s0.src='ui/res/gacha_ban.webp?v=1217';bn.append(s0);
  const ml=$('button','m2MlChip',sunIcon()+'<span></span><b></b>');ml.type='button';ml.querySelector('span').textContent=MN;ml.querySelector('b').textContent=(st.mileage||0).toLocaleString('ko-KR');ml.onclick=()=>mileSheet();bn.append(ml);
  const tt=$('div','tt','<b></b>');tt.querySelector('b').textContent='모듈 '+(PAGES.find(p=>p[0]==='gacha')||[0,'각인'])[1];bn.append(tt);
- const pb=$('button','m2ProbB','확률 보기');pb.type='button';pb.onclick=()=>probSheet('grade');bn.append(pb);const hb=$('button','m2ProbB m2LogB','각인 내역');hb.type='button';hb.onclick=()=>logSheet();bn.append(hb);root.append(bn);
+ const pb=$('button','m2ProbB','확률 보기');pb.type='button';pb.onclick=()=>probSheet('grade');const hb=$('button','m2ProbB m2LogB','각인 내역');hb.type='button';hb.onclick=()=>logSheet();/* 제목 바로 옆에 붙임 */tt.append(hb,pb);tt.classList.add('ttRow');root.append(bn);
  const py=$('div','m2Pity m2Pity2','<span><em>Ω 모듈</em> 확정까지 <b></b> / 100</span><div class="bar"><i></i></div>');py.querySelector('b').textContent=st.pity||0;py.querySelector('i').style.width=Math.min(100,st.pity||0)+'%';root.append(py);
  const tk=Math.floor(Number(progression.moduleTickets)||0);const cost=n=>tk>=n?resourceIcon('moduleTickets')+'<i>'+n+'</i>':resourceIcon('prisms')+'<i>'+(n===1?30:270)+'</i>';
  const bt=$('div','m2Bt m2GaB m2GaB2');
