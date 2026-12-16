@@ -29,7 +29,13 @@ function sheet(st,id){document.getElementById('t16Sheet')?.remove();const m=MODU
  b1.onclick=()=>{if(slot>=0)return equip(st,null,slot);const e=st.slots.indexOf(null);if(e>=0)return equip(st,id,e);pend=id;ov.remove();window.__t16msg='바꿀 장착 칸을 누르세요';tactics1216(true)};
  const b2=$('button','go',own?'강화':'개방');b2.type='button';b2.onclick=()=>{ov.remove();research()};
  if(st.kind==='local'){bt.append(b1);bt.classList.add('one')}else bt.append(b1,b2);inn.append(bt);ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.append(ov)}
-window.tactics1216=async function(keepPend){if(!keepPend)pend=null;mode='tactics1216';const root=shell('<div class="eyebrow">AIU / TACTICS</div><h2>전술</h2>'+resourceMetrics(['credits','tacticalData','prisms']));root.classList.add('t16Root');back(root,menu);
+window.tactics1216=async function(keepPend){if(!keepPend)pend=null;const prevSc=document.querySelector('#panel .t16Root')?.scrollTop||0;mode='tactics1216';const wrap=shell('');wrap.dataset.tabAgent='tactical';wrap.classList.add('tabAgent','t16Wrap');
+ /* 요원 탭과 같은 틀: 위 제목 + 가운데 스크롤 + 아래 메뉴(뒤로가기·홈 버튼 없음) */
+ const head=$('header','rosterHead rosterBrand tabHead','<div><div class="eyebrow">AIU : BLACKOUT / SURVIVORS</div><h2>전술 <small>TACTICS</small></h2></div>');
+ const root=$('div','tabBody t16Root');root.insertAdjacentHTML('beforeend',resourceMetrics(['credits','tacticalData','prisms']));wrap.append(head,root);
+ const dock=$('nav','rosterDock');dock.setAttribute('aria-label','주요 메뉴');const later=[];
+ for(const [key,label,fn] of hqPrimaryRoutes()){const b=uiButton(dock,label,'',fn,key==='tactical'?'active':'');b.insertAdjacentHTML('afterbegin',hqGlyph(key));if(key==='tactical')b.setAttribute('aria-current','page');if(key==='research')later.push(b);if(key==='supply')try{rewardMark(b,clockUsable()&&!shopState().daily.free?1:0)}catch(_){}}
+ wrap.append(dock);for(const b of later)try{watchLabDock(b)}catch(_){}const ft=$('footer');ft.textContent='AIU : BLACKOUT v'+(typeof DISPLAY_VERSION!=='undefined'?DISPLAY_VERSION:'');wrap.append(ft);try{fitMetricNumbers(wrap)}catch(_){}
  const msg=$('p','t16Msg');msg.textContent=window.__t16msg||'';window.__t16msg='';root.append(msg);
  let st;try{st=await getState()}catch(e){msg.textContent='서버 모듈 조회 실패';return}
  if(mode!=='tactics1216'||!root.isConnected)return;
@@ -47,7 +53,7 @@ window.tactics1216=async function(keepPend){if(!keepPend)pend=null;mode='tactics
  root.append(g);
  if(st.kind!=='local'){const rb=$('button','t16Res','모듈 연구');rb.type='button';rb.onclick=()=>research();root.append(rb)}
  try{blackLabEntry(root)}catch(_){}
- if(typeof fitShort==='function')fitShort(root)};
+ if(typeof fitShort==='function')fitShort(root);root.scrollTop=prevSc};
 /* 전술 탭(아래 메뉴, 본부의 전술 버튼)은 새 화면으로. 고유 무기 개조는 요원 탭 무기 탭에 있음 */
 const _hub=hqHub;hqHub=function(kind){if(kind==='tactical')return tactics1216();return _hub.apply(this,arguments)};
 })();
