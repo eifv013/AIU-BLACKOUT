@@ -1,5 +1,13 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 (Claude) 전술 탭 개편 TEST 반영 (사용자 확인용)
+- tools/ui/tactics_1216.py (소스 tools/ui/tactics1216/). hqHub('tactical')을 tactics1216()으로 교체
+- 화면: 요원 프로필 둘레 장착 칸 8개(장착 칩, 빈 칸 +, 잠긴 칸, 서버는 다음 칸 프리즘 비용) / 공격~특수 탭 / 모듈 칩 카드 / 누르면 아래 상세 창(현재, 다음 효과, 장착/해제, 강화/개방)
+- 장착: 로컬은 progression.localModuleLoadout 저장, 서버는 aiu_tactical_module_equip(p_module, p_slot, p_revision). 칸이 가득이면 '바꿀 장착 칸을 누르세요' 뒤 칸을 눌러 교체
+- 강화, 개방, 칸 열기, 개발은 '모듈 연구' 버튼으로 기존 serverModuleMenu에서 (로컬은 강화 없음이라 버튼 숨김)
+- 고유 무기 개조 버튼은 전술 탭에서 뺌(요원 탭 무기 탭에 있음)
+- 확인: 로컬 장착/해제 저장, 서버 화면은 가짜 응답으로 그림만 확인(실제 서버 장착 호출은 사용자 계정으로 확인 필요)
+
 ## 2026-12-16 (Claude) 좁은 칸 글자 줄바뀜 전체 정리 (TEST)
 - tools/ui/menu1216/menu.js: fitMetricNumbers를 감싸 재화 이름(.metric small)을 한 줄로 두고 넘치면 글씨를 줄임(최소 9px). 예: 전술 데이터 코어
 - fitShort: 도감 요원 카드 이름, 선택 칸 버튼 이름/설명, 전술 모듈 버튼 설명이 꺾이면 한 줄로 줄이고, 9px로도 안 되면 ' / ' 자리에서 줄을 나눔
