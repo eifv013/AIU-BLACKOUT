@@ -1,5 +1,9 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 Claude — 전술 탭을 요원 탭과 같은 아래 메뉴 틀로
+- tools/ui/tactics1216/tactics.js: tactics1216()이 직접 tabAgent 틀(rosterHead + .tabBody.t16Root + rosterDock + footer)을 만듦. 위쪽 뒤로가기·홈 버튼(back) 없앰. dataset.tabAgent='tactical'로 tabAgentJs 중복 감싸기 방지. 다시 그릴 때 스크롤 위치 유지.
+- tactics.css: tabAgent 공통 버튼 모양이 장착 칸·분류 탭·모듈 카드·모듈 연구 버튼을 덮지 않게 높은 우선순위로 덮어씀.
+
 ## 2026-12-16 (Claude) 연구개발 개편 TEST 반영
 - tools/ui/research_1216.py (소스 tools/ui/research1216/, 시설 오브젝트 그림 8장은 맵 소품 시트 p04, p09, p11, p16에서 오림). 칩 그림은 tactics1216의 window.__T1216C를 같이 씀
 - 아래 메뉴 '연구개발'(developmentMenu) → 바로 연구 탭(researchMenu). 위에 연구/고급 연구/시설 탭(시설 = hqMenu)
