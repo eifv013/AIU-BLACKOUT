@@ -1,5 +1,11 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 (Claude) 좁은 칸 글자 줄바뀜 전체 정리 (TEST)
+- tools/ui/menu1216/menu.js: fitMetricNumbers를 감싸 재화 이름(.metric small)을 한 줄로 두고 넘치면 글씨를 줄임(최소 9px). 예: 전술 데이터 코어
+- fitShort: 도감 요원 카드 이름, 선택 칸 버튼 이름/설명, 전술 모듈 버튼 설명이 꺾이면 한 줄로 줄이고, 9px로도 안 되면 ' / ' 자리에서 줄을 나눔
+- 유물 도감 이름이 46px 칸에 갇혀 두 줄로 깨지던 것(summary 격자) 수정
+- 검사: 화면 16개 x 휴대폰 폭 2개(390, 360)에서 짧은 글 줄바뀜, 잘림 0
+
 ## 2026-12-16 (Claude) 요원 특성, 무기 탭: 메뉴 머리줄과 재화 줄 고정 (TEST)
 - tools/ui/menu1216/menu.js agentHead: 특성(personnelMenu), 무기(armoryMenu) 화면만 .navTop + .resourceMetrics 고정, 나머지(프로필, 탭, 내용)는 .m16Scroll 안에서 스크롤. 정보(요원 탭), 숙련 팝업은 그대로
 - 작업 폴더에 출처 모를 고정 코드(프로필과 탭까지 고정)가 커밋 안 된 채 있어 사용자 지시(재화까지만 고정)에 맞게 바꿈

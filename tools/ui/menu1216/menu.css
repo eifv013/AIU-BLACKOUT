@@ -56,3 +56,7 @@
 
 #panel .m16Fix{display:flex;flex-direction:column;height:100%;max-height:100%;overflow:hidden;box-sizing:border-box}
 #panel .m16Fix>*{flex:none}#panel .m16Fix>.m16Scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:24px;margin:0 -12px;padding-left:12px;padding-right:12px}
+
+#panel .metric small{white-space:nowrap;overflow:hidden;text-overflow:clip;display:block;min-width:0}
+#panel details.codexEntry>summary:not(:has(>*)){grid-template-columns:1fr auto;white-space:nowrap}
+#panel .m16Card b{white-space:nowrap;overflow:hidden}

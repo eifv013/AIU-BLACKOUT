@@ -52,7 +52,7 @@ databaseMenu=function(){mode='database';const root=shell('<div class="eyebrow">A
  root.append(tabsEl(TEAMS.map(([v,l])=>['t'+v,l,()=>{window.__m16team=v;databaseMenu()}]),'t'+team));
  const g=$('div','m16Grid');const P=agentArtPack?.profiles||{};
  for(const a of AGENTS.filter(a=>!team||a.team===team)){const c=$('button','m16Card'+(owned(a)?'':' lock'));c.type='button';const im=$('img');im.alt='';im.src=P[a.id]||HQ_PORTRAITS[a.id]||'';c.append(im);const n=$('b');n.textContent=a.name;c.append(n);if(owned(a)&&masteryRewardCount(a))c.append($('i','m16Dot'));c.onclick=()=>agentRoster(a.id);g.append(c)}
- root.append(g);if(!agentArtPack)void loadAgentArtPack().then(()=>{if(mode==='database')databaseMenu()})};
+ root.append(g);requestAnimationFrame(()=>fitShort(root));if(!agentArtPack)void loadAgentArtPack().then(()=>{if(mode==='database')databaseMenu()})};
 for(const [fn,key] of [['signatureCodex','weapon'],['itemCodex','item'],['artifactCodex','relic'],['anomalyCodex','anomaly']]){const o=window[fn];window[fn]=function(){const r=o.apply(this,arguments);const root=rootNow();if(root){root.classList.add('m16Root');setTitle(root,'AIU / ARCHIVE','도감');afterHead(root,cxStrip(key))}return r};}
 /* 예전 '요원 도감' 목록, 작전 안내도 도감 안에서만 */
 
@@ -90,5 +90,11 @@ const _am=armoryMenu;armoryMenu=function(a,ret){const r=_am.apply(this,arguments
    const nm=$('div','m16WpN','<b></b><small></small>');nm.querySelector('b').textContent=signatureName(a);nm.querySelector('small').textContent=ARMORY_RANKS[lv]+' / 개조 '+lv+' / 5';w.append(nm);
    const t=$('div','m16Tier');for(let i=1;i<=5;i++)t.append($('i',i<=lv?'on':''));w.append(t);sc.replaceWith(w)}}
  return r};
+/* ── 재화 이름(예: 전술 데이터 코어)이 칸에서 두 줄로 꺾이지 않게: 한 줄 고정, 넘치면 글씨를 줄임(최소 9px) ── */
+function fitMetricLabels(root){if(!root)return;root.querySelectorAll('.metric small').forEach(el=>{el.style.whiteSpace='nowrap';el.style.fontSize='';el.style.letterSpacing='';let size=parseFloat(getComputedStyle(el).fontSize)||12,g=0;while(el.scrollWidth>el.clientWidth+0.5&&size>9&&g++<10){size-=.5;el.style.fontSize=size+'px'}if(el.scrollWidth>el.clientWidth+0.5)el.style.letterSpacing='-.4px'})}
+/* 짧은 이름, 버튼 설명이 좁은 칸에서 두 줄로 꺾이면: 한 줄로 두고 글씨를 줄임(최소 9px), 그래도 안 들어가면 원래대로 */
+function fitShort(root){if(!root)return;root.querySelectorAll('.m16Card b, .choicegrid button>small, .choicegrid button>b, button[data-module-state]>small, button[data-module-state]>b').forEach(el=>{if(el.children.length)return;const r=document.createRange();r.selectNodeContents(el);const lines=new Set([...r.getClientRects()].filter(q=>q.width>1).map(q=>Math.round(q.top))).size;if(lines<2&&el.scrollWidth<=el.clientWidth+0.5)return;el.style.whiteSpace='nowrap';let size=parseFloat(getComputedStyle(el).fontSize)||12,g=0;while(el.scrollWidth>el.clientWidth+0.5&&size>9&&g++<12){size-=.5;el.style.fontSize=size+'px'}if(el.scrollWidth>el.clientWidth+0.5){el.style.fontSize='';const t=el.textContent;if(t.includes(' / ')){/* ' / '로 이어진 설명은 그 자리에서 줄을 나눔 */el.textContent='';t.split(' / ').forEach((p,i)=>{const s=document.createElement('span');s.style.cssText='display:block;white-space:nowrap';s.textContent=p;el.append(s)});el.style.whiteSpace=''}else el.style.whiteSpace=''}})}
+const _fmn=fitMetricNumbers;fitMetricNumbers=function(root){_fmn.apply(this,arguments);try{fitMetricLabels(root);fitShort(root);requestAnimationFrame(()=>{try{fitShort(root)}catch(_){}})}catch(_){}};
+window.fitMetricLabels1216=fitMetricLabels;
 })();
 /*MENU1216 END*/
