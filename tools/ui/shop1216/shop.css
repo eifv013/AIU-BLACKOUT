@@ -49,3 +49,4 @@ html body #panel#panel .sv16Root .svT .pr.free{background:linear-gradient(180deg
 .sv16Root .svT:not(.wide) .ic{width:84px!important;height:72px!important}
 .sv16Root .svT:not(.wide) .ic img{width:84px!important;height:72px!important}
 .sv16Root .svT.wide b{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+.sv16Root .svT:not(.wide) small{color:#f3d796!important;font-weight:800}
