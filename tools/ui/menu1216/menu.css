@@ -62,3 +62,18 @@
 #panel .metric small{white-space:nowrap;overflow:hidden;text-overflow:clip;display:block;min-width:0}
 #panel details.codexEntry>summary:not(:has(>*)){grid-template-columns:1fr auto;white-space:nowrap}
 #panel .m16Card b{white-space:nowrap;overflow:hidden}
+
+/* 로드맵 획득 모듈 칸 (시안 B) */
+#m16Road .m16RP.mdB{height:95%}
+#m16Road .mdB .m16RM{top:116px;bottom:168px}
+#m16Road .mdB .m16RDisc{width:80px;height:80px}
+#m16Road .m16MD{position:absolute;left:14px;right:14px;bottom:62px;z-index:3;background:rgba(10,7,18,.9);border-radius:14px;padding:10px 12px}
+#m16Road .m16MD .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+#m16Road .m16MD .h b{font-size:14px;color:#fff}
+#m16Road .m16MD .h small{font-size:11px;color:#c79bff;letter-spacing:2px;font-weight:800}
+#m16Road .m16MD .r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#m16Road .m16MD .c{display:flex;align-items:center;gap:5px;background:#1d1530;border-radius:10px;padding:6px 5px;min-width:0}
+#m16Road .m16MD .c img{width:26px;height:26px;border-radius:6px;flex:none}
+#m16Road .m16MD .c span{display:flex;flex-direction:column;min-width:0}
+#m16Road .m16MD .c b{font-size:12px;color:#fff;white-space:nowrap}
+#m16Road .m16MD .c small{font-size:10px;color:#bfb3d6;font-weight:700}

@@ -60,6 +60,7 @@ function have(id){const m=M[id];if(!m)return 0;const g=progression,w=profile;swi
  case 'research':return num(w.damage)+num(w.health)+num(w.speed)+RESEARCH_KEYS.reduce((a,k)=>a+num(g[k]),0)+sumObj(g.advancedResearch);
  case 'lv70':return num(g.maxLevel)>=70?1:0;
  case 'ownedOthers':return Math.max(0,(g.owned||[]).length-1);
+ case 'creditsSpent':return Math.max(num(g.creditsSpent),num(window.__r131spent));
  default:return num(g[m[0]]);}}
 window.recruitProgress130=id=>({have:have(id),need:M[id]?.[1]||0});
 for(const a of AGENTS){const c=COST[a.id];if(!c)continue;a.cost=c.credits||0;a.coreCost=c.cores||0;a.extraCost=Object.fromEntries(Object.entries(c).filter(([k])=>k!=='credits'&&k!=='cores'));a.req=null;a.sector=0}

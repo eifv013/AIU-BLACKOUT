@@ -32,10 +32,20 @@ function roadmap(ch,sel){document.getElementById('m16Road')?.remove();ch=Math.ma
   if(done)nd.append($('span','m16RStar','★'.repeat(n)+'<em>'+'★'.repeat(3-n)+'</em>'));
   nd.append($('span',done?'m16RS ok':open?'m16RS go':'m16RS no',done?'격리 완료':open?'격리 진행':'신호 없음'));
   nd.onclick=ev=>{ev.stopPropagation();if(open)roadmap(ch,s)};mp.append(nd)}
+ /* 고른 섹터에서 나오는 전술 모듈 3종 (2026-12-16 사용자 OK 시안 B) */
+ pn.classList.add('mdB');{const D=window.AIU_SECTOR_MODULES||[],C={'공격':'atk','생존':'sur','기술':'tec','기동':'mob','성장':'grw','특수':'spc'},CAT=Object.fromEntries((typeof MODULE_PREVIEW_CATALOG!=='undefined'?MODULE_PREVIEW_CATALOG:[]).map(r=>[r[0],r])),T=window.__T1216C||{};
+  const box=$('div','m16MD','<div class="h"><b></b><small>MODULE DROP</small></div><div class="r"></div>');box.querySelector('b').textContent='SECTOR '+String(sel+1).padStart(2,'0')+' 획득 모듈';
+  for(const id of (D[sel]||[])){const r=CAT[id];if(!r)continue;const c=$('div','c','<img alt=""><span><b></b><small></small></span>');c.querySelector('img').src=T[C[r[2]]]||'';c.querySelector('b').textContent=r[1];c.querySelector('small').textContent=r[2];box.querySelector('.r').append(c)}
+  pn.append(box)}
  const ft=$('div','m16RF','<b>★ '+total+' / 15</b>');const go=$('button','m16RGo','이동');go.type='button';go.disabled=!stageOpen(sel)||Math.floor(sel/5)!==ch;
  go.onclick=()=>{ov.remove();if(stageOpen(sel)){stageIndex=sel;chapterIndex=Math.floor(sel/5);setup()}};ft.append(go);pn.append(ft);
  ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.append(ov)}
 window.aiuRoadmap1216=roadmap;
+/* 섹터별 획득 모듈 (20개 섹터, 24종 모두 들어감). 드롭 시스템이 이 표를 같이 쓴다 */
+window.AIU_SECTOR_MODULES=[['fire','health','magnet'],['crit','armor','speed'],['range','credit','fire'],['elite','health','crit'],['armor','range','elite'],
+ ['critpower','heal','speed'],['cool','duration','magnet'],['xp','core','credit'],['critpower','cool','armor'],['core','heal','elite'],
+ ['velocity','evade','crit'],['slowres','mastery','range'],['boss','velocity','cool'],['evade','slowres','xp'],['mastery','boss','critpower'],
+ ['pierce','barrier','fire'],['shield','artifact','duration'],['pierce','shield','velocity'],['barrier','artifact','boss'],['pierce','artifact','barrier']];
 /* 챕터 이름만 로드맵을 연다. 구역 번호는 원래대로 바로 선택 (2026-12-16 사용자 지시) */
 document.addEventListener('click',e=>{if(mode!=='setup')return;const nm=e.target.closest('.b2ChName');if(!nm)return;e.stopPropagation();e.preventDefault();roadmap(Math.floor(stageIndex/5),stageIndex)},true);
 
