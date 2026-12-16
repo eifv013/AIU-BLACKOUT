@@ -1,5 +1,11 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 (Claude) Supabase 보안 경고(rls_disabled_in_public) 처리 — TEST DB
+- 원인: TEST 전용 디버그 표 public._cc_log(4줄, 게임과 함수 어디서도 안 씀)에 RLS가 꺼져 있고 로그인 사용자에게 읽기/쓰기 권한이 있었음
+- 조치(마이그레이션 claude_1216_lock_cc_log): RLS 켬 + anon, authenticated 권한 회수. 표는 지우지 않음
+- 확인: TEST에 RLS 꺼진 표 0개, 경고 'Table publicly accessible' 사라짐. 남은 WARN(보안 정의자 함수 실행, 익명 로그인, 유출 비밀번호 보호)은 기존 설계라 그대로
+- LIVE DB는 확인 못 함(조회가 막힘)
+
 ## 2026-12-16 (Claude) 스킬 밸런스, 프레임 점검 (수치만 잼, 게임 변경 없음)
 - 도구: tools/balance/dps1216.py(피해), perf1216.py(프레임). 결과: tools/balance/1216/*.json. 조건: 서 있는 적 1 / 8 / 30마리, 16초, 요원 프로스트 고정, 본부 성장 0
 - 융합과 각성은 실제 흐름대로 무장(재료 두 갈래 진화 → inheritFusion → 융합 Lv5 → 각성 fusions=3, awakened=1). 주의: 게임 시간을 되돌려 재면 p.nextAw127 때문에 각성이 안 나감 → 매번 0으로 초기화
