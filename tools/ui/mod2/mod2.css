@@ -253,3 +253,62 @@ html body #panel#panel .m2GaB2 button span .resourceIcon{width:24px!important;he
 html body #panel#panel .m2GaB2 button span i{font-style:normal!important;font-size:16px!important}
 html body #panel#panel .m2GaB2 button .adF{font-size:14px!important;color:#eafff2!important;background:rgba(0,0,0,.28);padding:3px 10px;border-radius:9px}
 html body #panel#panel .m2GaB2 button .m2AdT{font-size:11px!important;font-style:normal;opacity:.85}
+
+/*HUBCSS BEGIN*/
+/* 2026-12-17 모듈 탭 개편 시안(허브) */
+html body #panel#panel .m2Hub .m2Pg2{grid-template-columns:1fr 1fr!important;gap:8px!important}
+html body #panel#panel .m2Hub .m2Pg2 button{position:relative!important;overflow:hidden!important;min-height:50px!important;padding:0!important;border-radius:12px!important;background:#1a1226!important;color:#9b8fb3!important}
+html body #panel#panel .m2Hub .m2Pg2 button b{position:relative;z-index:1;font-size:17px;font-weight:900}
+html body #panel#panel .m2Hub .m2Pg2 button.on{background:linear-gradient(180deg,#6a3fa6,#45266e)!important;color:#fff!important}
+html body #panel#panel .m2Hub .m2Pg2 button.ga img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;opacity:.55}
+html body #panel#panel .m2Hub .m2Pg2 button.ga{color:#fff!important;background:#120b1c!important}
+html body #panel#panel .m2Hub .m2Pg2 button.ga.on{box-shadow:inset 0 0 0 2px #c59afa!important}html body #panel#panel .m2Hub .m2Pg2 button.ga.on img{opacity:.85}
+html body #panel#panel .m2Hub .m2Pg2 button.ga b{text-shadow:0 1px 6px #000,0 0 12px #000}
+html body #panel#panel .m2Hub .fr{position:absolute;right:8px;top:7px;z-index:2;padding:2px 7px;border-radius:8px;background:#2f8f5b;color:#fff;font-size:11px;font-weight:900}
+html body #panel#panel .m2Hub .m2HGa{position:relative!important;display:block!important;width:100%!important;height:92px!important;min-height:0!important;margin:0 0 10px!important;padding:0!important;border:0!important;border-radius:14px!important;overflow:hidden!important;background:#120b1c!important}
+html body #panel#panel .m2Hub .m2HGa img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+html body #panel#panel .m2Hub .m2HGa:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0d0914e6,#0d091455 45%,transparent 70%)}
+html body #panel#panel .m2Hub .m2HGa>b{position:absolute;left:16px;top:50%;transform:translateY(-50%);z-index:1;font-size:21px;font-weight:900;color:#fff;text-shadow:0 1px 8px #000}
+html body #panel#panel .m2Hub .m2HGa .rm{position:absolute;right:10px;bottom:9px;z-index:1;display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:9px;background:#0d0914cc;color:#fff;font-size:13px;font-weight:900}
+html body #panel#panel .m2Hub .m2HGa .rm img{width:20px;height:20px}html body #panel#panel .m2Hub .m2HGa .rm i{font-style:normal}
+html body #panel#panel .m2Hub .m2HGa .fr{right:10px;top:9px}
+.m2Hub .m2HBar{display:flex;align-items:center;margin:0 0 8px}.m2Hub .m2HBar b{font-size:18px;font-weight:900;color:#fff}
+html body #panel#panel .m2Hub .m2HBar .x{margin:0 0 0 auto!important;width:36px!important;height:36px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:10px!important;background:#1a1226!important;color:#cdbbe8!important;display:grid!important;place-items:center!important}
+.m2Hub .m2HBar .x svg{width:18px;height:18px}
+.m2Hub .m2HRow{display:grid;grid-template-columns:214px minmax(0,1fr);gap:8px;align-items:center;margin:0 0 16px}
+.m2Hub .m2HRig{position:relative;width:214px;height:214px;background:radial-gradient(circle at 50% 50%,#3a1f5c55,transparent 64%)}
+html body #panel#panel .m2Hub .m2HRig .t16Ag{width:88px!important;height:88px!important}
+html body #panel#panel .m2Hub .m2HRig .t16Sl{width:52px!important;height:52px!important}
+html body #panel#panel .m2Hub .m2HRig .t16Sl .m2Chip{width:50px!important;height:50px!important}
+html body #panel#panel .m2Hub .m2HRig .t16Sl small{bottom:-15px;font-size:10px}
+.m2Hub .m2HSide{display:grid;gap:6px;min-width:0}
+.m2Hub .m2HSide .set{display:grid;gap:2px;padding:8px 10px;border-radius:11px;background:#150f20;min-width:0}
+.m2Hub .m2HSide .set small{font-size:11px;font-weight:800;color:#6f6585;white-space:nowrap}.m2Hub .m2HSide .set b{font-size:12px;color:#7d7192;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m2Hub .m2HSide .set.on{background:linear-gradient(180deg,#2c1d44,#1c1330)}.m2Hub .m2HSide .set.on small{color:#c9a3ff}.m2Hub .m2HSide .set.on b{color:#fff}
+html body #panel#panel .m2Hub .m2HSide .sum{display:grid!important;gap:3px!important;justify-items:start!important;text-align:left!important;width:100%!important;min-height:0!important;margin:0!important;padding:8px 10px!important;border:0!important;border-radius:11px!important;background:#1c1330!important}
+.m2Hub .m2HSide .sum small{font-size:11px;font-weight:800;color:#c9a3ff}.m2Hub .m2HSide .sum b{font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.m2Hub .m2HBh{display:flex;align-items:center;gap:8px;margin:0 0 8px}.m2Hub .m2HBh>b{font-size:17px;font-weight:900;color:#fff}.m2Hub .m2HBh .n{font-size:12px;color:#9b8fb3;margin-right:auto}
+html body #panel#panel .m2Hub .m2HBh .act{width:auto!important;min-width:64px!important;min-height:0!important;margin:0!important;padding:9px 0!important;border:0!important;border-radius:10px!important;background:#2c1d44!important;color:#fff!important;font-size:14px!important;font-weight:900!important}
+.m2Hub .m2HFu{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:center;margin:0 0 8px;padding:12px;border-radius:14px;background:#150f20}
+.m2Hub .m2HFu .sl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body #panel#panel .m2Hub .m2HFs{position:relative!important;display:grid!important;place-items:center!important;aspect-ratio:1;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:12px!important;background:#21172f!important;color:#7d7192!important}
+.m2Hub .m2HFs .m2Chip{width:82%;height:82%}.m2Hub .m2HFs .pl{font-size:22px;color:#6f6585}
+.m2Hub .m2HFu .res{display:grid;justify-items:center;gap:6px}.m2Hub .m2HFu .res i{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#0d0914;font-style:normal;font-size:30px;font-weight:900;color:#6f6585}
+.m2Hub .m2HFu .res.on i{color:var(--gc);box-shadow:0 0 18px color-mix(in srgb,var(--gc) 60%,transparent)}.m2Hub .m2HFu .res b{font-size:12px;color:#9b8fb3;white-space:nowrap}.m2Hub .m2HFu .res.on b{color:var(--gc)}
+.m2Hub .m2HInf{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 2px}.m2Hub .m2HInf>div{display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:11px;background:#150f20;font-size:12px;color:#9b8fb3}
+.m2Hub .m2HInf b{margin-left:auto;font-size:14px;color:#fff}.m2Hub .m2HInf b.no{color:#ff7a70}.m2Hub .m2HInf .m2Pi{width:22px!important;height:22px!important}
+.m2Hub .m2HDis{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;align-items:stretch;margin:0 0 8px}
+.m2Hub .m2HDis .gain{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#150f20}.m2Hub .m2HDis .gain b{font-size:18px;color:#9cc0ff}.m2Hub .m2HDis .gain small{margin-left:auto;font-size:12px;color:#9b8fb3}.m2Hub .m2HDis .gain .m2Pi{width:26px!important;height:26px!important}
+html body #panel#panel .m2Hub .m2HDis .m2Go{width:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:12px!important;background:linear-gradient(180deg,#e9c56a,#b88a2e)!important;color:#2a1606!important;font-size:15px!important;font-weight:900!important}
+html body #panel#panel .m2Hub .m2HDis .m2Go:disabled{opacity:.45}
+.m2Hub .m2Bt{margin:8px 0 10px}
+html body #panel#panel .m2Hub .m2HBh .act,html body #panel#panel .m2Hub .m2HDis .m2Go{display:grid!important;place-items:center!important;justify-content:center!important;text-align:center!important}
+html body #panel#panel .m2Hub .m2HGa .rm img{position:static!important;width:20px!important;height:20px!important;inset:auto!important;object-fit:contain!important}
+html body #panel#panel .m2Hub .m2HGa .fr{right:auto;left:16px;top:10px}
+html body #panel#panel .m2Hub .m2HGa>b{top:58%}
+html body #panel#panel .m2Hub .m2HBh.m2Fl{gap:5px!important;margin:0 0 8px!important}
+html body #panel#panel .m2Hub .m2HBh.m2Fl .n{margin:0 auto 0 4px!important;font-size:11px!important}
+html body #panel#panel .m2Hub .m2HBh.m2Fl button:not(.act){padding:8px 9px!important}
+html body #panel#panel .m2Hub .m2HBh .act{min-width:58px!important;padding:10px 0!important;background:#3a2760!important}
+.m2Hub .m2HRow{margin-bottom:14px!important}
+/*HUBCSS END*/

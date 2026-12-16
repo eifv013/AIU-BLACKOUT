@@ -118,6 +118,7 @@ let page='equip',bagSort='all';
 const PAGES=[['equip','장착'],['bag','가방'],['fuse','합성'],['dis','분해'],['gacha','각인']];
 function go2(k){page=k;selMode=k==='fuse'?'fuse':k==='dis'?'dis':'';sel.clear();pend=null;const r=document.querySelector('#panel .t16Root');if(r)r.scrollTop=0;rerender()}
 function draw(root){
+ if(hubV())return drawHub(root);
  if(pend)page='equip';selMode=page==='fuse'?'fuse':page==='dis'?'dis':'';
  const top=$('div','m2Top');
  const met=$('div','resourceMetrics m2Met');met.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
@@ -129,6 +130,77 @@ function draw(root){
  if(st.kind==='preview')root.append($('p','t16Msg','로그인하면 모듈을 모을 수 있어요'));
  try{blackLabEntry(root)}catch(_){}
  if(typeof fitShort==='function')fitShort(root)}
+/*HUB BEGIN*/
+/* 2026-12-17 모듈 탭 개편 시안(허브). 켜기: 주소 ?hub=a 또는 ?hub=b (localStorage m2hub). 탭 5개 → 장착과 가방을 한 화면에, 합성과 분해는 가방 안 버튼, 각인은 크게.
+   참고: 탕탕특공대(캐릭터와 장비 칸 위, 가방 아래, 가방 머리의 합성 버튼), 젠레스 존 제로(칸 고리 옆에 가방 목록) */
+function hubV(){try{const q=new URLSearchParams(location.search).get('hub');if(q!=null){localStorage.setItem('m2hub',q);return q==='0'?'':q}return localStorage.getItem('m2hub')||''}catch(_){return ''}}
+const XI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const BAN='ui/res/gacha_ban.webp?v=1217';
+function drawHub(root){
+ const v=hubV();if(pend||page==='bag')page='equip';selMode=page==='fuse'?'fuse':page==='dis'?'dis':'';root.classList.add('m2Hub');
+ const adFree=st.kind!=='preview'&&!mshop.ad_used;
+ const top=$('div','m2Top');const met=$('div','resourceMetrics m2Met');met.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
+ met.innerHTML='<div class="metric resourceMetric" data-resource="prisms">'+resourceIcon('prisms')+'<div style="min-width:0"><small>프리즘</small><strong style="color:#c9a3ff">'+resourceNumber(progression.prisms||0)+'</strong></div></div>'
+  +'<div class="metric resourceMetric m2PartsM">'+partsIcon()+'<div style="min-width:0"><small>모듈 부품</small><strong style="color:#9cc0ff">'+resourceNumber(st.parts)+'</strong></div></div>';top.append(met);
+ if(v==='a'){const pt=$('div','m2Pg m2Pg2');const b1=$('button',page!=='gacha'?'on':'','<b>모듈</b>');b1.type='button';b1.onclick=()=>{if(page==='gacha')go2('equip')};
+  const b2=$('button','ga'+(page==='gacha'?' on':''),'<img alt=""><b>각인</b>');b2.type='button';b2.querySelector('img').src=BAN;if(adFree)b2.append($('span','fr','무료'));b2.onclick=()=>{if(page!=='gacha')go2('gacha')};pt.append(b1,b2);top.append(pt)}
+ root.append(top);
+ const msg=$('p','t16Msg');msg.textContent=msgText;msgText='';root.append(msg);
+ if(page==='gacha'){if(v!=='a')hubBar(root,'각인');pgGacha(root)}
+ else if(page==='fuse'){hubBar(root,'합성');hubFuse(root)}
+ else if(page==='dis'){hubBar(root,'분해');hubDis(root)}
+ else hubMain(root,v,adFree);
+ if(st.kind==='preview')root.append($('p','t16Msg','로그인하면 모듈을 모을 수 있어요'));
+ try{blackLabEntry(root)}catch(_){}
+ if(!drawHub.loaded&&st.kind!=='preview'){drawHub.loaded=1;loadShop().then(()=>{if(document.querySelector('#panel .m2Hub'))rerender()})}}
+function hubBar(root,t){const b=$('div','m2HBar','<b></b>');b.querySelector('b').textContent=t;const x=$('button','x',XI);x.type='button';x.onclick=()=>go2('equip');b.append(x);root.append(b)}
+function hubMain(root,v,adFree){
+ if(v!=='a'){const g=$('button','m2HGa','<img alt=""><b>모듈 각인</b><span class="rm"></span>');g.type='button';g.querySelector('img').src=BAN;g.querySelector('.rm').innerHTML=sunIcon()+'<i></i>';g.querySelector('.rm i').textContent=(st.mileage||0).toLocaleString('ko-KR');if(adFree)g.append($('span','fr','무료 1회'));g.onclick=()=>go2('gacha');root.append(g)}
+ /* 장착 고리(왼쪽) + 세트, 효과 합계(오른쪽) */
+ const row=$('div','m2HRow');const a=restoreAgent();const rig=$('div','m2HRig');const ag=$('div','t16Ag');const ai=$('img');ai.alt='';ai.src=agentArtPack?.profiles?.[a.id]||HQ_PORTRAITS?.[a.id]||'';ag.append(ai);rig.append(ag);
+ const bySlot={};for(const i of st.items)if(i.slot)bySlot[i.slot]=i;
+ for(let i=0;i<8;i++){const an=-Math.PI/2+i*Math.PI/4,x=50+Math.cos(an)*38,y=50+Math.sin(an)*38,n=i+1,open=n<=st.slots,it=bySlot[n];
+  const s=$('button','t16Sl m2Sl'+(open?'':' lk')+(open&&!it?' em':'')+(pend&&open?' pick':''));s.type='button';s.style.left=x+'%';s.style.top=y+'%';
+  if(it&&open){s.append(chipEl(it));s.onclick=()=>{if(pend)return doEquip(pend,n);sheet(it.id)}}
+  else if(open){s.innerHTML='<span class="pl">+</span>';s.onclick=()=>{if(pend)doEquip(pend,n);else document.querySelector('#panel .m2HBh')?.scrollIntoView({block:'start'})}}
+  else{s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';if(n===st.slots+1){const hq=HQ_FACILITIES.reduce((m,v)=>m+hqLevel(v[0]),0),free=st.kind==='server'&&hq>=(n-3)*5;s.insertAdjacentHTML('beforeend','<small>'+(free?'개방':resourceIcon('prisms')+MODULE_PREVIEW_SLOT_COSTS[n-1])+'</small>');s.onclick=()=>expandSheet(n,free)}}
+  rig.append(s)}
+ const side=$('div','m2HSide');
+ const eq=st.items.filter(i=>i.slot&&i.slot<=st.slots),cnt={};for(const i of eq)cnt[cat(i.m)]=(cnt[cat(i.m)]||0)+1;
+ const order=Object.keys(SETS).sort((x,y)=>(cnt[y]||0)-(cnt[x]||0)).slice(0,2);
+ for(const c of order){const n=cnt[c]||0,[nm,a2,a4]=SETS[c],on=n>=2,b=n>=4?a4:a2;const d=$('div','set'+(on?' on':''),'<small></small><b></b>');d.querySelector('small').textContent=nm+(n>=4?' 4세트':n>=2?' 2세트':' '+n+' / 2');d.querySelector('b').textContent=STAT(b[0])+' +'+pct(b[1]);side.append(d)}
+ const e=M.effects(st),ks=Object.keys(e).sort((x,y)=>e[y]-e[x]);const sum=$('button','sum','<small>효과 합계</small>');sum.type='button';
+ if(!ks.length)sum.append($('b','','없음'));for(const k of ks.slice(0,3)){const l=$('b');l.textContent=STAT(k)+' +'+pct(e[k]);sum.append(l)}sum.onclick=effSheet;side.append(sum);
+ row.append(rig,side);root.append(row);
+ /* 가방: 머리에 합성, 분해 */
+ const bh=$('div','m2HBh m2Fl');for(const [k,l] of [['all','전체'],['grade','등급'],['cat','분류']]){const b=$('button',k===bagSort?'on':'');b.type='button';b.textContent=l;b.onclick=()=>{bagSort=k;rerender()};bh.append(b)}
+ bh.append($('span','n',st.items.length+' / '+BAG));
+ const bf=$('button','act','합성');bf.type='button';bf.onclick=()=>go2('fuse');const bd=$('button','act','분해');bd.type='button';bd.onclick=()=>go2('dis');bh.append(bf,bd);root.append(bh);
+ const co=Object.keys(CATN);const list=st.items.slice().sort(bagSort==='grade'?(x,y)=>y.g-x.g||y.p-x.p||y.s-x.s||x.id-y.id:bagSort==='cat'?(x,y)=>co.indexOf(cat(x.m))-co.indexOf(cat(y.m))||y.g-x.g||y.p-x.p||x.id-y.id:(x,y)=>(!!y.slot-!!x.slot)||y.g-x.g||y.p-x.p||y.s-x.s||x.id-y.id);
+ root.append(grid5(list,it=>sheet(it.id)))}
+function hubFuse(root){
+ const its=[...sel].map(id=>st.items.find(i=>i.id===id)).filter(Boolean);const g0=its[0]?.g;
+ const stg=$('div','m2HFu');const sl=$('div','sl');
+ for(let i=0;i<3;i++){const it=its[i];const b=$('button','m2HFs'+(it?'':' em'));b.type='button';if(it){b.style.setProperty('--gc',GC[it.g]);b.append(chipEl(it));b.onclick=()=>{sel.delete(it.id);rerender()}}else b.innerHTML='<span class="pl">+</span>';sl.append(b)}
+ const res=$('div','res','<i>?</i><b></b>');if(g0!=null){res.style.setProperty('--gc',GC[g0+1]);res.classList.add('on');res.querySelector('b').textContent=GN[g0+1]+' 등급'}else res.querySelector('b').textContent='같은 등급 3개';
+ stg.append(sl,res);root.append(stg);
+ const need=g0!=null?M.fuseCost(g0):0;const inf=$('div','m2HInf');
+ const r1=$('div','','<span>성공 확률</span><b>-</b>');if(its.length===3){const same=new Set(its.map(i=>i.m)).size===1;const rs=its.map(i=>M.fuseRate(g0,same,i.m));const lo=Math.min(...rs),hi=Math.max(...rs);r1.querySelector('b').textContent=(lo===hi?lo:lo+'~'+hi)+'%'}
+ const r2=$('div','',partsIcon()+'<b class="'+(st.parts<need?'no':'')+'"></b>');r2.querySelector('b').textContent=resourceNumber(st.parts)+' / '+need;inf.append(r1,r2);root.append(inf);
+ const bt=$('div','m2Bt');const af=$('button','sub','자동 채우기');af.type='button';af.disabled=st.kind==='preview';af.onclick=()=>{if(!fuseAuto())msgText='합성할 모듈이 부족해요';rerender()};
+ const goB=$('button','m2Go','합성');goB.type='button';goB.disabled=st.kind==='preview'||its.length!==3||st.parts<need;goB.onclick=doFuse;bt.append(af,goB);root.append(bt);
+ const list=st.items.slice().sort((x,y)=>(!!x.slot-!!y.slot)||(!!x.lk-!!y.lk)||x.g-y.g||x.m.localeCompare(y.m)||x.p-y.p||x.id-y.id);
+ root.append(grid5(list,it=>{if(sel.has(it.id))sel.delete(it.id);else if(canPick(it)&&sel.size<3)sel.add(it.id);else return;rerender()},true))}
+function hubDis(root){
+ const its=[...sel].map(id=>st.items.find(i=>i.id===id)).filter(Boolean);
+ const gain=its.reduce((n,i)=>n+M.salvage(i.g,i.p),0);const bar=$('div','m2HDis');const gb=$('div','gain',partsIcon()+'<b></b><small></small>');gb.querySelector('b').textContent='+'+gain;gb.querySelector('small').textContent='선택 '+its.length+'개';
+ const goB=$('button','m2Go','분해');goB.type='button';goB.disabled=st.kind==='preview'||!its.length;goB.onclick=doDis;bar.append(gb,goB);root.append(bar);
+ const h=$('div','m2Fl');const q=[[GN[0]+' 전부',i=>i.g===0],[GN[1]+' 전부',i=>i.g===1],['강화 0만',i=>i.p===0]];
+ for(const [l,f] of q){const pick=st.items.filter(i=>f(i)&&canPick(i));const all=pick.length&&pick.every(i=>sel.has(i.id));const b=$('button',all?'on':'');b.type='button';b.textContent=l;b.onclick=()=>{pick.forEach(i=>all?sel.delete(i.id):sel.add(i.id));rerender()};h.append(b)}root.append(h);
+ const list=st.items.slice().sort((x,y)=>(!!x.slot-!!y.slot)||(!!x.lk-!!y.lk)||x.g-y.g||x.p-y.p||x.id-y.id);
+ root.append(grid5(list,it=>{if(!canPick(it))return;if(sel.has(it.id))sel.delete(it.id);else sel.add(it.id);rerender()},true));
+ const au=$('button','m2Tg'+(st.auto?' on':''),'<span>일반 등급 자동 분해</span><i></i>');au.type='button';au.disabled=st.kind==='preview';au.onclick=async()=>{if(await act('settings',!st.auto))sound('equip');rerender()};root.append(au)}
+/*HUB END*/
 /* 장착 */
 function pgEquip(root){
  const a=restoreAgent();const rig=$('div','t16Rig');const ag=$('div','t16Ag');const ai=$('img');ai.alt='';ai.src=agentArtPack?.profiles?.[a.id]||HQ_PORTRAITS?.[a.id]||'';ag.append(ai);rig.append(ag);
