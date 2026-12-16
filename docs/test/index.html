@@ -15454,7 +15454,7 @@ function draw(root){
 /*HUB BEGIN*/
 /* 2026-12-17 모듈 탭 개편 시안(허브). 켜기: 주소 ?hub=a 또는 ?hub=b (localStorage m2hub). 탭 5개 → 장착과 가방을 한 화면에, 합성과 분해는 가방 안 버튼, 각인은 크게.
    참고: 탕탕특공대(캐릭터와 장비 칸 위, 가방 아래, 가방 머리의 합성 버튼), 젠레스 존 제로(칸 고리 옆에 가방 목록) */
-function hubV(){try{const q=new URLSearchParams(location.search).get('hub');if(q!=null){localStorage.setItem('m2hub',q);return q==='0'?'':q}return localStorage.getItem('m2hub')||''}catch(_){return ''}}
+function hubV(){/* 2026-12-17 시안 A 확정: 기본 화면 */return 'a'}
 const XI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const BAN='ui/res/gacha_ban.webp?v=1217';
 function drawHub(root){
