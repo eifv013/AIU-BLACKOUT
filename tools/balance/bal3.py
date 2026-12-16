@@ -1,6 +1,6 @@
 """2026-12-16 스킬 피해 패치용 측정(스킬마다 새 페이지라 앞 스킬 잔여 효과가 섞이지 않음). dps1216.py의 SETUP을 그대로 쓰고, damage()를 감싸 어느 스킬 이름(vfxWeaponContext)으로 들어온 피해인지 함께 센다.
 사용: python3 bal2.py <나눔번호> <나눔수> <출력이름> [probe]"""
-import asyncio,json,sys,re
+import asyncio,json,sys,re,os
 from playwright.async_api import async_playwright
 SRC=open(__file__.replace('bal3.py','dps1216.py'),encoding='utf8').read()
 SETUP=re.search(r'SETUP=r"""(.*?)"""',SRC,re.S).group(1)
@@ -18,6 +18,7 @@ async def main():
             await pg.add_init_script(path='/home/claude/aiu-main/tools/codex_video/harness.js')
             await pg.goto('http://localhost:8765/test/index.html',wait_until='load',timeout=120000);await pg.wait_for_timeout(4000)
             await pg.evaluate(SETUP);await pg.evaluate("()=>window.__balStart('frost')");await pg.wait_for_timeout(1500);await pg.evaluate("()=>window.__virt(true)");await pg.evaluate("()=>window.__balWarm()")
+            if os.environ.get('BAL_MODS'):await pg.evaluate("m=>{applyModuleCombatStats(p,JSON.parse(m),CONFIG,CRIT_CAP,GLOBAL_CD_FLOOR)}",os.environ['BAL_MODS'])
             await pg.evaluate(WRAP);return pg
         pg=await fresh()
         specs=await pg.evaluate(SPECS)
