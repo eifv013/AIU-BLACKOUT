@@ -1898,7 +1898,7 @@ function mPopup130(a,refresh){
  const lv=masteryLevel(a),worn=mTitle130(a),xp=progression.mastery[a.id]||0,lo=masteryThreshold(lv),hi=masteryThreshold(lv+1);
  pop.innerHTML='<header><b>숙련 보상</b><button aria-label="닫기">×</button></header><section><div><b>'+a.name+'　Lv.'+lv+'</b><small>'+(lv===100?'MAX':(xp-lo)+' / '+(hi-lo)+' XP')+'</small><progress max="'+(hi-lo||1)+'" value="'+(lv===100?1:xp-lo)+'"></progress></div></section><p>프리즘 · 요원 칭호 <span>Lv.100까지 총 135 프리즘</span></p>';
  pop.querySelector('section').prepend(hqPortrait(a,'mPhoto'));pop.querySelector('button').onclick=()=>pop.close();
- pop.onclose=()=>pop.remove();pop.onclick=e=>{if(e.target===pop&&e.clientX<pop.getBoundingClientRect().left)pop.close()};
+ pop.onclose=()=>pop.remove();pop.onclick=e=>{if(e.target!==pop)return;const r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)pop.close()};/*MCLOSE1216*/
  let busy=false;
  M130.forEach((n,i)=>{
  const got=progression.masteryClaims[a.id+':'+n],r=document.createElement('div');r.className='mRow'+(got?' got':lv>=n?' ready':'');pop.append(r);

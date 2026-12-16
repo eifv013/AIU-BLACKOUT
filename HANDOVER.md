@@ -1,5 +1,9 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 (Claude) 숙련 보상 팝업 바깥 누르면 닫힘 (TEST)
+- tools/ui/mastery_close_1216.py (/*MCLOSE1216*/): mPopup130이 왼쪽 바깥만 닫히던 것을 위, 아래, 왼쪽, 오른쪽 바깥 어디든 닫히게. 팝업 안을 누르면 그대로
+- 다른 팝업 점검: 작전 유형/지원 장비 선택, 요원 변경, 작전 안내, 각성 선택, 챕터 로드맵은 이미 바깥 누르면 닫힘. 확인/취소 창(gameDlg open)은 실수 방지로 그대로 둠
+
 ## 2026-12-16 (Claude) 메뉴 개편 시안 반영: 챕터 로드맵, 도감, 기록실, 요원 상세 (TEST)
 - tools/ui/menu_1216.py (소스 tools/ui/menu1216/menu.js, menu.css, 그림 4장). <script id="menu1216">, <style id="menu1216css">를 매번 새로 넣음(멱등)
 - 전투 준비: 챕터 이름이나 구역 번호(.b2ChName, .b2Dot)를 누르면 로드맵 팝업(aiuRoadmap1216). 깬 구역만 보스 그림(fx/r125 보스 칸), 현재 구역은 검은 태양, 못 간 구역은 '미확인 구역'. 구역을 고르고 '이동'하면 stageIndex 바뀜
