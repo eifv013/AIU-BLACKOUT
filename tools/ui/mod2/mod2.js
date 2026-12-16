@@ -64,6 +64,10 @@ const LOCAL={
   if(take!=null){const sub=m.subs[take];need(sub&&sub[0]!==t.m&&rep>=0&&rep<=Math.min(3,t.subs.length),'Invalid sub');need(!t.subs.some((x,i)=>x[0]===sub[0]&&i!==rep),'Same sub type');t.subs[rep]=[sub[0],sub[1]]}
   s.items=s.items.filter(i=>i!==m);t.s++;return {item_id:t.id,stars:t.s}},
  mileage(s,mid){need(DEF[mid],'Invalid module');need((s.mileage||0)>=200,'Insufficient mileage');need(s.items.length<BAG,'Module bag full');s.mileage-=200;const it=lnew(s,mid,4);return {item_id:it.id}},
+ mbuy(s,id){const g=MGOODS.find(x=>x[0]===id);need(g,'Invalid item');const wk=kstWeek();if(!s.mshop||s.mshop.wk!==wk)s.mshop={wk,b:{}};const used=s.mshop.b[id]||0;need(used<g[3],'Weekly limit');need((s.mileage||0)>=g[2],'Insufficient mileage');
+  s.mileage-=g[2];s.mshop.b[id]=used+1;const q=g[5];if(g[4]==='parts')s.parts+=q;else if(g[4]==='moduleTickets')progression.moduleTickets=Math.floor(Number(progression.moduleTickets)||0)+q;else if(g[4]==='cores')progression.cores=(progression.cores||0)+q;else if(g[4]==='credits')profile.credits=(profile.credits||0)+q;else if(g[4]==='ticket8'){const t=devState().tickets;t['8']=(t['8']||0)+q}
+  try{saveProfile()}catch(_){}return {shop:{bought:s.mshop.b,ad_used:s.adDay===kstDay(),week:wk}}},
+ ad(s){need(s.adDay!==kstDay(),'Ad used');s.adDay=kstDay();const tk=progression.moduleTickets;progression.moduleTickets=0;progression.prisms=(progression.prisms||0)+30;try{return LOCAL.gacha(s,1)}finally{progression.moduleTickets=tk}},
  expand(s){const slot=s.slots+1,price=MODULE_PREVIEW_SLOT_COSTS[slot-1];need(slot<=8,'max');need((progression.prisms||0)>=price,'Insufficient prisms');progression.prisms-=price;s.slots=slot;return {}}};
 /* ── 상태 ── */
 let st=null,busy=false,tab='all',selMode='',sel=new Set(),pend=null,msgText='',sheetId=null;
@@ -72,17 +76,18 @@ const blocked=()=>busy||(typeof serverRecoveryBusy!=='undefined'&&serverRecovery
 function norm(d,kind){const items=(d.items||[]).map(i=>({id:i.id,m:i.m,g:i.g,p:i.p,s:i.s||0,subs:(i.subs||[]).map(x=>[x[0],Number(x[1])]),fb:i.fb||0,slot:i.slot||null,lk:!!i.lk})).filter(i=>DEF[i.m]);
  return {kind,slots:d.slots,revision:d.revision??d.rev??0,parts:Number(d.parts)||0,pity:d.pity||0,mileage:d.mileage||0,auto:!!(d.auto_dismantle??d.auto),items}}
 async function load(){if(sv()){const q=await cloud.rpc('aiu_module_v2_status');if(q.error)throw q.error;st=norm(q.data,'server')}else if(currentCombatServerMode()==='local'){st=norm(lstate(),'local')}else st=norm({slots:3,items:[{id:1,m:'fire',g:0,p:0,slot:1},{id:2,m:'health',g:0,p:0,slot:2},{id:3,m:'magnet',g:0,p:0,slot:3}]},'preview');return st}
-const ERR={'Same module equipped':'같은 모듈은 1개만 장착할 수 있어요','Insufficient mileage':'마일리지가 부족해요','Same sub type':'같은 부옵션은 그 칸에만 넣을 수 있어요','Insufficient prisms':'프리즘이 부족해요','Insufficient parts':'모듈 부품이 부족해요','Module bag full':'가방이 가득 찼어요','Module max level':'최대 강화예요','Max grade':'최고 등급이에요','HQ level insufficient':'본부 성장이 부족해요'};
+const ERR={'Ad used':'오늘은 이미 받았어요','Weekly limit':'이번 주 한도예요','Insufficient mileage':'흑점이 부족해요','Same module equipped':'같은 모듈은 1개만 장착할 수 있어요','Same sub type':'같은 부옵션은 그 칸에만 넣을 수 있어요','Insufficient prisms':'프리즘이 부족해요','Insufficient parts':'모듈 부품이 부족해요','Module bag full':'가방이 가득 찼어요','Module max level':'최대 강화예요','Max grade':'최고 등급이에요','HQ level insufficient':'본부 성장이 부족해요'};
 function errText(e){const m=String(e?.message||e||'');for(const k in ERR)if(m.includes(k))return ERR[k];if(m.includes('revision conflict')||m.includes('version conflict')||m.includes('Module version'))return '정보를 새로 불러왔어요';return '서버 확인이 필요해요'}
 const RPC={equip:['aiu_module_v2_equip',(id,slot)=>({p_item:id,p_slot:slot})],lock:['aiu_module_v2_lock',(id,v)=>({p_item:id,p_locked:v})],settings:['aiu_module_v2_settings',v=>({p_auto:v})],
  gacha:['aiu_module_v2_gacha',n=>({p_count:n,p_expected_version:cloudVersion})],enhance:['aiu_module_v2_enhance',id=>({p_item:id})],fuse:['aiu_module_v2_fuse',ids=>({p_items:ids})],
- dismantle:['aiu_module_v2_dismantle',ids=>({p_items:ids})],transcend:['aiu_module_v2_transcend',(id,mid,take,rep)=>({p_item:id,p_material:mid,p_take:take??null,p_replace:take==null?null:rep})],mileage:['aiu_module_v2_mileage_claim',mid=>({p_module:mid})]};
+ dismantle:['aiu_module_v2_dismantle',ids=>({p_items:ids})],transcend:['aiu_module_v2_transcend',(id,mid,take,rep)=>({p_item:id,p_material:mid,p_take:take??null,p_replace:take==null?null:rep})],mileage:['aiu_module_v2_mileage_claim',mid=>({p_module:mid})],
+ mbuy:['aiu_module_mileage_buy_r133',id=>({p_item:id,p_expected_version:cloudVersion})],ad:['aiu_module_ad_gacha_r133',()=>({p_expected_version:cloudVersion})]};
 async function act(op,...a){if(blocked()||!st||st.kind==='preview')return null;busy=true;
  try{if(st.kind==='local'){const s=lstate();const r=LOCAL[op](s,...a);s.rev=(s.rev||0)+1;lsave();st=norm(s,'local');return r}
-  if((op==='gacha'||op==='expand')&&(cloudBusy||cloudDirty||cloudConflict)){msgText='저장 동기화 뒤 다시 눌러 주세요';return null}
+  if((op==='gacha'||op==='expand'||op==='ad'||op==='mbuy')&&(cloudBusy||cloudDirty||cloudConflict)){msgText='저장 동기화 뒤 다시 눌러 주세요';return null}
   let q;if(op==='expand'){const slot=st.slots+1,hq=HQ_FACILITIES.reduce((n,v)=>n+hqLevel(v[0]),0),method=hq>=(slot-3)*5?'hq':'prism',price=method==='hq'?0:MODULE_PREVIEW_SLOT_COSTS[slot-1];
    cloudBusy=true;try{q=await cloud.rpc('aiu_tactical_module_expand',{p_slot:slot,p_method:method,p_expected_version:cloudVersion,p_revision:st.revision,p_expected_price:price})}finally{cloudBusy=false}}
-  else{let [fn,mk]=RPC[op];/* 2026-12-16 모듈 뽑기권이 있으면 뽑기권으로 보급 */if(op==='gacha'&&Math.floor(Number(progression.moduleTickets)||0)>=a[0])fn='aiu_module_ticket_gacha_r132';const args={...mk(...a),p_revision:st.revision};if(op==='gacha')cloudBusy=true;try{q=await cloud.rpc(fn,args)}finally{if(op==='gacha')cloudBusy=false}}
+  else{let [fn,mk]=RPC[op];/* 2026-12-16 모듈 뽑기권이 있으면 뽑기권으로 보급 */if(op==='gacha'&&Math.floor(Number(progression.moduleTickets)||0)>=a[0])fn='aiu_module_ticket_gacha_r132';const args={...mk(...a),p_revision:st.revision};const cb=op==='gacha'||op==='ad'||op==='mbuy';if(cb)cloudBusy=true;try{q=await cloud.rpc(fn,args)}finally{if(cb)cloudBusy=false}}
   if(q.error)throw q.error;const d=q.data;if(!d||d.success!==true)throw Error('응답 확인 필요');
   if(d.save_data){if(!validCloudSave(d.save_data)||!Number.isSafeInteger(d.save_version)||d.save_version<cloudVersion)throw Error('저장 응답 확인 필요');applySave(d.save_data);cloudVersion=d.save_version;cloudDirty=false}
   if(op==='expand')await load();else st=norm(d.status,'server');return d}
@@ -118,7 +123,7 @@ function draw(root){
  const met=$('div','resourceMetrics m2Met');met.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
  met.innerHTML='<div class="metric resourceMetric" data-resource="prisms">'+resourceIcon('prisms')+'<div style="min-width:0"><small>프리즘</small><strong style="color:#c9a3ff">'+resourceNumber(progression.prisms||0)+'</strong></div></div>'
   +'<div class="metric resourceMetric m2PartsM">'+partsIcon()+'<div style="min-width:0"><small>모듈 부품</small><strong style="color:#9cc0ff">'+resourceNumber(st.parts)+'</strong></div></div>';top.append(met);
- const pt=$('div','m2Pg');for(const [k,l] of PAGES){const b=$('button',k===page?'on':'');b.type='button';b.textContent=l;if(k==='gacha'&&st.mileage>=200)b.append($('i','dot'));b.onclick=()=>{if(k!==page)go2(k)};pt.append(b)}top.append(pt);root.append(top);
+ const pt=$('div','m2Pg');for(const [k,l] of PAGES){const b=$('button',k===page?'on':'');b.type='button';b.textContent=l;b.onclick=()=>{if(k!==page)go2(k)};pt.append(b)}top.append(pt);root.append(top);
  const msg=$('p','t16Msg');msg.textContent=msgText;msgText='';root.append(msg);
  ({equip:pgEquip,bag:pgBag,fuse:pgFuse,dis:pgDis,gacha:pgGacha})[page](root);
  if(st.kind==='preview')root.append($('p','t16Msg','로그인하면 모듈을 모을 수 있어요'));
@@ -184,17 +189,55 @@ function pgDis(root){
  root.append(grid5(list,it=>{if(!canPick(it))return;if(sel.has(it.id))sel.delete(it.id);else sel.add(it.id);rerender()},true));
  const gain=its.reduce((n,i)=>n+M.salvage(i.g,i.p),0);const gb=$('div','m2Gain');gb.innerHTML=partsIcon()+'<b>+'+gain+'</b>';root.append(gb);
  const bt=$('div','m2Bt');const goB=$('button','m2Go','분해');goB.type='button';goB.disabled=st.kind==='preview'||!its.length;goB.onclick=doDis;bt.append(goB);root.append(bt)}
-/* 보급 */
+/* 보급: 2026-12-16 개편 — 칸 줄이기, 확률표, 흑점(마일리지) 상점, 하루 1회 광고 뽑기 */
+const MN='흑점';
+const MGOODS=[['ticket','모듈 뽑기권',40,3,'moduleTickets',1],['parts','모듈 부품',10,10,'parts',100],['cores','에테르',10,5,'cores',10],['credits','크레딧',5,5,'credits',10000],['dev8','8시간 가속권',15,3,'ticket8',1]];
+let mshop={bought:{},ad_used:false,wk:''};
+const kstDay=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const kstWeek=()=>{const t=new Date(Date.now()+9*3600e3);const d=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-d);return t.toISOString().slice(0,10)};
+async function loadShop(){if(st&&st.kind==='server'){try{const q=await cloud.rpc('aiu_module_mileage_shop_r133');if(!q.error&&q.data)mshop={bought:q.data.bought||{},ad_used:!!q.data.ad_used,wk:q.data.week||''}}catch(_){}}
+ else if(st&&st.kind==='local'){const s=lstate();const ms=s.mshop&&s.mshop.wk===kstWeek()?s.mshop:{wk:kstWeek(),b:{}};mshop={bought:ms.b,ad_used:s.adDay===kstDay(),wk:ms.wk}}return mshop}
+const sunIcon=()=>'<img class="m2Sun" alt="" src="'+((window.__M2A||{}).sun||'')+'">';
+const goodIcon=k=>k==='parts'?partsIcon():resourceIcon(k);
 function pgGacha(root){
- const A=window.__M2A||{};const bn=$('div','m2Ban');if(A.sun){const s=$('img','sun');s.alt='';s.src=A.sun;bn.append(s)}
- [['atk',4,'14%','30%'],['spc',3,'30%','8%'],['sur',2,'70%','14%'],['tec',1,'86%','36%'],['atk',3,'10%','58%']].forEach(([k,g,l,t])=>{const c=chipEl({m:Object.keys(DEF).find(m=>cat(m)===k),g,p:0,s:0},'fl');c.style.left=l;c.style.top=t;bn.append(c)});
- bn.append($('div','tt','<b>모듈 보급</b><span>검은 태양 아래 회수된 전술 모듈</span>'));root.append(bn);
- const pr=$('div','m2Pr');[55,30,11.5,3,.5].forEach((p,g)=>{const d=$('div','','<small></small><b>'+p+'%</b>');d.querySelector('small').textContent=GN[g];d.querySelector('small').style.color=GC[g];pr.append(d)});root.append(pr);
- const pb=$('div','m2Pity','<div class="bar"><i></i></div><span>Ω 확정까지 <b>'+st.pity+'</b> / 100</span>');pb.querySelector('i').style.width=Math.min(100,st.pity)+'%';root.append(pb);
- const ml=$('div','m2MlR','<span>마일리지 <b>'+st.mileage+'</b> / 200</span>');if(st.kind!=='preview'){const mb=$('button','m2Mile'+(st.mileage>=200?' on':''),'Ω 받기');mb.type='button';mb.disabled=st.mileage<200;mb.onclick=mileSheet;ml.append(mb)}root.append(ml);
- const tk=Math.floor(Number(progression.moduleTickets)||0);const cost=n=>tk>=n?resourceIcon('moduleTickets')+n:resourceIcon('prisms')+(n===1?30:270);
- const bt=$('div','m2Bt m2GaB');const p1=$('button','one','<b>1회</b><span>'+cost(1)+'</span>');p1.type='button';p1.disabled=st.kind==='preview';p1.onclick=()=>doGacha(1);
- const p10=$('button','ten','<b>10회</b><span>'+cost(10)+'</span>');p10.type='button';p10.disabled=st.kind==='preview';p10.onclick=()=>doGacha(10);bt.append(p1,p10);root.append(bt)}
+ const A=window.__M2A||{};const bn=$('div','m2Ban m2Ban2');const s0=$('img','art');s0.alt='';s0.decoding='sync';s0.src='ui/res/gacha_ban.webp?v=1216';bn.append(s0);
+ const ml=$('button','m2MlChip',sunIcon()+'<span></span><b></b>');ml.type='button';ml.querySelector('span').textContent=MN;ml.querySelector('b').textContent=(st.mileage||0).toLocaleString('ko-KR');ml.onclick=()=>mileSheet();bn.append(ml);
+ const tt=$('div','tt','<b></b>');tt.querySelector('b').textContent='모듈 '+(PAGES.find(p=>p[0]==='gacha')||[0,'보급'])[1];bn.append(tt);
+ const pb=$('button','m2ProbB','확률 보기');pb.type='button';pb.onclick=()=>probSheet('grade');bn.append(pb);root.append(bn);
+ const py=$('div','m2Pity m2Pity2','<span><em>Ω 모듈</em> 확정까지 <b></b> / 100</span><div class="bar"><i></i></div>');py.querySelector('b').textContent=st.pity||0;py.querySelector('i').style.width=Math.min(100,st.pity||0)+'%';root.append(py);
+ const tk=Math.floor(Number(progression.moduleTickets)||0);const cost=n=>tk>=n?resourceIcon('moduleTickets')+'<i>'+n+'</i>':resourceIcon('prisms')+'<i>'+(n===1?30:270)+'</i>';
+ const bt=$('div','m2Bt m2GaB m2GaB3');
+ const ad=$('button','ad','<b>무료 1회</b><span></span>');ad.type='button';ad.querySelector('span').textContent=mshop.ad_used?'오늘 완료':'광고';ad.disabled=st.kind==='preview'||mshop.ad_used;ad.onclick=doAd;
+ const p1=$('button','one','<b>1회</b><span>'+cost(1)+'</span>');p1.type='button';p1.disabled=st.kind==='preview';p1.onclick=()=>doGacha(1);
+ const p10=$('button','ten','<b>10회</b><span>'+cost(10)+'</span>');p10.type='button';p10.disabled=st.kind==='preview';p10.onclick=()=>doGacha(10);bt.append(ad,p1,p10);root.append(bt);
+ if(!pgGacha.loaded&&st.kind!=='preview'){pgGacha.loaded=1;loadShop().then(()=>{if(page==='gacha'&&document.querySelector('#panel .m2GaB3'))rerender()})}}
+/* 확률표: 등급별 / 모듈별(서버 aiu_module_v2_roll_module과 같은 가중치: 특수 0.5, 나머지 1) */
+function probSheet(kind){document.getElementById('m2Sheet')?.remove();const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in m2Prob');ov.append(inn);
+ const top=$('div','top','<div class="tx"><b>확률 정보</b></div>');const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);
+ const tb=$('div','m2PTab');for(const [k,l] of [['grade','등급별'],['mod','모듈별']]){const b=$('button',k===kind?'on':'');b.type='button';b.textContent=l;b.onclick=()=>probSheet(k);tb.append(b)}inn.append(tb);
+ const P=[55,30,11.5,3,.5];const ks=Object.keys(DEF);const tot=ks.reduce((n,k)=>n+(cat(k)==='spc'?.5:1),0);const fmt0=v=>(Math.round(v*1000)/1000).toLocaleString('ko-KR',{maximumFractionDigits:3}),fmt=v=>fmt0(v)+'%';
+ const t=$('table','m2PT');
+ if(kind==='grade'){t.innerHTML='<thead><tr><th>등급</th><th>확률</th></tr></thead>';const bd=$('tbody');P.forEach((p,g)=>{const r=$('tr','','<td></td><td></td>');r.children[0].textContent=GN[g]+(g===4?' 모듈':'');r.children[0].style.color=GC[g];r.children[1].textContent=fmt(p);bd.append(r)});t.append(bd);inn.append(t);
+  const nt=$('div','m2PNote');for(const s of ['10회 보급 시 희귀 이상 1개 확정','100회째 보급에서 Ω 모듈 확정 (Ω가 나오면 처음부터 다시 셈)','모듈 종류별 확률은 모듈별 탭'])nt.append($('p','',s));inn.append(nt)}
+ else{t.classList.add('mod');t.innerHTML='<thead><tr><th>모듈 (%)</th>'+GN.map((n,g)=>'<th style="color:'+GC[g]+'">'+n+'</th>').join('')+'<th>합계</th></tr></thead>';const bd=$('tbody');
+  for(const c of Object.keys(CATN)){const hr=$('tr','cat','<td colspan="7"></td>');hr.firstChild.textContent=CATN[c];bd.append(hr);
+   for(const k of ks.filter(k=>cat(k)===c)){const w=(cat(k)==='spc'?.5:1)/tot*100;const r=$('tr');const n=$('td');n.textContent=NAME[k]||k;r.append(n);P.forEach(p=>{const d=$('td');d.textContent=fmt0(p*w/100);r.append(d)});const s=$('td','sum');s.textContent=fmt0(w);r.append(s);bd.append(r)}}
+  t.append(bd);const wr=$('div','m2PWrap');wr.append(t);inn.append(wr)}
+ ov.onclick=e=>{if(e.target===ov)closeSheet()};document.body.append(ov)}
+/* 흑점 상점: Ω 대신 다른 재화(주간 한도) */
+async function mileSheet(){document.getElementById('m2Sheet')?.remove();const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in m2MShop');ov.append(inn);
+ const top=$('div','top','<div class="tx"><b></b></div><div class="m2MBal">'+sunIcon()+'<b></b></div>');top.querySelector('.tx b').textContent=MN+' 상점';top.querySelector('.m2MBal b').textContent=(st.mileage||0).toLocaleString('ko-KR');
+ const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);
+ if(msgText){inn.append($('p','m2MMsg',msgText));msgText=''}
+ const l=$('div','m2MList');for(const [id,name,c,lim,k,q] of MGOODS){const used=Number(mshop.bought[id])||0;const r=$('div','m2MRow'+(used>=lim?' out':''),'<div class="ic">'+goodIcon(k==='ticket8'?'ticket8':k)+'</div><div class="tx"><b></b><small></small></div>');
+  r.querySelector('b').textContent=name+' '+q.toLocaleString('ko-KR')+(k==='moduleTickets'||k==='ticket8'?'장':k==='parts'||k==='cores'?'개':'');r.querySelector('small').textContent='이번 주 '+(lim-used)+' / '+lim;
+  const b=$('button','m2MBuy',sunIcon()+'<i></i>');b.type='button';b.querySelector('i').textContent=c;b.disabled=st.kind==='preview'||used>=lim||(st.mileage||0)<c;b.onclick=()=>mileBuy(id);r.append(b);l.append(r)}
+ inn.append(l);ov.onclick=e=>{if(e.target===ov)closeSheet()};document.body.append(ov)}
+async function mileBuy(id){if(busy)return;const r=await act('mbuy',id);if(r){if(r.shop)mshop={bought:r.shop.bought||{},ad_used:!!r.shop.ad_used,wk:r.shop.week||''};else await loadShop();try{sound('ui-reward')}catch(_){}const g=MGOODS.find(x=>x[0]===id);msgText=g[1]+' 받았어요'}mileSheet();if(window.__svMileRefresh)window.__svMileRefresh()}
+window.aiuMileage={name:MN,goods:MGOODS,sun:sunIcon,icon:goodIcon,get:()=>({st,mshop}),load:async()=>{if(!st)await load();await loadShop();return {st,mshop}},buy:async id=>{const r=await act('mbuy',id);if(r){if(r.shop)mshop={bought:r.shop.bought||{},ad_used:!!r.shop.ad_used,wk:r.shop.week||''};else await loadShop()}const m=msgText;msgText='';return {ok:!!r,msg:m}},open:()=>{if(!st)return load().then(loadShop).then(mileSheet);return loadShop().then(mileSheet)}};
+/* 하루 1회 광고 뽑기: 광고 자리는 3, 2, 1 뒤에 보급 */
+function countdown(){return new Promise(res=>{const o=$('div','m2Cd','<b>3</b>');document.body.append(o);let n=3;const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);o.remove();res()}else o.querySelector('b').textContent=n},1000)})}
+async function doAd(){if(busy||mshop.ad_used||st.kind==='preview')return;await countdown();const r=await act('ad');if(!r){await loadShop();rerender();return}mshop.ad_used=true;closeSheet();await fx('gacha',true,{items:r.results.map(q=>({k:cat(q.m),g:q.g}))});rerender()}
 
 function canPick(it){if(it.slot||it.lk)return false;if(selMode==='fuse'){if(it.g>=4)return false;const f=[...sel][0];if(f!=null&&!sel.has(it.id)){const fi=st.items.find(i=>i.id===f);if(fi&&fi.g!==it.g)return false}}return true}
 /* ── 상세 창 ── */
@@ -255,14 +298,6 @@ function transSheet(id,mid,take){const it=st.items.find(i=>i.id===id);if(!it)ret
    b.onclick=()=>{rep=i;rl.querySelectorAll('.m2Opt').forEach(e=>e.classList.remove('on'));b.classList.add('on');go.disabled=false};rl.append(b)}
   inn.append(rl);go.disabled=true;if(same>=0){rep=same;rl.children[same].classList.add('on');go.disabled=false}}
  go.onclick=()=>{if(take!=null&&rep==null)return;doTrans(id,mid,take,rep)};bt.append(go);inn.append(bt);ov.onclick=e=>{if(e.target===ov)closeSheet()};document.body.append(ov)}
-/* 마일리지 200: Ω 모듈 골라 받기 */
-function mileSheet(){document.getElementById('m2Sheet')?.remove();const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in');ov.append(inn);
- const top=$('div','top','<div class="tx"><b>Ω 모듈 골라 받기</b><span class="gd"></span></div>');top.querySelector('.gd').textContent='마일리지 '+st.mileage+' / 200';top.querySelector('.gd').style.color=GC[4];const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);
- let pick=null;const g=$('div','m2Grid m2MileG');const go=$('button','m2Go','받기');go.type='button';go.disabled=true;
- for(const id of Object.keys(DEF)){const c=$('button','m2It');c.type='button';c.style.setProperty('--gc',GC[4]);c.append(chipEl({m:id,g:4,p:0,s:0}));const n=$('b');n.textContent=NAME[id];c.append(n);const sm=$('small');sm.textContent=CATN[cat(id)];c.append(sm);
-  c.onclick=()=>{pick=id;g.querySelectorAll('.m2It').forEach(e=>e.classList.remove('sel'));c.classList.add('sel');go.disabled=false};g.append(c)}
- inn.append(g);go.onclick=async()=>{if(!pick)return;const r=await act('mileage',pick);if(!r){closeSheet();rerender();return}closeSheet();await fx('gacha',true,{items:[{k:cat(pick),g:4}]});sheetId=r.item_id;rerender()};
- const bt=$('div','bt');bt.append(go);inn.append(bt);ov.onclick=e=>{if(e.target===ov)closeSheet()};document.body.append(ov)}
 /* ── 옛 모듈 화면은 새 화면으로 ── */
 try{serverModuleMenu=function(){return window.tactics1216()}}catch(_){}
 try{localModuleMenu=function(){return window.tactics1216()}}catch(_){}

@@ -4665,3 +4665,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 보급관 + 특별 보급관 → 한 화면(tools/ui/shop1216/shop.js, shop.css, conv_1216.py가 함께 넣음): 왼쪽 분류 막대 일일/주간/모듈/패스/프리즘/외형/보관함 + 상품 2칸 격자. 구매 흐름(shopPurchase, 확인 창)은 원래 그대로. premiumSupplyMenu()는 shopMenu('pass'), 프리즘 부족 창의 [프리즘 충전]은 shopMenu('prism')
 - 연구개발 위 탭: 연구 / 시설 개발 두 개(기초, 고급은 아래 '연구 유형')
 - 스크롤 튐: conv.js 끝 shell() 감싸기 — 같은 화면(mode, 연구=고급연구, 도감 계열 묶음)을 다시 그리면 #panel, .tabBody 스크롤 위치 유지
+
+## 2026-12-16 Claude — 재화 그림 아이콘 통일, 모듈 보급(뽑기) 개편, 흑점 상점, 광고 뽑기
+- 재화 아이콘: ChatGPT 시트(tools/ui/ref/gpt_res16_*.png) → docs/test/ui/res/*.webp 15개(크레딧, 에테르, 프리즘, 보급물자, 모듈 뽑기권, 유물 탐지권, 가속권 1/3/8/24, 변칙 합금, 전술 데이터 코어, 잔류핵, 명예 점수, 배속). conv.js resourceIcon 감싸기: 이 키들은 그림(.resPaint, 테두리 없음), 냉각/탄약/회수는 출격 장비 그림
+- 모듈 보급 화면(tools/ui/mod2/mod2.js pgGacha): 배너 그림 ui/res/gacha_ban.webp(ChatGPT), 오른쪽 위 흑점 칸(누르면 흑점 상점), 오른쪽 아래 '확률 보기'(등급별/모듈별 표), 'Ω 모듈 확정까지 N / 100', 버튼 3개(무료 1회 광고 / 1회 / 10회). 등급 % 줄과 마일리지 Ω 받기는 뺌. 탭 이름 '보급'과 '흑점'은 사용자 선택 대기(MN, PAGES)
+- 서버 supabase/test/r133_module_mileage_shop_ad.sql(TEST 적용): aiu_module_v2_mileage_claim 닫음(Ω 안 줌), aiu_module_mileage_shop_r133(), aiu_module_mileage_buy_r133(item, ver, rev) 주간 한도(뽑기권 40/3, 부품100 10/10, 에테르10 10/5, 크레딧1만 5/5, 8시간 가속권 15/3), aiu_module_ad_gacha_r133(ver, rev) 하루 1회(KST). 광고는 현재 3, 2, 1 뒤 바로 보급
+- 보급관 왼쪽 막대에 '흑점' 탭(같은 상점), 모듈 탭 머리에 흑점 수. 금색 무료 버튼, 금색 할인 표시는 보라/빨강으로

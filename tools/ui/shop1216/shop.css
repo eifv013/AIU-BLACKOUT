@@ -30,3 +30,16 @@ html body #panel#panel .sv16Root .svT.wide .pr{width:auto!important;min-width:84
 .sv16Root .svWrap .resourceIcon{position:static!important;display:inline-flex!important;flex:none!important;margin:0!important;transform:none!important}
 .sv16Root .svStock b{font-size:12px;color:#e8e0f4}.sv16Root .svStock strong{font-size:14px;color:#f3d796}
 .sv16Root .cvTkMsg{margin:0 2px 8px;font-size:12px;color:#f3d796;text-align:left}
+
+/* 2026-12-16 재화 그림 아이콘: 칸 꽉 차게 */
+.sv16Root .svT .ic{background:none!important}
+.sv16Root .svT .ic .resourceIcon{width:56px!important;height:56px!important}
+.sv16Root .svT.wide .ic .resourceIcon{width:60px!important;height:60px!important}
+.sv16Root .svT .pr .resourceIcon.resPaint{width:20px!important;height:20px!important}
+.sv16Root .svStock .resourceIcon{width:40px!important;height:40px!important}.sv16Root .svStock img{width:40px;height:40px}
+.sv16Root .svHd small .m2Sun{width:22px;height:22px;vertical-align:middle;margin-right:4px}.sv16Root .svHd small b{font-size:15px;color:#fff;vertical-align:middle}
+.sv16Root .svMList{display:grid;gap:8px}
+.sv16Root .svT .pr .m2Sun{width:22px;height:22px}
+.sv16Root .svT .ic .m2Pi{width:56px;height:56px}
+html body #panel#panel .sv16Root .svT .pr.free{background:linear-gradient(180deg,#7a45b8,#4c2780)!important;color:#fff!important}
+.sv16Root .svT .tag{background:#a8423a!important;color:#fff!important}
