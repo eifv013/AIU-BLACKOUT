@@ -3,7 +3,7 @@ import sys,base64,os,re,json
 D=os.path.join(os.path.dirname(__file__),'tactics1216');P=sys.argv[1] if len(sys.argv)>1 else 'docs/test/index.html'
 s=open(P,encoding='utf-8').read()
 chips={k:'data:image/webp;base64,'+base64.b64encode(open(os.path.join(D,f'chip_{k}.webp'),'rb').read()).decode() for k in ['atk','sur','tec','mob','grw','spc']}
-js='<script id="tactics1216">window.__T1216C='+json.dumps(chips)+';\n'+open(os.path.join(D,'tactics.js'),encoding='utf-8').read()+'</script>'
+js='<script id="tactics1216">window.__T1216C='+json.dumps(chips)+';</script>'  # 2026-12-16: 전술 화면 JS는 tools/ui/mod2 로 바뀜(mod2_1216.py)
 css='<style id="tactics1216css">'+open(os.path.join(D,'tactics.css'),encoding='utf-8').read()+'</style>'
 s=re.sub(r'<script id="tactics1216">.*?</script>','',s,flags=re.S);s=re.sub(r'<style id="tactics1216css">.*?</style>','',s,flags=re.S)
 def put(s,tag,chunk):

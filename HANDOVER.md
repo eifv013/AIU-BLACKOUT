@@ -1,5 +1,24 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 Claude — 전술 모듈 v2 (아이템 단위: 보급, 합성, 강화, 분해, 초월, 전투 드롭) TEST 반영
+- 서버(TEST biqeyjrcrushhbsndlnr, LIVE 손대지 않음): tools/sql/module_v2_1216_core.sql, module_v2_1216_actions.sql (적용 완료, 마이그레이션 module_v2_items_core / module_v2_actions / module_v2_run_snapshot)
+  - 표: aiu_module_items(아이템: module_id, grade 0~4, plus 0~15, stars 0~5, subs, fail_bonus, equipped_slot, locked), aiu_module_drop_claims(run_id 1회 지급)
+  - aiu_tactical_module_accounts 에 parts(모듈 부품), pity(Ω 확정 카운트), auto_dismantle, v2, pulls 추가. revision 은 그대로 공용(칸 확장 aiu_tactical_module_expand 와 같은 번호)
+  - 호출: aiu_module_v2_status / equip / lock / settings / gacha(1|10, 프리즘 30|270, 50회 Ω 확정) / enhance / fuse(3개) / dismantle / transcend / claim_drops(run)
+  - 예전 모듈(레벨)은 처음 status 때 일반 등급 아이템으로 옮김(Lv → +강화, 장착 칸 유지). 옛 표 aiu_tactical_module_inventory 는 남아 있지만 더 쓰지 않음
+  - 출격 스냅샷 module_levels 는 이제 {"_v2":1,"e":{효과:수치}} (aiu_module_v2_effects: 주 효과 + 부옵션 + 세트). aiu_module_reward_r45 는 v2 면 수치 그대로(크레딧, 숙련 상한 60%, 에테르 50%)
+  - 규칙: 주 효과 = Ω+15 수치 x 등급배수(.4/.55/.7/.85/1) x (0.3+0.7x강화/15) x (1+0.05x★). 강화 확률 표 100,100,100,90,85,80,70,65,60,50,45,40,30,25,20 에서 등급 -0/-0/-2/-4/-6, 특수 -3, 실패마다 +5%
+  - 부품: 강화 (강화+1)x[1,2,3,4,6], 합성 [10,25,60,150], 합성 실패 환급 [5,12,30,80], 분해 [5,12,30,80,200] + 강화에 쓴 부품 절반
+  - 드롭: 모듈 종류는 섹터별 3종(window.AIU_SECTOR_MODULES = 서버 aiu_module_v2_sector_pool). 보스 처치마다 1개(최대 3), 처치 수 500마다 4% 굴림(최대 2, 정예 수가 보고서에 없어서), 승리 시 마지막 1개 희귀 이상. 난이도별 등급 확률, 챕터 3~4(구역 10~19) 일반 2% → 기밀
+- 클라이언트: tools/ui/mod2_1216.py + tools/ui/mod2/{mod2.js,mod2.css,fx.js,assets.js}
+  - 전술 탭 = 새 화면(장착 링 8칸, 세트 6종, 가방 300칸, 보급/합성/분해 줄, 상세 창에서 강화/장착/잠금/초월/분해). 옛 serverModuleMenu/localModuleMenu/modulePreviewMenu 는 새 화면으로 보냄
+  - 연출(fx.js)은 시안 35e1d2ef 를 실제 결과로 재생(화면 터치로 건너뜀)
+  - serverModuleCombatSnapshot 이 v2 를 받음. moduleDuration 상한 .35, 회피 .15, 융합 증폭 .45 로 올림
+  - 로컬 작전: progression.mod2 에 같은 규칙, 스냅샷 mod2LocalState(), 로컬 보상 상한도 서버와 같게, 결과 화면에 '획득 모듈'
+  - 서버 작전: renderServerCombatResult 뒤 aiu_module_v2_claim_drops 호출해 결과 화면에 표시
+  - tactics_1216.py 는 이제 CSS 와 칩 그림(__T1216C)만 넣음. 옛 tactics.js 는 쓰지 않음
+- 아이콘: 사용자가 나중에 줄 예정. 지금은 분류별 칩 그림 6장을 씀
+
 ## 2026-12-16 Claude — 전술 탭을 요원 탭과 같은 아래 메뉴 틀로
 - tools/ui/tactics1216/tactics.js: tactics1216()이 직접 tabAgent 틀(rosterHead + .tabBody.t16Root + rosterDock + footer)을 만듦. 위쪽 뒤로가기·홈 버튼(back) 없앰. dataset.tabAgent='tactical'로 tabAgentJs 중복 감싸기 방지. 다시 그릴 때 스크롤 위치 유지.
 - tactics.css: tabAgent 공통 버튼 모양이 장착 칸·분류 탭·모듈 카드·모듈 연구 버튼을 덮지 않게 높은 우선순위로 덮어씀.
