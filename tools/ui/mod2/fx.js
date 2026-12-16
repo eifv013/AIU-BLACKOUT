@@ -29,11 +29,11 @@ const FLK=[0,1,2,3].map(()=>{const [c,g]=mk(16);g.fillStyle=`rgb(${R(60,95)|0},$
 // 돌 파편: 검은 몸통 + 윗면에 밝은 결, 들쭉날쭉한 모양
 const ROCK=[0,1,2,3].map(()=>{const [c,g]=mk(32);const n=(R(5,8))|0,pts=[];for(let i=0;i<n;i++){const a=i/n*6.283+R(-.3,.3),r=R(9,15);pts.push([16+Math.cos(a)*r,16+Math.sin(a)*r])}g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();const gr=g.createLinearGradient(0,4,0,28);gr.addColorStop(0,'#a596b8');gr.addColorStop(.4,'#3b3048');gr.addColorStop(1,'#09060d');g.fillStyle=gr;g.fill();const d=g.getImageData(0,0,32,32);for(let i=0;i<d.data.length;i+=4){const m=.7+Math.random()*.6;d.data[i]*=m;d.data[i+1]*=m;d.data[i+2]*=m}g.putImageData(d,0,0);return c});
 // 칩 + 빛(이미지·색·크기별 캐시)
-const CHP={};function chipSpr(k,c,gray){const key=k+c+(gray?'g':'');if(CHP[key])return CHP[key];const img=IM[k];if(!img.complete||!img.naturalWidth)return null;const S=200,P=60;const [cv2,g]=mk(S+P*2);
+const CHP={},GCL=['#aab4c4','#72b5ed','#c59afa','#e8c783','#ff6a5c'],IMG={};/* 2026-12-16 등급별 완성 아이콘 */function gImg(k,c,gg){const g=gg!=null?gg:GCL.indexOf(String(c||'').toLowerCase());if(g<0||k==='parts')return null;const id=k+'_'+g;if(!IMG[id]){IMG[id]=new Image();IMG[id].src='ui/mod/'+id+'.webp?v=1216m'}return IMG[id].complete&&IMG[id].naturalWidth?IMG[id]:null}for(const k of ['atk','sur','tec','mob','grw','spc'])for(const c of GCL)gImg(k,c);function chipSpr(k,c,gray,gg){const key=k+c+(gray?'g':'')+(gg??'');if(CHP[key])return CHP[key];const gi=gImg(k,c,gg);if(!gi&&k!=='parts'&&(gg!=null||GCL.includes(String(c||'').toLowerCase())))return null;const img=gi||IM[k];if(!img.complete||!img.naturalWidth)return null;const S=200,P=60;const [cv2,g]=mk(S+P*2);
  if(c){g.drawImage(glowSpr(c),-10,-10,S+P*2+20,S+P*2+20)}
  if(gray){const [t,tg]=mk(S);tg.drawImage(img,0,0,S,S);const d=tg.getImageData(0,0,S,S);for(let i=0;i<d.data.length;i+=4){const l=(d.data[i]*.3+d.data[i+1]*.55+d.data[i+2]*.15)*.55;d.data[i]=l*.95;d.data[i+1]=l*.9;d.data[i+2]=l*1.08}tg.putImageData(d,0,0);g.drawImage(t,P,P)}else g.drawImage(img,P,P,S,S);
  return CHP[key]=cv2}
-function chip(k,cx,cy,s,a,gc,gray){const sp=chipSpr(k,gc,gray);x.globalAlpha=a??1;if(sp){const f=s/200*(320/320);const w=sp.width*s/200;x.drawImage(sp,cx-w/2,cy-w/2,w,w)}else x.drawImage(IM[k],cx-s/2,cy-s/2,s,s);x.globalAlpha=1}
+function chip(k,cx,cy,s,a,gc,gray,gg){const sp=chipSpr(k,gc,gray,gg);x.globalAlpha=a??1;if(sp){const f=s/200*(320/320);const w=sp.width*s/200;x.drawImage(sp,cx-w/2,cy-w/2,w,w)}else if(k==='parts')x.drawImage(IM[k],cx-s/2,cy-s/2,s,s);x.globalAlpha=1}
 // 글씨(내용·크기·색별 캐시, 그림자는 한 번만)
 const TXT={};function text(t,y,size,c,a){if(a<=0)return;const key=t+size+c;let sp=TXT[key];if(!sp){const f=`900 ${size}px "Apple SD Gothic Neo","Noto Sans KR",sans-serif`;const [m,mg]=mk(4);mg.font=f;const w=Math.ceil(mg.measureText(t).width)+40,h=Math.ceil(size*1.6)+20;const [cv2,g]=mk(w*2,h*2);g.scale(2,2);g.font=f;g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.shadowColor='#000';g.shadowBlur=10;g.fillText(t,w/2,h/2);g.shadowBlur=0;g.fillText(t,w/2,h/2);sp=TXT[key]={c:cv2,w,h}}
  x.globalAlpha=a??1;x.drawImage(sp.c,W/2-sp.w/2,y-sp.h/2-size*.35,sp.w,sp.h);x.globalAlpha=1}
@@ -96,7 +96,7 @@ fuse(ok,o){const mats=o.mats,g0=o.g0,g1=Math.min(4,o.g0+1);let fired={};return (
   if(t<1.75)for(let i=0;i<3;i++){const a=-1.57+i*2.094+t*2.4*(0.4+pull*2),r=110*(1-pull)+4;const px=CX+Math.cos(a)*r,py=CY+Math.sin(a)*r*.85;
    if(Math.random()<.45)puff({x:px,y:py,vx:-Math.cos(a)*30,vy:-Math.sin(a)*30,r:12,gr:30,life:.7,spr:SM.vio,a:.6});
    if(Math.random()<.25)spark({x:px+R(-20,20),y:py+R(-20,20),c:GC[g0],life:.5,s:R(10,18)});
-   chip(mats[i],px,py,70*(1-pull*.5),1,GC[g0])}
+   chip(mats[i],px,py,70*(1-pull*.5),1,GC[g0],false,g0)}
   if(t>1.55&&t<1.75)glow(CX,CY,40+(t-1.55)*500,'#ffffff',(t-1.55)*4);
   if(t>1.75&&!fired.a){fired.a=1;
    if(ok){shake=.4;burst(CX,CY,GC[g1],60,420);sparkBurst(CX,CY,GC[g1],18,110);sparkBurst(CX,CY,'#ffffff',6,40);smokeRing(CX,CY,12,170,SM.gold,.7);smokeRing(CX,CY,10,90,SM.dark)}
@@ -104,11 +104,11 @@ fuse(ok,o){const mats=o.mats,g0=o.g0,g1=Math.min(4,o.g0+1);let fired={};return (
   if(t>1.75){const u=t-1.75;
    if(ok){flash(cl(.9-u*3),GC[g1]);const s=ease(cl(u/.35));
     glow(CX,CY,180,GC[g1],.45*(1-cl((u-1)/1.5))+.22+.06*Math.sin(t*6));
-    chip(o.res,CX,CY+(1-s)*20,130*s+20*(1-s),1,GC[g1]);
+    chip(o.res,CX,CY+(1-s)*20,130*s+20*(1-s),1,GC[g1],false,g1);
     if(u>.35){text(GN[g1]+' 등급',CY+118,30,GC[g1],cl((u-.35)*3));text('합성 성공',CY-110,22,'#fff',cl((u-.35)*3))}
     if(Math.random()<.35){const a=R(0,6.28),r=R(50,85);spark({x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,c:Math.random()<.3?'#ffffff':GC[g1],life:R(.6,1),s:R(10,22)})}
     if(Math.random()<.25)ember({x:CX+R(-50,50),y:CY+R(-40,50),vx:R(-15,15),vy:R(-60,-25),g:-20,c:GC[g1],life:1.1,s:R(4,8)})}
-   else{const s=ease(cl(u/.4));chip(o.res,CX+(u<.5?R(-3,3)*(1-u*2):0),CY+s*30,80,1-cl((u-2)/1),null,true);
+   else{const s=ease(cl(u/.4));chip(o.res,CX+(u<.5?R(-3,3)*(1-u*2):0),CY+s*30,80,1-cl((u-2)/1),null,true,g0);
     if(Math.random()<.18)flake({x:CX+R(-60,60),y:CY-80,vx:R(-10,10),vy:R(0,20)});
     if(Math.random()<.12)puff({x:CX+R(-25,25),y:CY+s*30,vx:R(-8,8),vy:R(-30,-15),r:14,gr:30,life:1.3,spr:SM.ash,a:.7});
     if(u>.4){text('합성 실패',CY-100,22,'#cdbbe8',cl((u-.4)*3));text(GN[g0]+' 등급 1개, 모듈 부품 +'+o.refund,CY+110,16,'#a99cbf',cl((u-.4)*3))}}}
@@ -144,7 +144,7 @@ gacha(ok,o){const n=o.items.length===1?1:10;const grades=o.items.map(q=>q.g);con
     sparkBurst(it.x,it.y,GC[it.g],hi?(big?18:9):(it.g>=2?4:1),big?100:40);if(hi){sparkBurst(it.x,it.y,'#ffffff',big?8:4,big?50:24);dim=Math.max(dim,.6)}}
    const land=cl((t-it.d-.26)/.3);const sz=(big?120:56)*(fall<1?.75:1+.28*Math.max(0,1-(t-it.d-.26)*5));if(fall>=1&&hi&&t-it.d<2.2&&Math.random()<(big?.5:.15))puff({x:it.x+R(-30,30)*(big?1:.4),y:it.y+R(0,30)*(big?1:.4),vx:R(-10,10),vy:R(-70,-40),r:R(14,22)*(big?1:.5),gr:30,life:1,spr:it.g===4?SM.vio:SM.gold,a:.5,add:1});
    if(fall>=1){glow(it.x,it.y,(big?150:55)*(hi?1.4:1),GC[it.g],.22+.12*Math.sin(t*5+it.d));if(hi&&t-it.d<.5)flash(cl(.7-(t-it.d-.26)*3),GC[it.g])}
-   chip(it.k,it.x,yy,sz,1,it.g>=1?GC[it.g]:null);
+   chip(it.k,it.x,yy,sz,1,it.g>=1?GC[it.g]:null,false,it.g);
    if(fall>=1){if(hi&&Math.random()<(big?.3:.1))spark({x:it.x+R(-sz*.5,sz*.5),y:it.y+R(-sz*.5,sz*.5),c:Math.random()<.4?'#fff':GC[it.g],life:R(.5,.9),s:R(8,18)});textAt(GN[it.g],it.x,it.y+(big?92:44),big?18:11,GC[it.g],land)}}
   const end=lastD+1.3;if(t>end-.6)text(n===1?'보급 완료':'10회 보급 완료',H-50,20,'#fff',cl((t-end+.6)*3));
   return t<end+1.5}},
@@ -157,7 +157,7 @@ dismantle(ok,o){const ch=o.items.slice(0,6).map((c,i)=>({k:c.k,g:c.g,x:80+(i%3)*
  return (t,dt)=>{
   ch.forEach((c,i)=>{const at=.55+i*.13;
    if(t<at){const heat=cl((t-(at-.5))/.5);const sh=heat>0?R(-2.5,2.5)*heat:0;if(heat>0){glow(c.x,c.y,40+heat*30,'#ffb070',heat*.7);if(Math.random()<heat*.5)ember({x:c.x+R(-25,25),y:c.y+R(-25,25),vx:R(-60,60),vy:R(-120,-40),c:'#ffa060',life:R(.3,.5),s:R(4,6)})}
-    chip(c.k,c.x+sh,c.y+sh*.5,72,1,c.g?GC[c.g]:null);if(heat>.3)glow(c.x,c.y,34,'#ffffff',(heat-.3)*.6)}
+    chip(c.k,c.x+sh,c.y+sh*.5,72,1,c.g?GC[c.g]:null,false,c.g);if(heat>.3)glow(c.x,c.y,34,'#ffffff',(heat-.3)*.6)}
    else if(!fired[i]){fired[i]=1;shake=Math.max(shake,.22);
     glow(c.x,c.y,90,'#ffd0a0',1);glow(c.x,c.y,40,'#ffffff',1);
     for(let k=0;k<3;k++)puff({x:c.x+R(-8,8),y:c.y+R(-8,8),vx:R(-50,50),vy:R(-60,10),r:R(18,26),gr:R(50,80),life:R(.8,1.2),spr:SM.ash,a:.9});
@@ -180,9 +180,9 @@ enhance(ok,o){let fired={};const lv=o.from,EG=GC[o.g];return (t,dt)=>{
   if(t>1.5&&!fired.a){fired.a=1;if(ok){shake=.35;burst(CX,CY,EG,70,480);sparkBurst(CX,CY,EG,20,120);sparkBurst(CX,CY,'#ffffff',8,50);smokeRing(CX,CY,12,170,SM.gold,.7)}
    else{shake=.5;dim=1;smokeRing(CX,CY,16,120,SM.ash,.9);smokeRing(CX,CY,9,55,SM.soot,1);for(let i=0;i<3;i++)puff({x:CX+R(-20,20),y:CY,vx:R(-12,12),vy:R(-45,-25),r:R(30,42),gr:R(25,40),life:R(1.5,2),spr:SM.soot,a:.95});for(let i=0;i<24;i++)flake({x:CX+R(-30,30),y:CY+R(-30,30),vx:R(-120,120),vy:R(-160,-20)});for(let i=0;i<10;i++)ember({x:CX+R(-25,25),y:CY+R(-25,25),vx:R(-100,100),vy:R(-140,0),c:'#ff7a45',life:R(.3,.55),s:R(4,7)})}}
   const u=t-1.5;
-  if(!ok&&u>0&&u<.6){chip(o.k,CX-6+R(-3,3),CY,110,.3,null,true);chip(o.k,CX+6+R(-3,3),CY,110,.3,null,true)}
-  if(ok||u<0)chip(o.k,CX+jit,CY+jit,110+(ok&&u>0?Math.max(0,12-u*30):0),1,EG);
-  else{chip(o.k,CX,CY,110,1,null,false);chip(o.k,CX,CY,110,cl(u*3)*.85,null,true)}
+  if(!ok&&u>0&&u<.6){chip(o.k,CX-6+R(-3,3),CY,110,.3,null,true,o.g);chip(o.k,CX+6+R(-3,3),CY,110,.3,null,true,o.g)}
+  if(ok||u<0)chip(o.k,CX+jit,CY+jit,110+(ok&&u>0?Math.max(0,12-u*30):0),1,EG,false,o.g);
+  else{chip(o.k,CX,CY,110,1,null,false,o.g);chip(o.k,CX,CY,110,cl(u*3)*.85,null,true,o.g)}
   if(ok&&u>0){flash(cl(.85-u*3),EG);glow(CX,CY,150,EG,.25+.05*Math.sin(t*6));const s=ease(cl(u/.3));text('+'+(lv+1),CY+112,58,'#fff',s);text(o.line,CY+150,16,EG,cl((u-.3)*3));text('강화 성공',CY-100,22,'#fff',cl((u-.2)*3));
    if(Math.random()<.35){const a=R(0,6.28),r=R(45,75);spark({x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,c:Math.random()<.3?'#fff':EG,life:R(.6,1),s:R(10,20)})}
    if(Math.random()<.3)ember({x:CX+R(-60,60),y:CY+R(-60,60),vx:R(-10,10),vy:R(-60,-20),g:-30,c:EG,life:1,s:R(4,8)})}

@@ -97,7 +97,7 @@ async function act(op,...a){if(blocked()||!st||st.kind==='preview')return null;b
 const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const PARTS_IMG='ui/res/parts.webp?v=1216b';
 const partsIcon=()=>'<img class="m2Pi" alt="" src="'+PARTS_IMG+'">';
-function chipEl(it,cls){const d=$('div','m2Chip '+(cls||''));d.style.setProperty('--gc',GC[it.g]);const im=$('img');im.alt='';im.src=CH[cat(it.m)]||'';d.append(im);if(it.p)d.append($('span','pl','+'+it.p));if(it.s)d.append($('span','st','★'+it.s));return d}
+function chipEl(it,cls){const d=$('div','m2Chip '+(cls||''));d.style.setProperty('--gc',GC[it.g]);const im=$('img');im.alt='';im.src='ui/mod/'+cat(it.m)+'_'+(it.g|0)+'.webp?v=1216m'/* 2026-12-16 등급별 완성 아이콘(틀이 등급마다 다름) */;d.append(im);if(it.p)d.append($('span','pl','+'+it.p));if(it.s)d.append($('span','st','★'+it.s));return d}
 const stars=n=>n?' ★'+n:'';
 /* ── 화면 ── */
 window.tactics1216=async function(keep){if(!keep){pend=null}
