@@ -16,7 +16,7 @@ const cleared=i=>i+1<STAGES.length?stageOpen(i+1):stageStars(i).some(Boolean);
 function roadmap(ch,sel){document.getElementById('m16Road')?.remove();ch=Math.max(0,Math.min(3,ch));if(sel==null)sel=stageIndex;
  const ov=$('div','',null);ov.id='m16Road';const pn=$('div','m16RP');ov.append(pn);
  pn.append($('div','m16RBg'));pn.lastChild.style.backgroundImage='url('+A.mapbg+')';
- const x=$('button','m16RX','✕');x.type='button';x.onclick=()=>ov.remove();pn.append(x);
+ const x=$('button','m16RX','<svg viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>');x.setAttribute('aria-label','닫기');x.type='button';x.onclick=()=>ov.remove();pn.append(x);
  const hd=$('div','m16RH','<small>BLACKOUT MAP / CHAPTER '+(ch+1)+'</small><b></b>');hd.querySelector('b').textContent=CHN[ch];pn.append(hd);
  pn.append(tabsEl(CHN.map((n,i)=>['c'+i,'CH.'+(i+1),()=>{if(stageOpen(i*5))roadmap(i,null)}]),'c'+ch,'m16RT'));
  pn.querySelectorAll('.m16RT button').forEach((b,i)=>{if(!stageOpen(i*5))b.classList.add('lk')});
@@ -36,10 +36,8 @@ function roadmap(ch,sel){document.getElementById('m16Road')?.remove();ch=Math.ma
  go.onclick=()=>{ov.remove();if(stageOpen(sel)){stageIndex=sel;chapterIndex=Math.floor(sel/5);setup()}};ft.append(go);pn.append(ft);
  ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.append(ov)}
 window.aiuRoadmap1216=roadmap;
-document.addEventListener('click',e=>{if(mode!=='setup')return;const nm=e.target.closest('.b2ChName'),dot=e.target.closest('.b2Dot');if(!nm&&!dot)return;e.stopPropagation();e.preventDefault();
- let sel=stageIndex;if(dot){const n=parseInt(dot.querySelector('b')?.textContent,10);if(n)sel=n-1}roadmap(Math.floor(sel/5),sel)},true);
-/* 잠긴 구역 번호도 눌러서 지도를 볼 수 있게 */
-const _setup=setup;setup=function(){const r=_setup.apply(this,arguments);try{panel.querySelectorAll('.b2Dot.lock').forEach(b=>b.disabled=false)}catch(_){}return r};
+/* 챕터 이름만 로드맵을 연다. 구역 번호는 원래대로 바로 선택 (2026-12-16 사용자 지시) */
+document.addEventListener('click',e=>{if(mode!=='setup')return;const nm=e.target.closest('.b2ChName');if(!nm)return;e.stopPropagation();e.preventDefault();roadmap(Math.floor(stageIndex/5),stageIndex)},true);
 
 /* ── 2. 도감: 분류 탭 한 화면 ── */
 const CX=[['agent','요원','agent'],['weapon','무기','tactical'],['skill','스킬','research'],['item','아이템','supply'],['relic','유물','honor'],['anomaly','이상현상','record']];

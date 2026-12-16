@@ -27,7 +27,9 @@
 #m16Road{position:fixed;inset:0;z-index:9000;background:#05030acc;display:grid;place-items:center}
 .m16RP{position:relative;width:min(92vw,440px);height:88%;border-radius:18px;overflow:hidden;background:#0d0914;box-shadow:0 0 60px #7b3fd055,0 30px 80px #000}
 .m16RBg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.55}.m16RBg:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 30%,#0d0914 85%)}
-.m16RX{position:absolute;right:10px;top:8px;z-index:3;width:38px;height:38px;border:0;background:none;color:#d9c8f2;font-size:22px}
+#m16Road .m16RX{position:absolute!important;left:auto!important;right:12px!important;top:14px!important;z-index:5;width:40px!important;height:40px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(6,4,12,.78)!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center}
+#m16Road .m16RX svg{width:20px;height:20px;display:block}
+#m16Road .m16RH{padding-right:64px!important}
 .m16RH{position:relative;z-index:2;padding:16px 16px 4px}.m16RH small{color:#c79bff;letter-spacing:3px;font-size:11px;font-weight:700}.m16RH b{display:block;font-size:24px;color:#fff;margin-top:2px;text-shadow:0 0 14px #9a5cf0}
 .m16RT{position:relative;z-index:2;padding:0 14px;margin:6px 0 0}.m16RT button{padding:8px 0;font-size:12px;background:#1a1226cc}
 .m16RM{position:absolute;left:0;right:0;top:132px;bottom:66px;z-index:1}
