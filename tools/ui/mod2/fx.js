@@ -46,6 +46,8 @@ function pillar(cx,cy,w,h,c,a){if(a<=0)return;x.globalCompositeOperation='lighte
 const SPS={};function spikeSpr(c){if(SPS[c])return SPS[c];const [cv2,g]=mk(64,16);const gr=g.createLinearGradient(0,0,64,0);gr.addColorStop(0,'#05030a');gr.addColorStop(1,'#1c1426');g.fillStyle=gr;g.beginPath();g.moveTo(0,1);g.lineTo(64,8);g.lineTo(0,15);g.closePath();g.fill();g.globalCompositeOperation='source-atop';const e=g.createLinearGradient(0,0,0,16);e.addColorStop(0,rgba(c,.85));e.addColorStop(.35,rgba(c,0));g.fillStyle=e;g.fillRect(0,0,64,16);const d=g.getImageData(0,0,64,16);for(let i=0;i<d.data.length;i+=4){const n=.75+Math.random()*.5;d.data[i]*=n;d.data[i+1]*=n;d.data[i+2]*=n}g.putImageData(d,0,0);return SPS[c]=cv2}
 function drawSpike(p,L,ex,ey){if(L<1)return;const ang=Math.atan2(ey,ex);x.rotate(ang);x.drawImage(spikeSpr(p.c),0,-p.w/2,L,p.w);x.rotate(-ang)}
 let SUNC=null;function sunSprite(){if(SUNC||!IM.sun.complete)return SUNC;const [c,g]=mk(240);g.drawImage(IM.sun,0,0,240,240);g.globalCompositeOperation='destination-in';const r=g.createRadialGradient(120,120,60,120,120,120);r.addColorStop(0,'#000');r.addColorStop(.75,'rgba(0,0,0,.9)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,240,240);SUNC=c;return c}
+// 2026-12-17 각인 공방 그림(뽑기 연출 배경)
+const BANI=new Image();BANI.src='ui/res/gacha_ban.webp?v=1217';let BANC=null;function banSpr(){if(BANC||!BANI.complete||!BANI.naturalWidth)return BANC;const h=H*.62,w=h*BANI.naturalWidth/BANI.naturalHeight;const [c,g]=mk(w*DPR,H*DPR);g.scale(DPR,DPR);g.drawImage(BANI,0,0,w,h);const gr=g.createLinearGradient(0,h*.55,0,h);gr.addColorStop(0,'rgba(13,9,20,0)');gr.addColorStop(1,'rgba(13,9,20,1)');g.fillStyle=gr;g.fillRect(0,h*.55,w,h*.45+1);return BANC=c}
 // 배경 + 비네팅을 한 장으로
 let BGC=null;function bgSpr(){if(BGC||!IM.bg.complete)return BGC;const [c,g]=mk(W*DPR,H*DPR);g.scale(DPR,DPR);g.fillStyle='#0d0914';g.fillRect(0,0,W,H);g.globalAlpha=.55;g.drawImage(IM.bg,0,0,W,H);g.globalAlpha=1;const vg=g.createRadialGradient(CX,CY,60,CX,CY,420);vg.addColorStop(0,'rgba(13,9,20,0)');vg.addColorStop(1,'rgba(13,9,20,.92)');g.fillStyle=vg;g.fillRect(0,0,W,H);return BGC=c}
 // ── 파티클 ──
@@ -60,7 +62,7 @@ function burst(cx,cy,c,n,sp){for(let i=0;i<n;i++){const a=R(0,6.283),v=R(sp*.3,s
 function sparkBurst(cx,cy,c,n,rad){for(let i=0;i<n;i++){const a=R(0,6.283),r=R(rad*.3,rad);spark({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,vx:Math.cos(a)*R(10,40),vy:Math.sin(a)*R(10,40)-15,c,life:R(.5,1.1),s:R(12,30)})}}
 function smokeRing(cx,cy,n,spd,spr,a){for(let i=0;i<n;i++){const ang=i/n*6.283+R(-.2,.2);puff({x:cx+Math.cos(ang)*14,y:cy+Math.sin(ang)*14,vx:Math.cos(ang)*spd*R(.7,1.1),vy:Math.sin(ang)*spd*R(.7,1.1)*.7,r:R(16,26),gr:R(40,70),life:R(.7,1.2),spr:spr||SM.dark,a:a||.85})}}
 function stepP(dt){for(const p of P){p.t+=dt;if(p.k==='s'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.r=Math.max(2,p.r+p.gr*dt);p.rot+=p.vr*dt}
- else if(p.k==='e'){p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985}
+ else if(p.k==='e'||p.k==='z'){p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985}
  else if(p.k==='k'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95}
  else if(p.k==='f'){p.vy+=60*dt;p.vy=Math.min(p.vy,55);p.x+=(p.vx+Math.sin(p.t*3+p.ph)*25)*dt;p.y+=p.vy*dt;p.vx*=.97;p.rot+=p.vr*dt}
  else if(p.k==='r'){p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.99;p.rot+=p.vr*dt}
@@ -83,6 +85,7 @@ function drawP(){
   else if(p.k==='x'){x.globalAlpha=Math.pow(1-u,2)*.85;x.drawImage(glowSpr(p.c),p.x-p.r,p.y-p.r,p.r*2,p.r*2);x.globalAlpha=Math.pow(1-u,3);x.drawImage(glowSpr('#ffffff'),p.x-p.r*.35,p.y-p.r*.35,p.r*.7,p.r*.7)}
   else if(p.k==='g'){x.globalAlpha=(1-u)*.9;const w=p.w*(.7+.3*ease(cl(u*4)));x.drawImage(glowSpr(p.c),p.x-w/2,p.y-w*.16,w,w*.32);x.globalAlpha=(1-u);x.drawImage(glowSpr('#ffffff'),p.x-w*.2,p.y-w*.05,w*.4,w*.1)}
   else if(p.k==='e'){x.globalAlpha=1-u;const s=p.s*(1-u*.5);x.drawImage(emberSpr(p.c),p.x-s,p.y-s,s*2,s*2)}
+  else if(p.k==='z'){/* 연마 불티 줄기: 속도 방향으로 길게 */x.globalAlpha=1-u*u;x.strokeStyle=p.c;x.lineWidth=2;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);x.stroke()}
   else if(p.k==='k'){const tw=.55+.45*Math.sin(p.t*p.tw);const env=Math.sin(Math.PI*cl(u));x.globalAlpha=env;const s=p.s*(.5+.5*tw)*env;const c=Math.cos(p.rot),sn=Math.sin(p.rot);x.setTransform(c*DPR,sn*DPR,-sn*DPR,c*DPR,(p.x+ox)*DPR,(p.y+oy)*DPR);x.drawImage(sparkSpr(p.c),-s,-s,s*2,s*2);x.setTransform(DPR,0,0,DPR,ox*DPR,oy*DPR)}}
  x.globalCompositeOperation='source-over';x.globalAlpha=1}
 function flash(a,c){if(a<=0)return;glow(CX,CY,260,c||'#ffeedd',a*.9);glow(CX,CY,90,'#ffffff',a)}
@@ -113,41 +116,43 @@ fuse(ok,o){const mats=o.mats,g0=o.g0,g1=Math.min(4,o.g0+1);let fired={};return (
     if(Math.random()<.12)puff({x:CX+R(-25,25),y:CY+s*30,vx:R(-8,8),vy:R(-30,-15),r:14,gr:30,life:1.3,spr:SM.ash,a:.7});
     if(u>.4){text('합성 실패',CY-100,22,'#cdbbe8',cl((u-.4)*3));text(GN[g0]+' 등급 1개, 모듈 부품 +'+o.refund,CY+110,16,'#a99cbf',cl((u-.4)*3))}}}
   return t<4.2}},
-gacha(ok,o){const n=o.items.length===1?1:10;const grades=o.items.map(q=>q.g);const best=Math.max(...grades);
- // 마지막에 최고 등급이 떨어지도록 순서: 최고 등급 하나는 맨 뒤 + 뜸 들이기
- const order=grades.map((g,i)=>i);const bi=grades.indexOf(best);order.splice(order.indexOf(bi),1);order.push(bi);
- const items=grades.map((g,i)=>{const k=order.indexOf(i);return {g,k:o.items[i].k,x:n===1?CX:56+(i%5)*69,y:n===1?CY+30:CY-20+Math.floor(i/5)*120,d:n===1?1.5:1.1+k*0.16+(k===9?.7:0)}});
- const lastD=Math.max(...items.map(i=>i.d));let fired={},tint=0,tintC=GC[best];return (t,dt)=>{
-  // 1) 검은 태양: 연기와 불티를 빨아들이며 충전, 최고 등급 직전엔 그 등급 색으로 물듦
-  const open=ease(cl(t/0.8));const charge=cl((t-.3)/.9);const sr=120+open*24+Math.sin(t*22)*charge*3*(t<lastD?1:0);
-  const hiNext=best>=3&&t>lastD-.75&&t<lastD;if(hiNext)tint=Math.min(1,tint+dt*2.2);else if(t>lastD)tint=Math.max(0,tint-dt*.8);
-  glow(CX,110,sr*1.5,'rgba(170,100,255,.9)',(.45+.2*charge)*open*(1-tint*.85));if(tint>0){glow(CX,110,sr*1.8,tintC,tint);glow(CX,110,sr*.9,tintC,tint*.8)}
-  const ss=sunSprite();if(ss){x.globalAlpha=open;x.drawImage(ss,CX-sr/2,110-sr/2,sr,sr);x.globalAlpha=1}
-  if(t<lastD&&Math.random()<.55){const a=R(0,6.28),r=R(110,160);puff({x:CX+Math.cos(a)*r,y:110+Math.sin(a)*r*.7,vx:-Math.cos(a)*r*1.6+Math.sin(a)*90,vy:-Math.sin(a)*r*1.1-Math.cos(a)*60,r:R(12,20),gr:-8,life:.6,spr:hiNext?SM.gold:SM.vio,a:.55})}
-  if(t<lastD&&Math.random()<.4){const a=R(0,6.28);ember({x:CX+Math.cos(a)*130,y:110+Math.sin(a)*90,vx:-Math.cos(a)*230,vy:-Math.sin(a)*160,g:0,c:hiNext?tintC:'#d7a8ff',life:.5,s:R(5,8)})}
-  if(hiNext&&Math.random()<.5)shake=Math.max(shake,.08);
-  // 2) 떨어지기: 빛 기둥이 먼저 꽂히고 그 안으로 칩이 내려옴
-  for(const it of items){const pre=cl((t-it.d+.18)/.18),fall=cl((t-it.d)/.26);if(pre<=0)continue;const hi=it.g>=3,big=n===1;
-   const colAlpha=fall<1?(hi?1:.7)*pre:Math.max(0,(hi?.85:.4)*(1-cl((t-it.d-.26)/(hi?1.6:.45))));
-   const yTop=150;pillar(it.x,it.y+20,(big?110:46)*(hi?1.3:1),(it.y+20-yTop)*1.05,GC[it.g],colAlpha);
-   if(fall<=0)continue;const yy=yTop+(it.y-yTop)*ein(fall);
-   if(fall<1){puff({x:it.x+R(-5,5),y:yy-14,vx:R(-8,8),vy:-50,r:8,gr:20,life:.4,spr:hi?SM.gold:SM.vio,a:.5})}
-   if(fall>=1&&!fired[it.d]){fired[it.d]=1;shake=Math.max(shake,hi?(big?.55:.4):.14);
-    const gy=it.y+(big?52:26);
-    // 바닥에서 검은 파편 가시가 사방으로 솟음(땅 원근)
-    // 바닥이 깨지며 돌 파편이 튀어오름 + 바닥 빛
-    const nr=big?(hi?18:12):(hi?8:4);for(let k=0;k<nr;k++){const a=R(-3.0,-0.14);const v=R(140,300)*(big?1:.65)*(hi?1.15:1);add({k:'r',x:it.x+R(-14,14),y:gy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:700,rot:R(0,6),vr:R(-10,10),s:(big?R(8,15):R(4,7))*(hi?1.15:1),img:ROCK[(Math.random()*4)|0],life:R(.8,1.1),t:0})}
-    add({k:'g',x:it.x,y:gy,w:big?190:80,c:GC[it.g],life:hi?1.6:.8,t:0});
-    glow(it.x,gy,big?120:50,'#ffffff',1);if(hi)add({k:'x',c:GC[it.g],life:big?.7:.45,t:0,r:big?420:260,x:it.x,y:it.y});
-    for(let k=0;k<(big?10:5);k++){const sd=k%2?1:-1;puff({x:it.x+R(-6,6),y:gy+R(-3,3),vx:sd*R(60,150)*(big?1:.6),vy:R(-18,-4),r:R(10,18)*(big?1:.7),gr:R(35,60),life:R(.7,1.1),spr:SM.ash,a:.85})}
-    burst(it.x,gy-6,hi?'#ffd9a0':GC[it.g],hi?(big?60:28):(big?22:8),hi?(big?420:260):160);
-    sparkBurst(it.x,it.y,GC[it.g],hi?(big?18:9):(it.g>=2?4:1),big?100:40);if(hi){sparkBurst(it.x,it.y,'#ffffff',big?8:4,big?50:24);dim=Math.max(dim,.6)}}
-   const land=cl((t-it.d-.26)/.3);const sz=(big?120:56)*(fall<1?.75:1+.28*Math.max(0,1-(t-it.d-.26)*5));if(fall>=1&&hi&&t-it.d<2.2&&Math.random()<(big?.5:.15))puff({x:it.x+R(-30,30)*(big?1:.4),y:it.y+R(0,30)*(big?1:.4),vx:R(-10,10),vy:R(-70,-40),r:R(14,22)*(big?1:.5),gr:30,life:1,spr:it.g===4?SM.vio:SM.gold,a:.5,add:1});
-   if(fall>=1){glow(it.x,it.y,(big?150:55)*(hi?1.4:1),GC[it.g],.22+.12*Math.sin(t*5+it.d));if(hi&&t-it.d<.5)flash(cl(.7-(t-it.d-.26)*3),GC[it.g])}
-   chip(it.k,it.x,yy,sz,1,it.g>=1?GC[it.g]:null,false,it.g);
-   if(fall>=1){if(hi&&Math.random()<(big?.3:.1))spark({x:it.x+R(-sz*.5,sz*.5),y:it.y+R(-sz*.5,sz*.5),c:Math.random()<.4?'#fff':GC[it.g],life:R(.5,.9),s:R(8,18)});textAt(GN[it.g],it.x,it.y+(big?92:44),big?18:11,GC[it.g],land)}}
-  const end=lastD+1.3;if(t>end-.6)text(n===1?'각인 완료':'10회 각인 완료',H-50,20,'#fff',cl((t-end+.6)*3));
-  return t<end+1.5}},
+gacha(ok,o){/* 2026-12-17 각인 연출: 빈 모듈 판이 내려앉고, 레이저 각인 빛이 판을 지그재그로 훑으며 문양을 새김(금속 연마 불티처럼 긴 불티 줄기). 높은 등급은 직전에 빛 색이 그 등급 색으로 바뀌고 화면이 어두워짐(Ω는 붉은 섬광). */
+ const n=o.items.length===1?1:10;const grades=o.items.map(q=>q.g);const best=Math.max(...grades);const big=n===1;
+ const order=grades.map((g,i)=>i);const bi=grades.lastIndexOf(best);order.splice(order.indexOf(bi),1);order.push(bi);
+ const DUR=[.2,.26,.4,.75,1.15],PRE=[0,0,0,.4,.6];
+ const items=grades.map((g,i)=>({g,k:o.items[i].k,x:big?CX:47+(i%5)*74,y:big?H*.62*.655:CY+66+Math.floor(i/5)*134,sz:big?150:64,land:big?.15:.05+i*.035}));
+ let tt=.65;for(const i of order){const it=items[i];it.pre=tt;tt+=PRE[it.g]*(big?1.3:1);it.s=tt;it.e=tt+DUR[it.g]*(big?2.2:1);tt=it.e+(big?0:.05)}
+ const lastE=tt;let fired={},cur=-1;
+ return (t,dt)=>{
+  // 배경: 각인 공방 그림을 어둡게 깔기
+  const bs=banSpr();if(bs){x.globalAlpha=big?.62:.34;x.drawImage(bs,CX-(bs.width/DPR)*.645,0,bs.width/DPR,bs.height/DPR);x.globalAlpha=1}
+  let act=null;for(const i of order){const it=items[i];if(t>=it.pre&&t<it.e+.02){act=it;break}}
+  // 1) 빈 판 내려앉기
+  for(const it of items){const f=cl((t-it.land)/.22);if(f<=0)continue;const yy=it.y-40*(1-ein(f));
+   if(f>=1&&!fired['l'+it.x+it.y]){fired['l'+it.x+it.y]=1;shake=Math.max(shake,big?.3:.06);for(let k=0;k<(big?8:2);k++)puff({x:it.x+R(-it.sz*.4,it.sz*.4),y:it.y+it.sz*.42,vx:R(-40,40),vy:R(-14,-4),r:R(8,14),gr:30,life:.7,spr:SM.ash,a:.6})}
+   const e=t<it.s?0:cl((t-it.s)/(it.e-it.s));
+   // 각인 전: 어두운 회색 판 / 각인 중: 위에서부터 지그재그로 색이 드러남
+   if(e<1)chip(it.k,it.x,yy,it.sz,f,null,true,it.g);
+   if(e>0){const S2=it.sz*1.05,x0=it.x-S2/2,y0=yy-S2/2,rows=big?9:6,rh=S2/rows,rp=e*rows,r=Math.min(rows-1,Math.floor(rp)),fr=rp-r,dir=r%2===0;
+    x.save();x.beginPath();x.rect(x0-40,y0-40,S2+80,r*rh+40);if(e<1){const px=dir?x0:x0+S2*(1-fr);x.rect(px,y0+r*rh,S2*fr,rh)}else x.rect(x0-40,y0-40,S2+80,S2+80);x.clip();
+    chip(it.k,it.x,yy,it.sz,1,it.g>=1?GC[it.g]:null,false,it.g);x.restore();
+    if(e<1){const tx=dir?x0+S2*fr:x0+S2*(1-fr),ty=y0+(r+.5)*rh;
+     // 레이저 빛줄기 + 뜨거운 끝점
+     /* 빛줄기는 각인 기계 노즐 끝에서 나옴 */const NX=CX,NY=H*.62*.55;x.globalCompositeOperation='lighter';x.globalAlpha=.6;const lg=x.createLinearGradient(NX,NY,tx,ty);lg.addColorStop(0,'rgba(255,255,255,.9)');lg.addColorStop(1,it.g>=3?GC[it.g]:'#e9d6ff');x.strokeStyle=lg;x.lineWidth=big?3:2;x.beginPath();x.moveTo(NX,NY);x.lineTo(tx,ty);x.stroke();x.globalAlpha=1;x.globalCompositeOperation='source-over';glow(NX,NY,big?40:28,it.g>=3?GC[it.g]:'#ffb070',.8);
+     glow(tx,ty,big?46:26,it.g>=2?GC[it.g]:'#c9a8ff',.9);glow(tx,ty,big?14:8,'#ffffff',1);
+     const nsp=(big?5:2)+(it.g>=3?3:0);for(let k=0;k<nsp;k++){const a=R(-2.9,-.25),v=R(160,420)*(big?1:.7);add({k:'z',x:tx,y:ty,vx:Math.cos(a)*v+(dir?-60:60),vy:Math.sin(a)*v,g:900,life:R(.25,.55),t:0,c:Math.random()<.45?'#ffffff':Math.random()<.5?'#ffd9a0':GC[Math.max(2,it.g)]})}
+     if(Math.random()<.25)puff({x:tx,y:ty-6,vx:R(-10,10),vy:R(-60,-30),r:6,gr:26,life:.5,spr:SM.ash,a:.45})}}
+   if(e>=1){if(!fired['e'+it.x+it.y]){fired['e'+it.x+it.y]=1;const hi=it.g>=3;shake=Math.max(shake,hi?(big?.6:.4):.1);glow(it.x,yy,big?130:60,'#ffffff',1);
+     burst(it.x,yy,hi?'#ffd9a0':GC[it.g],hi?(big?50:22):(big?16:5),hi?380:200);if(it.g>=2)sparkBurst(it.x,yy,GC[it.g],hi?(big?14:7):3,big?90:36);
+     if(hi){add({k:'x',c:GC[it.g],life:big?.7:.45,t:0,r:big?420:260,x:it.x,y:it.y});dim=Math.max(dim,.6);for(let k=0;k<14;k++){const a=R(-3.1,0),v=R(200,520);add({k:'z',x:it.x,y:yy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:900,life:R(.4,.8),t:0,c:k%3?GC[it.g]:'#ffffff'})}}}
+    const since=t-it.e;glow(it.x,yy,(big?150:58)*(it.g>=3?1.35:1),GC[it.g],(.18+.1*Math.sin(t*5+it.x))*(it.g>=1?1:.5));if(it.g>=3&&since<.5)flash(cl(.7-since*2),GC[it.g]);
+    if(it.g>=3&&Math.random()<(big?.3:.08))spark({x:it.x+R(-it.sz*.5,it.sz*.5),y:yy+R(-it.sz*.5,it.sz*.5),c:Math.random()<.4?'#fff':GC[it.g],life:R(.5,.9),s:R(8,16)});
+    textAt(GN[it.g],it.x,it.y+it.sz*.5+(big?26:14),big?18:11,GC[it.g],cl(since*4))}}
+  // 2) 높은 등급 직전: 빛이 그 등급 색으로 차오르고 화면이 어두워짐
+  if(act&&act.g>=3&&t<act.s){const u=cl((t-act.pre)/(act.s-act.pre));dim=Math.max(dim,.5*u);glow(act.x,act.y,(big?150:80)*u,GC[act.g],.6*u);if(Math.random()<.5)shake=Math.max(shake,.06*u);
+   if(Math.random()<.6){const a=R(0,6.28),r=R(60,120);ember({x:act.x+Math.cos(a)*r,y:act.y+Math.sin(a)*r,vx:-Math.cos(a)*220,vy:-Math.sin(a)*220,g:0,c:GC[act.g],life:.45,s:R(4,7)})}}
+  const end=lastE+1.1;if(t>end-.7)text(n===1?'각인 완료':'10회 각인 완료',H-44,20,'#fff',cl((t-end+.7)*3));
+  return t<end+1.3}},
 dismantle(ok,o){const ch=o.items.slice(0,6).map((c,i)=>({k:c.k,g:c.g,x:80+(i%3)*115,y:CY-70+Math.floor(i/3)*120}));const tx=CX-40,ty=H-90;let fired={},count=0,lastC=0,pop=0;
  // 칩을 큰 조각(쐐기) 6~7개로 나눔: 가운데에서 바깥 들쭉날쭉한 테두리까지
  // 칩을 들쭉날쭉한 두 줄로 쪼개 큰 덩어리 4개로 나눔(피자 조각 말고 덩어리)

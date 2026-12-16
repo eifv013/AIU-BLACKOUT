@@ -49,7 +49,7 @@ const LOCAL={
  lock(s,id,v){const it=s.items.find(i=>i.id===id);need(it,'item');it.lk=!!v;return {}},
  settings(s,v){s.auto=!!v;return {}},
  gacha(s,n){const price=n===1?30:270;const tk=Math.floor(Number(progression.moduleTickets)||0);need(tk>=n||(progression.prisms||0)>=price,'Insufficient prisms');need(s.items.length+n<=BAG,'Module bag full');if(tk>=n)progression.moduleTickets=tk-n;else progression.prisms-=price;const res=[];let gained=0;
-  const gs=[];for(let i=0;i<n;i++){s.pity=(s.pity||0)+1;const g=s.pity>=100?4:rgrade([55,30,11.5,3,.5]);if(g===4)s.pity=0;gs.push(g)}if(n===10&&Math.max(...gs)<2)gs[9]=2;s.mileage=(s.mileage||0)+n;
+  const gs=[];for(let i=0;i<n;i++){s.pity=(s.pity||0)+1;const g=s.pity>=100?4:rgrade([55,30,11.5,3,.5]);if(g===4)s.pity=0;gs.push(g)}if(n===10&&Math.max(...gs)<2)gs[9]=2;s.mileage=(s.mileage||0)+gs.reduce((t,g)=>t+REM[g],0);
   for(const g of gs){const m=rmod();if(s.auto&&g===0){gained+=M.salvage(0,0);res.push({m,g,auto:true})}else{const it=lnew(s,m,g);res.push({id:it.id,m,g})}}
   s.parts+=gained;return {results:res,parts_gained:gained}},
  enhance(s,id){const it=s.items.find(i=>i.id===id);need(it&&it.p<15,'Module max level');const cost=M.cost(it.g,it.p);need(s.parts>=cost,'Insufficient parts');const rate=M.rate(it.g,it.p+1,it.m);const ok=Math.random()*100<rate;let sub=null;
@@ -64,9 +64,9 @@ const LOCAL={
   if(take!=null){const sub=m.subs[take];need(sub&&sub[0]!==t.m&&rep>=0&&rep<=Math.min(3,t.subs.length),'Invalid sub');need(!t.subs.some((x,i)=>x[0]===sub[0]&&i!==rep),'Same sub type');t.subs[rep]=[sub[0],sub[1]]}
   s.items=s.items.filter(i=>i!==m);t.s++;return {item_id:t.id,stars:t.s}},
  mileage(s,mid){need(DEF[mid],'Invalid module');need((s.mileage||0)>=200,'Insufficient mileage');need(s.items.length<BAG,'Module bag full');s.mileage-=200;const it=lnew(s,mid,4);return {item_id:it.id}},
- mbuy(s,id){const g=MGOODS.find(x=>x[0]===id);need(g,'Invalid item');const wk=kstWeek();if(!s.mshop||s.mshop.wk!==wk)s.mshop={wk,b:{}};const used=s.mshop.b[id]||0;need(used<g[3],'Weekly limit');need((s.mileage||0)>=g[2],'Insufficient mileage');
-  s.mileage-=g[2];s.mshop.b[id]=used+1;const q=g[5];if(g[4]==='parts')s.parts+=q;else if(g[4]==='moduleTickets')progression.moduleTickets=Math.floor(Number(progression.moduleTickets)||0)+q;else if(g[4]==='cores')progression.cores=(progression.cores||0)+q;else if(g[4]==='credits')profile.credits=(profile.credits||0)+q;else if(g[4]==='ticket8'){const t=devState().tickets;t['8']=(t['8']||0)+q}
-  try{saveProfile()}catch(_){}return {shop:{bought:s.mshop.b,ad_used:s.adDay===kstDay(),week:wk}}},
+ mbuy(s,id){const g=MGOODS.find(x=>x[0]===id);need(g,'Invalid item');const ms=lmshop(s);const bk=g[6]==='m'?ms.bm:ms.bw;const used=bk[id]||0;need(g[6]==='u'||used<g[3],g[6]==='m'?'Monthly limit':'Weekly limit');need((s.mileage||0)>=g[2],'Insufficient mileage');
+  s.mileage-=g[2];if(g[6]!=='u')bk[id]=used+1;const wk=ms.wk;const q=g[5];if(g[4]==='parts')s.parts+=q;else if(g[4]==='moduleTickets')progression.moduleTickets=Math.floor(Number(progression.moduleTickets)||0)+q;else if(g[4]==='cores')progression.cores=(progression.cores||0)+q;else if(g[4]==='credits')profile.credits=(profile.credits||0)+q;else if(g[4]==='ticket8'||g[4]==='ticket24'){const t=devState().tickets;const h=g[4].slice(6);t[h]=(t[h]||0)+q}
+  try{saveProfile()}catch(_){}return {shop:{bought:Object.assign({},ms.bw,ms.bm),ad_used:s.adDay===kstDay(),week:wk}}},
  ad(s){need(s.adDay!==kstDay(),'Ad used');s.adDay=kstDay();const tk=progression.moduleTickets;progression.moduleTickets=0;progression.prisms=(progression.prisms||0)+30;try{return LOCAL.gacha(s,1)}finally{progression.moduleTickets=tk}},
  expand(s){const slot=s.slots+1,price=MODULE_PREVIEW_SLOT_COSTS[slot-1];need(slot<=8,'max');need((progression.prisms||0)>=price,'Insufficient prisms');progression.prisms-=price;s.slots=slot;return {}}};
 /* ── 상태 ── */
@@ -76,7 +76,7 @@ const blocked=()=>busy||(typeof serverRecoveryBusy!=='undefined'&&serverRecovery
 function norm(d,kind){const items=(d.items||[]).map(i=>({id:i.id,m:i.m,g:i.g,p:i.p,s:i.s||0,subs:(i.subs||[]).map(x=>[x[0],Number(x[1])]),fb:i.fb||0,slot:i.slot||null,lk:!!i.lk})).filter(i=>DEF[i.m]);
  return {kind,slots:d.slots,revision:d.revision??d.rev??0,parts:Number(d.parts)||0,pity:d.pity||0,mileage:d.mileage||0,auto:!!(d.auto_dismantle??d.auto),items}}
 async function load(){if(sv()){const q=await cloud.rpc('aiu_module_v2_status');if(q.error)throw q.error;st=norm(q.data,'server')}else if(currentCombatServerMode()==='local'){st=norm(lstate(),'local')}else st=norm({slots:3,items:[{id:1,m:'fire',g:0,p:0,slot:1},{id:2,m:'health',g:0,p:0,slot:2},{id:3,m:'magnet',g:0,p:0,slot:3}]},'preview');return st}
-const ERR={'Ad used':'오늘은 이미 받았어요','Weekly limit':'이번 주 한도예요','Insufficient mileage':'잔재가 부족해요','Same module equipped':'같은 모듈은 1개만 장착할 수 있어요','Same sub type':'같은 부옵션은 그 칸에만 넣을 수 있어요','Insufficient prisms':'프리즘이 부족해요','Insufficient parts':'모듈 부품이 부족해요','Module bag full':'가방이 가득 찼어요','Module max level':'최대 강화예요','Max grade':'최고 등급이에요','HQ level insufficient':'본부 성장이 부족해요'};
+const ERR={'Ad used':'오늘은 이미 받았어요','Weekly limit':'이번 주 한도예요','Monthly limit':'이번 달 한도예요','Insufficient mileage':'잔재가 부족해요','Same module equipped':'같은 모듈은 1개만 장착할 수 있어요','Same sub type':'같은 부옵션은 그 칸에만 넣을 수 있어요','Insufficient prisms':'프리즘이 부족해요','Insufficient parts':'모듈 부품이 부족해요','Module bag full':'가방이 가득 찼어요','Module max level':'최대 강화예요','Max grade':'최고 등급이에요','HQ level insufficient':'본부 성장이 부족해요'};
 function errText(e){const m=String(e?.message||e||'');for(const k in ERR)if(m.includes(k))return ERR[k];if(m.includes('revision conflict')||m.includes('version conflict')||m.includes('Module version'))return '정보를 새로 불러왔어요';return '서버 확인이 필요해요'}
 const RPC={equip:['aiu_module_v2_equip',(id,slot)=>({p_item:id,p_slot:slot})],lock:['aiu_module_v2_lock',(id,v)=>({p_item:id,p_locked:v})],settings:['aiu_module_v2_settings',v=>({p_auto:v})],
  gacha:['aiu_module_v2_gacha',n=>({p_count:n,p_expected_version:cloudVersion})],enhance:['aiu_module_v2_enhance',id=>({p_item:id})],fuse:['aiu_module_v2_fuse',ids=>({p_items:ids})],
@@ -191,16 +191,16 @@ function pgDis(root){
  const bt=$('div','m2Bt');const goB=$('button','m2Go','분해');goB.type='button';goB.disabled=st.kind==='preview'||!its.length;goB.onclick=doDis;bt.append(goB);root.append(bt)}
 /* 보급: 2026-12-16 개편 — 칸 줄이기, 확률표, 흑점(마일리지) 상점, 하루 1회 광고 뽑기 */
 const MN='잔재';/* 2026-12-17 뽑기 이름 각인, 마일리지 잔재 */
-const MGOODS=[['ticket','모듈 뽑기권',40,3,'moduleTickets',1],['parts','모듈 부품',10,10,'parts',100],['cores','에테르',10,5,'cores',10],['credits','크레딧',5,5,'credits',10000],['dev8','8시간 가속권',15,3,'ticket8',1]];
+/* 2026-12-17 잔재 상점: 주간, 월간, 무제한 (스타레일 잔화 월 5장, 원신 스타더스트 월 5장 + 스타글리터 무제한 비교) [id,이름,값,한도,종류,수량,기간] */const MGOODS=[['tk_w','모듈 뽑기권',12,10,'moduleTickets',1,'w'],['parts_w','모듈 부품',5,10,'parts',100,'w'],['cred_w','크레딧',5,5,'credits',10000,'w'],['dev8_w','8시간 가속권',15,3,'ticket8',1,'w'],['tk_m','모듈 뽑기권',15,10,'moduleTickets',1,'m'],['cores_m','에테르',30,5,'cores',50,'m'],['dev24_m','24시간 가속권',40,3,'ticket24',1,'m'],['parts_m','모듈 부품',40,5,'parts',1000,'m'],['tk_u','모듈 뽑기권',40,0,'moduleTickets',1,'u'],['parts_u','모듈 부품',5,0,'parts',50,'u'],['cred_u','크레딧',3,0,'credits',5000,'u']];const MPER={w:'주간',m:'월간',u:'상시'};/* 잔재 지급: 등급별 (일반 1, 고급 2, 희귀 5, 기밀 15, Ω 40) 1회 평균 약 2.4 */const REM=[1,2,5,15,40];window.__aiuREM=REM;const kstMonth=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,7);function mLeft(g,used){return g[6]==='u'?'':(g[6]==='m'?'이번 달 ':'이번 주 ')+(g[3]-used)+' / '+g[3]}function mOut(g,used){return g[6]!=='u'&&used>=g[3]}window.__aiuMLeft=mLeft;window.__aiuMOut=mOut;window.__aiuMPer=MPER;
 let mshop={bought:{},ad_used:false,wk:''};
 const kstDay=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const kstWeek=()=>{const t=new Date(Date.now()+9*3600e3);const d=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-d);return t.toISOString().slice(0,10)};
-async function loadShop(){if(st&&st.kind==='server'){try{const q=await cloud.rpc('aiu_module_mileage_shop_r133');if(!q.error&&q.data)mshop={bought:q.data.bought||{},ad_used:!!q.data.ad_used,wk:q.data.week||''}}catch(_){}}
- else if(st&&st.kind==='local'){const s=lstate();const ms=s.mshop&&s.mshop.wk===kstWeek()?s.mshop:{wk:kstWeek(),b:{}};mshop={bought:ms.b,ad_used:s.adDay===kstDay(),wk:ms.wk}}return mshop}
+function lmshop(s){const wk=kstWeek(),mo=kstMonth();let m=s.mshop2;if(!m)m=s.mshop2={wk,mo,bw:{},bm:{}};if(m.wk!==wk){m.wk=wk;m.bw={}}if(m.mo!==mo){m.mo=mo;m.bm={}}return m}async function loadShop(){if(st&&st.kind==='server'){try{const q=await cloud.rpc('aiu_module_mileage_shop_r133');if(!q.error&&q.data)mshop={bought:q.data.bought||{},ad_used:!!q.data.ad_used,wk:q.data.week||''}}catch(_){}}
+ else if(st&&st.kind==='local'){const s=lstate();const ms=lmshop(s);mshop={bought:Object.assign({},ms.bw,ms.bm),ad_used:s.adDay===kstDay(),wk:ms.wk}}return mshop}
 const sunIcon=()=>'<img class="m2Sun" alt="" src="ui/res/remnant.webp?v=1217">';
 const goodIcon=k=>k==='parts'?partsIcon():resourceIcon(k);
 function pgGacha(root){
- const A=window.__M2A||{};const bn=$('div','m2Ban m2Ban2');const s0=$('img','art');s0.alt='';s0.decoding='sync';s0.src='ui/res/gacha_ban.webp?v=1216';bn.append(s0);
+ const A=window.__M2A||{};const bn=$('div','m2Ban m2Ban2');const s0=$('img','art');s0.alt='';s0.decoding='sync';s0.src='ui/res/gacha_ban.webp?v=1217';bn.append(s0);
  const ml=$('button','m2MlChip',sunIcon()+'<span></span><b></b>');ml.type='button';ml.querySelector('span').textContent=MN;ml.querySelector('b').textContent=(st.mileage||0).toLocaleString('ko-KR');ml.onclick=()=>mileSheet();bn.append(ml);
  const tt=$('div','tt','<b></b>');tt.querySelector('b').textContent='모듈 '+(PAGES.find(p=>p[0]==='gacha')||[0,'각인'])[1];bn.append(tt);
  const pb=$('button','m2ProbB','확률 보기');pb.type='button';pb.onclick=()=>probSheet('grade');bn.append(pb);root.append(bn);
@@ -220,7 +220,7 @@ function probSheet(kind){document.getElementById('m2Sheet')?.remove();const ov=$
  const P=[55,30,11.5,3,.5];const ks=Object.keys(DEF);const tot=ks.reduce((n,k)=>n+(cat(k)==='spc'?.5:1),0);const fmt0=v=>(Math.round(v*1000)/1000).toLocaleString('ko-KR',{maximumFractionDigits:3}),fmt=v=>fmt0(v)+'%';
  const t=$('table','m2PT');
  if(kind==='grade'){t.innerHTML='<thead><tr><th>등급</th><th>확률</th></tr></thead>';const bd=$('tbody');P.forEach((p,g)=>{const r=$('tr','','<td></td><td></td>');r.children[0].textContent=GN[g]+(g===4?' 모듈':'');r.children[0].style.color=GC[g];r.children[1].textContent=fmt(p);bd.append(r)});t.append(bd);inn.append(t);
-  const nt=$('div','m2PNote');for(const s of ['10회 각인 시 희귀 이상 1개 확정','100회째 각인에서 Ω 모듈 확정 (Ω가 나오면 처음부터 다시 셈)','모듈 종류별 확률은 모듈별 탭'])nt.append($('p','',s));inn.append(nt)}
+  const nt=$('div','m2PNote');for(const s of ['10회 각인 시 희귀 이상 1개 확정','100회째 각인에서 Ω 모듈 확정 (Ω가 나오면 처음부터 다시 셈)','잔재: 일반 1, 고급 2, 희귀 5, 기밀 15, Ω 40','모듈 종류별 확률은 모듈별 탭'])nt.append($('p','',s));inn.append(nt)}
  else{t.classList.add('mod');t.innerHTML='<thead><tr><th>모듈 (%)</th>'+GN.map((n,g)=>'<th style="color:'+GC[g]+'">'+n+'</th>').join('')+'<th>합계</th></tr></thead>';const bd=$('tbody');
   for(const c of Object.keys(CATN)){const hr=$('tr','cat','<td colspan="7"></td>');hr.firstChild.textContent=CATN[c];bd.append(hr);
    for(const k of ks.filter(k=>cat(k)===c)){const w=(cat(k)==='spc'?.5:1)/tot*100;const r=$('tr');const n=$('td');n.textContent=NAME[k]||k;r.append(n);P.forEach(p=>{const d=$('td');d.textContent=fmt0(p*w/100);r.append(d)});const s=$('td','sum');s.textContent=fmt0(w);r.append(s);bd.append(r)}}
@@ -231,9 +231,9 @@ async function mileSheet(){document.getElementById('m2Sheet')?.remove();const ov
  const top=$('div','top','<div class="tx"><b></b></div><div class="m2MBal">'+sunIcon()+'<b></b></div>');top.querySelector('.tx b').textContent=MN+' 상점';top.querySelector('.m2MBal b').textContent=(st.mileage||0).toLocaleString('ko-KR');
  const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);
  if(msgText){inn.append($('p','m2MMsg',msgText));msgText=''}
- const l=$('div','m2MList');for(const [id,name,c,lim,k,q] of MGOODS){const used=Number(mshop.bought[id])||0;const r=$('div','m2MRow'+(used>=lim?' out':''),'<div class="ic">'+goodIcon(k==='ticket8'?'ticket8':k)+'</div><div class="tx"><b></b><small></small></div>');
-  r.querySelector('b').textContent=name+' '+q.toLocaleString('ko-KR')+(k==='moduleTickets'||k==='ticket8'?'장':k==='parts'||k==='cores'?'개':'');r.querySelector('small').textContent='이번 주 '+(lim-used)+' / '+lim;
-  const b=$('button','m2MBuy',sunIcon()+'<i></i>');b.type='button';b.querySelector('i').textContent=c;b.disabled=st.kind==='preview'||used>=lim||(st.mileage||0)<c;b.onclick=()=>mileBuy(id);r.append(b);l.append(r)}
+ const l=$('div','m2MList');let per='';for(const g of MGOODS){const [id,name,c,lim,k,q]=g;if(g[6]!==per){per=g[6];l.append($('h5','m2MSec',MPER[per]))}const used=Number(mshop.bought[id])||0;const out=mOut(g,used);const r=$('div','m2MRow'+(out?' out':''),'<div class="ic">'+goodIcon(k)+'</div><div class="tx"><b></b><small></small></div>');
+  r.querySelector('b').textContent=name+' '+q.toLocaleString('ko-KR')+(k==='moduleTickets'||k==='ticket8'||k==='ticket24'?'장':k==='parts'||k==='cores'?'개':'');r.querySelector('small').textContent=mLeft(g,used);
+  const b=$('button','m2MBuy',sunIcon()+'<i></i>');b.type='button';b.querySelector('i').textContent=c;b.disabled=st.kind==='preview'||out||(st.mileage||0)<c;b.onclick=()=>mileBuy(id);r.append(b);l.append(r)}
  inn.append(l);ov.onclick=e=>{if(e.target===ov)closeSheet()};document.body.append(ov)}
 async function mileBuy(id){if(busy)return;const r=await act('mbuy',id);if(r){if(r.shop)mshop={bought:r.shop.bought||{},ad_used:!!r.shop.ad_used,wk:r.shop.week||''};else await loadShop();try{sound('ui-reward')}catch(_){}const g=MGOODS.find(x=>x[0]===id);msgText=g[1]+' 받았어요'}mileSheet();if(window.__svMileRefresh)window.__svMileRefresh()}
 window.aiuMileage={name:MN,goods:MGOODS,sun:sunIcon,icon:goodIcon,get:()=>({st,mshop}),load:async()=>{if(!st)await load();await loadShop();return {st,mshop}},buy:async id=>{const r=await act('mbuy',id);if(r){if(r.shop)mshop={bought:r.shop.bought||{},ad_used:!!r.shop.ad_used,wk:r.shop.week||''};else await loadShop()}const m=msgText;msgText='';return {ok:!!r,msg:m}},open:()=>{if(!st)return load().then(loadShop).then(mileSheet);return loadShop().then(mileSheet)}};
