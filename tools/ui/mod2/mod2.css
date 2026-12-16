@@ -245,3 +245,11 @@ html body #panel#panel .m2GaB2 .one.adOn{background:linear-gradient(180deg,#3a7d
 .m2AdT{position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:10px;font-weight:800;color:#cfe9dc;background:#1f4a36;padding:2px 8px;border-radius:8px;font-variant-numeric:tabular-nums}
 html body #panel#panel .m2GaB span .resourceIcon.resPaint{width:22px!important;height:22px!important}
 .m2MSec{margin:8px 2px 2px;font-size:13px;font-weight:900;color:#d9c3ff}.m2MSec:first-child{margin-top:0}
+/* 2026-12-17 각인 버튼: 무엇을 하는지(1회 각인, 10회 각인), 무엇으로 하는지(광고 보고 무료, 프리즘 270)가 바로 읽히게 */
+html body #panel#panel .m2GaB2 button{min-height:72px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important}
+html body #panel#panel .m2GaB2 button b{font-size:17px!important;font-weight:900!important;letter-spacing:-.2px}
+html body #panel#panel .m2GaB2 button span{display:flex!important;align-items:center!important;gap:5px!important;font-size:16px!important;font-weight:900!important}
+html body #panel#panel .m2GaB2 button span .resourceIcon{width:24px!important;height:24px!important}
+html body #panel#panel .m2GaB2 button span i{font-style:normal!important;font-size:16px!important}
+html body #panel#panel .m2GaB2 button .adF{font-size:14px!important;color:#eafff2!important;background:rgba(0,0,0,.28);padding:3px 10px;border-radius:9px}
+html body #panel#panel .m2GaB2 button .m2AdT{font-size:11px!important;font-style:normal;opacity:.85}
