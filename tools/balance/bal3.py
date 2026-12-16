@@ -21,7 +21,8 @@ async def main():
             await pg.evaluate(WRAP);return pg
         pg=await fresh()
         specs=await pg.evaluate(SPECS)
-        if PROBE:specs=[s for s in specs if s[1] in PROBE.split(',')]
+        if PROBE=='FA':specs=[s for s in specs if s[0] in ('융합5','각성만')]
+        elif PROBE:specs=[s for s in specs if s[1] in PROBE.split(',')]
         await pg.close()
         res=[]
         for i,sp in enumerate(specs):
