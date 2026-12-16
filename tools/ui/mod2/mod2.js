@@ -11,14 +11,14 @@ const MULT=[.4,.55,.7,.85,1];
 const SETS={atk:['섬멸',['fire',.06],['critpower',.15]],sur:['철벽',['health',.08],['armor',.06]],tec:['전술',['cool',.04],['range',.12]],mob:['질주',['speed',.06],['magnet',.30]],grw:['보급',['xp',.08],['credit',.15]],spc:['사냥',['elite',.08],['boss',.15]]};
 const SUBS=[['fire',1,3],['crit',1,2],['critpower',2,5],['pierce',1,3],['health',1,3],['cool',1,2],['range',1,3],['speed',1,2],['xp',1,3],['boss',2,4],['elite',2,4]];
 const ENH=[100,100,100,85,70,60,50,40,30,25,20,15,10,8,5];
-const CAP={fire:.40,crit:.20,critpower:.65,pierce:.40,boss:.50};const capOf=k=>CAP[k]??Math.round(DEF[k][1]*1.25*2*10000)/10000;
+const CAP={fire:.40,crit:.20,critpower:.65,pierce:.40,boss:.50};const capOf=k=>CAP[k]??Math.round(DEF[k][1]*1.25*2*100)/100;
 const BAG=500;
-const r4=v=>Math.round(v*10000)/10000;
-const pct=v=>{const n=Math.round(v*1000)/10;return (Number.isInteger(n)?n:n.toFixed(1))+'%'};
+const r4=v=>Math.round(v*10000)/10000;const r2=v=>Math.round(v*100)/100;/* 2026-12-16 수치 정수화 */
+const pct=v=>Math.round(v*100)+'%';
 const cat=id=>DEF[id][0];
 /* ── 규칙(서버 함수와 같은 수식) ── */
 const M={DEF,GN,GC,
- value:(id,g,p,s)=>r4(DEF[id][1]*MULT[g]*(.3+.7*p/15)*(1+.05*(s||0))),
+ value:(id,g,p,s)=>r2(DEF[id][1]*MULT[g]*(.3+.7*p/15)*(1+.05*(s||0))),
  rate:(g,to,id)=>{const b=ENH[to-1];if(b>=100)return 100;return Math.max(1,b-[0,0,2,4,6][g]-(cat(id)==='spc'?3:0))},
  cost:(g,p)=>(p+1)*[1,2,3,4,6][g],
  salvage:(g,p)=>[5,12,30,80,200][g]+Math.floor([1,2,3,4,6][g]*p*(p+1)/2*.5),
@@ -35,9 +35,11 @@ const lsave=()=>{try{localPut('aiu-progression-v2',JSON.stringify(progression))}
 function lstate(){let s=progression.mod2;if(!s||!Array.isArray(s.items)){s=progression.mod2={rev:0,parts:0,pity:0,mileage:0,auto:false,slots:3,next:1,items:[]};
   const eq=(Array.isArray(progression.localModuleLoadout)?progression.localModuleLoadout:['fire','health','magnet']).filter(id=>DEF[id]);
   ['fire','health','magnet'].forEach(id=>{const it=lnew(s,id,0);const k=eq.indexOf(id);it.slot=k>=0&&k<3?k+1:null});lsave()}
+ if(!s.int1){for(const it of s.items)for(const q of it.subs||[])q[1]=Math.max(.01,r2(q[1]));s.int1=1;lsave()}
  return s}
 window.mod2LocalState=()=>{const s=lstate();return {v2:true,slots:s.slots,items:s.items}};
-function rsub(ex,g){const c=SUBS.filter(x=>!ex.includes(x[0]));if(!c.length)return null;const q=c[Math.floor(Math.random()*c.length)];const v=Math.round((q[1]+Math.random()*(q[2]-q[1]))*10)/10*(g===4?1.2:1);return [q[0],r4(v/100)]}
+function rsub(ex,g){const c=SUBS.filter(x=>!ex.includes(x[0]));if(!c.length)return null;const q=c[Math.floor(Math.random()*c.length)];const lo=q[1]+(g===4?1:0),hi=q[2]+(g===4?1:0);const v=lo+Math.floor(Math.random()*(hi-lo+1));return [q[0],r2(v/100)]}
+function subUp(k){const q=SUBS.find(x=>x[0]===k);const mx=Math.ceil((q?q[2]:2)/2);return r2((1+Math.floor(Math.random()*mx))/100)}
 function rmod(){const ks=Object.keys(DEF).sort();let tot=0;ks.forEach(k=>tot+=cat(k)==='spc'?.5:1);let r=Math.random()*tot;for(const k of ks){const w=cat(k)==='spc'?.5:1;if(r<w)return k;r-=w}return 'fire'}
 function rgrade(p){let r=Math.random()*100;for(let i=0;i<5;i++){if(r<p[i])return i;r-=p[i]}return 0}
 function lnew(s,m,g){const subs=[],ex=[m];for(let i=0;i<g;i++){const q=rsub(ex,g);if(!q)break;subs.push(q);ex.push(q[0])}const it={id:s.next++,m,g,p:0,s:0,subs,fb:0,slot:null,lk:false};s.items.push(it);return it}
@@ -51,7 +53,7 @@ const LOCAL={
   for(const g of gs){const m=rmod();if(s.auto&&g===0){gained+=M.salvage(0,0);res.push({m,g,auto:true})}else{const it=lnew(s,m,g);res.push({id:it.id,m,g})}}
   s.parts+=gained;return {results:res,parts_gained:gained}},
  enhance(s,id){const it=s.items.find(i=>i.id===id);need(it&&it.p<15,'Module max level');const cost=M.cost(it.g,it.p);need(s.parts>=cost,'Insufficient parts');const rate=M.rate(it.g,it.p+1,it.m);const ok=Math.random()*100<rate;let sub=null;
-  if(ok){if((it.p+1)%3===0){if(it.subs.length<4){const q=rsub([it.m,...it.subs.map(x=>x[0])],it.g);if(q){it.subs.push(q);sub='add:'+q[0]}}else{const k=Math.floor(Math.random()*it.subs.length);const q=rsub(SUBS.map(x=>x[0]).filter(x=>x!==it.subs[k][0]),it.g);it.subs[k][1]=r4(it.subs[k][1]+q[1]*.5);sub='up:'+it.subs[k][0]}}it.p++}
+  if(ok){if((it.p+1)%3===0){if(it.subs.length<4){const q=rsub([it.m,...it.subs.map(x=>x[0])],it.g);if(q){it.subs.push(q);sub='add:'+q[0]}}else{const k=Math.floor(Math.random()*it.subs.length);it.subs[k][1]=r2(it.subs[k][1]+subUp(it.subs[k][0]));sub='up:'+it.subs[k][0]}}it.p++}
   s.parts-=cost;return {ok,rate,cost,sub,item_id:it.id,plus:it.p}},
  fuse(s,ids){const its=ids.map(id=>s.items.find(i=>i.id===id));need(its.length===3&&its.every(i=>i&&!i.slot&&!i.lk)&&new Set(its.map(i=>i.g)).size===1,'Invalid fusion materials');const g=its[0].g;need(g<4,'Max grade');const cost=M.fuseCost(g);need(s.parts>=cost,'Insufficient parts');
   const same=new Set(its.map(i=>i.m)).size===1,m=its[Math.floor(Math.random()*3)].m,rate=M.fuseRate(g,same,m),ok=Math.random()*100<rate;let nid,refund=0;
