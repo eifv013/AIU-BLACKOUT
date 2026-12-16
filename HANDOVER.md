@@ -1,5 +1,13 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 (Claude) 옛 그림 삭제, 초상화 갱신, 융합 스킬 각성 팝업, 요원 영입 화면 정리 (TEST)
+- tools/ui/old_assets_1216.py (/*OLDART1216*/, 멱등): 안 쓰는 옛 그림(districtFauna, districtLieutenants, residentAtlas, agentAtlas, sourceAtlas, creatureAtlas, cut_judge/cut_requiem, KART.rifle) 삭제, 4.6MB 줄어듦
+  - 지우면 문제 되던 곳은 최신 그림으로 교체: 몬스터 죽는 연출(drawFallenCreature)이 R125 몬스터 그림을 그려 조각내도록 바꿈. 보스, 요원 걷기는 원래 최신 그림(R125, V7)만 씀을 확인
+- tools/ui/hq_portraits_sync.py: HQ_PORTRAITS 27장을 현재 agent-art profile에서 다시 만듦. tools/prepush_check.sh 3번 검사로 추가해 초상화가 현재 그림과 다르면 푸시가 막힘
+- tools/ui/awaken_pick_1216.py (/*AWPICK1216*/): 레벨업에 각성 카드 2장 대신 "융합 스킬 각성 >" 카드 1장. 누르면 팝업에서 광역/집중 중 고름. 자동 성장은 광역
+- tools/ui/recruit_merge_1216.py (/*RECRUIT1216*/): 옛 목록식 요원 영입 화면 삭제(요원 탭에서 바로 영입 가능). 들어가는 버튼 3곳 제거, recruitMenu 호출은 요원 탭으로
+- 각성 갈래 이름 후보는 아직 미반영(사용자 선택 대기)
+
 ## 2026-12-16 (Claude) 옛날 그림, 이펙트, 메뉴 사용처 점검 (확인만, 게임 변경 없음)
 - 도구: tools/audit/old1216/ (drawImage를 가로채 화면에 실제로 그려진 그림을 출처별로 기록. 메뉴 84곳, 스킬 231종, 구역 19곳)
 - 옛 그림이 아직 나오는 곳:

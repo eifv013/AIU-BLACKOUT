@@ -13,6 +13,7 @@
 # 검사 항목
 #   1) 자동 작업 설정 파일(.github/workflows/*.yml) 문법
 #   2) 본부 화면 검사(tests/hq_visual_smoke.cjs) — GitHub의 'TEST HQ visual regression'과 같은 것
+#   3) 기본 초상화(HQ_PORTRAITS) = 현재 요원 그림(agent-art) — 예전 얼굴이 잠깐 보이지 않게 (2026-12-16)
 # =============================================================================
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || { echo "[검사] 저장소 폴더를 찾지 못함"; exit 1; }
@@ -48,6 +49,14 @@ if [ "$fail" = 0 ]; then
     bad "본부 화면 검사 — 화면 캡처: hq-visual-results/"
     echo "$out" | grep -vE "DeprecationWarning|trace-deprecation" | tail -15 | sed 's/^/        /'
   fi
+fi
+
+# ---- 3) 기본 초상화 = 현재 요원 그림 ------------------------------------------------
+if python3 -c "import PIL" 2>/dev/null; then
+  if out=$(python3 tools/ui/hq_portraits_sync.py --check 2>&1); then pass "기본 초상화 = 현재 요원 그림"
+  else bad "기본 초상화가 예전 그림 — python3 tools/ui/hq_portraits_sync.py 로 맞출 것"; echo "$out" | tail -2 | sed 's/^/        /'; fi
+else
+  echo "  건너뜀 기본 초상화 검사 (python3 Pillow 없음)"
 fi
 
 if [ "$fail" = 0 ]; then
