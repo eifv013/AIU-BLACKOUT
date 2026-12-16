@@ -51,6 +51,7 @@ const LOCAL={
  gacha(s,n){const price=n===1?30:270;const tk=Math.floor(Number(progression.moduleTickets)||0);need(tk>=n||(progression.prisms||0)>=price,'Insufficient prisms');need(s.items.length+n<=BAG,'Module bag full');if(tk>=n)progression.moduleTickets=tk-n;else progression.prisms-=price;const res=[];let gained=0;
   const gs=[];for(let i=0;i<n;i++){s.pity=(s.pity||0)+1;const g=s.pity>=100?4:rgrade([55,30,11.5,3,.5]);if(g===4)s.pity=0;gs.push(g)}if(n===10&&Math.max(...gs)<2)gs[9]=2;s.mileage=(s.mileage||0)+gs.reduce((t,g)=>t+REM[g],0);
   for(const g of gs){const m=rmod();if(s.auto&&g===0){gained+=M.salvage(0,0);res.push({m,g,auto:true})}else{const it=lnew(s,m,g);res.push({id:it.id,m,g})}}
+  s.glog=res.map(r=>({t:Date.now(),m:r.m,g:r.g,auto:!!r.auto})).reverse().concat(s.glog||[]).slice(0,300);
   s.parts+=gained;return {results:res,parts_gained:gained}},
  enhance(s,id){const it=s.items.find(i=>i.id===id);need(it&&it.p<15,'Module max level');const cost=M.cost(it.g,it.p);need(s.parts>=cost,'Insufficient parts');const rate=M.rate(it.g,it.p+1,it.m);const ok=Math.random()*100<rate;let sub=null;
   if(ok){if((it.p+1)%3===0){if(it.subs.length<4){const q=rsub([it.m,...it.subs.map(x=>x[0])],it.g);if(q){it.subs.push(q);sub='add:'+q[0]}}else{const k=Math.floor(Math.random()*it.subs.length);it.subs[k][1]=r2(it.subs[k][1]+subUp(it.subs[k][0]));sub='up:'+it.subs[k][0]}}it.p++}
@@ -275,7 +276,7 @@ function pgGacha(root){
  const A=window.__M2A||{};const bn=$('div','m2Ban m2Ban2');const s0=$('img','art');s0.alt='';s0.decoding='sync';s0.src='ui/res/gacha_ban.webp?v=1217';bn.append(s0);
  const ml=$('button','m2MlChip',sunIcon()+'<span></span><b></b>');ml.type='button';ml.querySelector('span').textContent=MN;ml.querySelector('b').textContent=(st.mileage||0).toLocaleString('ko-KR');ml.onclick=()=>mileSheet();bn.append(ml);
  const tt=$('div','tt','<b></b>');tt.querySelector('b').textContent='모듈 '+(PAGES.find(p=>p[0]==='gacha')||[0,'각인'])[1];bn.append(tt);
- const pb=$('button','m2ProbB','확률 보기');pb.type='button';pb.onclick=()=>probSheet('grade');bn.append(pb);root.append(bn);
+ const pb=$('button','m2ProbB','확률 보기');pb.type='button';pb.onclick=()=>probSheet('grade');bn.append(pb);const hb=$('button','m2ProbB m2LogB','각인 내역');hb.type='button';hb.onclick=()=>logSheet();bn.append(hb);root.append(bn);
  const py=$('div','m2Pity m2Pity2','<span><em>Ω 모듈</em> 확정까지 <b></b> / 100</span><div class="bar"><i></i></div>');py.querySelector('b').textContent=st.pity||0;py.querySelector('i').style.width=Math.min(100,st.pity||0)+'%';root.append(py);
  const tk=Math.floor(Number(progression.moduleTickets)||0);const cost=n=>tk>=n?resourceIcon('moduleTickets')+'<i>'+n+'</i>':resourceIcon('prisms')+'<i>'+(n===1?30:270)+'</i>';
  const bt=$('div','m2Bt m2GaB m2GaB2');
@@ -284,7 +285,19 @@ function pgGacha(root){
  const p1=$('button','one'+(adOn?' adOn':''),adOn?'<b>1회 각인</b><span class="adF">광고 보고 무료</span>':'<b>1회 각인</b><span>'+cost(1)+'</span>');p1.type='button';p1.disabled=st.kind==='preview';p1.onclick=()=>adOn?doAd():doGacha(1);
  if(!adOn&&st.kind!=='preview'){const tm=$('em','m2AdT');p1.append(tm);let iv=0;const f=()=>{if(iv&&!tm.isConnected)return clearInterval(iv);const l=window.aiuDayLeft?aiuDayLeft():'';tm.textContent='다음 무료 '+l;if(l==='00:00:00'){clearInterval(iv);mshop.ad_used=false;setTimeout(rerender,1200)}};f();iv=setInterval(f,1000)}
  const p10=$('button','ten','<b>10회 각인</b><span>'+cost(10)+'</span>');p10.type='button';p10.disabled=st.kind==='preview';p10.onclick=()=>doGacha(10);bt.append(p1,p10);root.append(bt);
+ /* 2026-12-17 각인 화면은 스크롤 없이 한 화면: 넘치는 만큼 그림 높이를 줄이고, 남으면 그만큼 키움 */
+ const fitGa=()=>{const sc=document.querySelector('#panel .t16Root'),ban=root.querySelector('.m2Ban2');if(!sc||!ban||!ban.isConnected)return;ban.style.height='';const last=root.lastElementChild;let over=sc.scrollHeight-sc.clientHeight;if(over<=0){const lr=bt.getBoundingClientRect(),sr=sc.getBoundingClientRect();over=-Math.max(0,sr.bottom-lr.bottom-22)}const h=Math.max(130,Math.min(460,ban.offsetHeight-over));ban.style.setProperty('height',h+'px','important');sc.scrollTop=0};
+ requestAnimationFrame(fitGa);setTimeout(fitGa,120);setTimeout(fitGa,500);if(!pgGacha.rs){pgGacha.rs=1;addEventListener('resize',()=>{if(page==='gacha')requestAnimationFrame(()=>{const b=document.querySelector('#panel .m2GaB2');if(b)pgGacha.fit&&pgGacha.fit()})})}pgGacha.fit=fitGa;
  if(!pgGacha.loaded&&st.kind!=='preview'){pgGacha.loaded=1;loadShop().then(()=>{if(page==='gacha'&&document.querySelector('#panel .m2GaB3'))rerender()})}}
+/* 2026-12-17 각인 내역: 최근 100개 (서버 aiu_module_gacha_log_r136) */
+async function logSheet(){document.getElementById('m2Sheet')?.remove();const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in m2Prob m2Log');ov.append(inn);
+ const top=$('div','top','<div class="tx"><b>각인 내역</b></div>');const x=$('button','x',XI);x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);
+ const box=$('div','m2LogL');inn.append(box);ov.onclick=e=>{if(e.target===ov)closeSheet()};document.body.append(ov);
+ let rows=[];if(st.kind==='server'){try{const q=await cloud.rpc('aiu_module_gacha_log_r136');if(!q.error&&Array.isArray(q.data))rows=q.data}catch(_){}}else if(st.kind==='local')rows=(lstate().glog||[]).slice(0,100);
+ if(!box.isConnected)return;if(!rows.length){box.append($('p','m2Empty','각인 내역이 없어요'));return}
+ const p2=n=>String(n).padStart(2,'0');let day='';
+ for(const r of rows){const d=new Date(Number(r.t)+9*3600e3),dk=d.getUTCFullYear()+'.'+p2(d.getUTCMonth()+1)+'.'+p2(d.getUTCDate());if(dk!==day){day=dk;box.append($('h5','',dk))}
+  const g=Math.max(0,Math.min(4,r.g|0));const row=$('div','r','<span class="ic"></span><b></b><i></i><small></small>');row.querySelector('.ic').append(chipEl({m:r.m,g,p:0,s:0}));row.querySelector('b').textContent=NAME[r.m]||r.m;const gi=row.querySelector('i');gi.textContent=GN[g]+(r.auto?' (자동 분해)':'');gi.style.color=GC[g];row.querySelector('small').textContent=p2(d.getUTCHours())+':'+p2(d.getUTCMinutes());box.append(row)}}
 /* 확률표: 등급별 / 모듈별(서버 aiu_module_v2_roll_module과 같은 가중치: 특수 0.5, 나머지 1) */
 function probSheet(kind){document.getElementById('m2Sheet')?.remove();const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in m2Prob');ov.append(inn);
  const top=$('div','top','<div class="tx"><b>확률 정보</b></div>');const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);

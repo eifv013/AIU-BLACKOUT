@@ -50,3 +50,9 @@ html body #panel .r16Fac .r16F .resourceLineItem{display:flex!important;align-it
 html body #panel .r16Root .r16Row,html body #panel .r16Root .r16Row>button,html body #panel .r16Fac .r16F,html body #panel .r16Fac .r16F>button{border:0!important;outline:0!important;box-shadow:none!important}
 html body #panel .r16Root .r16Row::before,html body #panel .r16Root .r16Row::after,html body #panel .r16Root .r16Row>button::before,html body #panel .r16Root .r16Row>button::after,html body #panel .r16Fac .r16F::before,html body #panel .r16Fac .r16F::after,html body #panel .r16Fac .r16F>button::before,html body #panel .r16Fac .r16F>button::after{display:none!important}
 html body #panel#panel .uiwrap.r16Root .r16Row,html body #panel#panel .uiwrap.r16Root .r16Row>button,html body #panel#panel .uiwrap.r16Fac .r16F,html body #panel#panel .uiwrap.r16Fac .r16F>button{border:0!important;outline:0!important;box-shadow:none!important}
+/* 2026-12-17 시설 확장 줄이 버튼으로 보이게: 켜진 버튼은 보라, 못 누르면 회색 */
+html body #panel#panel .uiwrap.r16Fac .r16F>button{height:46px!important;padding:0 14px!important;border-radius:11px!important;background:linear-gradient(180deg,#7a49c2,#54308c)!important}
+html body #panel#panel .uiwrap.r16Fac .r16F>button:disabled{background:#2c2340!important}
+html body #panel#panel .uiwrap.r16Fac .r16F>button>b{font-size:15px!important;font-weight:900!important}
+html body #panel#panel .uiwrap.r16Fac .r16F>button>small{color:#e6dcf7!important}
+html body #panel#panel .uiwrap.r16Fac .r16F>button:disabled>small{color:#9b8fb0!important}
