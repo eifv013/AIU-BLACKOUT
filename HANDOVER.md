@@ -1,5 +1,9 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 (Claude) 각성 갈래 이름 확정, 메인 화면 가운데 그림 교체 (TEST)
+- tools/ui/awaken_names_1216.py + awaken_names_1216.json (/*AWNAME1216*/): 집중 갈래 41개 새 이름(focus127), 이름이 겹치던 광역 갈래 20개 새 이름(wide127), 집중 설명 가운뎃점 제거. 각성 이름 82개 중복 0
+- tools/ui/hq_agent_face_1216.py (/*HQFACE1216*/): 본부 가운데 보석 선 그림 → 현재 출격 요원 프로필(사용자 시안 8-2 선택)
+
 ## 2026-12-16 (Claude) 옛 그림 삭제, 초상화 갱신, 융합 스킬 각성 팝업, 요원 영입 화면 정리 (TEST)
 - tools/ui/old_assets_1216.py (/*OLDART1216*/, 멱등): 안 쓰는 옛 그림(districtFauna, districtLieutenants, residentAtlas, agentAtlas, sourceAtlas, creatureAtlas, cut_judge/cut_requiem, KART.rifle) 삭제, 4.6MB 줄어듦
   - 지우면 문제 되던 곳은 최신 그림으로 교체: 몬스터 죽는 연출(drawFallenCreature)이 R125 몬스터 그림을 그려 조각내도록 바꿈. 보스, 요원 걷기는 원래 최신 그림(R125, V7)만 씀을 확인
