@@ -45,7 +45,7 @@ const LOCAL={
  equip(s,id,slot){need(slot>=1&&slot<=s.slots,'slot');for(const i of s.items)if(i.slot===slot||i.id===id)i.slot=null;if(id){const it=s.items.find(i=>i.id===id);need(it,'item');it.slot=slot}return {}},
  lock(s,id,v){const it=s.items.find(i=>i.id===id);need(it,'item');it.lk=!!v;return {}},
  settings(s,v){s.auto=!!v;return {}},
- gacha(s,n){const price=n===1?30:270;need((progression.prisms||0)>=price,'Insufficient prisms');need(s.items.length+n<=BAG,'Module bag full');progression.prisms-=price;const res=[];let gained=0;
+ gacha(s,n){const price=n===1?30:270;const tk=Math.floor(Number(progression.moduleTickets)||0);need(tk>=n||(progression.prisms||0)>=price,'Insufficient prisms');need(s.items.length+n<=BAG,'Module bag full');if(tk>=n)progression.moduleTickets=tk-n;else progression.prisms-=price;const res=[];let gained=0;
   for(let i=0;i<n;i++){s.pity++;const g=s.pity>=50?4:rgrade([50,30,15,4.5,.5]);if(g===4)s.pity=0;const m=rmod();if(s.auto&&g===0){gained+=M.salvage(0,0);res.push({m,g,auto:true})}else{const it=lnew(s,m,g);res.push({id:it.id,m,g})}}
   s.parts+=gained;return {results:res,parts_gained:gained}},
  enhance(s,id){const it=s.items.find(i=>i.id===id);need(it&&it.p<15,'Module max level');const cost=M.cost(it.g,it.p);need(s.parts>=cost,'Insufficient parts');const rate=M.rate(it.g,it.p+1,it.m,it.fb);const ok=Math.random()*100<rate;let sub=null;
@@ -75,7 +75,7 @@ async function act(op,...a){if(blocked()||!st||st.kind==='preview')return null;b
   if((op==='gacha'||op==='expand')&&(cloudBusy||cloudDirty||cloudConflict)){msgText='저장 동기화 뒤 다시 눌러 주세요';return null}
   let q;if(op==='expand'){const slot=st.slots+1,hq=HQ_FACILITIES.reduce((n,v)=>n+hqLevel(v[0]),0),method=hq>=(slot-3)*5?'hq':'prism',price=method==='hq'?0:MODULE_PREVIEW_SLOT_COSTS[slot-1];
    cloudBusy=true;try{q=await cloud.rpc('aiu_tactical_module_expand',{p_slot:slot,p_method:method,p_expected_version:cloudVersion,p_revision:st.revision,p_expected_price:price})}finally{cloudBusy=false}}
-  else{const [fn,mk]=RPC[op];const args={...mk(...a),p_revision:st.revision};if(op==='gacha')cloudBusy=true;try{q=await cloud.rpc(fn,args)}finally{if(op==='gacha')cloudBusy=false}}
+  else{let [fn,mk]=RPC[op];/* 2026-12-16 모듈 뽑기권이 있으면 뽑기권으로 보급 */if(op==='gacha'&&Math.floor(Number(progression.moduleTickets)||0)>=a[0])fn='aiu_module_ticket_gacha_r132';const args={...mk(...a),p_revision:st.revision};if(op==='gacha')cloudBusy=true;try{q=await cloud.rpc(fn,args)}finally{if(op==='gacha')cloudBusy=false}}
   if(q.error)throw q.error;const d=q.data;if(!d||d.success!==true)throw Error('응답 확인 필요');
   if(d.save_data){if(!validCloudSave(d.save_data)||!Number.isSafeInteger(d.save_version)||d.save_version<cloudVersion)throw Error('저장 응답 확인 필요');applySave(d.save_data);cloudVersion=d.save_version;cloudDirty=false}
   if(op==='expand')await load();else st=norm(d.status,'server');return d}
@@ -140,8 +140,8 @@ function draw(root){
   const q=$('div','m2Quick');for(const gg of [0,1]){const b=$('button','',GN[gg]+' 전체');b.type='button';b.onclick=()=>{const pick=st.items.filter(i=>i.g===gg&&canPick(i));const all=pick.every(i=>sel.has(i.id));pick.forEach(i=>all?sel.delete(i.id):sel.add(i.id));rerender()};q.append(b)}bar.append(q);
   const info=$('div','m2BarInfo');info.innerHTML='<span>'+its.length+'개</span><b>'+partsIcon()+'+'+gain+'</b>';bar.append(info);
   const go=$('button','m2Go','분해');go.type='button';go.disabled=!its.length;go.onclick=doDis;const cx=$('button','m2Cx','취소');cx.type='button';cx.onclick=()=>{selMode='';sel.clear();rerender()};bar.append(cx,go)}
- else{const p1=$('button','m2Ga','<b>보급</b><span>'+resourceIcon('prisms')+'30</span>');p1.type='button';p1.disabled=st.kind==='preview';p1.onclick=()=>doGacha(1);
-  const p10=$('button','m2Ga','<b>10회 보급</b><span>'+resourceIcon('prisms')+'270</span>');p10.type='button';p10.disabled=st.kind==='preview';p10.onclick=()=>doGacha(10);
+ else{const gaCost=n=>{const tk=Math.floor(Number(progression.moduleTickets)||0);return tk>=n?resourceIcon('moduleTickets')+n:resourceIcon('prisms')+(n===1?30:270)};const p1=$('button','m2Ga','<b>보급</b><span>'+gaCost(1)+'</span>');p1.type='button';p1.disabled=st.kind==='preview';p1.onclick=()=>doGacha(1);
+  const p10=$('button','m2Ga','<b>10회 보급</b><span>'+gaCost(10)+'</span>');p10.type='button';p10.disabled=st.kind==='preview';p10.onclick=()=>doGacha(10);
   const f=$('button','m2Md','합성');f.type='button';f.disabled=st.kind==='preview';f.onclick=()=>{selMode='fuse';sel.clear();rerender()};
   const d=$('button','m2Md','분해');d.type='button';d.disabled=st.kind==='preview';d.onclick=()=>{selMode='dis';sel.clear();rerender()};bar.append(p1,p10,f,d)}
  root.append(bar);

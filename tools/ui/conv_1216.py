@@ -8,10 +8,15 @@ REPL=[
  ("'heal','ammo','scan'","'cool','ammo','scan'"),
  ("if(k==='heal'){p.maxHp+=10;p.hp+=10}","if(k==='cool')p.supplyCool=.05;"),
  ("['응급 의료 지원','다음 출격에서 최대 체력이 10 늘어나요.']","['냉각 장치 지원','다음 출격에서 스킬 쿨타임이 5% 줄어요.']"),
+ ("[['heal','의료 지원'],['ammo','탄약 지원']","[['cool','냉각 지원'],['ammo','탄약 지원']"),
+ ("  {k:'tickets',name:'성장 가속권',","  {k:'moduleTickets',v:()=>Math.floor(Number(progression.moduleTickets)||0),d:'전술 모듈 보급에 쓰는 뽑기권',get:[T('쿠폰 입력',()=>window.aiuCoupon1216&&aiuCoupon1216()),T('특별 보급관',()=>premiumSupplyMenu(materialsMenu))],use:[T('전술 모듈 보급',()=>window.tactics1216&&tactics1216())]},\n  {k:'tickets',name:'성장 가속권',"),
+ ("o=['credits','cores','prisms','merit','alloy','tacticalData','residualCore','tickets']","o=['credits','cores','prisms','merit','alloy','tacticalData','residualCore','tickets','moduleTickets']"),
+ ("if(acc){btn('쿠폰 입력','',soon);btn('고객센터','',soon)}","if(acc){btn('쿠폰 입력','',()=>window.aiuCoupon1216&&aiuCoupon1216());btn('고객센터','',()=>window.aiuSupport1216&&aiuSupport1216())}"),
 ]
 for a,b in REPL:
+    if b in s: continue  # 이미 바뀜(b가 a를 품는 경우도 있어 먼저 확인)
     if a in s: s=s.replace(a,b)
-    elif b not in s: raise SystemExit('없음: '+a[:60])
+    else: raise SystemExit('없음: '+a[:60])
 js=(D/'conv.js').read_text(encoding='utf-8');css=(D/'conv.css').read_text(encoding='utf-8')
 blk='<!--CONV1216 BEGIN--><style id="conv1216css">'+css+'</style><script id="conv1216">'+js+'</script><!--CONV1216 END-->'
 if '<!--CONV1216 BEGIN-->' in s: s=re.sub(r'<!--CONV1216 BEGIN-->.*?<!--CONV1216 END-->',lambda m:blk,s,flags=re.S)

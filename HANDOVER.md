@@ -4600,3 +4600,12 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 전술(모듈) 탭(tools/ui/mod2/mod2.js): tactics1216()이 빈 화면을 먼저 띄우고 모듈 정보(load)를 기다려서, 받는 동안 몸통이 검게 비었음 → 먼저 받고 화면을 갈아 끼우게 바꿈. 연달아 눌러도 마지막 요청만 그림(window.__m2tk)
 - 모든 메뉴: 새로 들어온 <img>는 decoding='sync'로(그림이 풀리기 전 빈 칸이 한 프레임 보이는 것 방지) — conv1216/conv.js 끝 MutationObserver
 - 요원 탭: 아이언사이드 쓴 크레딧을 받고 요원 탭 전체를 한 번 더 그리던 것 제거(본부 화면에서 미리 받아 둠)
+
+## 2026-12-16 작전 준비 별 정리, 연구개발 칸 줄이기, 쿠폰, 고객센터, 모듈 뽑기권 (TEST)
+- 작전 준비(conv1216/conv.js prepStars): 정규 격리 옆 별 3개 제거, 위험도 칸 '★0 / 3' 제거, 구역 번호 아래 3칸 막대(위험도별 색: 일반 노랑 #f0c766, 위험 주황 #ff8a5c, Ω 보라 #c48bff), 별 3개면 그 구역 칸 안쪽 테두리. 별 목표 3줄에 보상과 받기/받음을 한 줄로(상자 버튼은 숨겨 두고 줄을 누르면 상자 버튼 클릭)
+- 연구개발(research1216): 연구 한 줄 칸(칩, 이름 Lv, 효과, 10칸 막대, 비용 버튼), 시설 작은 칸(그림 76px, Lv 노란 표시, 10칸 막대, 확장 버튼 한 줄), 재화칸 스크롤 고정(sticky), 서버 연구 동기화/서버 검증 연구 글/전술 모듈 연구 관리 버튼 제거
+- 서버 supabase/test/r132_coupon_support_tickets.sql
+  - 모듈 뽑기권 progression.moduleTickets: 클라 쓰기 막는 트리거, 구매 aiu_module_ticket_buy_r132(1|10, 프리즘 30|270), 뽑기권 보급 aiu_module_ticket_gacha_r132(뽑기권 차감 후 같은 값 프리즘을 잠깐 채우고 aiu_module_v2_gacha 호출, 한 트랜잭션)
+  - 쿠폰 aiu_coupons / aiu_coupon_redemptions / aiu_coupon_fails(1시간 10회 실패 제한), aiu_coupon_redeem_r132, aiu_coupon_history_r132. AIUBETA = 크레딧 5000, 에테르 30, 프리즘 50, 모듈 뽑기권 10
+  - 고객센터 aiu_support_tickets(유형 bug/idea/account/payment/balance/etc, 하루 5건), aiu_support_submit_r132, aiu_support_list_r132, 스크린샷 비공개 버킷 aiu-support(uid/ 폴더만). 답변은 표에서 status='answered', answer 채우기
+- 클라: 설정 쿠폰 입력/고객센터 창(window.aiuCoupon1216, aiuSupport1216), 특별 보급관 맨 위 모듈 뽑기권 1장/10장, 재화 보관함 칸, mod2 보급 버튼이 뽑기권 있으면 뽑기권으로(tools/ui/mod2/mod2.js 3곳)
