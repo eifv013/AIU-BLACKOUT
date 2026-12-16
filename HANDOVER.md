@@ -1,5 +1,10 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-16 TEST 모듈 장착 칸 배치 복구 (Claude)
+- 증상: 모듈 화면 요원 둘레 8칸이 납작하게 눌려 요원 그림과 겹침. 원인: tabAgent의 .tabBody가 flex 세로 배치라 .t16Rig(300px)가 155px로 줄어듦.
+- 수정: tools/ui/tactics1216/tactics.css에 .t16Root 직계 자식 flex-shrink:0, .t16Rig 높이 300px 고정, 좌우 음수 여백 제거(가로 넘침 12px 방지).
+- 확인: 390, 360 폭 링 8칸 균등, 가로 넘침 0, 오류 0.
+
 ## 2026-12-16 Claude — 모듈 밸런스 반영 + 메뉴 이름 '전술' → '모듈' (사용자 OK)
 - 서버(TEST): tools/sql/module_v2_1216_balance.sql (마이그레이션 module_v2_balance_1216_a, _b). 천장 카운트는 새 열 pity100(옛 pity 열은 안 씀), mileage 열 추가
   - 보급 55/30/11.5/3/0.5, Ω 100회 확정, 10회 보급 희귀 이상 1개 확정, 보급 1회마다 마일리지 +1, 200 → aiu_module_v2_mileage_claim(p_module) 로 Ω 골라 받기
