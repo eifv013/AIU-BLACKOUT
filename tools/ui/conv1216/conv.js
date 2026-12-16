@@ -81,6 +81,9 @@ function dlg(title,body,btns){document.getElementById('gameDlg')?.remove();const
  const bx=o.querySelector('.gdBtns');for(const [t,f,dark] of btns){const b=$('button','gdOk'+(dark?' cvDark':''));b.type='button';b.textContent=t;b.onclick=ev=>{ev.stopPropagation();f(o)};bx.append(b)}
  o.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target===o)o.remove()});document.body.append(o);return o}
 const fmtDate=t=>{try{const d=new Date(t);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}catch(_){return ''}};
+/* 프리즘이 부족하면 프리즘 충전 화면으로 */
+window.aiuNeedPrisms=function(){const w=$('div','csWrap');const r=$('div','cvNeed',resourceIcon('prisms')+'<span>보유</span><b></b>');r.querySelector('b').textContent=(Number(progression.prisms)||0).toLocaleString('ko-KR');w.append(r);
+ dlg('프리즘 부족',w,[['닫기',o=>o.remove(),1],['프리즘 충전',o=>{o.remove();document.getElementById('cvSheet')?.remove();document.getElementById('m16Road')?.remove();document.querySelectorAll('.m2Sheet,.m2Ov').forEach(e=>e.remove());premiumSupplyMenu(()=>shopMenu());setTimeout(()=>{const h=[...document.querySelectorAll('#panel section h3')].find(x=>x.textContent.trim()==='프리즘 충전');h&&h.scrollIntoView({block:'start'})},60)}]])};
 /* 쿠폰 입력 */
 window.aiuCoupon1216=function(){const w=$('div','csWrap');const inp=$('input','csCode');inp.maxLength=16;inp.placeholder='쿠폰 번호 입력';inp.autocomplete='off';inp.spellcheck=false;inp.oninput=()=>{inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};
  const msg=$('div','csMsg');const rw=$('div','csRw');const hl=$('div','csLb','등록 내역');const hist=$('div','csHist');w.append(inp,msg,rw,hl,hist);
@@ -116,8 +119,8 @@ window.aiuSupport1216=function(tab){tab=tab||'write';const w=$('div','csWrap');c
  dlg('고객센터',w,[['닫기',o=>o.remove(),1],['보내기',send]])};
 /* 특별 보급관: 모듈 뽑기권 상품 */
 async function buyTickets(n,again){const price=n===1?30:270;
- if(server()){try{const d=await rpc('aiu_module_ticket_buy_r132',{p_count:n,p_expected_version:cloudVersion});takeSave(d);try{sound('ui-reward')}catch(_){}window.__cvShopMsg='모듈 뽑기권 '+n+'장을 샀어요'}catch(e){window.__cvShopMsg=String(e?.message)==='sync'?'저장 동기화 뒤 다시 눌러 주세요':errText(e)}}
- else{if((Number(progression.prisms)||0)<price){window.__cvShopMsg='프리즘이 부족해요'}else if(typeof localGrowthAllowed==='function'&&!localGrowthAllowed()){window.__cvShopMsg='잠시 뒤 다시 시도해 주세요'}else{progression.prisms-=price;progression.moduleTickets=tickets()+n;try{saveProgress()}catch(_){}try{sound('ui-reward')}catch(_){}window.__cvShopMsg='모듈 뽑기권 '+n+'장을 샀어요'}}
+ if(server()){try{if((Number(progression.prisms)||0)<price){aiuNeedPrisms();return}const d=await rpc('aiu_module_ticket_buy_r132',{p_count:n,p_expected_version:cloudVersion});takeSave(d);try{sound('ui-reward')}catch(_){}window.__cvShopMsg='모듈 뽑기권 '+n+'장을 샀어요'}catch(e){window.__cvShopMsg=String(e?.message)==='sync'?'저장 동기화 뒤 다시 눌러 주세요':errText(e)}}
+ else{if((Number(progression.prisms)||0)<price){aiuNeedPrisms();return}else if(typeof localGrowthAllowed==='function'&&!localGrowthAllowed()){window.__cvShopMsg='잠시 뒤 다시 시도해 주세요'}else{progression.prisms-=price;progression.moduleTickets=tickets()+n;try{saveProgress()}catch(_){}try{sound('ui-reward')}catch(_){}window.__cvShopMsg='모듈 뽑기권 '+n+'장을 샀어요'}}
  again()}
 if(typeof premiumSupplyMenu==='function'){const pm=premiumSupplyMenu;premiumSupplyMenu=function(returnTo){const r=pm.apply(this,arguments);try{const root=panel.firstElementChild;const again=()=>premiumSupplyMenu(returnTo);
   const g=uiSection(root,'모듈 뽑기권','cvTk');const sec=g.parentElement;const ref=root.querySelector('.rewardNotice');if(ref)ref.after(sec);else{const s0=root.querySelector('section');s0&&s0.before(sec)}

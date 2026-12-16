@@ -100,3 +100,5 @@ html body #panel#panel .cvTk button.cvTkBuy{all:unset;box-sizing:border-box;curs
 #panel .cvTkBuy>b{font-size:14px;color:#fff}#panel .cvTkBuy>span{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:900;color:#f3d796}
 #panel .cvTkBuy .resourceIcon{width:18px!important;height:18px!important}#panel .cvTkBuy i{font-style:normal}
 #panel .cvTkMsg{grid-column:1/-1;margin:0;text-align:center;font-size:13px;font-weight:700;color:#a6f7c9}
+
+#gameDlg .cvNeed{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#1d1530;font-size:13px;color:#bfb3d6}#gameDlg .cvNeed b{margin-left:auto;color:#fff;font-size:15px}#gameDlg .cvNeed .resourceIcon{width:22px!important;height:22px!important}

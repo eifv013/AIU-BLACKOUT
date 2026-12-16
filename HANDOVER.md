@@ -4609,3 +4609,4 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
   - 쿠폰 aiu_coupons / aiu_coupon_redemptions / aiu_coupon_fails(1시간 10회 실패 제한), aiu_coupon_redeem_r132, aiu_coupon_history_r132. AIUBETA = 크레딧 5000, 에테르 30, 프리즘 50, 모듈 뽑기권 10
   - 고객센터 aiu_support_tickets(유형 bug/idea/account/payment/balance/etc, 하루 5건), aiu_support_submit_r132, aiu_support_list_r132, 스크린샷 비공개 버킷 aiu-support(uid/ 폴더만). 답변은 표에서 status='answered', answer 채우기
 - 클라: 설정 쿠폰 입력/고객센터 창(window.aiuCoupon1216, aiuSupport1216), 특별 보급관 맨 위 모듈 뽑기권 1장/10장, 재화 보관함 칸, mod2 보급 버튼이 뽑기권 있으면 뽑기권으로(tools/ui/mod2/mod2.js 3곳)
+- (2026-12-16) 프리즘 부족 → window.aiuNeedPrisms(): '프리즘 부족' 창(보유 수) + [프리즘 충전] = 특별 보급관 프리즘 충전 칸으로 이동. 연결한 곳: 모듈 보급/슬롯 개방(mod2.js), 특별 보급관 뽑기권, 보급관 프리즘 상품, 연구 배속, 작업 배속, 닉네임 변경(이 버튼들은 프리즘 부족이어도 눌리게 바꿈)

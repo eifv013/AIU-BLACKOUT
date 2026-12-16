@@ -12,6 +12,14 @@ REPL=[
  ("  {k:'tickets',name:'성장 가속권',","  {k:'moduleTickets',v:()=>Math.floor(Number(progression.moduleTickets)||0),d:'전술 모듈 보급에 쓰는 뽑기권',get:[T('쿠폰 입력',()=>window.aiuCoupon1216&&aiuCoupon1216()),T('특별 보급관',()=>premiumSupplyMenu(materialsMenu))],use:[T('전술 모듈 보급',()=>window.tactics1216&&tactics1216())]},\n  {k:'tickets',name:'성장 가속권',"),
  ("o=['credits','cores','prisms','merit','alloy','tacticalData','residualCore','tickets']","o=['credits','cores','prisms','merit','alloy','tacticalData','residualCore','tickets','moduleTickets']"),
  ("if(acc){btn('쿠폰 입력','',soon);btn('고객센터','',soon)}","if(acc){btn('쿠폰 입력','',()=>window.aiuCoupon1216&&aiuCoupon1216());btn('고객센터','',()=>window.aiuSupport1216&&aiuSupport1216())}"),
+ ('async()=>{if(!root.isConnected||b.disabled||shopBusy)return;b.disabled=true;try{if(cost&&!confirm(',"async()=>{if(!root.isConnected||b.disabled||shopBusy)return;if(k==='PRISM'&&shopBalance(k)<cost){window.aiuNeedPrisms&&aiuNeedPrisms();return}b.disabled=true;try{if(cost&&!confirm("),
+ ("!remaining?'missionClaimed':id==='free'?'missionReady':'',!remaining||full||shopBalance(k)<cost);","!remaining?'missionClaimed':id==='free'?'missionReady':'',!remaining||full||(shopBalance(k)<cost&&k!=='PRISM'));"),
+ ("async()=>{if(!clockUsable()||!confirm('[작업 배속 구매]","async()=>{if(progression.prisms<LAB_BOOST_COSTS[rate]){window.aiuNeedPrisms&&aiuNeedPrisms();return}if(!clockUsable()||!confirm('[작업 배속 구매]"),
+ ("()=>{if(!clockUsable()||!confirm('[연구 배속 구매]","()=>{if(progression.prisms<LAB_BOOST_COSTS[rate]){window.aiuNeedPrisms&&aiuNeedPrisms();return}if(!clockUsable()||!confirm('[연구 배속 구매]"),
+ ("k.startsWith('b')?active||(d.boostHours||0)>=6||progression.prisms<LAB_BOOST_COSTS[Number(k[1])]:","k.startsWith('b')?active||(d.boostHours||0)>=6:"),
+ ('btn.disabled=progression.prisms<LAB_BOOST_COSTS[rate]||d.boostHours>=6||','btn.disabled=d.boostHours>=6||'),
+ ("if(n===ident.nickname)return;if(ident.nickname&&!confirm('프리즘 20개를 사용하여 변경하시겠습니까?'))return;","if(n===ident.nickname)return;if(ident.nickname&&progression.prisms<20){window.aiuNeedPrisms&&aiuNeedPrisms();return}if(ident.nickname&&!confirm('프리즘 20개를 사용하여 변경하시겠습니까?'))return;"),
+ ("request('nickname',{new_nickname:n})},'',!!ident.nickname&&progression.prisms<20);","request('nickname',{new_nickname:n})},'',false);"),
 ]
 for a,b in REPL:
     if b in s: continue  # 이미 바뀜(b가 a를 품는 경우도 있어 먼저 확인)

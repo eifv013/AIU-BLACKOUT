@@ -176,12 +176,12 @@ function expandSheet(n,free){document.getElementById('m2Sheet')?.remove();const 
  const top=$('div','top','<div class="tx"><b>'+n+'번 칸 개방</b></div>');const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);
  const price=MODULE_PREVIEW_SLOT_COSTS[n-1],hq=HQ_FACILITIES.reduce((m,v)=>m+hqLevel(v[0]),0);const info=$('div','m2Subs');
  info.innerHTML='<div><span>본부 시설 합계</span><b>Lv.'+hq+' / '+((n-3)*5)+'</b></div><div><span>프리즘</span><b>'+(free?'0':price)+'</b></div>';inn.append(info);
- const bt=$('div','bt');const b=$('button','m2Go',free?'개방':'프리즘으로 개방');b.type='button';b.disabled=st.kind==='preview'||(!free&&(progression.prisms||0)<price);b.onclick=async()=>{closeSheet();if(await act('expand')){sound('reward')}rerender()};bt.append(b);inn.append(bt);
+ const bt=$('div','bt');const b=$('button','m2Go',free?'개방':'프리즘으로 개방');b.type='button';b.disabled=st.kind==='preview';b.onclick=async()=>{if(!free&&(progression.prisms||0)<price){closeSheet();window.aiuNeedPrisms&&aiuNeedPrisms();return}closeSheet();if(await act('expand')){sound('reward')}rerender()};bt.append(b);inn.append(bt);
  ov.onclick=ev=>{if(ev.target===ov)closeSheet()};document.body.append(ov)}
 /* ── 동작 ── */
 const fx=(k,ok,o)=>window.M2FX?window.M2FX.play(k,ok,o):Promise.resolve();
 async function doEquip(id,slot){pend=null;const r=await act('equip',id,slot);if(r)sound('equip');closeSheet();rerender()}
-async function doGacha(n){if(busy)return;const r=await act('gacha',n);if(!r){rerender();return}closeSheet();await fx('gacha',true,{items:r.results.map(q=>({k:cat(q.m),g:q.g}))});
+async function doGacha(n){if(busy)return;if(st&&st.kind!=='preview'&&Math.floor(Number(progression.moduleTickets)||0)<n&&(progression.prisms||0)<(n===1?30:270)){window.aiuNeedPrisms&&aiuNeedPrisms();return}const r=await act('gacha',n);if(!r){rerender();return}closeSheet();await fx('gacha',true,{items:r.results.map(q=>({k:cat(q.m),g:q.g}))});
  const auto=r.results.filter(q=>q.auto).length;msgText=auto?'일반 '+auto+'개 자동 분해, 부품 +'+r.parts_gained:'';rerender()}
 async function doEnhance(id){const it=st.items.find(i=>i.id===id);if(!it||busy)return;const from=it.p,g=it.g,m=it.m,s=it.s;const r=await act('enhance',id);if(!r){rerender();return}
  document.getElementById('m2Sheet')?.remove();await fx('enhance',r.ok,{k:cat(m),g,from,line:STAT(m)+' +'+pct(M.value(m,g,from,s))+' → +'+pct(M.value(m,g,r.ok?from+1:from,s))});
