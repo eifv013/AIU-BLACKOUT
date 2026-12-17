@@ -30,5 +30,17 @@ if(typeof dropFieldItem==='function'){dropFieldItem=function(e){if(e.type==='bos
  if(time>=(p.nextSupplyDrop||0)&&Math.random()<sup){const id=pickFieldSupply();if(id){put(id);p.nextSupplyDrop=time+SUPPLY_GAP}}}}
 const bombImg=new Image();bombImg.src=BOMB;
 if(typeof drawFieldPickup==='function'){const _p=drawFieldPickup;drawFieldPickup=function(d,item){if(d&&d.id==='bomb'&&bombImg.naturalWidth){const bob=visual.reducedUnlock?0:-3+Math.sin(time*3+d.x*.04)*3;drawFieldArt(bombImg,0,1,0,-2+bob,28,1,bob);if(!visual.reducedUnlock)drawFieldArtGlint(bombImg,0,1,0,-2+bob,28,.5*Math.pow(Math.max(0,Math.sin(time*2.2+d.x*.03+d.y*.02)),6));return}return _p.apply(this,arguments)}}
+/* 4. 업적 발견 기록(융합, 각성, 유물, 유물 시너지, 최고 콤보)을 작전 뒤 서버에 보냄 (서버 r139). 전에는 서버가 0으로 고정해 12종이 '수령 준비 중'이었음 */
+try{HONOR_PENDING_METRICS.clear()}catch(_){}
+const HK17=()=>'aiu-honor-disc:'+(cloudUser?.id||'');
+function honorCapture17(){try{if(typeof runAudit==='undefined'||!runAudit?.serverManaged||!runAudit.id||!p)return;
+ const F=[...new Set([...Object.keys(p.fusions||{}),...Object.keys(p.fusionInherited||{})])].filter(k=>FUSIONS[k]&&!(p.awakened&&p.awakened[k]));
+ const st={fusion:F.slice(0,6),awake:Object.keys(p.awakened||{}).filter(k=>p.awakened[k]).slice(0,6),artifact:[...new Set((p.artifacts||[]).map(a=>a.id))].slice(0,80),synergy:artifactSynergies().map(a=>a.a+':'+a.b).slice(0,20),combo:Math.max(0,Math.floor(p.comboBest||0))};
+ localStorage.setItem(HK17(),JSON.stringify({run:runAudit.id,stats:st,at:Date.now()}))}catch(_){}}
+window.honorCapture17=honorCapture17;
+if(typeof finishServerCombat==='function'){const _f=finishServerCombat;finishServerCombat=function(){honorCapture17();return _f.apply(this,arguments)}}
+let hb17=false;async function honorSend17(){if(hb17||typeof cloud==='undefined'||!cloudUser||currentCombatServerMode()!=='server'||mode==='play')return;let pend=null;try{pend=JSON.parse(localStorage.getItem(HK17())||'null')}catch(_){}if(!pend||!pend.run)return;hb17=true;
+ try{const q=await cloud.rpc('aiu_honor_discover_r139',{p_run:pend.run,p_stats:pend.stats});if(q.error){const m=String(q.error.message||'');if(!/not reported/i.test(m)||Date.now()-(pend.at||0)>36e5)localStorage.removeItem(HK17());return}localStorage.removeItem(HK17());try{honorServerSnapshot=null}catch(_){}}catch(_){}finally{hb17=false}}
+window.honorSend17=honorSend17;setInterval(()=>{void honorSend17()},5000);
 })();
 /*LV1217 END*/

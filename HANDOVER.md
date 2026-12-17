@@ -1,5 +1,14 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-17 (Claude) 업적 12종 '수령 준비 중' 버그 수정 (TEST, 서버 r139) + 기록실 개편 시안(미반영)
+- 원인: 서버 aiu_calculate_honor_metrics가 fusion, awake, artifact, synergy, combo를 0으로 고정('NOT YET VERIFIED BY SERVER COMBAT'), aiu_honor_metric_policy.claim_enabled=false라 12종이 영원히 '서버 기록 연동 준비 중 / 수령 준비 중'
+- 서버 supabase/test/r139_honor_discoveries.sql (TEST 적용): 표 aiu_honor_discoveries_r139, aiu_honor_combo_r139, aiu_honor_discovery_receipts_r139(RLS, 직접 접근 없음). RPC aiu_honor_discover_r139(p_run, p_stats): 보고 끝난 자기 작전만, 작전당 1회, 목록 길이/형식/전체 수 상한, 콤보는 그 작전 처치 수 이하. 기존 계산 함수는 aiu_calculate_honor_metrics_base_r139로 이름만 바꾸고 같은 이름의 얇은 함수가 5개 값을 덧씌움. 5개 metric claim_enabled=true
+- 클라이언트 tools/ui/lv1217/lv.js 4번: finishServerCombat 직전에 발견 목록을 localStorage(aiu-honor-disc:<uid>)에 두고 5초마다 전송, 성공하면 honorServerSnapshot=null. HONOR_PENDING_METRICS 비움
+- 서버 시험(롤백): 융합 2, 각성 1, 유물 2, 시너지 1 기록, 같은 작전 두 번째는 duplicate, 콤보 999999 → 처치 수 2689로 제한, suspended_titles [], claimable에 fusion1, synergy1, awake1, combo100, combo500, 없는 작전은 거부, 계산 함수 직접 호출 거부
+- 본부 '작전 패스' 칸의 '출시 준비 중' 글 뺌(lv_1217.py). 화면 글 검사(메뉴 16곳): '준비 중' 0건. 사용자 지시: '준비 중' 같은 글을 화면에 보이지 말 것
+- 기록실 개편 시안(아티팩트 '기록실 개편 시안', 게임 미반영): 작전 기록 탭 뺌(사용자 지시), 받은 업적은 체크 표시, 업적 A(조건마다 한 칸) / B(46줄 정리), 명예 상점. 사용자 선택 대기
+- 실제 계정으로 작전을 끝내 서버에 기록되는 것까지는 확인 못 함(로그인 필요)
+
 ## 2026-12-17 (Claude) 스크롤해도 재화 줄, 분류 막대, 탭 줄은 제자리 (TEST, 사용자 지시: 재화 줄은 게임 전체에서 스크롤 고정)
 - tools/ui/lv1217/lv.css 끝에 추가(lv_1217.py가 넣음. shop.css, research.css는 안 건드림: 그쪽 스크립트를 다시 돌리면 index.html의 다른 블록 순서가 바뀌어서)
 - 보급: .tabBody>.resourceMetrics sticky top 0, .svWrap flex:none(높이가 눌려 왼쪽 막대의 sticky가 풀리던 원인), .svRail sticky top 90px
