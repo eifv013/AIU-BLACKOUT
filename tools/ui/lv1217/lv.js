@@ -1,6 +1,6 @@
 /*LV1217 BEGIN — 2026-12-17 사용자 OK 시안: 특수 전술 30 → 12종 + 아이콘, 유물 아이콘 20종, 정화 폭탄 줍는 보급품, 정예 보급품 드랍 15% (TEST)*/
 (()=>{
-const TI=__TI__,RI=__RI__,BOMB=__BOMB__,ELITE_SUPPLY=.15;
+const TI=__TI__,RI=__RI__,BOMB=__BOMB__,ELITE_SUPPLY=.15,GEAR_GAP=20,SUPPLY_GAP=30;
 window.PROTOCOL_ICONS=TI;window.ARTIFACT_ICONS=RI;
 /* 1. 특수 전술: 12종만 남김. 뺀 18종은 이름 조회만 되게(저장된 작전 복구용) 목록에서 숨김 */
 const KEEP={healthy:'체력 90% 이상 피해 +20%',combo:'콤보 20 이상 피해 +20%',close:'거리 90 이내 피해 +25%',far:'거리 180 이상 피해 +25%',crowd:'주변 적 5체 이상 피해 +20%',weak:'보스 약점 노출 시 피해 +30%',
@@ -21,9 +21,13 @@ function deco(){const P=document.getElementById('panel');if(!P)return;P.querySel
 try{const P=document.getElementById('panel');let q=0;if(P)new MutationObserver(()=>{if(q||(typeof mode!=='undefined'&&mode==='play'))return;q=1;requestAnimationFrame(()=>{q=0;try{deco()}catch(e){console.warn('lv1217 deco',e)}})}).observe(P,{childList:true,subtree:true})}catch(_){}
 /* 3. 전투 보급품: 정화 폭탄을 줍는 보급품으로, 정예는 장비와 따로 보급품 15% */
 try{FIELD_ITEMS.bomb={name:'정화 폭탄',kind:'소모품',color:'#ffe2a8',symbol:'*',desc:'화면 안 일반 적 처치, 정예 최대 체력 35% 피해',apply:()=>{const prev=vfxWeaponContext;try{vfxWeaponContext='_other';for(const e of enemies.slice()){if(e.hp<=0||e.type==='boss'||!onScreen(e))continue;damage(e,e.elite?e.maxHp*.35:e.maxHp*3,'#e8c783')}}finally{vfxWeaponContext=prev}burst(p.x,p.y,'#ffe2a8',36,420);try{crateFx('bomb')}catch(_){}}}}catch(e){console.warn('lv1217 bomb',e)}
-if(typeof pickFieldSupply==='function'){pickFieldSupply=function(){let near=0;for(const e of enemies)if(e.hp>0&&e.type!=='boss'&&onScreen(e))near++;const pool=[['med',p.hp<p.maxHp*.6?40:10],['magnet',gems.length>=30?12:3],['credit',25],['barrier',!p.barrier&&time>=p.nextItemBarrier?18:0],['overdrive',p.overdrive>0?0:20],['bomb',near>=15?24:8]].filter(([id,w])=>w>0&&!p.drops.some(d=>d.id===id));if(!pool.length)return null;let roll=Math.random()*pool.reduce((n,a)=>n+a[1],0);for(const [id,w] of pool){roll-=w;if(roll<0)return id}return null}}
-if(typeof dropFieldItem==='function'){const _d=dropFieldItem;dropFieldItem=function(e){const n=p.drops.length,r=_d.apply(this,arguments);try{if(e.type!=='boss'&&e.elite&&(e.dropClass||'elite')==='elite'&&p.drops.length===n&&n<FIELD_DROP_CAP&&time>=(p.nextFieldDrop||0)&&Math.random()<ELITE_SUPPLY){const id=pickFieldSupply();if(id){p.drops.push({id,x:e.x,y:e.y,left:FIELD_DROP_LIFE});p.nextFieldDrop=time+FIELD_DROP_GAP}}}catch(_){}return r}}
-
+/* 2026-12-17 조정(사용자 OK, 추천안 A + 간격 분리): 보급품은 흔한 것 / 귀한 것 가중치와 등장 레벨, 장비와 보급품은 간격을 따로 */
+const SUP_W=[['med',12,1],['credit',10,1],['barrier',4,1],['overdrive',3,5],['magnet',2,12],['bomb',1,8]];
+if(typeof pickFieldSupply==='function'){pickFieldSupply=function(){const pool=SUP_W.filter(([id,w,lv])=>p.level>=lv&&!p.drops.some(d=>d.id===id)&&(id!=='barrier'||(!p.barrier&&time>=p.nextItemBarrier))&&(id!=='overdrive'||!(p.overdrive>0)));if(!pool.length)return null;let roll=Math.random()*pool.reduce((n,a)=>n+a[1],0);for(const [id,w] of pool){roll-=w;if(roll<0)return id}return null}}
+if(typeof dropFieldItem==='function'){dropFieldItem=function(e){if(e.type==='boss'||p.drops.length>=FIELD_DROP_CAP)return;const dc=e.dropClass||(e.elite?'elite':e.type==='tank'||e.type==='ward'?'heavy':'normal');if(dc==='none')return;const policy=fieldDropPolicy(),chance=dc==='elite'?policy.elite:dc==='heavy'?policy.heavy:policy.normal,g=policy.gear[dc==='elite'?1:0];
+ const put=id=>p.drops.push({id,x:e.x,y:e.y,left:FIELD_DROP_LIFE});let sup=chance*(1-g)+(dc==='elite'?ELITE_SUPPLY:0);
+ if(time>=(p.nextGearDrop||0)&&Math.random()<chance*g){const id=pickFieldGear(policy);if(id){put(id);p.nextGearDrop=time+GEAR_GAP;return}sup=1}
+ if(time>=(p.nextSupplyDrop||0)&&Math.random()<sup){const id=pickFieldSupply();if(id){put(id);p.nextSupplyDrop=time+SUPPLY_GAP}}}}
 const bombImg=new Image();bombImg.src=BOMB;
 if(typeof drawFieldPickup==='function'){const _p=drawFieldPickup;drawFieldPickup=function(d,item){if(d&&d.id==='bomb'&&bombImg.naturalWidth){const bob=visual.reducedUnlock?0:-3+Math.sin(time*3+d.x*.04)*3;drawFieldArt(bombImg,0,1,0,-2+bob,28,1,bob);if(!visual.reducedUnlock)drawFieldArtGlint(bombImg,0,1,0,-2+bob,28,.5*Math.pow(Math.max(0,Math.sin(time*2.2+d.x*.03+d.y*.02)),6));return}return _p.apply(this,arguments)}}
 })();

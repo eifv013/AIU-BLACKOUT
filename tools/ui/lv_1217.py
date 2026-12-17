@@ -23,9 +23,9 @@ REP=[("add('healthy',hp>=.9,.10)","add('healthy',hp>=.9,.20/*LV1217*/)"),
  ("(hasProtocol('resist')&&p.hp<=p.maxHp*.35?.08:0)","(hasProtocol('resist')&&p.hp<=p.maxHp*.35?.25/*LV1217*/:0)"),
  ("(hasProtocol('evade')&&p.hp<=p.maxHp*.35?1.08:1)","(hasProtocol('evade')&&p.hp<=p.maxHp*.35?1.25/*LV1217*/:1)"),
  ("(hasProtocol('collector')&&p.combo>=20?.08:0)","(hasProtocol('collector')&&p.combo>=20?.20/*LV1217*/:0)"),
- ("FIELD_DROP_GAP=9,","FIELD_DROP_GAP=5/*LV1217*/,")]
+ ("FIELD_DROP_GAP=5/*LV1217*/,","FIELD_DROP_GAP=9,")]  # 간격은 lv.js에서 장비 20초 / 보급품 45초로 따로 관리(원래 값으로 되돌림)
 for o,n in REP:
-    if n in s:continue
+    if n in s and o not in s:continue
     assert s.count(o)==1,('pattern',o[:50],s.count(o))
     s=s.replace(o,n)
 s=s.rstrip('\n')+'\n<style id="lv1217css">'+open(os.path.join(D,'lv.css'),encoding='utf-8').read()+'</style>\n<script id="lv1217">'+js+'</script>\n'
