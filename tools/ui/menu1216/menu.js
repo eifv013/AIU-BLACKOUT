@@ -141,7 +141,8 @@ function traitTab17(root,a,branch,ret){const sc=root.querySelector('.m16Scroll')
   else if(un){r.classList.add('own');r._top.append(btn17(eq?'장착 중':'장착',eq?'on':'go',()=>change(n.id),!eq&&v.equipped.length>=PERSONNEL_CAP))}
   else{if(!lvOk||!prevOk)r.classList.add('lock');const up=$('div','a17Up');const l=$('div','a17UpL');if(!lvOk)l.append(chip17('숙련 Lv.'+n.need,false));if(!prevOk)l.append(chip17('이전 단계',false));
    l.append(cost17([['credits',n.cr,profile.credits>=n.cr],['tacticalData',n.data,(progression.tacticalData||0)>=n.data]]),$('span','a17Time',dur17(DEV_TIMES.trait[n.rank])));up.append(l);
-   up.append(btn17('연구','go',async()=>{if(confirm(n.name+' 연구 비용을 사용하시겠습니까?')&&await personnelBuy(a,n.id))redo()},!traitCan17(a,v,n)||!devFree('trait')));r.append(up)}
+   /* 재화만 모자라면 버튼을 살려 두고 부족 창(광고 보충)을 띄움 */const lack=lvOk&&prevOk&&devFree('trait')&&window.aiuNeed?(profile.credits<n.cr?['credits',n.cr]:(progression.tacticalData||0)<n.data?['tacticalData',n.data]:null):null;
+   up.append(lack?btn17('연구','go',()=>aiuNeed(lack[0],lack[1],redo)):btn17('연구','go',async()=>{if(confirm(n.name+' 연구 비용을 사용하시겠습니까?')&&await personnelBuy(a,n.id))redo()},!traitCan17(a,v,n)||!devFree('trait')));r.append(up)}
   list.append(r)}
  secs[2].replaceWith(list)}
 /* 무기 탭 */
@@ -154,7 +155,8 @@ function armTab17(root,a,ret){const sc=root.querySelector('.m16Scroll');if(!sc)r
   if(job)job17(r,job);
   else if(lv<5){const up=$('div','a17Up');const l=$('div','a17UpL');const mOk=masteryLevel(a)>=c.need,gOk=armoryGate(a,c);if(!mOk)l.append(chip17('숙련 Lv.'+c.need,false));if(!gOk)l.append(chip17('SECTOR '+String(c.sector+1).padStart(2,'0')+' '+DIFF[c.diff].name+' 클리어',false));
    l.append(cost17([['credits',c.cr,profile.credits>=c.cr],['alloy',c.alloy,(progression.alloy||0)>=c.alloy]]),$('span','a17Time',dur17(DEV_TIMES.armory[lv]||0)));up.append(l);
-   up.append(btn17('개조','go',async()=>{if(confirm(o.name+' 개조 비용을 사용하시겠습니까?')&&await armoryUpgrade(a,o.id))redo()},!armCan17(a,v,o)||!devFree('armory')));r.append(up)}
+   const lack=mOk&&gOk&&devFree('armory')&&window.aiuNeed?(profile.credits<c.cr?['credits',c.cr]:(progression.alloy||0)<c.alloy?['alloy',c.alloy]:null):null;
+   up.append(lack?btn17('개조','go',()=>aiuNeed(lack[0],lack[1],redo)):btn17('개조','go',async()=>{if(confirm(o.name+' 개조 비용을 사용하시겠습니까?')&&await armoryUpgrade(a,o.id))redo()},!armCan17(a,v,o)||!devFree('armory')));r.append(up)}
   else r._top.append(chip17('최대',true));
   list.append(r)}
  sec.replaceWith(list)}

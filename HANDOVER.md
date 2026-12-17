@@ -4752,3 +4752,12 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 특성 아이콘 45종(9계열 x 5단계): ChatGPT 시트 3장(tools/ui/ref/gpt_trait_1.png 섬멸/저격/수호 4x4, gpt_trait_2.png 기동/통제/지원 5x4, gpt_trait_4.png 파쇄/변칙/고유 4x4)을 잘라 docs/test/ui/trait/{계열}_{단계}.webp. 계열 번호는 TRAITS 순서, 고유는 8. conv_1216.py 의 그림 넣기 대상에 ui/trait 추가.
 - 특성 탭: 번호 칸(01, 02) 대신 아이콘. 장착 칸은 아이콘 + 이름 한 줄(요원 이름 접두어 뺌), 눌러서 해제.
 - 전투 준비 MAP(로드맵): 그림이 불러와지기 전 빈 img 가 네모 테두리로 보이던 것 → 다 불러온 뒤에만 붙임.
+
+## 2026-12-17 광고 보는 곳 1차 (TEST) — 일일 광고 보급, 광고 누적 보상, 재화 부족 보충, 순찰
+- 소스 tools/ui/ads1217/ (ads.js, ads.css), 넣는 스크립트 tools/ui/ads_1217.py. **돌리는 순서: menu_1216 → research_1216 → mod2_1216 → conv_1216 → ads_1217 (맨 마지막. conv 가 shopMenu 를 다시 정의하므로 ads 가 뒤여야 함)**
+- 서버 supabase/test/r137_ads.sql (TEST 적용): aiu_ad_counts, aiu_ad_steps, aiu_patrol 표. aiu_ad_status_r137(), aiu_ad_claim_r137(kind,arg,ver), aiu_ad_step_r137(step,ver), aiu_patrol_claim_r137(ver).
+- 일일 광고 보급(보급 > 일일): 프리즘 10 x1, 크레딧 1,000 x3, 에테르 5 x2. 광고 누적 보상: 3회 크레딧 1,000 / 6회 각인권 1 / 10회 프리즘 20 (각인 광고도 횟수에 포함).
+- 재화 부족 보충(window.aiuNeed): 특성 연구, 무기 개조에서 재화만 모자랄 때 버튼을 누르면 창이 뜸. 크레딧 1,000 또는 재료 3, 하루 3회.
+- 순찰(본부 카드 3번째): 접속 안 한 동안 쌓임, 최대 8시간(임시), 시간당 크레딧 200 + 60 x 해금 구역, 에테르 0.5. 10분 뒤부터 받기. 광고로 2시간치 즉시 하루 1회.
+- 광고 아이콘 docs/test/ui/res/ad.webp (원본 tools/ui/ref/gpt_ad_icons.png 첫 번째). 실제 광고 연결 전이라 각인처럼 3, 2, 1 뒤 지급.
+- 아직 안 넣은 것: 부활, 작전 보상 2배, 레벨업 재추첨 충전, 작업 시간 단축.
