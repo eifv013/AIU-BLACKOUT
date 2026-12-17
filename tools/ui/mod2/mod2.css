@@ -327,3 +327,15 @@ html body #panel#panel .m2Ban2 .tt.ttRow>b{margin-right:4px;white-space:nowrap}
 html body #panel#panel .m2Ban2 .tt.ttRow .m2ProbB,html body #panel#panel .m2Ban2 .tt.ttRow .m2LogB{position:static!important;right:auto!important;left:auto!important;bottom:auto!important;flex:0 0 auto;white-space:nowrap}
 
 .m2Pg2 button.ga{overflow:visible!important}.m2Pg2 button.ga .m2Bang{position:absolute;top:-6px;right:-4px;z-index:3;width:18px;height:18px;border-radius:50%;background:#ff4d5e;color:#fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center;line-height:1}
+
+/* 1218: 느낌표는 버튼 안쪽에(잘리지 않게), 정보 창은 화면 가운데, 잠금은 아이콘 */
+html body #panel#panel .m2Hub .m2Pg2 button.ga .m2Bang{position:absolute!important;top:5px!important;right:5px!important;z-index:3;width:18px;height:18px;border-radius:50%;background:#ff4d5e;color:#fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center;line-height:1;box-shadow:0 0 0 2px #120b1c}
+html body #panel#panel .m2Hub .m2Pg2 button.ga .fr{right:28px!important}
+#m2Sheet{align-items:center!important;padding:12px}
+#m2Sheet .in{border-radius:18px!important;max-height:calc(100dvh - 24px)!important;padding:14px!important;box-shadow:0 10px 40px #000c!important}
+#m2Sheet .top .lk{position:absolute;right:36px;top:-4px;width:36px;height:36px;padding:7px;border:0;border-radius:10px;background:none;color:#7d7192}
+#m2Sheet .top .lk.on{color:#f3d796}#m2Sheet .top .lk svg{width:22px;height:22px;display:block}
+#m2Sheet .m2Subs>.empRow{display:flex;gap:6px;padding:0;background:none}
+#m2Sheet .m2Subs>.empRow span{flex:1 1 0;padding:6px 0;border-radius:8px;background:#150f20;color:#7d7192;font-size:11px;text-align:center;white-space:nowrap}
+#m2Sheet .m2En{grid-template-columns:repeat(3,minmax(0,1fr)) 1.25fr!important;align-items:stretch}
+#m2Sheet .m2En .m2Go{grid-column:auto!important;padding:0!important;font-size:16px!important}

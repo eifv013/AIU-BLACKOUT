@@ -1,0 +1,63 @@
+"""화면 검수(보고 전에 반드시 실행). 사용: python3 tools/qa/ui_check.py [폭 높이] [--shots 폴더]
+아래 메뉴 5개와 그 안의 탭을 전부 돌면서 다음을 검사한다. 하나라도 걸리면 실패로 끝난다.
+ 1 좌우 넘침  2 깨진 그림  3 잘린 느낌표·점(부모 칸에 가려짐)  4 글이 …으로 잘림
+ 5 금지 글('선택됨', 가운뎃점)  6 아래 메뉴에 느낌표가 있는데 화면 안에는 표시가 없음
+ 7 버튼 글이 바탕과 구분이 안 됨(명암비 3 미만)  8 너무 작은 버튼(높이 30 미만)
+ 9 보급 칸 모양이 서로 다름(그림 칸 크기, 칸 높이)
+앱과 같은 조건: ui/ 폴더 요청을 막고(그림은 index.html 안에 있어야 함) 휴대폰 크기로 본다."""
+import asyncio,sys,os,json
+from playwright.async_api import async_playwright
+A=[a for a in sys.argv[1:] if not a.startswith('--')];W,H=(int(A[0]),int(A[1])) if len(A)>1 else (396,858)
+SH=sys.argv[sys.argv.index('--shots')+1] if '--shots' in sys.argv else None
+URL=os.environ.get('AIU_URL','http://localhost:8765/test/index.html')
+BOOT="()=>{try{loginMenu=function(){}}catch(_){};document.getElementById('aiuBoot')?.remove();currentCombatServerMode=()=>'local';progression.credits=16924;progression.cores=97;progression.prisms=135;menu()}"
+CHECK=r"""()=>{const out=[];const P=document.getElementById('panel');const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;for(let p=e;p&&p!==document.documentElement;p=p.parentElement){const s=getComputedStyle(p);if(s.display==='none'||s.visibility==='hidden'||+s.opacity===0)return false}return true};
+const tx=e=>(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,18);
+if(document.documentElement.scrollWidth>innerWidth+1)out.push('1 좌우 넘침 '+document.documentElement.scrollWidth);
+{let k=0;P.querySelectorAll('*').forEach(e=>{if(k>3||!vis(e))return;const r=e.getBoundingClientRect();if(r.right<=innerWidth+2&&r.left>=-2)return;for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll/.test(s.overflowX)&&p.scrollWidth>p.clientWidth)return;if(s.position==='fixed')break}let hid=false;for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const q=p.getBoundingClientRect();if(getComputedStyle(p).overflowX!=='visible'&&q.right<=innerWidth+2&&q.left>=-2){hid=true;break}}out.push('1 화면 밖으로 나감'+(hid?'(잘려서 안 보임)':'')+' "'+tx(e)+'"');k++})}
+document.querySelectorAll('img').forEach(i=>{if(vis(i)&&i.complete&&!i.naturalWidth)out.push('2 깨진 그림 '+(i.getAttribute('src')||'').slice(0,40))});
+document.querySelectorAll('.rewardDot,.m2Bang,.u18Bang,.svRail button>i,.fr,.tag,.lim').forEach(d=>{if(!vis(d))return;const r=d.getBoundingClientRect();for(let p=d.parentElement;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(s.overflow==='visible'&&s.overflowX==='visible'&&s.overflowY==='visible')continue;const q=p.getBoundingClientRect();if(/auto|scroll/.test(s.overflowY)&&p.scrollHeight>p.clientHeight+4)d.__vs=1;const sc=!!d.__vs;if(r.left<q.left-1||r.right>q.right+1||(!sc&&(r.top<q.top-1||r.bottom>q.bottom+1))){out.push('3 잘린 표시 "'+tx(d.parentElement)+'" ('+d.className+') 가린 칸 '+p.className.slice(0,30)+' '+[Math.round(r.left),Math.round(r.right),Math.round(r.top),Math.round(r.bottom)]+' / '+[Math.round(q.left),Math.round(q.right),Math.round(q.top),Math.round(q.bottom)]+' '+s.overflowY);break}}});
+P.querySelectorAll('b,span,small,strong,button,h2,h3,em').forEach(e=>{if(!vis(e))return;const s=getComputedStyle(e);if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;if((s.overflow!=='visible'||s.textOverflow==='ellipsis')&&e.scrollWidth>e.clientWidth+1&&s.whiteSpace==='nowrap')out.push('4 글 잘림 "'+tx(e)+'"')});
+const T=P.innerText||'';[...P.querySelectorAll('*')].forEach(e=>{if(e.children.length||!vis(e))return;const t=e.textContent;if(/선택됨/.test(t))out.push('5 금지 글 선택됨');if(/ · /.test(t))out.push('5 금지 글 가운뎃점 "'+tx(e)+'"')});
+const act=document.querySelector('nav button.active');if(act&&act.querySelector('.rewardDot')){const inner=[...P.querySelectorAll('.rewardDot,.m2Bang,.u18Bang,.svRail button>i,.fr')].filter(d=>!d.closest('nav.hqDock,nav.rosterDock')&&vis(d));if(!inner.length)out.push('6 아래 메뉴 "'+tx(act)+'"에 느낌표가 있는데 화면 안에는 표시가 없음')}
+const rgb=c=>{const m=c.match(/[\d.]+/g);return m?m.map(Number):null};const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+const bgOf=e=>{for(let p=e;p;p=p.parentElement){const s=getComputedStyle(p);const g=s.backgroundImage.match(/rgba?\([^)]+\)/g);if(g&&s.backgroundImage.includes('gradient')){const c=rgb(g[0]);if(!c[3]&&c.length>3)continue;return c}const c=rgb(s.backgroundColor);if(c&&(c.length<4||c[3]>.5))return c}return [13,9,20]};
+P.querySelectorAll('button').forEach(b=>{if(!vis(b)||b.closest('nav'))return;const t=tx(b);if(!t)return;const r=b.getBoundingClientRect();if(r.height<30&&r.width>20)out.push('8 작은 버튼 "'+t+'" '+Math.round(r.height));const s=getComputedStyle(b);if(b.querySelector('img')&&!b.querySelector('b,span'))return;const fg=rgb(s.color),bg=bgOf(b);if(!fg||!bg)return;const a=lum(fg),c=lum(bg);const cr=(Math.max(a,c)+.05)/(Math.min(a,c)+.05);if(cr<3)out.push('7 흐린 버튼 "'+t+'" 명암비 '+cr.toFixed(1)+(b.disabled?' (누를 수 없음)':''))});
+const tiles=[...P.querySelectorAll('.svGrid .svT:not(.wide)')].filter(vis);if(tiles.length>1){const ic=new Set(tiles.map(t=>{const i=t.querySelector('.ic');const r=i?i.getBoundingClientRect():{width:0,height:0};return Math.round(r.width)+'x'+Math.round(r.height)}));if(ic.size>1)out.push('9 보급 칸 그림 크기가 다름 '+[...ic].join(' / '));const hs=new Set(tiles.map(t=>Math.round(t.getBoundingClientRect().height)));if(hs.size>1)out.push('9 보급 칸 높이가 다름 '+[...hs].join(' / '));const st=new Set(tiles.map(t=>[...t.children].map(c=>c.tagName+(c.className?'.'+String(c.className).split(' ')[0]:'')).filter(x=>!/tag|lim/.test(x)).join('>')));if(st.size>1)out.push('9 보급 칸 구성이 다름 '+[...st].join(' / '))}
+return [...new Set(out)]}"""
+async def main():
+  fails={}
+  async with async_playwright() as pw:
+    b=await pw.chromium.launch(executable_path=os.environ.get('AIU_CHROME','/usr/bin/google-chrome'))
+    pg=await b.new_page(viewport={'width':W,'height':H},device_scale_factor=2,is_mobile=True,has_touch=True)
+    await pg.route('**/test/ui/**',lambda r:r.abort())
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:160]));pg.on('dialog',lambda d:asyncio.ensure_future(d.dismiss()))
+    await pg.goto(URL,wait_until='load',timeout=120000);await pg.wait_for_timeout(4500);await pg.evaluate(BOOT);await pg.wait_for_timeout(700)
+    n=0
+    async def chk(name):
+      nonlocal n;await pg.wait_for_timeout(700);r=await pg.evaluate(CHECK);n+=1
+      if SH:os.makedirs(SH,exist_ok=True);await pg.screenshot(path=f'{SH}/{n:02d}_{W}.png')
+      if r:fails[f'{n:02d} {name}']=r
+    navs=await pg.evaluate("()=>[...document.querySelectorAll('nav.hqDock button,nav.rosterDock button')].map(b=>(b.querySelector('b')||b).textContent.trim())")
+    for nv in navs:
+      go=f"()=>{{const b=[...document.querySelectorAll('nav.hqDock button,nav.rosterDock button')].find(b=>(b.querySelector('b')||b).textContent.trim()==={json.dumps(nv)});b&&b.click();0}}"
+      await pg.evaluate(go);await chk(nv)
+      for sel in ('.m16Tabs button','.svRail button','.m2Pg2 button','.rosterActions button','.rosterQuick button','.rosterRoleFilters button','.hqCards button','.hqTools button','.choicegrid button.selected~button'):
+        k=await pg.evaluate(f"()=>document.querySelectorAll('#panel {sel}').length")
+        for i in range(k):
+          await pg.evaluate("()=>{document.querySelectorAll('#ad17Pop,#m2Sheet,#gameDlg,#cvSheet,#m16Road').forEach(x=>x.remove());try{menu()}catch(_){};0}");await pg.wait_for_timeout(250);await pg.evaluate(go);await pg.wait_for_timeout(350)
+          t=await pg.evaluate(f"()=>{{const b=document.querySelectorAll('#panel {sel}')[{i}];if(!b)return null;const t=b.textContent.trim().slice(0,10);b.click();return t}}")
+          if t is not None:await chk(nv+' > '+t)
+      if nv=='모듈':
+        await pg.evaluate(go);await pg.wait_for_timeout(500)
+        ok=await pg.evaluate("()=>{const c=document.querySelector('#panel .m2Inv button,#panel .m2C5');if(!c)return 0;c.click();return 1}")
+        if ok:
+          await chk('모듈 > 모듈 정보 창');await pg.evaluate("()=>{document.getElementById('m2Sheet')?.remove();0}")
+    await b.close()
+  if errs:fails['스크립트 오류']=list(set(errs))
+  print(f'검수 {W}x{H}: 화면 {n}개, 문제 화면 {len(fails)}개')
+  for k,v in fails.items():
+    print(' ['+k+']')
+    for x in v[:12]:print('   -',x)
+  sys.exit(1 if fails else 0)
+asyncio.run(main())

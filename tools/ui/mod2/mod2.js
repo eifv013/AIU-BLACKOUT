@@ -334,16 +334,18 @@ function closeSheet(){document.getElementById('m2Sheet')?.remove();sheetId=null}
 function sheet(id){const it=st.items.find(i=>i.id===id);if(!it)return closeSheet();sheetId=id;document.getElementById('m2Sheet')?.remove();
  const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in');ov.append(inn);inn.style.setProperty('--gc',GC[it.g]);
  const top=$('div','top');top.append(chipEl(it,'big'));const tx=$('div','tx','<small></small><b></b><span class="gd"></span>');tx.querySelector('small').textContent=CATN[cat(it.m)]+' 모듈';tx.querySelector('b').textContent=NAME[it.m]+(it.p?' +'+it.p:'');const gd=tx.querySelector('.gd');gd.textContent=GN[it.g]+stars(it.s);gd.style.color=GC[it.g];top.append(tx);
- const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);
+ const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);
+ if(st.kind!=='preview'){const lk=$('button','lk'+(it.lk?' on':''),'<svg viewBox="0 0 24 24" fill="currentColor"><path d="'+(it.lk?'M7 10V7a5 5 0 0110 0v3h1a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2h1zm2 0h6V7a3 3 0 00-6 0v3zm3 3.5a1.6 1.6 0 00-.8 3V18h1.6v-1.5a1.6 1.6 0 00-.8-3z':'M9 10h9a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2h1V7a5 5 0 019.6-2l-1.9.7A3 3 0 009 7v3zm3 3.5a1.6 1.6 0 00-.8 3V18h1.6v-1.5a1.6 1.6 0 00-.8-3z')+'"/></svg>');lk.type='button';lk.title=it.lk?'잠금 해제':'잠금';lk.setAttribute('aria-label',lk.title);lk.onclick=async()=>{await act('lock',it.id,!it.lk);rerender()};top.append(lk)}
+ inn.append(top);
  const main=$('div','m2Main');const cur=M.value(it.m,it.g,it.p,it.s);main.innerHTML='<span></span><b>+'+pct(cur)+'</b>'+(it.p<15?'<i>+'+pct(M.value(it.m,it.g,it.p+1,it.s))+'</i>':'');main.querySelector('span').textContent=STAT(it.m);inn.append(main);
  const subs=$('div','m2Subs');for(const [k,v] of it.subs){const r=$('div','','<span></span><b>+'+pct(v)+'</b>');r.querySelector('span').textContent=STAT(k);subs.append(r)}
- for(let i=it.subs.length;i<4;i++){const r=$('div','emp','<span>+'+[3,6,9,12][Math.min(3,i)]+'</span>');if(it.p<[3,6,9,12][Math.min(3,i)])subs.append(r)}inn.append(subs);
+ {const em=$('div','empRow');for(let i=it.subs.length;i<4;i++){if(it.p<[3,6,9,12][Math.min(3,i)]){const r=$('span','','+'+[3,6,9,12][Math.min(3,i)]);em.append(r)}}if(em.children.length)subs.append(em)}inn.append(subs);
  if(st.kind!=='preview'&&it.p<15){const en=$('div','m2En');const rate=M.rate(it.g,it.p+1,it.m,it.fb),cost=M.cost(it.g,it.p);
   en.innerHTML='<div><small>강화</small><b>+'+it.p+' → +'+(it.p+1)+'</b></div><div><small>성공 확률</small><b>'+rate+'%</b></div><div><small>부품</small><b class="'+(st.parts<cost?'no':'')+'">'+partsIcon()+cost+'</b></div>';
   const eb=$('button','m2Go','강화');eb.type='button';eb.disabled=st.parts<cost;eb.onclick=()=>doEnhance(it.id);en.append(eb);inn.append(en)}
  const bt=$('div','bt');
  if(st.kind!=='preview'){const b1=$('button','',it.slot?'해제':'장착');b1.type='button';b1.onclick=()=>{if(it.slot)return doEquip(null,it.slot);const dup=st.items.find(q=>q.m===it.m&&q.slot&&q.id!==it.id);if(dup)return doEquip(it.id,dup.slot);const free=[...Array(st.slots)].map((_,i)=>i+1).find(n=>!st.items.some(q=>q.slot===n));if(free)return doEquip(it.id,free);pend=it.id;closeSheet();msgText='바꿀 장착 칸을 누르세요';rerender()};bt.append(b1);
-  const b2=$('button','',it.lk?'잠금 해제':'잠금');b2.type='button';b2.onclick=async()=>{await act('lock',it.id,!it.lk);rerender()};bt.append(b2);
+
   if(it.g===4&&it.s<5){const mats=st.items.filter(q=>q.id!==it.id&&q.g===4&&q.m===it.m&&!q.slot&&!q.lk);const b3=$('button','',  '초월');b3.type='button';b3.disabled=!mats.length;b3.onclick=()=>transSheet(it.id);bt.append(b3)}
   if(!it.slot&&!it.lk){const b4=$('button','dz','분해');b4.type='button';b4.onclick=()=>{sel=new Set([it.id]);closeSheet();doDis()};bt.append(b4)}}
  inn.append(bt);ov.onclick=e=>{if(e.target===ov)closeSheet()};document.body.append(ov)}

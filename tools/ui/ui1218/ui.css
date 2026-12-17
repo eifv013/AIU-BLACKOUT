@@ -1,0 +1,56 @@
+/* 2026-12-18 버튼 공통 규칙(모든 메뉴): 고른 것은 밝은 보라로 채우고 흰 굵은 글씨, 안 고른 것도 글씨는 밝게. 가는 테두리 상자 없음. '선택됨' 글 없음. */
+html body #panel#panel .selectedMark,html body .selectedMark{display:none!important}
+html body #panel#panel .m16Tabs{display:flex!important;gap:8px!important;margin:8px 0 12px!important;padding:0!important;background:none!important;border:0!important;overflow:visible!important}
+html body #panel#panel .m16Tabs>button{position:relative!important;flex:1 1 0!important;width:auto!important;min-width:0!important;height:46px!important;min-height:0!important;margin:0!important;padding:0 6px!important;border:0!important;outline:0!important;border-radius:12px!important;background:#221938!important;color:#e3d9f5!important;font-size:16px!important;font-weight:800!important;text-align:center!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:none!important;opacity:1!important;clip-path:none!important}
+html body #panel#panel .m16Tabs>button.on{background:linear-gradient(180deg,#8250cc,#55299a)!important;color:#fff!important}
+html body #panel#panel .m16Tabs>button.lk{color:#6f6585!important}
+/* 고르는 칩(분류, 표시 조건): 한 줄에 낮게 */
+html body #panel#panel section:has(>.choicegrid>button.selected)>h3{display:none!important}
+html body #panel#panel .choicegrid:has(>button.selected){display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:0 0 8px!important;padding:0!important}
+html body #panel#panel .choicegrid:has(>button.selected)>button{position:relative!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;height:36px!important;min-height:0!important;margin:0!important;padding:0 13px!important;border:0!important;outline:0!important;border-radius:18px!important;background:#221938!important;box-shadow:none!important;display:flex!important;align-items:center!important;justify-content:center!important;clip-path:none!important}
+html body #panel#panel .choicegrid:has(>button.selected)>button b{font-size:14px!important;font-weight:800!important;color:#e3d9f5!important;white-space:nowrap!important}
+html body #panel#panel .choicegrid:has(>button.selected)>button small{display:none!important}
+html body #panel#panel .choicegrid:has(>button.selected)>button.selected{background:linear-gradient(180deg,#8250cc,#55299a)!important}
+html body #panel#panel .choicegrid:has(>button.selected)>button.selected b{color:#fff!important}
+/* 느낌표(메뉴 안): 버튼 안쪽 오른쪽 위, 잘리지 않게 */
+html body #panel#panel .u18Bang{position:absolute!important;top:4px!important;right:4px!important;z-index:3;width:18px;height:18px;border-radius:50%;background:#ff4d5e;color:#fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center;line-height:1;pointer-events:none}
+html body #panel#panel .u18Bang.in{position:static!important;display:inline-grid!important;margin-left:6px;vertical-align:2px}
+/* 연구·시설 슬롯 줄: 상자 다섯 개 대신 한 줄 */
+html body #panel#panel .growthSlotStrip{border:0!important;background:none!important;padding:0 2px!important;margin:0 0 8px!important;display:flex!important;align-items:center!important;gap:10px!important}
+html body #panel#panel .growthSlotStrip .growthSlotHead{display:flex!important;align-items:center!important;gap:8px!important;flex:1!important;margin:0!important}
+html body #panel#panel .growthSlotStrip .growthSlotHead b{font-size:15px!important;color:#fff!important}
+html body #panel#panel .growthSlotStrip .growthSlotHead small{margin-left:auto!important;font-size:13px!important;font-weight:800!important;color:#e3d9f5!important}
+html body #panel#panel .growthSlotStrip .growthSlotCells{display:flex!important;gap:5px!important;flex:none!important}
+html body #panel#panel .growthSlotStrip .growthSlotCells span{width:22px!important;min-width:0!important;height:8px!important;padding:0!important;border:0!important;border-radius:4px!important;font-size:0!important;background:#2a2140!important}
+html body #panel#panel .growthSlotStrip .growthSlotCells span[data-state=free]{background:#58d38c!important}
+html body #panel#panel .growthSlotStrip .growthSlotCells span[data-state=busy],html body #panel#panel .growthSlotStrip .growthSlotCells span[data-state=working],html body #panel#panel .growthSlotStrip .growthSlotCells span[data-state=active]{background:#a47bea!important}
+html body #panel#panel .growthSlotStrip .growthSlotCells span[data-state=ready]{background:#f0c766!important}
+/* 연구 줄 버튼: 시작할 수 있으면 보라, 재화가 모자라면 어두운 바탕에 붉은 숫자 */
+html body #panel#panel .r16Root .r16Row>button:not(:disabled){background:linear-gradient(180deg,#7446bd,#4c2788)!important}
+html body #panel#panel .r16Root .r16Row>button.u18Lack{background:#241a38!important}
+html body #panel#panel .r16Root .r16Row>button.u18Lack b{color:#ff8a7a!important}
+html body #panel#panel .r16Root .r16Row>button:disabled:not(.u18Lack) b{color:#cdbbe8!important}
+/* 보급 칸: 광고 칸과 구매 칸을 같은 모양으로 (그림 칸 64, 이름, 내용, 버튼) */
+html body #panel#panel .sv16Root .svT:not(.wide){display:grid!important;grid-template-rows:64px 18px 16px 36px!important;justify-items:center!important;align-items:center!important;gap:5px!important;padding:14px 5px 8px!important;border-radius:14px!important;background:#1b1429!important}
+html body #panel#panel .sv16Root .svT:not(.wide) .ic{width:64px!important;height:64px!important;border-radius:14px!important;background:#0f0a18!important;overflow:hidden!important;display:grid!important;place-items:center!important}
+html body #panel#panel .sv16Root .svT:not(.wide) .ic img{width:64px!important;height:64px!important;border-radius:0!important;object-fit:cover!important}
+html body #panel#panel .sv16Root .svT:not(.wide) .ic .resourceIcon{width:44px!important;height:44px!important}
+html body #panel#panel .sv16Root .svT:not(.wide) .ic .resourceIcon img{width:44px!important;height:44px!important;object-fit:contain!important}
+html body #panel#panel .sv16Root .svT:not(.wide)>b{font-size:13px!important;letter-spacing:-.2px!important;line-height:18px!important;color:#fff!important}
+html body #panel#panel .sv16Root .svT:not(.wide)>small{grid-row:3!important;font-size:12px!important;line-height:16px!important;color:#f3d796!important;font-weight:700!important}
+html body #panel#panel .sv16Root .svT:not(.wide)>.pr{grid-row:4!important;margin:0!important;height:36px!important;font-size:14px!important;color:#fff!important;background:linear-gradient(180deg,#7446bd,#4c2788)!important}
+html body #panel#panel .sv16Root .svT:not(.wide)>.pr.free{background:linear-gradient(180deg,#7446bd,#4c2788)!important;color:#fff!important}
+html body #panel#panel .sv16Root .svT:not(.wide)>.pr:disabled{background:#241a38!important;color:#ff8a7a!important}
+html body #panel#panel .sv16Root .svT.out:not(.wide)>.pr:disabled{color:#9b8fb0!important}
+html body #panel#panel .sv16Root .svT .lim{top:8px!important;right:8px!important;font-size:11px!important;color:#e3d9f5!important;background:#0b0712cc!important}
+html body #panel#panel .sv16Root .svHd small{display:flex!important;align-items:center!important;gap:5px!important}
+html body #panel#panel .sv16Root .svHd small .resourceIcon{width:22px!important;height:22px!important}
+html body #panel#panel .tabBody section:has(>.r16Grid)>h3{display:none!important}
+html body #panel#panel .m16Agent .a17Slots{grid-template-columns:minmax(0,1fr)!important;min-width:0!important;max-width:100%!important}
+html body #panel#panel .m16Agent .a17Slots>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+html body #panel#panel .m16Agent .a17List{grid-template-columns:minmax(0,1fr)!important;min-width:0!important}
+html body #panel#panel .m16Agent .a17Tx b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:keep-all!important}
+html body #panel#panel .rosterRoleFilters{display:flex!important;gap:6px!important;border:0!important;background:none!important;padding:0!important}
+html body #panel#panel .rosterRoleFilters .roleFilter{flex:1 1 0!important;height:36px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;border-radius:18px!important;background:#221938!important;color:#e3d9f5!important;font-size:14px!important;font-weight:800!important;box-shadow:none!important;clip-path:none!important}
+html body #panel#panel .rosterRoleFilters .roleFilter b{color:inherit!important;font-size:14px!important}
+html body #panel#panel .rosterRoleFilters .roleFilter.selected{background:linear-gradient(180deg,#8250cc,#55299a)!important;color:#fff!important}
