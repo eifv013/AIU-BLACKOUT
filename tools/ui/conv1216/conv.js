@@ -89,6 +89,8 @@ const fmtDate=t=>{try{const d=new Date(t);return d.getFullYear()+'.'+String(d.ge
 window.aiuNeedPrisms=function(){const w=$('div','csWrap');const r=$('div','cvNeed',resourceIcon('prisms')+'<span>보유</span><b></b>');r.querySelector('b').textContent=(Number(progression.prisms)||0).toLocaleString('ko-KR');w.append(r);
  dlg('프리즘 부족',w,[['닫기',o=>o.remove(),1],['프리즘 충전',o=>{o.remove();document.getElementById('cvSheet')?.remove();document.getElementById('m16Road')?.remove();document.querySelectorAll('.m2Sheet,.m2Ov').forEach(e=>e.remove());premiumSupplyMenu(()=>shopMenu());setTimeout(()=>{const h=[...document.querySelectorAll('#panel section h3')].find(x=>x.textContent.trim()==='프리즘 충전');h&&h.scrollIntoView({block:'start'})},60)}]])};
 /* 쿠폰 입력 */
+/* 쿠폰 보상 칸: 아이콘, 이름, 수량 (2026-12-17 수정: 수량 글자가 아이콘 칸을 덮어써 아이콘이 안 보이던 버그) */
+window.__cpShow=function(rw,rewards){rw.innerHTML='';for(const [k,v] of Object.entries(rewards)){const i=$('i','',resourceIcon(k)+'<em class="nm"></em><b class="n"></b>');i.querySelector('.nm').textContent=(typeof RESOURCE_UI!=='undefined'&&RESOURCE_UI[k]&&RESOURCE_UI[k][0])||k;i.querySelector('.n').textContent=Number(v).toLocaleString('ko-KR');rw.append(i)}};
 window.aiuCoupon1216=function(){const w=$('div','csWrap');const inp=$('input','csCode');inp.maxLength=16;inp.placeholder='쿠폰 번호 입력';inp.autocomplete='off';inp.spellcheck=false;inp.oninput=()=>{inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};
  const msg=$('div','csMsg');const rw=$('div','csRw');const hl=$('div','csLb','등록 내역');const hist=$('div','csHist');w.append(inp,msg,rw,hl,hist);
  const loadHist=async()=>{hist.innerHTML='';if(!server()){hl.hidden=true;return}try{const q=await cloud.rpc('aiu_coupon_history_r132');const a=Array.isArray(q.data)?q.data:[];hl.hidden=!a.length;for(const x of a){const r=$('div','','<b></b><span></span>');r.querySelector('b').textContent=x.code;r.querySelector('span').textContent=fmtDate(x.at);hist.append(r)}}catch(_){hl.hidden=true}};
@@ -97,7 +99,7 @@ window.aiuCoupon1216=function(){const w=$('div','csWrap');const inp=$('input','c
   try{const d=await rpc('aiu_coupon_redeem_r132',{p_code:code,p_expected_version:cloudVersion});
    if(!d||d.success!==true){msg.classList.add('err');msg.textContent=({used:'이미 사용한 쿠폰이에요',expired:'기간이 끝난 쿠폰이에요',soldout:'모두 소진된 쿠폰이에요'})[d?.reason]||'없는 쿠폰 번호예요';return}
    takeSave(d);try{saveProfile();saveProgress()}catch(_){}msg.classList.add('ok');msg.textContent='등록 완료! 보상이 지급됐어요.';
-   for(const [k,v] of Object.entries(d.rewards||{})){const i=$('i','',resourceIcon(k)+'<span></span>');i.querySelector('span').textContent=Number(v).toLocaleString('ko-KR');rw.append(i)}
+   window.__cpShow(rw,d.rewards||{});
    try{sound('ui-reward')}catch(_){}inp.value='';loadHist()}catch(e){msg.classList.add('err');msg.textContent=String(e?.message)==='sync'?'저장 동기화 뒤 다시 눌러 주세요':errText(e)}};
  dlg('쿠폰 입력',w,[['닫기',o=>o.remove(),1],['등록',go]]);loadHist();setTimeout(()=>inp.focus(),60)};
 /* 고객센터 */
