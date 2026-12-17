@@ -1,5 +1,16 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-17 기록실 개편 시안 A 반영 (TEST)
+- 사용자 선택: 시안 A. 스크립트 tools/ui/rec_1217.py (멱등, 소스 tools/ui/rec1217/rec.js, rec.css). 파일 끝에 <style id="rec1217css">, <script id="rec1217"> 추가. honorMenu, honorShop, resourceMetrics 를 감싸는 방식(원본 화면은 그리고 숨김, 받기와 장착은 원본 함수 honorClaim, honorEquip, frameEquip, framePurchase 그대로 호출)
+- 돌리는 순서: lv_1217 뒤. ads_1217 과는 서로 건드리는 함수가 달라 순서 무관
+- 탭: 업적 / 명예 상점 (작전 기록 탭 뺌. recordsMenu 함수는 그대로 둠)
+- 업적: 조건 21개마다 한 칸(현재 단계 이름, 조건, 모은 양 / 필요한 양, 막대, 단계 칸, 보상), 받을 수 있는 것 위로, 다 받은 조건은 체크 표시. '모두 받기'는 원본 '달성 칭호 모두 수령' 버튼을 누르는 방식
+- 대표 칭호: 위 칸의 '변경' 창. 첫 줄 '칭호 없음', 받은 칭호 목록, 장착 중인 것에 체크
+- 명예 상점: 위에 내 프레임 미리보기, 전체 / 보유 / 교환 가능, 2열 칸(장착 중 체크, 장착, 값, 잠긴 것은 자물쇠와 필요한 칭호)
+- 버그 수정: 재화 줄의 명예 점수가 늘 0 (resourceMetrics 가 없는 값 progression.merit 를 읽음) → meritBalance() 값으로
+- 확인(로컬 모드, 390x844, ui 폴더 막음): 탭 2개, 칸 21개, 옛 화면 보이는 것 0, '수령', '준비 중' 글 0, 받기 1회(받은 칭호 2→3), 모두 받기(3→5), 칭호 장착과 '칭호 없음' 동작, 프레임 교환(명예 30→25)과 장착, 필터 보유 2 / 교환 가능 3, 스크롤 고정(0, 104, 194 그대로), 가로 넘침 0, 오류 0
+- 확인 못 함: 로그인한 서버 모드(받기, 장착, 교환 요청), 실제 휴대폰
+
 ## 2026-12-17 (Claude) 업적 12종 '수령 준비 중' 버그 수정 (TEST, 서버 r139) + 기록실 개편 시안(미반영)
 - 원인: 서버 aiu_calculate_honor_metrics가 fusion, awake, artifact, synergy, combo를 0으로 고정('NOT YET VERIFIED BY SERVER COMBAT'), aiu_honor_metric_policy.claim_enabled=false라 12종이 영원히 '서버 기록 연동 준비 중 / 수령 준비 중'
 - 서버 supabase/test/r139_honor_discoveries.sql (TEST 적용): 표 aiu_honor_discoveries_r139, aiu_honor_combo_r139, aiu_honor_discovery_receipts_r139(RLS, 직접 접근 없음). RPC aiu_honor_discover_r139(p_run, p_stats): 보고 끝난 자기 작전만, 작전당 1회, 목록 길이/형식/전체 수 상한, 콤보는 그 작전 처치 수 이하. 기존 계산 함수는 aiu_calculate_honor_metrics_base_r139로 이름만 바꾸고 같은 이름의 얇은 함수가 5개 값을 덧씌움. 5개 metric claim_enabled=true

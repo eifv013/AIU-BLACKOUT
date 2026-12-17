@@ -1,0 +1,43 @@
+/* REC1217 기록실 개편 */
+html body #panel#panel .m16Tabs.r17Tabs button{text-align:center!important;padding-left:0!important;padding-right:0!important;font-size:15px!important;font-weight:800!important}
+html body #panel#panel .r17{display:grid;gap:8px;padding:0 0 18px;font-family:inherit}
+html body #panel#panel .r17 button{all:unset;box-sizing:border-box!important;cursor:pointer;font-family:inherit!important;-webkit-tap-highlight-color:transparent}
+html body #panel#panel .r17 .resourceIcon{position:static!important;display:inline-flex!important;flex:none!important;margin:0!important;transform:none!important;background:none!important;border:0!important;padding:0!important;min-width:0!important}
+html body #panel#panel .r17 .r17Rep{display:flex!important;align-items:center!important;gap:10px!important;height:48px!important;padding:0 12px!important;border-radius:12px!important;background:#171124!important;width:100%!important}
+html body #panel#panel .r17Rep small{font-size:12px;color:#9d92b6;font-weight:700;white-space:nowrap}html body #panel#panel .r17Rep b{flex:1;min-width:0;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}html body #panel#panel .r17Rep span{font-size:13px;font-weight:800;color:#d9c3ff;background:#2a1f42;border-radius:8px;padding:7px 12px;white-space:nowrap}
+html body #panel#panel .r17Chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}html body #panel#panel .r17Chips.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body #panel#panel .r17 .r17Chips button{position:relative!important;height:38px!important;border-radius:10px!important;background:#1a1429!important;display:grid!important;place-items:center!important;font-size:14px!important;font-weight:800!important;color:#a99fc0!important;white-space:nowrap!important}
+html body #panel#panel .r17 .r17Chips button.on{background:#4a2a7c!important;color:#fff!important}
+html body #panel#panel .r17Chips i{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#ff5d73}
+html body #panel#panel .r17 .r17All{height:46px!important;width:100%!important;border-radius:12px!important;background:linear-gradient(180deg,#f0cf74,#c2922f)!important;color:#2a1606!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important}
+html body #panel#panel .r17All b{font-size:16px;font-weight:900;color:#2a1606}html body #panel#panel .r17All em{font-style:normal;font-size:16px;font-weight:900;color:#2a1606}html body #panel#panel .r17All .resourceIcon{width:22px!important;height:22px!important}
+html body #panel#panel .r17List{display:grid;gap:7px}
+html body #panel#panel .r17Cd{display:grid;grid-template-columns:minmax(0,1fr) 78px;column-gap:12px;align-items:center;padding:12px 12px 12px 14px;border-radius:14px;background:#171124}
+html body #panel#panel .r17Cd.ready{background:#221833}html body #panel#panel .r17Cd.done{opacity:.62}
+html body #panel#panel .r17N{font-size:17px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+html body #panel#panel .r17G{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px;font-size:13px;color:#cfc5e2;font-weight:600}html body #panel#panel .r17G span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body #panel#panel .r17G em{font-style:normal;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #panel#panel .r17Bar{height:8px;border-radius:4px;background:#2b2140;margin-top:6px;overflow:hidden}html body #panel#panel .r17Bar i{display:block;height:100%;border-radius:4px}
+html body #panel#panel .r17Pip{display:flex;gap:5px;margin-top:8px}html body #panel#panel .r17Pip i{width:22px;height:6px;border-radius:3px;background:#2b2140}
+html body #panel#panel .r17R{display:flex;flex-direction:column;align-items:center;gap:6px}
+html body #panel#panel .r17Rw{display:flex;align-items:center;gap:4px}html body #panel#panel .r17Rw em{font-style:normal;font-size:16px;font-weight:900;color:#f3d796}html body #panel#panel .r17Rw .resourceIcon{width:24px!important;height:24px!important}
+html body #panel#panel .r17 .r17Bt{width:78px!important;height:38px!important;border-radius:10px!important;background:linear-gradient(180deg,#f0cf74,#c2922f)!important;color:#2a1606!important;font-size:15px!important;font-weight:900!important;display:grid!important;place-items:center!important}
+html body #panel#panel .r17Ck{width:30px;height:30px;display:block;flex:none}html body #panel#panel .r17Lk{width:14px;height:14px;flex:none}
+/* 대표 칭호 창 */
+#r17Pick{position:fixed;inset:0;z-index:2147483600;background:rgba(6,4,10,.72);display:grid;place-items:center;padding:16px}
+.r17Pk{width:100%;max-width:380px;max-height:76vh;display:flex;flex-direction:column;border-radius:16px;background:#1b1429;padding:16px}
+.r17PkH{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.r17PkH b{font-size:18px;color:#fff}.r17PkH span{font-size:13px;color:#9d92b6;font-weight:700}
+.r17PkL{display:grid;gap:7px;overflow-y:auto}
+#r17Pick .r17PkL button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;height:50px;padding:0 14px;border-radius:12px;background:#120d1c;cursor:pointer}
+#r17Pick .r17PkL button.on{background:#2a1f42}#r17Pick .r17PkL b{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#r17Pick .r17Ck{width:26px;height:26px}
+/* 명예 상점 */
+html body #panel#panel .r17Pv{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border-radius:14px;background:#171124}html body #panel#panel .r17Pv small{font-size:13px;font-weight:800}
+html body #panel#panel .r17Fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body #panel#panel .r17Ft{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:#171124;min-width:0}html body #panel#panel .r17Ft.eq{background:#241a38}html body #panel#panel .r17Ft.lk{opacity:.6}
+html body #panel#panel .r17 .r17Fr{display:grid!important;place-items:center!important;height:54px!important;min-height:0!important;width:100%!important;margin:0!important;padding:0 8px!important;border-radius:9px!important;background-color:#120d1c!important;box-sizing:border-box!important}
+html body #panel#panel .r17 .r17Pv .r17Fr{width:230px!important;height:58px!important}
+html body #panel#panel .r17Fr b{font-size:15px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}html body #panel#panel .r17Pv .r17Fr b{font-size:18px}
+html body #panel#panel .r17 .r17Bn{height:36px!important;width:100%!important;border-radius:10px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;font-size:15px!important;font-weight:900!important}
+html body #panel#panel .r17 .r17Bn.buy{background:#4a2a7c!important;color:#fff!important}.r17Bn.buy em{font-style:normal;color:#fff}.r17Bn.buy .resourceIcon{width:20px!important;height:20px!important}
+html body #panel#panel .r17 .r17Bn.buy:disabled{background:#2c2340!important}html body #panel#panel .r17 .r17Bn.buy:disabled em{color:#9b8fb0}
+html body #panel#panel .r17 .r17Bn.use{background:#2a1f42!important;color:#d9c3ff!important}
+html body #panel#panel .r17Bn.on{color:#7fe3a4}html body #panel#panel .r17Bn.on .r17Ck{width:22px;height:22px}html body #panel#panel .r17Bn.no{color:#a99fc0;font-size:12px!important;gap:3px!important;font-weight:800!important}html body #panel#panel .r17Bn.no span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
