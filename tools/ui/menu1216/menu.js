@@ -84,19 +84,19 @@ function agentHead(root,a,on,ret){root.classList.add('m16Root','m16Agent');
  const h=$('div','m16Hero');const im=$('img');im.alt='';im.src=agentArtPack?.profiles?.[a.id]||HQ_PORTRAITS[a.id]||'';h.append(im);
  const n=$('div','m16HN','<small></small><b></b>');n.querySelector('small').textContent=traitText(a);n.querySelector('b').textContent=a.name;h.append(n);
  if(currentIdentity()?.representative===a.id)h.append($('span','m16Rep','대표 요원'));
- const tabs=tabsEl([['info','정보',()=>agentRoster(a.id)],['trait','특성',()=>personnelMenu(a,0,ret)],['arm','무기',()=>armoryMenu(a,ret)],['mas','숙련',()=>mPopup130(a,()=>agentRoster(a.id)),masteryRewardCount(a)>0]],on);
+ const tabs=tabsEl([['info','정보',()=>agentRoster(a.id)],['trait','특성',()=>personnelMenu(a,0,ret),traitTodo17(a)>0],['arm','무기',()=>armoryMenu(a,ret),armTodo17(a)>0],['mas','숙련',()=>masteryTab17(a,ret),masteryRewardCount(a)>0]],on);
  const ref=root.querySelector(':scope>.resourceMetrics')||root.querySelector(':scope>.navTop');ref.after(h);h.after(tabs);
  /* 특성, 무기 탭: 메뉴 머리줄과 재화 줄까지만 고정, 프로필부터 아래는 모두 스크롤 (2026-12-16 사용자 지시). 정보, 숙련은 건드리지 않음 */
- if(on==='trait'||on==='arm'){const nav=root.querySelector(':scope>.navTop'),rm=root.querySelector(':scope>.resourceMetrics');const sc=$('div','m16Scroll');
+ if(on==='trait'||on==='arm'||on==='mas'){const nav=root.querySelector(':scope>.navTop'),rm=root.querySelector(':scope>.resourceMetrics');const sc=$('div','m16Scroll');
   [...root.children].filter(e=>e!==nav&&e!==rm&&!e.classList.contains('navOriginalTitle')).forEach(e=>sc.append(e));root.append(sc);root.classList.add('m16Fix');
   const key='m16s_'+mode+'_'+a.id;sc.scrollTop=window[key]||0;sc.addEventListener('scroll',()=>{window[key]=sc.scrollTop},{passive:true});panel.scrollTop=0}
  if(!agentArtPack)void loadAgentArtPack().then(pk=>{const s=pk?.profiles?.[a.id];if(s&&im.isConnected)im.src=s})}
-const _pm=personnelMenu;personnelMenu=function(a,branch,ret){const r=_pm.apply(this,arguments);const root=rootNow();a=a||restoreAgent();if(root&&mode==='personnelTree')agentHead(root,a,'trait',ret);return r};
+const _pm=personnelMenu;personnelMenu=function(a,branch,ret){const r=_pm.apply(this,arguments);const root=rootNow();a=a||restoreAgent();if(root&&mode==='personnelTree'){agentHead(root,a,'trait',ret);traitTab17(root,a,branch||0,ret)}return r};
 const _am=armoryMenu;armoryMenu=function(a,ret){const r=_am.apply(this,arguments);const root=rootNow();a=a||restoreAgent();if(root&&mode==='armory'){agentHead(root,a,'arm',ret);
   const sc=[...root.querySelectorAll('.uicard')].find(c=>c.querySelector('small')?.textContent.startsWith('SIGNATURE ARMORY'));
   if(sc){const v=armoryState(a),lv=v.selected===null?0:v.levels[v.selected];const w=$('div','m16Wp');const art=$('div','m16WpArt');const g=skillGlyph(a.weapon);const gi=g.querySelector('img');if(gi){const i2=$('img');i2.alt='';i2.src=gi.src;art.append(i2)}else art.append(g);w.append(art);
    const nm=$('div','m16WpN','<b></b><small></small>');nm.querySelector('b').textContent=signatureName(a);nm.querySelector('small').textContent=ARMORY_RANKS[lv]+' / 개조 '+lv+' / 5';w.append(nm);
-   const t=$('div','m16Tier');for(let i=1;i<=5;i++)t.append($('i',i<=lv?'on':''));w.append(t);sc.replaceWith(w)}}
+   const t=$('div','m16Tier');for(let i=1;i<=5;i++)t.append($('i',i<=lv?'on':''));w.append(t);sc.replaceWith(w)}armTab17(root,a,ret)}
  return r};
 /* ── 재화 이름(예: 전술 데이터 코어)이 칸에서 두 줄로 꺾이지 않게: 한 줄 고정, 넘치면 글씨를 줄임(최소 9px) ── */
 function fitMetricLabels(root){if(!root)return;root.querySelectorAll('.metric small').forEach(el=>{el.style.whiteSpace='nowrap';el.style.fontSize='';el.style.letterSpacing='';let size=parseFloat(getComputedStyle(el).fontSize)||12,g=0;while(el.scrollWidth>el.clientWidth+0.5&&size>9&&g++<10){size-=.5;el.style.fontSize=size+'px'}if(el.scrollWidth>el.clientWidth+0.5)el.style.letterSpacing='-.4px'})}
@@ -104,5 +104,84 @@ function fitMetricLabels(root){if(!root)return;root.querySelectorAll('.metric sm
 function fitShort(root){if(!root)return;root.querySelectorAll('.m16Card b, .choicegrid button>small, .choicegrid button>b, button[data-module-state]>small, button[data-module-state]>b').forEach(el=>{if(el.children.length)return;const r=document.createRange();r.selectNodeContents(el);const lines=new Set([...r.getClientRects()].filter(q=>q.width>1).map(q=>Math.round(q.top))).size;if(lines<2&&el.scrollWidth<=el.clientWidth+0.5)return;el.style.whiteSpace='nowrap';let size=parseFloat(getComputedStyle(el).fontSize)||12,g=0;while(el.scrollWidth>el.clientWidth+0.5&&size>9&&g++<12){size-=.5;el.style.fontSize=size+'px'}if(el.scrollWidth>el.clientWidth+0.5){el.style.fontSize='';const t=el.textContent;if(t.includes(' / ')){/* ' / '로 이어진 설명은 그 자리에서 줄을 나눔 */el.textContent='';t.split(' / ').forEach((p,i)=>{const s=document.createElement('span');s.style.cssText='display:block;white-space:nowrap';s.textContent=p;el.append(s)});el.style.whiteSpace=''}else el.style.whiteSpace=''}})}
 const _fmn=fitMetricNumbers;fitMetricNumbers=function(root){_fmn.apply(this,arguments);try{fitMetricLabels(root);fitShort(root);requestAnimationFrame(()=>{try{fitShort(root)}catch(_){}})}catch(_){}};
 window.fitMetricLabels1216=fitMetricLabels;
+/*AG1217 BEGIN — 2026-12-17 요원 특성 / 무기 / 숙련 탭 개편, 할 일 느낌표, 특성·무기 슬롯 확장 */
+const TONE17=['#b99aef','#82d8bd','#e4bf7e'];
+const num17=n=>Number(n).toLocaleString('ko-KR');
+const dur17=m=>m>=1440?(m/1440|0)+'일'+(m%1440?' '+((m%1440)/60|0)+'시간':''):m>=60?(m/60|0)+'시간'+(m%60?' '+(m%60)+'분':''):m+'분';
+const cost17=list=>$('span','a17Cost',list.map(([k,v,ok])=>resourceIcon(k)+'<i'+(ok?'':' class="no"')+'>'+num17(v)+'</i>').join(''));
+const chip17=(t,ok)=>{const c=$('span','a17Chip'+(ok?' ok':''));c.textContent=t;return c};
+const btn17=(t,cls,fn,dis)=>{const b=$('button','a17Btn '+(cls||''));b.type='button';b.textContent=t;b.disabled=!!dis;b.onclick=ev=>{ev.stopPropagation();fn()};return b};
+function traitCan17(a,v,x){return !v.unlocked.includes(x.id)&&!devJob('trait',a.id,x.id)&&masteryLevel(a)>=x.need&&(x.rank===0||v.unlocked.includes(x.branch+'-'+(x.rank-1)))&&profile.credits>=x.cr&&(progression.tacticalData||0)>=x.data}
+function armCan17(a,v,o){const lv=v.levels[o.id],c=armoryCost(lv);return lv<5&&!devJob('armory',a.id,o.id)&&masteryLevel(a)>=c.need&&armoryGate(a,c)&&profile.credits>=c.cr&&(progression.alloy||0)>=c.alloy}
+const done17=(kind,a)=>clockUsable()?devJobs(kind).filter(j=>j.agent===a.id&&devRemaining(j)<=0).length:0;
+/* 느낌표 기준: 다 된 작업 수령, 빈 장착 칸에 넣을 것이 있음, 빈 연구 슬롯이 있고 바로 시작할 수 있는 것이 있음 */
+function traitTodo17(a){if(!owned(a))return 0;const v=personnelState(a);let n=done17('trait',a);if(v.equipped.length<PERSONNEL_CAP&&v.unlocked.some(id=>!v.equipped.includes(id)))n++;if(devFree('trait')&&personnelNodes(a).some(x=>traitCan17(a,v,x)))n++;return n}
+function armTodo17(a){if(!owned(a))return 0;const v=armoryState(a),os=armoryOptions(a);let n=done17('armory',a);if(v.selected===null&&os.some(o=>v.levels[o.id]>0))n++;if(devFree('armory')&&os.some(o=>armCan17(a,v,o)))n++;return n}
+function agentTodo17(a){try{return traitTodo17(a)+armTodo17(a)+masteryRewardCount(a)}catch(_){return 0}}
+window.__aiuAgentTodo=agentTodo17;window.__aiuTraitTodo=traitTodo17;window.__aiuArmTodo=armTodo17;
+/* 슬롯 현황 + 슬롯 확장 줄 (원래 개발 메뉴에만 있던 '추가 슬롯 개방') */
+function slots17(kind,label,redo){const w=$('div','a17Slots');growthSlotStrip(w,devSlots(kind),devJobs(kind).length,3,label);const lv=devSlots(kind);if(lv<3){const cr=lv===1?10000:35000,m=lv===1?20:60,sec=lv===1?4:9,open=stageOpen(sec),mk=DEV_MATERIAL[kind];
+  const c=$('div','uicard growthWorkCard r16Up','<b>슬롯 확장</b><small><span></span></small>');c.dataset.workState='locked';const sp=c.querySelector('small span');sp.textContent='SECTOR '+String(sec+1).padStart(2,'0')+' 개방';sp.className=open?'ok':'';
+  c.append($('span','r16UpC',resourceIcon('credits')+'<i>'+num17(cr)+'</i>'+resourceIcon(mk)+'<i>'+m+'</i>'));
+  const b=$('button','','<b>확장</b>');b.type='button';b.disabled=!open||profile.credits<cr||(progression[mk]||0)<m;b.onclick=async()=>{if(confirm('슬롯 확장 비용을 사용하시겠습니까?')&&await devUnlock(kind))redo()};c.append(b);w.append(c)}return w}
+function row17(no,name,desc,tone){const r=$('div','a17Row');if(tone)r.style.setProperty('--t',tone);const top=$('div','a17Top');if(no)top.append($('span','a17No',no));const tx=$('div','a17Tx','<b></b><small></small>');tx.querySelector('b').textContent=name;tx.querySelector('small').textContent=desc;top.append(tx);r.append(top);r._top=top;r._tx=tx;return r}
+function job17(r,j){const w=$('div','a17Job');devJobCard(w,j);r.append(w);r.classList.add('busy')}
+/* 특성 탭 */
+function traitTab17(root,a,branch,ret){const sc=root.querySelector('.m16Scroll');if(!sc)return;const secs=[...sc.querySelectorAll(':scope>section')];if(secs.length<3)return;const v=personnelState(a),redo=()=>{if(mode==='personnelTree')personnelMenu(a,branch,ret)};
+ const h=secs[0].querySelector('h3');if(h){h.textContent='';h.className='a17H';h.append($('b','','장착 특성'),$('span','',v.equipped.length+' / '+PERSONNEL_CAP))}
+ secs[0].querySelectorAll('.traitSlotEmpty').forEach(e=>e.textContent='빈 슬롯');secs[0].querySelectorAll('.traitSlotFilled small').forEach(e=>e.remove());
+ secs[1].querySelector('h3')?.classList.add('m16Hide');secs[1].querySelectorAll('.selectedMark').forEach(e=>e.remove());secs[1].classList.add('a17Br');
+ const list=$('div','a17List');list.append(slots17('trait','특성 연구 슬롯',redo));
+ const change=async id=>{await personnelEquip(a,id);redo()};
+ for(const n of personnelNodes(a).filter(x=>x.branch===branch)){const un=v.unlocked.includes(n.id),eq=v.equipped.includes(n.id),lvOk=masteryLevel(a)>=n.need,prevOk=n.rank===0||v.unlocked.includes(n.branch+'-'+(n.rank-1)),job=devJob('trait',a.id,n.id);
+  const r=row17(String(n.rank+1).padStart(2,'0'),n.name.replace(a.name+' / ',''),n.desc,TONE17[branch]);
+  if(job&&!un){job17(r,job)}
+  else if(un){r.classList.add('own');r._top.append(btn17(eq?'장착 중':'장착',eq?'on':'go',()=>change(n.id),!eq&&v.equipped.length>=PERSONNEL_CAP))}
+  else{if(!lvOk||!prevOk)r.classList.add('lock');const up=$('div','a17Up');const l=$('div','a17UpL');if(!lvOk)l.append(chip17('숙련 Lv.'+n.need,false));if(!prevOk)l.append(chip17('이전 단계',false));
+   l.append(cost17([['credits',n.cr,profile.credits>=n.cr],['tacticalData',n.data,(progression.tacticalData||0)>=n.data]]),$('span','a17Time',dur17(DEV_TIMES.trait[n.rank])));up.append(l);
+   up.append(btn17('연구','go',async()=>{if(confirm(n.name+' 연구 비용을 사용하시겠습니까?')&&await personnelBuy(a,n.id))redo()},!traitCan17(a,v,n)||!devFree('trait')));r.append(up)}
+  list.append(r)}
+ secs[2].replaceWith(list)}
+/* 무기 탭 */
+function armTab17(root,a,ret){const sc=root.querySelector('.m16Scroll');if(!sc)return;const sec=sc.querySelector(':scope>section');if(!sec)return;const v=armoryState(a),redo=()=>{if(mode==='armory')armoryMenu(a,ret)};
+ const list=$('div','a17List');list.append(slots17('armory','무기 개조 슬롯',redo));
+ for(const o of armoryOptions(a)){const lv=v.levels[o.id],c=armoryCost(lv),job=devJob('armory',a.id,o.id),sel=v.selected===o.id;
+  const r=row17('',o.name,o.desc,ARMORY_TONES[lv]);const pp=$('span','a17Pips');for(let i=1;i<=5;i++)pp.append($('i',i<=lv?'on':''));r._tx.append(pp);
+  r._top.append($('span','a17Lv','Lv.'+lv));
+  if(lv>0)r._top.append(btn17(sel?'장착 중':'장착',sel?'on':'go',async()=>{await armoryEquip(a,o.id);redo()}));
+  if(job)job17(r,job);
+  else if(lv<5){const up=$('div','a17Up');const l=$('div','a17UpL');const mOk=masteryLevel(a)>=c.need,gOk=armoryGate(a,c);if(!mOk)l.append(chip17('숙련 Lv.'+c.need,false));if(!gOk)l.append(chip17('SECTOR '+String(c.sector+1).padStart(2,'0')+' '+DIFF[c.diff].name+' 클리어',false));
+   l.append(cost17([['credits',c.cr,profile.credits>=c.cr],['alloy',c.alloy,(progression.alloy||0)>=c.alloy]]),$('span','a17Time',dur17(DEV_TIMES.armory[lv]||0)));up.append(l);
+   up.append(btn17('개조','go',async()=>{if(confirm(o.name+' 개조 비용을 사용하시겠습니까?')&&await armoryUpgrade(a,o.id))redo()},!armCan17(a,v,o)||!devFree('armory')));r.append(up)}
+  else r._top.append(chip17('최대',true));
+  list.append(r)}
+ sec.replaceWith(list)}
+/* 숙련 탭 (예전 팝업을 탭 화면으로) */
+function masteryTab17(a,ret){a=a||restoreAgent();if(!owned(a))return;ret=ret||(()=>agentRoster(a.id));mode='agentMastery';const root=shell('<div class="eyebrow">AIU / AGENT</div><h2>요원</h2>'+resourceMetrics(['credits','merit','prisms']));back(root,ret);agentHead(root,a,'mas',ret);
+ const sc=root.querySelector('.m16Scroll')||root;const lv=masteryLevel(a),worn=mTitle130(a),xp=progression.mastery[a.id]||0,lo=masteryThreshold(lv),hi=masteryThreshold(lv+1);
+ const got=M130.reduce((s,n,i)=>s+(progression.masteryClaims[a.id+':'+n]?P130[i]:0),0),all=P130.reduce((s,n)=>s+n,0);
+ const hd=$('div','a17Mas','<div class="a17MasL"><small>숙련</small><b>Lv.'+lv+'</b></div><div class="a17MasR"><span class="a17MasX">'+(lv>=100?'MAX':num17(xp-lo)+' / '+num17(hi-lo)+' XP')+'</span><span class="m16Bar"><i style="width:'+(lv>=100?100:Math.max(0,Math.min(100,(xp-lo)/(hi-lo||1)*100)))+'%"></i></span></div><div class="a17MasP">'+resourceIcon('prisms')+'<i>'+got+' / '+all+'</i></div>');sc.append(hd);
+ const list=$('div','a17List');let busy=false;
+ M130.forEach((n,i)=>{const g=progression.masteryClaims[a.id+':'+n],ready=!g&&lv>=n;const r=$('div','a17Row a17M'+(g?' own':ready?' ready':' lock'));const top=$('div','a17Top');top.append($('span','a17Lv','Lv.'+n));const tx=$('div','a17Tx','<b></b>');tx.querySelector('b').textContent=T130[i];top.append(tx,cost17([['prisms',P130[i],true]]));
+  top.append(btn17(g?(worn===n?'장착 중':'장착'):ready?'받기':'미달성',g?(worn===n?'on':'go'):ready?'gold':'',async()=>{if(busy)return;busy=true;try{
+    if(g){const t=M130.filter(l=>progression.masteryClaims[a.id+':'+l]).at(-1);localPut(mKey130(a),t+':'+(worn===n?0:n))}
+    else if(currentCombatServerMode()==='server'){await agentGrowthRequest('single',a.id,n)}
+    else if(masteryClaim(a,n)){saveProfile();saveProgress()}
+    if(!g&&progression.masteryClaims[a.id+':'+n])localPut(mKey130(a),M130.filter(l=>progression.masteryClaims[a.id+':'+l]).at(-1)+':'+n);
+    if(mode==='agentMastery'||mode==='agentRoster')masteryTab17(a,ret)}finally{busy=false}},!g&&!ready));
+  r.append(top);list.append(r)});
+ sc.append(list)}
+mPopup130=function(a){masteryTab17(a)};
+/* 느낌표 칠하기: 아래 메뉴 '요원', 요원 목록 화면의 특성 / 무기 개조 / 숙련 보상 버튼 */
+let paint17Busy=false,paint17Q=0;
+function mark17(b,n,tip){const has=b.querySelector(':scope>.rewardDot');if(!n){if(has&&has.dataset.a17){has.remove();b.classList.remove('rewardPending')}return}if(has)return;rewardMark(b,n);const m=b.querySelector(':scope>.rewardDot');if(m){m.dataset.a17='1';m.title=tip;m.setAttribute('aria-label',tip)}}
+function paint17(){if(paint17Busy)return;paint17Busy=true;try{let total=0;for(const a of AGENTS)if(owned(a))total+=agentTodo17(a);
+  document.querySelectorAll('nav.hqDock button,nav.rosterDock button').forEach(b=>{if((b.querySelector('b')?.textContent||'').trim()==='요원')mark17(b,total,'요원 할 일 '+total+'개')});
+  if(mode==='agentRoster'){const a=restoreAgent();document.querySelectorAll('#panel button').forEach(b=>{const t=(b.textContent||'').replace('!','').trim();if(t==='특성')mark17(b,traitTodo17(a),'특성');else if(t==='무기 개조')mark17(b,armTodo17(a),'무기 개조')});
+   /* 요원 목록 카드: 그 요원에게 할 일이 있으면 느낌표 */
+   const byName=new Map(AGENTS.filter(owned).map(x=>[x.name,x]));document.querySelectorAll('#panel button').forEach(c=>{if(c.closest('nav'))return;const nb=c.querySelector(':scope>b,:scope>span>b,:scope>div>b');const x=nb&&byName.get((nb.textContent||'').trim());if(x&&/보유/.test(c.textContent))mark17(c,agentTodo17(x),'할 일')})}
+ }catch(_){}finally{paint17Busy=false}}
+new MutationObserver(()=>{if(paint17Busy||paint17Q)return;paint17Q=requestAnimationFrame(()=>{paint17Q=0;paint17()})}).observe(panel,{childList:true,subtree:true});
+/*AG1217 END*/
 })();
 /*MENU1216 END*/
