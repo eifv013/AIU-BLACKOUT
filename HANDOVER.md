@@ -1,5 +1,13 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-17 (Claude) 스크롤해도 재화 줄, 분류 막대, 탭 줄은 제자리 (TEST, 사용자 지시: 재화 줄은 게임 전체에서 스크롤 고정)
+- tools/ui/lv1217/lv.css 끝에 추가(lv_1217.py가 넣음. shop.css, research.css는 안 건드림: 그쪽 스크립트를 다시 돌리면 index.html의 다른 블록 순서가 바뀌어서)
+- 보급: .tabBody>.resourceMetrics sticky top 0, .svWrap flex:none(높이가 눌려 왼쪽 막대의 sticky가 풀리던 원인), .svRail sticky top 90px
+- 연구개발, 시설: .r16Root .tabBody>.m16Tabs sticky top 72px
+- 기록실(칭호): .uiwrap.m16Rec를 100dvh 스크롤 칸으로(전에는 #panel 전체가 밀려 뒤로 줄까지 올라감), 재화 줄 top 104px, 탭 줄 top 194px
+- 새 메뉴를 만들 때: 재화 줄(.resourceMetrics)과 분류/탭 줄은 반드시 sticky로. 확인은 스크롤 전후 getBoundingClientRect().top이 같은지
+- 확인: 390x844에서 스크롤 전후 위치 같음(보급 일일/주간/프리즘, 연구, 시설, 기록실), 넘침 0, 오류 0. 모듈, 요원 탭과 재화 보관함, 작전 임무, 고급 연구는 원래 고정이거나 스크롤 없음
+
 ## 2026-12-17 (Claude) 정화 폭탄이 한 판에 한 번은 나오게 (TEST, 사용자 지시)
 - lv.js SUP_W: 정화 폭탄 가중치 1 → 3. 보장 추가: 레벨 8 뒤 보급품 4개가 나올 때까지 정화 폭탄이 없었으면 다음 보급품은 정화 폭탄(p.supN17, p.bomb17)
 - 측정(일반 10분): 가중치 3만 → 정화 폭탄 1, 0, 1, 3 / 보장까지 → 2, 1, 1 (보급품 7, 10, 8, 장비 8, 7, 8)

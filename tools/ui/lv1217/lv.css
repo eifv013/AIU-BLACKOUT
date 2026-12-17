@@ -15,3 +15,13 @@ html body #panel#panel summary.a17Sum{grid-template-columns:46px minmax(0,1fr)!i
 html body #panel#panel summary.a17Sum>.a17Ic{grid-column:1!important;grid-row:1 / span 2!important;width:44px;height:44px}
 html body #panel#panel summary.a17Sum>b{grid-column:2!important;grid-row:1!important;white-space:nowrap!important;text-align:left!important}
 html body #panel#panel summary.a17Sum>small{grid-column:2!important;grid-row:2!important;text-align:left!important}
+/* 2026-12-17 스크롤해도 재화 줄, 보급 왼쪽 분류 막대, 연구개발 위 탭 줄은 제자리 (사용자 지시: 재화 줄은 게임 전체에서 고정) */
+html body #panel.shell .sv16Root .tabBody>.resourceMetrics{position:sticky!important;top:0!important;z-index:8!important;background:#0d0a14!important;margin-top:0!important;padding-top:8px!important;padding-bottom:8px!important}
+html body #panel.shell .sv16Root .svWrap{margin-top:0!important;flex:none!important}
+html body #panel.shell .sv16Root .svRail{position:sticky!important;top:90px!important;align-self:start!important}
+html body #panel.shell .r16Root .tabBody>.m16Tabs{position:sticky!important;top:72px!important;z-index:7!important;background:#0d0a14!important;margin-top:-14px!important;padding-top:14px!important;padding-bottom:6px!important}
+/* 칭호 화면: 화면 전체가 밀려 위 줄(뒤로, 재화, 탭)이 같이 올라가던 것 → 목록만 스크롤 */
+html body #panel.shell .uiwrap.m16Root.m16Rec{height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;box-sizing:border-box!important}
+html body #panel.shell .uiwrap.m16Root.m16Rec>.navTop{position:sticky!important;top:0!important;z-index:9!important}
+html body #panel.shell .uiwrap.m16Root.m16Rec>.resourceMetrics{position:sticky!important;top:104px!important;box-shadow:0 -20px 0 #0d0a14!important;z-index:8!important;background:#0d0a14!important;margin-top:0!important;padding-top:18px!important;padding-bottom:8px!important}
+html body #panel.shell .uiwrap.m16Root.m16Rec>.m16Tabs{position:sticky!important;top:194px!important;box-shadow:0 -30px 0 #0d0a14!important;z-index:7!important;background:#0d0a14!important;margin-top:0!important;padding-bottom:6px!important}
