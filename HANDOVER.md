@@ -1,5 +1,11 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-17 (Claude) 시안만: 특수 전술 30 → 12종, 유물 아이콘 20종, 전투 보급품 측정 (게임 미반영)
+- 아이콘 원본(ChatGPT, 화면 캡처본 128px): tools/ui/ref/lv1217/ — t_<PROTOCOLS id>.webp 12개(healthy, combo, close, far, crowd, weak, guard, heal, killheal, resist, evade, collector), r_<ARTIFACTS key>.webp 20개(투명 배경). 시트 tac_sheet.png, rel_a.png, rel_b.png
+- 시안 내용: 특수 전술은 12종만 남기고 수치 상향(조건부 피해 상한 .25 → .45), 유물과 겹치는 7종, 항상 켜지는 5종, 약한 6종 삭제. 유물 등급은 테두리 색. 사용자 확인 대기
+- 전투 보급품 측정(tools/balance/drop_measure_1217.py, 일반 10분, 2,011 처치): 몬스터 드랍 13개(장비 9, 보급 4). 정화 폭탄은 드랍 목록에 없고 돌발 임무 보상 6종 중 하나로만 나옴(12-10에 보급 상자 즉시 효과를 보급물자로 바꾼 뒤). 동작은 정상, 확률이 낮음. 변경안은 시안 페이지에만
+- 빠뜨린 것: '광고 보고 무료' 버튼용 재생 아이콘 3종을 ChatGPT에서 받아 놓고 게임에 안 넣음(ChatGPT '모바일 재화 아이콘 생성' 대화). 사용자가 번호 고르면 반영
+
 ## 2026-12-17 TEST 스칼렛식으로 바꾼 베기 밝게 (Claude, 사용자 지적 '엄청 어둡다')
 - tools/skillfx/fix_bright_1217.py (멱등, /*BRIGHT1217*/): bladeL(데스 사이드, 차원 검격, 잔영 일섬 등 예전 kSlash/drawSlash/rift를 바꾼 칼날 색) → 검은 몸통 옅게(검정 섞음 .94→.78, 불투명 .97→.72), 날 빛과 속 빛 밝게(흰색 섞음). 스칼렛 크레센트 자체(SL.t)와 궤적, 크기, 방향, 타이밍은 그대로.
 
