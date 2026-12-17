@@ -1,5 +1,12 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-17 전투 보급관 글 꺾임 버그, 추가 타격 흰 고리 뺌, 변칙 특전 아이콘 (TEST)
+- 전투 보급관(3열 칸): 유물 아이콘을 넣으면서 글을 왼쪽 66px 밀어 이름과 '구매 가능', '보급물자 n개 부족'이 세로로 꺾이던 버그(lv1217 탓) → 아이콘은 칸 위 가운데, 글은 칸 폭 그대로, 상태 글 한 줄. 응급 처치, 회수 비콘에도 아이콘(t_heal, t_collector). lv.css, lv.js
+- 추가 타격 표시(spawn 의 o.sec → R.echo2): 흰 끊긴 고리 무늬(sRipple)를 빼고 스킬 색 옅은 띠만. tools/skillfx/fix_secring_1217.py (멱등, /*SECRING1217*/). 사용자: 탐지 파동 쓰면 가운데에 흰색이 자꾸 나옴. 영상 재현은 못 함(추가 타격이 붙은 상태를 로컬에서 못 만듦), 코드로 원인 확인
+- 변칙 특전 3종(RUN_PERKS: assault, guard, analysis): 서류가방 기호 → 그림(ChatGPT, tools/ui/ref/lv1217/k_*.webp, 시트 perk_sheet.png). 카드 제목에서 '변칙 특전:' 을 떼어 오른쪽 꼬리표로. 내용(수치)은 그대로. lv_1217.py 의 __KI__
+- 확인(390x844, ui 폴더 막음): 보급관 9칸 아이콘 9, 칸 높이 같음, 가로 390, 변칙 특전 카드 3종 그림과 꼬리표, 오류 0. 실제 휴대폰 확인 못 함
+- 시안만(미반영): 유물 발견 화면 개편 A/B/C
+
 ## 2026-12-17 기록실 개편 시안 A 반영 (TEST)
 - 사용자 선택: 시안 A. 스크립트 tools/ui/rec_1217.py (멱등, 소스 tools/ui/rec1217/rec.js, rec.css). 파일 끝에 <style id="rec1217css">, <script id="rec1217"> 추가. honorMenu, honorShop, resourceMetrics 를 감싸는 방식(원본 화면은 그리고 숨김, 받기와 장착은 원본 함수 honorClaim, honorEquip, frameEquip, framePurchase 그대로 호출)
 - 돌리는 순서: lv_1217 뒤. ads_1217 과는 서로 건드리는 함수가 달라 순서 무관

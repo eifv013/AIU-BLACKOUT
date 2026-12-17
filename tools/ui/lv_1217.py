@@ -7,8 +7,9 @@ s=open(P,encoding='utf-8').read()
 uri=lambda f:'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()
 TI={os.path.basename(f)[2:-5]:uri(f) for f in sorted(glob.glob(os.path.join(R,'t_*.webp')))}
 RI={os.path.basename(f)[2:-5]:uri(f) for f in sorted(glob.glob(os.path.join(R,'r_*.webp')))}
-assert len(TI)==12 and len(RI)==20,(len(TI),len(RI))
-js=open(os.path.join(D,'lv.js'),encoding='utf-8').read().replace('__TI__',json.dumps(TI)).replace('__RI__',json.dumps(RI)).replace('__BOMB__',json.dumps(uri(os.path.join(R,'bomb.webp'))))
+KI={os.path.basename(f)[2:-5]:uri(f) for f in sorted(glob.glob(os.path.join(R,'k_*.webp')))}
+assert len(TI)==12 and len(RI)==20 and len(KI)==3,(len(TI),len(RI),len(KI))
+js=open(os.path.join(D,'lv.js'),encoding='utf-8').read().replace('__TI__',json.dumps(TI)).replace('__RI__',json.dumps(RI)).replace('__KI__',json.dumps(KI)).replace('__BOMB__',json.dumps(uri(os.path.join(R,'bomb.webp'))))
 for pat in [r'<script id="lv1217">.*?</script>',r'<style id="lv1217css">.*?</style>']:s=re.sub(pat,'',s,flags=re.S)
 REP=[("add('healthy',hp>=.9,.10)","add('healthy',hp>=.9,.20/*LV1217*/)"),
  ("add('combo',p.combo>=20,.10)","add('combo',p.combo>=20,.20/*LV1217*/)"),

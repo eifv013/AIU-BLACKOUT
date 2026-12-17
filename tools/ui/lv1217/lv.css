@@ -25,3 +25,10 @@ html body #panel.shell .uiwrap.m16Root.m16Rec{height:100dvh!important;max-height
 html body #panel.shell .uiwrap.m16Root.m16Rec>.navTop{position:sticky!important;top:0!important;z-index:9!important}
 html body #panel.shell .uiwrap.m16Root.m16Rec>.resourceMetrics{position:sticky!important;top:104px!important;box-shadow:0 -20px 0 #0d0a14!important;z-index:8!important;background:#0d0a14!important;margin-top:0!important;padding-top:18px!important;padding-bottom:8px!important}
 html body #panel.shell .uiwrap.m16Root.m16Rec>.m16Tabs{position:sticky!important;top:194px!important;box-shadow:0 -30px 0 #0d0a14!important;z-index:7!important;background:#0d0a14!important;margin-top:0!important;padding-bottom:6px!important}
+
+/* 전투 보급관(3열 좁은 칸): 아이콘은 위 가운데, 글은 칸 폭 그대로 (왼쪽 66px 밀기 때문에 글이 세로로 꺾이던 버그) */
+html body #panel#panel .fieldOffer.a17Btn{padding:8px 6px 7px!important;min-height:86px!important}
+html body #panel#panel .fieldOffer.a17Btn>.a17Ic{position:static!important;transform:none!important;margin:0 auto 4px!important;width:48px!important;height:48px!important;justify-self:center!important}
+html body #panel#panel .fieldOffer.a17Btn .fieldOfferFoot{flex-wrap:wrap!important;row-gap:2px!important}
+html body #panel#panel .fieldOffer.a17Btn .fieldCount{white-space:nowrap!important;flex:1 1 100%!important;font-size:10px!important}
+.growthCardMeter.lv17M .lv17Tag.lv17K{background:#e8c783;color:#2a1a06}
