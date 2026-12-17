@@ -43,7 +43,7 @@ UI=P.parent/'ui';M={}
 for f in sorted(UI.rglob('*.webp')):
     M[f.parent.name+'/'+f.stem]='data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode()
 import json as _j
-shim=('<!--UIRES BEGIN--><script id="uires">(()=>{const M='+_j.dumps(M)+';const map=v=>{if(typeof v!=="string")return v;const m=v.match(/^(?:\\.\\/)?ui\\/(res|mod)\\/([^?.]+)\\.webp/);return m&&M[m[1]+"/"+m[2]]||v};window.__uires=map;'
+shim=('<!--UIRES BEGIN--><script id="uires">(()=>{const M='+_j.dumps(M)+';const map=v=>{if(typeof v!=="string")return v;const m=v.match(/^(?:\\.\\/)?ui\\/(res|mod|trait)\\/([^?.]+)\\.webp/);return m&&M[m[1]+"/"+m[2]]||v};window.__uires=map;'
  'const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,map(v))}});'
  'const fix=n=>{if(n.nodeType!==1)return;const a=n.tagName==="IMG"?[n]:n.querySelectorAll?n.querySelectorAll("img"):[];for(const i of a){const s=i.getAttribute("src");if(s&&/^(\\.\\/)?ui\\//.test(s)){const t=map(s);if(t!==s)i.setAttribute("src",t)}}};'
  'new MutationObserver(l=>{for(const r of l){if(r.type==="attributes")fix(r.target);else r.addedNodes.forEach(fix)}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]})})()</script><!--UIRES END-->')

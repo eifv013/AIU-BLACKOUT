@@ -133,4 +133,15 @@ html body #panel#panel .m16Agent .m16Tabs .m16Dot::after{content:'!'}
 html body #panel#panel .m16Agent .m16Tabs{overflow:visible!important;padding-top:6px}
 html body #panel#panel .m16Agent .a17Job>.growthWorkCard>.workCountdown{font-size:12px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 html body #panel#panel .m16Agent .a17Job>.growthWorkCard>.compactClaim b{font-size:12px!important}
+html body #panel#panel .m16Agent .a17Ic{flex:none;width:48px;height:48px;border-radius:11px;overflow:hidden;background:#0d0914;display:block}
+html body #panel#panel .m16Agent .a17Ic img{width:100%;height:100%;object-fit:cover;display:block}
+html body #panel#panel .m16Agent .a17Row.lock .a17Ic img{filter:grayscale(1) brightness(.5)}
+html body #panel#panel .m16Agent .a17Lo{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+html body #panel#panel .m16Agent .a17Sl{position:relative;display:block!important;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;aspect-ratio:1/1.28;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;border-radius:11px!important;background:#1b1429!important;overflow:hidden}
+html body #panel#panel .m16Agent .a17Sl::before,html body #panel#panel .m16Agent .a17Sl::after{display:none!important}
+html body #panel#panel .m16Agent .a17Sl img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+html body #panel#panel .m16Agent .a17Sl span{display:block;padding:0 3px;height:calc(100% - 100% / 1.28);line-height:1;font-size:10px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;position:absolute;left:0;right:0;bottom:0;display:grid;place-items:center}
+html body #panel#panel .m16Agent .a17Sl{aspect-ratio:auto!important;display:flex!important;flex-direction:column!important}
+html body #panel#panel .m16Agent .a17Sl:not(.on){aspect-ratio:1/1.3!important}
+html body #panel#panel .m16Agent .a17Sl span{position:static!important;height:20px!important;flex:none;background:#1b1429}
 /*AG1217CSS END*/

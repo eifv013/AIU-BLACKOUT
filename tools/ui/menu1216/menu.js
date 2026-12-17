@@ -26,7 +26,7 @@ function roadmap(ch,sel){document.getElementById('m16Road')?.remove();ch=Math.ma
  for(let k=0;k<5;k++){const s=ch*5+k,open=stageOpen(s),done=cleared(s),n=stageStars(s).filter(Boolean).length;total+=n;
   const nd=$('button','m16RN'+(open?'':' lock')+(done?' done':'')+(s===stageIndex?' cur':'')+(s===sel?' sel':''));nd.type='button';nd.style.left=pos[k][0]+'%';nd.style.top=pos[k][1]+'%';
   const disc=$('span','m16RDisc'+(done?'':' sun'));disc.style.backgroundImage='url('+(done?'map/g/s'+String(s).padStart(2,'0')+'.webp':(open?A.sun:A.sunlock))+')';
-  if(done){const im=$('img');im.alt='';disc.append(im);bossArt(s,u=>im.src=u)}
+  if(done){/* 그림이 다 불러와지기 전에는 빈 네모(깨진 그림 테두리)가 보이지 않게 숨겨 둠 */const im=$('img');im.alt='';im.style.opacity='0';im.onload=()=>{im.style.opacity='1'};bossArt(s,u=>{im.src=u;if(!im.isConnected)disc.append(im)})}
   nd.append(disc);if(s===stageIndex)nd.prepend($('span','m16RTag','현재'));
   const nm=$('span','m16RName','<small>SECTOR '+String(s+1).padStart(2,'0')+'</small><b></b>');nm.querySelector('b').textContent=open?STAGES[s].name:'미확인 구역';nd.append(nm);
   if(done)nd.append($('span','m16RStar','★'.repeat(n)+'<em>'+'★'.repeat(3-n)+'</em>'));
@@ -35,7 +35,7 @@ function roadmap(ch,sel){document.getElementById('m16Road')?.remove();ch=Math.ma
  /* 고른 섹터에서 나오는 전술 모듈 3종 (2026-12-16 사용자 OK 시안 B) */
  pn.classList.add('mdB');{const D=window.AIU_SECTOR_MODULES||[],C={'공격':'atk','생존':'sur','기술':'tec','기동':'mob','성장':'grw','특수':'spc'},CAT=Object.fromEntries((typeof MODULE_PREVIEW_CATALOG!=='undefined'?MODULE_PREVIEW_CATALOG:[]).map(r=>[r[0],r])),T=window.__T1216C||{};
   const box=$('div','m16MD','<div class="h"><b></b><small>MODULE DROP</small></div><div class="r"></div>');box.querySelector('b').textContent='SECTOR '+String(sel+1).padStart(2,'0')+' 획득 모듈';
-  for(const id of (D[sel]||[])){const r=CAT[id];if(!r)continue;const c=$('div','c','<img alt=""><span><b></b><small></small></span>');c.querySelector('img').src=T[C[r[2]]]||'';c.querySelector('b').textContent=r[1];c.querySelector('small').textContent=r[2];box.querySelector('.r').append(c)}
+  for(const id of (D[sel]||[])){const r=CAT[id];if(!r)continue;const c=$('div','c','<img alt=""><span><b></b><small></small></span>');{const mi=c.querySelector('img'),u=T[C[r[2]]]||'';if(u)mi.src=u;else mi.remove()}c.querySelector('b').textContent=r[1];c.querySelector('small').textContent=r[2];box.querySelector('.r').append(c)}
   pn.append(box)}
  const ft=$('div','m16RF','<b>★ '+total+' / 15</b>');const go=$('button','m16RGo','이동');go.type='button';go.disabled=!stageOpen(sel)||Math.floor(sel/5)!==ch;
  go.onclick=()=>{ov.remove();if(stageOpen(sel)){stageIndex=sel;chapterIndex=Math.floor(sel/5);setup()}};ft.append(go);pn.append(ft);
@@ -124,17 +124,19 @@ function slots17(kind,label,redo){const w=$('div','a17Slots');growthSlotStrip(w,
   const c=$('div','uicard growthWorkCard r16Up','<b>슬롯 확장</b><small><span></span></small>');c.dataset.workState='locked';const sp=c.querySelector('small span');sp.textContent='SECTOR '+String(sec+1).padStart(2,'0')+' 개방';sp.className=open?'ok':'';
   c.append($('span','r16UpC',resourceIcon('credits')+'<i>'+num17(cr)+'</i>'+resourceIcon(mk)+'<i>'+m+'</i>'));
   const b=$('button','','<b>확장</b>');b.type='button';b.disabled=!open||profile.credits<cr||(progression[mk]||0)<m;b.onclick=async()=>{if(confirm('슬롯 확장 비용을 사용하시겠습니까?')&&await devUnlock(kind))redo()};c.append(b);w.append(c)}return w}
-function row17(no,name,desc,tone){const r=$('div','a17Row');if(tone)r.style.setProperty('--t',tone);const top=$('div','a17Top');if(no)top.append($('span','a17No',no));const tx=$('div','a17Tx','<b></b><small></small>');tx.querySelector('b').textContent=name;tx.querySelector('small').textContent=desc;top.append(tx);r.append(top);r._top=top;r._tx=tx;return r}
+function row17(no,name,desc,tone){const r=$('div','a17Row');if(tone)r.style.setProperty('--t',tone);const top=$('div','a17Top');if(no){const ic=$('span','a17Ic');const im=$('img');im.alt='';im.src='ui/trait/'+no+'.webp?v=1217';ic.append(im);top.append(ic)}const tx=$('div','a17Tx','<b></b><small></small>');tx.querySelector('b').textContent=name;tx.querySelector('small').textContent=desc;top.append(tx);r.append(top);r._top=top;r._tx=tx;return r}
 function job17(r,j){const w=$('div','a17Job');devJobCard(w,j);r.append(w);r.classList.add('busy')}
 /* 특성 탭 */
 function traitTab17(root,a,branch,ret){const sc=root.querySelector('.m16Scroll');if(!sc)return;const secs=[...sc.querySelectorAll(':scope>section')];if(secs.length<3)return;const v=personnelState(a),redo=()=>{if(mode==='personnelTree')personnelMenu(a,branch,ret)};
  const h=secs[0].querySelector('h3');if(h){h.textContent='';h.className='a17H';h.append($('b','','장착 특성'),$('span','',v.equipped.length+' / '+PERSONNEL_CAP))}
- secs[0].querySelectorAll('.traitSlotEmpty').forEach(e=>e.textContent='빈 슬롯');secs[0].querySelectorAll('.traitSlotFilled small').forEach(e=>e.remove());
+
  secs[1].querySelector('h3')?.classList.add('m16Hide');secs[1].querySelectorAll('.selectedMark').forEach(e=>e.remove());secs[1].classList.add('a17Br');
  const list=$('div','a17List');list.append(slots17('trait','특성 연구 슬롯',redo));
- const change=async id=>{await personnelEquip(a,id);redo()};
+ const change=async id=>{await personnelEquip(a,id);redo()};const tree=branch<2?a.traits[branch]:8,all=personnelNodes(a);
+ /* 장착 칸: 아이콘 + 이름 한 줄 (요원 이름 접두어는 뺌) */
+ const lo=secs[0].querySelector('.traitLoadout');if(lo){lo.textContent='';lo.classList.add('a17Lo');for(let i=0;i<PERSONNEL_CAP;i++){const n=all.find(x=>x.id===v.equipped[i]);const c=$(n?'button':'div','a17Sl'+(n?' on':''));if(n){c.type='button';const im=$('img');im.alt='';im.src='ui/trait/'+(n.branch<2?a.traits[n.branch]:8)+'_'+n.rank+'.webp?v=1217';const nm=$('span');nm.textContent=n.name.replace(a.name+' / ','');if(nm.textContent.length>6)nm.style.cssText='font-size:8.5px;letter-spacing:-.4px';c.append(im,nm);c.onclick=ev=>{ev.stopPropagation();change(n.id)}}lo.append(c)}}
  for(const n of personnelNodes(a).filter(x=>x.branch===branch)){const un=v.unlocked.includes(n.id),eq=v.equipped.includes(n.id),lvOk=masteryLevel(a)>=n.need,prevOk=n.rank===0||v.unlocked.includes(n.branch+'-'+(n.rank-1)),job=devJob('trait',a.id,n.id);
-  const r=row17(String(n.rank+1).padStart(2,'0'),n.name.replace(a.name+' / ',''),n.desc,TONE17[branch]);
+  const r=row17(tree+'_'+n.rank,n.name.replace(a.name+' / ',''),n.desc,TONE17[branch]);
   if(job&&!un){job17(r,job)}
   else if(un){r.classList.add('own');r._top.append(btn17(eq?'장착 중':'장착',eq?'on':'go',()=>change(n.id),!eq&&v.equipped.length>=PERSONNEL_CAP))}
   else{if(!lvOk||!prevOk)r.classList.add('lock');const up=$('div','a17Up');const l=$('div','a17UpL');if(!lvOk)l.append(chip17('숙련 Lv.'+n.need,false));if(!prevOk)l.append(chip17('이전 단계',false));
