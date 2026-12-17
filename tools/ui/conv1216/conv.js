@@ -125,7 +125,7 @@ window.aiuSupport1216=function(tab){tab=tab||'write';const w=$('div','csWrap');c
  dlg('고객센터',w,[['닫기',o=>o.remove(),1],['보내기',send]])};
 /* 특별 보급관: 모듈 뽑기권 상품 */
 window.__svBuyTickets=(n,again)=>buyTickets(n,again);
-async function buyTickets(n,again){const price=n===1?30:270;
+async function buyTickets(n,again){const price=n===1?30:n*27;
  if(server()){try{if((Number(progression.prisms)||0)<price){aiuNeedPrisms();return}const d=await rpc('aiu_module_ticket_buy_r132',{p_count:n,p_expected_version:cloudVersion});takeSave(d);try{sound('ui-reward')}catch(_){}window.__cvShopMsg='모듈 뽑기권 '+n+'장을 샀어요'}catch(e){window.__cvShopMsg=String(e?.message)==='sync'?'저장 동기화 뒤 다시 눌러 주세요':errText(e)}}
  else{if((Number(progression.prisms)||0)<price){aiuNeedPrisms();return}else if(typeof localGrowthAllowed==='function'&&!localGrowthAllowed()){window.__cvShopMsg='잠시 뒤 다시 시도해 주세요'}else{progression.prisms-=price;progression.moduleTickets=tickets()+n;try{saveProgress()}catch(_){}try{sound('ui-reward')}catch(_){}window.__cvShopMsg='모듈 뽑기권 '+n+'장을 샀어요'}}
  again()}

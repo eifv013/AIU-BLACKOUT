@@ -140,11 +140,13 @@ const BAN='ui/res/gacha_ban.webp?v=1217';
 function drawHub(root){
  const v=hubV();if(pend||page==='bag')page='equip';selMode=page==='fuse'?'fuse':page==='dis'?'dis':'';root.classList.add('m2Hub');
  const adFree=st.kind!=='preview'&&!mshop.ad_used;
- const top=$('div','m2Top');const met=$('div','resourceMetrics m2Met');met.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
+ const tkN=Math.floor(Number(progression.moduleTickets)||0),canGa=st.kind!=='preview'&&(adFree||tkN>=1||(Number(progression.prisms)||0)>=30);/* 각인할 수 있으면 느낌표 */
+ const top=$('div','m2Top');const met=$('div','resourceMetrics m2Met');met.style.gridTemplateColumns='repeat('+(page==='gacha'?3:2)+',minmax(0,1fr))';
  met.innerHTML='<div class="metric resourceMetric" data-resource="prisms">'+resourceIcon('prisms')+'<div style="min-width:0"><small>프리즘</small><strong style="color:#c9a3ff">'+resourceNumber(progression.prisms||0)+'</strong></div></div>'
+  +(page==='gacha'?'<div class="metric resourceMetric" data-resource="moduleTickets">'+resourceIcon('moduleTickets')+'<div style="min-width:0"><small>모듈 뽑기권</small><strong style="color:#c9a3ff">'+resourceNumber(tkN)+'</strong></div></div>':'')
   +'<div class="metric resourceMetric m2PartsM">'+partsIcon()+'<div style="min-width:0"><small>모듈 부품</small><strong style="color:#9cc0ff">'+resourceNumber(st.parts)+'</strong></div></div>';top.append(met);
  if(v==='a'){const pt=$('div','m2Pg m2Pg2');const b1=$('button',page!=='gacha'?'on':'','<b>모듈</b>');b1.type='button';b1.onclick=()=>{if(page==='gacha')go2('equip')};
-  const b2=$('button','ga'+(page==='gacha'?' on':''),'<img alt=""><b>각인</b>');b2.type='button';b2.querySelector('img').src=BAN;if(adFree)b2.append($('span','fr','무료'));b2.onclick=()=>{if(page!=='gacha')go2('gacha')};pt.append(b1,b2);top.append(pt)}
+  const b2=$('button','ga'+(page==='gacha'?' on':''),'<img alt=""><b>각인</b>');b2.type='button';b2.querySelector('img').src=BAN;if(adFree)b2.append($('span','fr','무료'));if(canGa&&page!=='gacha')b2.append($('i','m2Bang','!'));b2.onclick=()=>{if(page!=='gacha')go2('gacha')};pt.append(b1,b2);top.append(pt)}
  root.append(top);
  const msg=$('p','t16Msg');msg.textContent=msgText;msgText='';root.append(msg);
  if(page==='gacha'){if(v!=='a')hubBar(root,'각인');pgGacha(root)}

@@ -4804,3 +4804,10 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 2026-12-17 추가(결과 화면 K안): 별 목표 줄 보상 수량(stageStarReward), 실패 화면 정화 % 막대(opg().g), 광고 2배 버튼. 서버 r138 aiu_ad_double_r138(p_run, p_version): 작전당 한 번, 정산 뒤 30분 안, 하루 3회, 프리즘 제외. 작전 번호는 result.js 가 renderServerCombatResult 를 감싸 window.__rsRun 에 잡아 둠. 스크립트 순서: … → ads_1217 → result_1217.
 - 획득 모듈 수 = 처치한 근원체 수(+ 드문 추가). 근원체 0이면 모듈 0이 정상.
 - 2026-12-17 쿠폰 보상 표시 버그 수정(conv.js __cpShow): 수량 글자를 넣을 때 첫 span(아이콘 칸)을 덮어써 아이콘이 사라지던 것. 이제 아이콘, 이름, 수량. 같은 실수는 다른 곳에 없음(전체 검색).
+
+## 2026-12-17 각인 느낌표, 보급 정리 (TEST)
+- 모듈: 각인할 수 있으면(광고 각인 남음, 뽑기권 1장 이상, 프리즘 30 이상) 아래 메뉴 '모듈'과 모듈 화면 '각인' 탭에 느낌표. 각인 화면 위에 모듈 뽑기권 보유 수 표시 (mod2.js, ads.js paintDock)
+- 보급: 광고 보급이나 누적 보상이 남으면 아래 메뉴 '보급'과 '일일' 탭에 표시, 순찰 카드도 광고 순찰이 남으면 표시
+- 보급 일일: 크레딧 칸 하나로 합침(무료를 받으면 같은 자리가 광고 칸으로 바뀜)
+- 보급 모듈: 뽑기권 30, 50, 100, 300장 추가(장당 27 프리즘). 서버 supabase/test/r139_ticket_packs.sql
+- 보급 패스와 외형: 상품 그림 5개 새로 넣음 docs/test/ui/res/shop_{adfree,monthly,founder,season,cosmetic}.webp (원본 tools/ui/ref/gpt_shop_pass.jpg)

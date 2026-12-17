@@ -38,11 +38,14 @@ async function patrolTake(){if(busy)return false;busy=true;try{if(server())retur
 /* ── 1. 보급 > 일일: 광고 보급 3종 + 광고 누적 보상 ── */
 function shopAds(root){const g=root.querySelector('.svGrid');if(!g||root.querySelector('.ad17Steps'))return;const again=()=>{if(mode==='shop')shopMenu('daily')};
  const draw=st=>{if(!root.isConnected||root.querySelector('.ad17Steps'))return;let anchor=g.children[0]||null;/* 무료 보급 바로 뒤에 광고 보급 */
-  for(const [k,name,amt,icon] of SUP){const used=(st.counts||{})[k]||0,left=Math.max(0,CAP[k]-used);const t=$('div','svT'+(left?'':' out'),'<span class="lim"></span><div class="ic">'+resourceIcon(icon)+'</div><b></b>');t.querySelector('.lim').textContent=left+'/'+CAP[k];t.querySelector('b').textContent=name+' '+amt;
-   const b=$('button','pr free',left?adIc()+'<span>광고</span>':'<span>완료</span>');b.type='button';b.disabled=!left;b.onclick=async ev=>{ev.stopPropagation();if(b.disabled)return;b.disabled=true;if(await claim(k)){try{sound('reward')}catch(_){}}again()};t.append(b);(anchor=anchor?(anchor.after(t),t):(g.append(t),t))}
+  /* 크레딧 칸은 하나만: 무료를 받기 전엔 무료 칸, 받고 나면 그 자리가 광고 칸으로 바뀜 */
+  const freeT=[...g.children].find(x=>(x.querySelector('b')?.textContent||'').trim()==='일일 무료 보급'),freeDone=!freeT||freeT.classList.contains('out');let credT=null;
+  for(const [k,name,amt,icon] of SUP){if(k==='credit'&&!freeDone)continue;const used=(st.counts||{})[k]||0,left=Math.max(0,CAP[k]-used);const t=$('div','svT'+(left?'':' out'),'<span class="lim"></span><div class="ic">'+resourceIcon(icon)+'</div><b></b>');t.querySelector('.lim').textContent=left+'/'+CAP[k];t.querySelector('b').textContent=name+' '+amt;
+   const b=$('button','pr free',left?adIc()+'<span>광고</span>':'<span>완료</span>');b.type='button';b.disabled=!left;b.onclick=async ev=>{ev.stopPropagation();if(b.disabled)return;b.disabled=true;if(await claim(k)){try{sound('reward')}catch(_){}}again()};t.append(b);if(k==='credit'&&freeT){credT=t;continue}(anchor=anchor?(anchor.after(t),t):(g.append(t),t))}
+  if(credT&&freeT){freeT.replaceWith(credT)}
   const s=$('div','ad17Steps','<div class="h"><b>광고 누적 보상</b><span></span></div><div class="bar"><i></i></div><div class="r"></div>');s.querySelector('.h span').textContent=Math.min(10,st.total)+' / 10';s.querySelector('.bar i').style.width=Math.min(100,st.total*10)+'%';
   for(const [n,icon,amt] of STEP){const got=(st.steps||[]).includes(n),ready=!got&&st.total>=n;const c=$('button','n'+(got?' got':ready?' rdy':''),'<small></small>'+resourceIcon(icon)+'<b></b>');c.type='button';c.querySelector('small').textContent=n+'회';c.querySelector('b').textContent=got?'완료':amt;c.disabled=!ready;c.onclick=async ev=>{ev.stopPropagation();if(await step(n)){try{sound('reward')}catch(_){}}again()};s.querySelector('.r').append(c)}
-  g.before(s);try{fitMetricLabels1216&&0}catch(_){}};
+  g.before(s);const rb=root.querySelector('.svRail button');if(rb&&!rb.querySelector('i')&&canSupply())rb.append($('i'));};
  if(S&&performance.now()-at<20000)draw(S);else load().then(draw).catch(()=>{})}
 const _sm=shopMenu;shopMenu=function(tab){const r=_sm.apply(this,arguments);try{if((tab||'daily')==='daily'&&mode==='shop'){const root=panel.firstElementChild;if(root)shopAds(root)}}catch(_){}return r};
 
@@ -58,11 +61,19 @@ function patrolPop(){document.getElementById('ad17Pop')?.remove();const ov=$('di
 function paintMenu(){try{if(mode!=='menu')return;const row=document.querySelector('#panel .hqCards');if(!row)return;let c=row.querySelector('.ad17Card');if(!c){const src=row.children[1];if(!src)return;c=src.cloneNode(true);c.classList.add('ad17Card');c.querySelectorAll('.rewardDot').forEach(e=>e.remove());c.classList.remove('rewardPending');
    const leaf=[...c.querySelectorAll('*')].filter(e=>!e.children.length&&(e.textContent||'').trim());if(leaf[0])leaf[0].textContent='순찰';if(leaf[1]){leaf[1].textContent='';leaf[1].classList.add('ad17Sub')}leaf.slice(2).forEach(e=>e.textContent='');
    c.onclick=ev=>{ev.stopPropagation();patrolPop()};row.append(c);row.classList.add('ad17Row')}
-  const sub=c.querySelector('.ad17Sub');const put=st=>{if(sub&&c.isConnected)sub.textContent=hms(st.patrol.sec)+' / '+hms(st.patrol.cap);c.querySelector('.rewardDot')?.remove();if(st.patrol.sec>=st.patrol.cap&&c.isConnected)try{rewardMark(c,1)}catch(_){}};
+  const sub=c.querySelector('.ad17Sub');const put=st=>{if(sub&&c.isConnected)sub.textContent=hms(st.patrol.sec)+' / '+hms(st.patrol.cap);c.querySelector('.rewardDot')?.remove();if((st.patrol.sec>=st.patrol.cap||((st.counts||{}).patrol||0)<CAP.patrol)&&c.isConnected)try{rewardMark(c,1)}catch(_){}};
   if(S)put(S);load().then(put).catch(()=>{})}catch(_){}}
 const _mn=menu;menu=function(){const r=_mn.apply(this,arguments);try{requestAnimationFrame(paintMenu)}catch(_){}return r};
 
 /* ── 3. 재화 부족 보충 (특성, 무기 개조 버튼에서 부름) ── */
+/* ── 아래 메뉴 '모듈': 각인할 수 있으면 느낌표 (오늘 광고 각인이 남았거나, 뽑기권 1장 이상, 프리즘 30 이상) ── */
+function canSupply(){try{if(!S)return false;const c=S.counts||{};return SUP.some(([k])=>(c[k]||0)<CAP[k])||STEP.some(([n])=>S.total>=n&&!(S.steps||[]).includes(n))}catch(_){return false}}
+function canGacha(){try{const adLeft=!!(S&&!((S.counts||{}).gacha));return adLeft||Math.floor(Number(progression.moduleTickets)||0)>=1||(Number(progression.prisms)||0)>=30}catch(_){return false}}
+let dq=0,dbusy=false;
+function paintDock(){dq=0;if(dbusy)return;dbusy=true;try{const onG=canGacha();document.querySelectorAll('nav.hqDock button,nav.rosterDock button').forEach(b=>{const nm=(b.querySelector('b')?.textContent||'').trim();if(nm!=='모듈'&&nm!=='보급')return;const on=nm==='모듈'?onG:canSupply(),tip=nm==='모듈'?'각인 가능':'광고 보급 가능';const has=b.querySelector(':scope>.rewardDot');
+   if(on&&!has){rewardMark(b,1);const m=b.querySelector(':scope>.rewardDot');if(m){m.dataset.ad17='1';m.title=tip;m.setAttribute('aria-label',tip)}}else if(!on&&has&&has.dataset.ad17){has.remove();b.classList.remove('rewardPending')}})}catch(_){}finally{setTimeout(()=>{dbusy=false},0)}}
+new MutationObserver(()=>{if(dbusy||dq)return;dq=setTimeout(paintDock,150)}).observe(panel,{childList:true,subtree:true});
+load().then(paintDock).catch(()=>{});
 window.aiuNeed=function(key,need,redo){const T=TOP[key];if(!T)return;document.getElementById('ad17Pop')?.remove();const ov=$('div');ov.id='ad17Pop';const p=$('div','ad17P');ov.append(p);ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.append(ov);
  const have=()=>key==='credits'?(profile.credits||0):(progression[key]||0);
  const draw=st=>{if(!ov.isConnected)return;const used=(st.counts||{}).topup||0;p.innerHTML='<div class="t"><b></b></div><div class="rw lack">'+resourceIcon(key)+'<b class="c"></b></div><div class="bt one"></div>';p.querySelector('.t b').textContent=T[0]+' 부족';p.querySelector('.c').textContent=num(have())+' / '+num(need);
