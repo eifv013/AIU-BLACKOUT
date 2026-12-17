@@ -1,0 +1,46 @@
+html body #panel#panel .combatResult.rsKOn{display:flex!important;flex-direction:column!important;height:100%!important;max-height:100%!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important;background:#0d0914!important;box-sizing:border-box!important}
+html body #panel#panel .combatResult.rsKOn:not(.rsKLog)>*:not(.rsK){display:none!important}
+html body #panel#panel .combatResult.rsKOn.rsKLog{display:block!important;overflow-y:auto!important;padding:14px 14px 90px!important}
+html body #panel#panel .combatResult.rsKOn.rsKLog>.rsK,html body #panel#panel .combatResult.rsKOn.rsKLog>.rsKHide{display:none!important}
+html body #panel#panel .combatResult.rsKOn>.rsKBack{display:none}
+html body #panel#panel .combatResult.rsKOn.rsKLog>.rsKBack{display:block!important;position:fixed!important;left:14px!important;right:14px!important;bottom:18px!important;width:auto!important;height:50px!important;min-height:0!important;margin:0!important;border:0!important;box-shadow:none!important;border-radius:12px!important;background:linear-gradient(180deg,#7a49c2,#54308c)!important;color:#fff!important;font-size:15px!important;font-weight:900!important;z-index:5}
+.rsK{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;color:#fff}
+.rsK .top{flex:none;display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;padding:max(44px,env(safe-area-inset-top)) 14px 0}
+.rsK .pf{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:#1b1429}
+.rsK .pf img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;display:block}
+.rsKFail .rsK .pf img{filter:grayscale(1) brightness(.6)}
+.rsK .pf span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent,#0d0914);font-size:12px;font-weight:900;text-align:left}
+.rsK .rt{display:flex;flex-direction:column;justify-content:space-between;min-width:0;text-align:left}
+.rsK .rt small.sec{display:block;font-size:12px;font-weight:800;color:#c9b4ee;letter-spacing:1px}
+.rsK .rt b.tt{display:block;font-size:30px;font-weight:900;letter-spacing:2px;line-height:1.15;white-space:nowrap}
+.rsKFail .rsK .rt b.tt{color:#ff6b7a}
+.rsK .stars{font-size:26px;letter-spacing:2px;color:#f3d796;line-height:1.1}.rsK .stars i{font-style:normal;color:#4a3f5e}
+.rsK .kv{display:grid;gap:4px}
+.rsK .kv>div{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:800;color:#9b8fb3}
+.rsK .kv>div b{color:#fff;font-size:15px;font-weight:900}.rsK .kv>div.ms b{color:#7fe3a4}
+.rsK .kv>.mb{display:block;height:5px;border-radius:3px;background:#2c2340;overflow:hidden}.rsK .kv>.mb i{display:block;height:100%;background:#9a6cf0}
+.rsK .body{flex:1 1 auto;min-height:0;overflow:hidden;padding:12px 14px 0;display:flex;flex-direction:column;gap:12px}
+.rsK .goal{display:grid;gap:5px}
+.rsK .goal>div{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#1b1429;font-size:13px;font-weight:800;text-align:left}
+.rsK .goal>div i{font-style:normal;color:#f3d796;font-size:15px}.rsK .goal>div span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsK .goal>div em{font-style:normal;font-weight:900;color:#f3d796}.rsK .goal>div.no{color:#7d7391}.rsK .goal>div.no i,.rsK .goal>div.no em{color:#4a3f5e}
+.rsK .hd{text-align:left}.rsK .hd b{font-size:15px;font-weight:900}
+.rsK .mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.rsK .mods .md{display:block!important;border-radius:12px;background:#1b1429;padding:10px 4px;text-align:center;min-width:0;margin:0!important;border:0!important}
+.rsK .mods .md>*:first-child{width:56px!important;height:56px!important;margin:0 auto 4px!important;display:block}
+.rsK .mods .md img{width:56px!important;height:56px!important;object-fit:contain}
+.rsK .mods .md b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rsK .mods .md small{font-size:11px;font-weight:800}
+.rsK .mods.many .md{padding:6px 2px}.rsK .mods.many .md>*:first-child,.rsK .mods.many .md img{width:40px!important;height:40px!important}
+.rsK .res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;margin-top:8px}
+.rsK .res>div{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:#1b1429;min-width:0}
+.rsK .res>div b{font-size:14px;font-weight:900;color:#f3d796;white-space:nowrap}
+.rsK .res .resourceIcon{width:24px!important;height:24px!important;min-width:0!important;background:none!important;border:0!important;padding:0!important;flex:none}
+.rsK .res p.none{grid-column:1/-1;margin:0;padding:10px;border-radius:10px;background:#1b1429;color:#7d7391;font-size:13px;font-weight:800;text-align:center}
+.rsK .btm{flex:none;display:grid;grid-template-columns:1fr 1.5fr;gap:8px;padding:12px 14px 22px}
+html body #panel#panel .rsK .btm button{width:auto!important;min-width:0!important;height:50px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;border-radius:12px!important;background:#241a36!important;color:#c9b4ee!important;font-size:15px!important;font-weight:900!important}
+html body #panel#panel .rsK .btm button.p{background:linear-gradient(180deg,#7a49c2,#54308c)!important;color:#fff!important}
+@media(max-height:760px){.rsK .top{grid-template-columns:104px minmax(0,1fr);padding-top:36px}.rsK .rt b.tt{font-size:26px}.rsK .stars{font-size:22px}.rsK .body{gap:8px;padding-top:8px}.rsK .goal>div{padding:6px 10px}.rsK .mods .md>*:first-child,.rsK .mods .md img{width:44px!important;height:44px!important}.rsK .btm{padding:8px 14px 16px}html body #panel#panel .rsK .btm button{height:44px!important}}
+html body #panel#panel .combatResult.rsKOn{position:fixed!important;inset:0!important;z-index:40!important;width:auto!important;max-width:none!important;border:0!important;border-radius:0!important;transform:none!important}
+html body #panel#panel .combatResult.rsKOn.rsKLog{padding-top:max(48px,env(safe-area-inset-top))!important}
+html body #panel#panel .rsK .btm button,html body #panel#panel .combatResult.rsKOn.rsKLog>.rsKBack{display:grid!important;place-items:center!important;text-align:center!important}
+html body #panel#panel .combatResult.rsKOn:not(.rsKLog)>.rsKBack{display:none!important}
