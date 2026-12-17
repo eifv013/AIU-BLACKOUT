@@ -1,5 +1,14 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-17 (Claude) 특수 전술 12종 + 아이콘, 유물 아이콘 20종, 정화 폭탄 줍는 보급품 (TEST 반영, 사용자 OK 시안)
+- 스크립트: tools/ui/lv_1217.py (멱등, 소스 tools/ui/lv1217/lv.js, lv.css, 그림 tools/ui/ref/lv1217/). 파일 끝에 <style id="lv1217css">, <script id="lv1217"> 추가 + 본문 숫자 14곳 교체(/*LV1217*/). 그림 33장은 index.html 안에 넣음
+- 특수 전술: PROTOCOLS를 12종만 보이게(뺀 18종은 열거 안 되는 속성으로 남겨 저장된 작전의 이름 조회는 됨). 수치: 완전 태세/연속 제압/포위 돌파 +20%, 근접/원거리 +25%, 약점 판독 +30%, 조건부 합산 상한 .25 → .45, 긴급 방호 보호막 최대 체력 20%(protoBarrier1217), 응급 처치 10% / 현장 의무 3% 회복(protoHeal1217, 스킬 회복 상한 2.5%를 안 탐), 최후 방어 25%, 위기 기동 +25%, 잔류 데이터 +20%
+- 아이콘: skillGlyph(kind protocol)에 PROTOCOL_ICONS, 레벨업 카드 오른쪽 '특수 전술 n / 3'(decorateLevelChoice 감쌈)
+- 유물 아이콘: #panel을 지켜보다가 제목이 유물 이름인 칸(유물 선택, 보유 유물, 보급관, 유물 도감)에 등급 색 틀 아이콘을 붙임(deco, ARTIFACT_ICONS, 틀 색은 게임의 ARTIFACT_COLORS). 시안의 틀 색(회색/파랑/금/빨강)과 다름: 게임 카드 테두리 색과 맞춤
+- 스킬 도감 패시브, 특수 전술 탭: 이름이 46px 아이콘 칸에 들어가 두 줄로 꺾이던 것 수정(아이콘 칸에 아이콘, 이름 한 줄)
+- 보급품: FIELD_ITEMS.bomb(정화 폭탄, 화면 안 일반 적 처치, 정예 최대 체력 35%), pickFieldSupply에 bomb(화면 안 적 15 이상이면 24, 아니면 8), 정예는 장비 드랍이 없을 때 보급품 15% 추가 굴림(dropFieldItem 감쌈), FIELD_DROP_GAP 9 → 5. 정화 폭탄 그림은 ChatGPT(bomb.webp, drawFieldPickup 감쌈)
+- 확인(휴대폰 크기 390x844, 그림 폴더 막음): 특수 전술 12종, 조건부 피해 1.45 상한, 회복 10%, 보호막 20%, 레벨업 카드 아이콘과 표시, 유물 선택/보유/도감 아이콘, 정화 폭탄 줍기와 그림, 넘침 0, 오류 0. 실제 휴대폰 미확인
+
 ## 2026-12-17 (Claude) 시안만: 특수 전술 30 → 12종, 유물 아이콘 20종, 전투 보급품 측정 (게임 미반영)
 - 아이콘 원본(ChatGPT, 화면 캡처본 128px): tools/ui/ref/lv1217/ — t_<PROTOCOLS id>.webp 12개(healthy, combo, close, far, crowd, weak, guard, heal, killheal, resist, evade, collector), r_<ARTIFACTS key>.webp 20개(투명 배경). 시트 tac_sheet.png, rel_a.png, rel_b.png
 - 시안 내용: 특수 전술은 12종만 남기고 수치 상향(조건부 피해 상한 .25 → .45), 유물과 겹치는 7종, 항상 켜지는 5종, 약한 6종 삭제. 유물 등급은 테두리 색. 사용자 확인 대기
