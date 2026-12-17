@@ -1,0 +1,81 @@
+/*PZ1218 전투 일시정지 (유물 발견, 전투 보급관과 같은 방식: 390x844 기준, 검은 배경, 두께 있는 둥근 칸, 튀어나온 아이콘)*/
+.pz18{position:fixed;inset:0;z-index:60;background:#000;overflow:hidden;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#fff;text-align:left;line-height:1.3;letter-spacing:0;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.pz18 *{box-sizing:border-box;margin:0;padding:0}
+.pz18Fit{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0}
+.pz18 [role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:0}
+.pz18 .vol{border-radius:14px;background:linear-gradient(180deg,#2b2340 0%,#19131f 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.45),0 4px 0 #050308,0 8px 12px rgba(0,0,0,.5)}
+.pz18 [role=button].vol:active{transform:translateY(2px)}
+.pz18Ttl{position:absolute;left:28px;top:56px}.pz18Ttl .sm{font-size:11.5px;letter-spacing:5px;color:#d9c9ff;font-weight:800}.pz18Ttl .h1{font-size:34px;font-weight:900;letter-spacing:-1.2px;line-height:1.05;margin-top:1px;white-space:nowrap}
+.pz18Clk{position:absolute;right:28px;top:72px;text-align:right}.pz18Clk .sm{font-size:11.5px;font-weight:700;color:#a9a1bd}.pz18Clk .b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+/* 요원 */
+.pz18Ag{position:absolute;left:24px;right:24px;top:158px;height:88px;background:linear-gradient(100deg,rgba(185,140,255,.22) 0%,rgba(0,0,0,0) 62%),linear-gradient(180deg,#241d35 0%,#16111f 100%)!important}
+.pz18Ag img{position:absolute;left:10px;top:-26px;width:81px;height:108px;object-fit:cover;border-radius:12px;box-shadow:0 4px 0 #050308,0 8px 12px rgba(0,0,0,.6)}
+.pz18Ag .n{position:absolute;left:106px;top:13px;font-size:18px;font-weight:900;letter-spacing:-.5px;color:#d7bcff;white-space:nowrap}.pz18Ag .n .lv{margin-left:8px;font-size:13px;font-weight:800;color:#fff;letter-spacing:0}
+.pz18Ag .st{position:absolute;left:106px;top:39px;font-size:11.5px;font-weight:600;color:#a9a1bd;white-space:nowrap}
+.pz18Ag .hp{position:absolute;left:106px;right:16px;top:64px;height:8px;border-radius:4px;background:#0a0710;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}.pz18Ag .hp span{display:block;height:100%;border-radius:4px;background:linear-gradient(180deg,#8ff0b4,#3fb873)}
+.pz18Ag .ht{position:absolute;right:16px;top:41px;font-size:11.5px;font-weight:800;color:#fff}
+/* 별 목표 */
+.pz18Go{position:absolute;left:30px;right:30px;top:262px}.pz18Go .r{display:flex;align-items:center;gap:7px;height:22px;font-size:12px;font-weight:600;color:#b9b1cc;white-space:nowrap}.pz18Go svg{width:13px;height:13px;flex:none}.pz18Go .r .v{margin-left:auto;font-weight:800;color:#fff}.pz18Go .r.ok{color:#f6cf74}.pz18Go .r.ok .v{color:#f6cf74}
+/* 빌드 */
+.pz18Lb{position:absolute;font-size:12px;font-weight:800;color:#a9a1bd;letter-spacing:-.2px;display:flex;gap:6px;align-items:baseline}.pz18Lb .c{font-weight:700;color:#6f6884;font-size:11px}
+.pz18Tr{position:absolute;display:flex;align-items:center;justify-content:space-around;padding:0 6px;background:linear-gradient(180deg,#201a2e 0%,#15101d 100%)!important}
+.pz18Sl{position:relative;flex:none}.pz18Sl img{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.65))}
+.pz18Sl .gl{position:absolute;inset:-9px;background:radial-gradient(circle,var(--c,#b98cff) 0%,transparent 66%);opacity:.45;pointer-events:none}
+.pz18Sl .lv{position:absolute;right:-5px;bottom:-5px;min-width:19px;height:17px;padding:0 4px;border-radius:9px;background:#0b0811;box-shadow:0 0 0 1.5px #2f2745;font-size:11px;font-weight:900;line-height:17px;text-align:center;color:#fff}.pz18Sl .lv.mx{color:#f6cf74}
+.pz18Sl.e{border-radius:10px;background:#0c0912;box-shadow:inset 0 2px 3px rgba(0,0,0,.7)}
+.pz18Sk .pz18Sl{width:48px;height:48px;margin-top:-18px}.pz18Sk .pz18Sl.e{margin-top:0;width:36px;height:36px}
+.pz18Pa .pz18Sl,.pz18Re .pz18Sl,.pz18Ta .pz18Sl{width:38px;height:38px;margin-top:-14px}.pz18Pa .pz18Sl.e,.pz18Re .pz18Sl.e,.pz18Ta .pz18Sl.e{margin-top:0;width:28px;height:28px}
+.pz18Re{justify-content:flex-start!important;gap:8px;padding:0 12px!important}.pz18Re.many .pz18Sl{width:30px;height:30px;margin-top:-10px}.pz18Re.many{gap:5px}
+.pz18No{font-size:11.5px;font-weight:600;color:#6f6884}
+/* 버튼 */
+.pz18G{position:absolute;left:24px;right:24px;top:632px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.pz18G .vol{height:44px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:800;letter-spacing:-.4px;color:#e6e0f2;white-space:nowrap}.pz18G .vol.q{color:#d98a96}
+.pz18Go1{position:absolute;left:24px;right:24px;top:760px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;letter-spacing:-.5px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.4);background:linear-gradient(180deg,#8257d8 0%,#5a35a3 55%,#472a86 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.3),0 4px 0 #1c0f38,0 9px 14px rgba(0,0,0,.55)}.pz18Go1:active{transform:translateY(2px)}
+/* 창 */
+.pz18Pop{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.72);display:grid;place-items:center}
+.pz18Pp{width:262px;max-height:640px;overflow:auto;border-radius:16px;padding:14px 12px 12px;background:linear-gradient(180deg,#2a2240,#16111f);box-shadow:inset 0 2px 0 rgba(255,255,255,.16),0 5px 0 #050308,0 12px 20px rgba(0,0,0,.6)}
+.pz18Pp .h3{font-size:16px;font-weight:900;letter-spacing:-.4px;margin-bottom:10px}
+.pz18It{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:10px;align-items:center}.pz18It .ic{position:relative;width:52px;height:52px}.pz18It .ic img{position:relative;width:100%;height:100%;object-fit:contain;border-radius:10px}.pz18It .ic .gl{position:absolute;inset:-10px;background:radial-gradient(circle,var(--c,#b98cff) 0%,transparent 66%);opacity:.45}
+.pz18It .n{font-size:15px;font-weight:900;letter-spacing:-.4px;color:var(--nc,#d7bcff)}.pz18It .s{font-size:11.5px;font-weight:700;color:#a9a1bd;margin-top:1px}
+.pz18Ds{margin-top:10px;font-size:12.5px;font-weight:600;color:#c9c2da;line-height:1.5}.pz18 .em{color:#fff;font-weight:800}
+.pz18St{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}.pz18St .r{display:flex;justify-content:space-between;align-items:baseline;height:26px;font-size:12px;font-weight:600;color:#a9a1bd;white-space:nowrap}.pz18St .r .v{font-weight:800;color:#fff;font-size:12.5px}
+.pz18Op{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pz18Op .o{height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;letter-spacing:-.4px;color:#b9b1cc;background:#1b1529;box-shadow:inset 0 -2px 0 rgba(0,0,0,.4);white-space:nowrap}.pz18Op .o.on{color:#fff;background:linear-gradient(180deg,#7a4fd0,#4a2a86);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(0,0,0,.3)}.pz18Op .o.w{grid-column:1 / -1}
+.pz18Sub{font-size:11.5px;font-weight:800;color:#a9a1bd;margin:12px 0 6px}
+/* D안: 왼쪽 요원과 능력치, 오른쪽 빌드 */
+.pzD_l .hp{height:8px;border-radius:4px;background:#0a0710;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}.pzD_l .hp span{display:block;height:100%;border-radius:4px;background:linear-gradient(180deg,#8ff0b4,#3fb873)}
+.pzD_l{position:absolute;left:24px;width:150px;top:170px;height:412px;text-align:center;background:linear-gradient(180deg,rgba(185,140,255,.2) 0%,rgba(0,0,0,0) 45%),linear-gradient(180deg,#241d35 0%,#16111f 100%)!important}
+.pzD_l img{display:block;width:114px;height:152px;object-fit:cover;border-radius:12px;margin:-26px auto 0;box-shadow:0 4px 0 #050308,0 8px 12px rgba(0,0,0,.6)}.pzD_l .n{margin-top:12px;font-size:18px;font-weight:900;color:#d7bcff;letter-spacing:-.5px}.pzD_l .lv{font-size:13px;font-weight:800;margin-top:1px}.pzD_l .hp{margin:10px 14px 4px}.pzD_l .ht{font-size:11.5px;font-weight:800}
+.pzD_l .ms{margin:14px 14px 0;text-align:left}.pzD_l .ms .r{display:flex;justify-content:space-between;height:25px;align-items:center;font-size:11.5px;font-weight:600;color:#a9a1bd;white-space:nowrap}.pzD_l .ms .v{color:#fff;font-weight:800}
+.pzD_r{position:absolute;left:188px;right:24px;top:170px;height:412px;padding:14px 12px 0;background:linear-gradient(180deg,#201a2e 0%,#15101d 100%)!important}
+.pzD_r .t{font-size:12px;font-weight:800;color:#a9a1bd;display:flex;gap:6px;align-items:baseline;margin-bottom:10px}.pzD_r .t .c{font-size:11px;color:#6f6884;font-weight:700}
+.pzD_r .w{display:flex;flex-wrap:wrap;align-items:center;margin-bottom:12px}.pzD_r .t{margin-bottom:9px}.pzD_r .w.s{gap:10px 11px}.pzD_r .w.s .pz18Sl{width:40px;height:40px}.pzD_r .w.m{gap:8px 9px}.pzD_r .w.m .pz18Sl{width:30px;height:30px}.pzD_r .w.m .pz18Sl.e{width:30px;height:30px}
+.pzD_r .t .all{margin-left:auto;align-self:center;padding:3px 9px 4px;border-radius:9px;font-size:11px;font-weight:800;color:#e6e0f2;background:linear-gradient(180deg,#3a2f57,#261d3a);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 #050308}
+.pz18Bg{position:absolute;inset:-16px;background:center/cover no-repeat;filter:blur(6px) brightness(.34) saturate(.85)}
+.pz18 .pz18Go{top:602px}
+.pz18M{position:absolute;left:24px;right:24px;top:672px;height:46px;display:flex;align-items:stretch;padding:0 4px;background:linear-gradient(180deg,#221b31 0%,#15101d 100%)!important}.pz18M>div{flex:1;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;letter-spacing:-.5px;color:#cfc8df;white-space:nowrap;border-radius:10px}.pz18M>div:active{background:rgba(255,255,255,.07)}
+.pz18Q{position:absolute;left:24px;top:754px;width:104px;height:54px;border-radius:16px!important;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;letter-spacing:-.4px;color:#d98a96}
+.pz18 .pz18Go1{left:142px;right:24px;top:754px}
+.pz18It.rl{margin-bottom:10px;grid-template-columns:44px minmax(0,1fr)}.pz18It.rl .ic{width:44px;height:44px}.pz18It.rl .n{font-size:13.5px}.pz18It.rl .s{color:#b9b1cc;font-weight:600;line-height:1.4}
+.pzD_r .w.m.p3{max-width:108px}
+.pz18Inf{margin-top:10px;padding-top:2px}.pz18Inf .r{display:flex;justify-content:space-between;align-items:center;height:24px;font-size:12px;font-weight:600;color:#a9a1bd;white-space:nowrap}.pz18Inf .r .v{color:#fff;font-weight:800}
+.pz18M>div{font-size:13.5px!important}
+.pzD_l .ms .r{height:23px!important}
+.pzD_l .st{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;height:26px;padding:0 16px;border-radius:13px;font-size:11.5px;font-weight:800;letter-spacing:-.3px;color:#e6e0f2;background:linear-gradient(180deg,#3a2f57,#261d3a);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 #050308}
+.pz18 .pz18M{background:none!important;box-shadow:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;height:44px}.pz18 .pz18M>div{border-radius:14px}.pz18 .pz18M>div:active{background:linear-gradient(180deg,#2b2340 0%,#19131f 100%)}
+.pz18Tb .r{display:grid;grid-template-columns:minmax(0,1fr) 64px 56px;align-items:center;height:27px;font-size:12px;font-weight:600;color:#a9a1bd;white-space:nowrap}.pz18Tb .r span:nth-child(n+2){text-align:right}.pz18Tb .r .v{color:#fff;font-weight:800}.pz18Tb .r .m{color:#8f87a6;font-weight:700}.pz18Tb .hd{height:20px;font-size:10.5px;color:#6f6884}
+.pz18 .pz18M>div{gap:7px}.pz18 .pz18M>div svg{width:19px;height:19px;flex:none;color:#b9a6e6}
+.pz18 .pz18Q{gap:6px}.pz18 .pz18Q svg{width:17px;height:17px;flex:none}
+.pz18 .pz18Go1{gap:9px}.pz18 .pz18Go1 svg{width:20px;height:20px;flex:none}
+.pzD_l .st{letter-spacing:1.5px!important;font-size:11px!important}.pzD_r .t .all{letter-spacing:.3px}
+/* 2026-12-18 메뉴 세 개는 작은 기호 단추로 오른쪽 위에, 오염 정화는 제목 아래 한 줄로 */
+.pz18 .pz18M{left:auto;right:24px;top:70px;height:38px;display:flex;gap:10px;grid-template-columns:none}.pz18 .pz18M>div{flex:none;width:38px;height:38px;border-radius:19px;padding:0;display:grid;place-items:center;background:linear-gradient(180deg,#322948 0%,#1d1629 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.4),0 3px 0 #050308,0 6px 8px rgba(0,0,0,.45)}.pz18 .pz18M>div:active{transform:translateY(2px);background:linear-gradient(180deg,#322948 0%,#1d1629 100%)}.pz18 .pz18M>div svg{width:19px;height:19px;color:#d9ccff}
+.pz18 .pz18Clk{left:30px;right:auto;top:117px;text-align:left;font-size:12px;font-weight:700;color:#a9a1bd;display:flex;align-items:baseline;gap:7px;white-space:nowrap}.pz18 .pz18Clk .b{display:inline;font-size:14px;font-weight:900;color:#fff;line-height:1.2}
+.pz18 .pzD_l,.pz18 .pzD_r{top:192px}.pz18 .pz18Go{top:624px}.pz18 .pz18Q,.pz18 .pz18Go1{top:742px}
+.pz18 .pz18Go{top:618px}
+.pz18Pg{position:absolute;left:30px;right:30px;top:680px}.pz18Pg .r{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:700;color:#b9b1cc;white-space:nowrap}.pz18Pg .r .v{font-size:13px;font-weight:900;color:#fff}
+.pz18Pg .br{margin-top:7px;height:8px;border-radius:4px;background:#0a0710;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}.pz18Pg .br span{display:block;height:100%;min-width:8px;border-radius:4px;background:linear-gradient(180deg,#c9a4ff,#8257d8)}
+.pz18 .pz18Q,.pz18 .pz18Go1{top:746px}
+/* 오염 정화: 오른쪽 위 기호 단추 아래, 빌드 칸 위 */
+.pz18 .pz18Pg{left:190px;right:26px;top:128px}.pz18 .pz18Go{top:626px}.pz18 .pz18Q,.pz18 .pz18Go1{top:738px}
+.pz18 .pz18Go.g3{top:620px}
+body:has(#panel>.pz18) #opgBanner{display:none}

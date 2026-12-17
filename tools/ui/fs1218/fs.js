@@ -12,7 +12,7 @@ const quiet=()=>{try{return !!visual.reducedUnlock||matchMedia('(prefers-reduced
 let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms)),clear=()=>{timers.forEach(clearTimeout);timers=[]};
 function stage(html){const P=document.getElementById('panel');P.querySelectorAll(':scope>.fs18').forEach(e=>e.remove());const st=document.createElement('div');st.className='fs18';st.innerHTML='<div class="fs18Fit"><div class="fs18Ph">'+html+'</div></div>';const fitEl=st.firstChild;
  const fit=()=>{if(!st.isConnected){removeEventListener('resize',fit);return}const w=innerWidth,h=innerHeight,s=Math.min(w/390,h/844);fitEl.style.transform='translate('+Math.round((w-390*s)/2)+'px,'+Math.round((h-844*s)/2)+'px) scale('+s+')'};
- addEventListener('resize',fit);P.append(st);fit();
+ addEventListener('resize',fit);P.append(st);fit();try{document.getElementById('opgBanner')?.remove()}catch(_){}
  st.addEventListener('click',e=>{const hb=e.target.closest('.fs18Hb');if(hb){e.stopPropagation();help(st,hb.dataset.h);return}const h=e.target.closest('.fs18Help');if(h&&!e.target.closest('.fs18Hp'))h.remove()});
  return st}
 const pct=w=>{const sum=w.reduce((a,b)=>a+b,0)||1,raw=w.map(v=>v*100/sum),fl=raw.map(Math.floor);let left=100-fl.reduce((a,b)=>a+b,0);raw.map((v,i)=>[v-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){fl[i]++;left--}});return fl};

@@ -63,3 +63,4 @@
 .fs18Hr .gl{position:absolute;left:-6px;top:50%;margin-top:-28px;width:56px;height:56px;background:radial-gradient(circle,var(--c) 0%,transparent 64%);opacity:.5}.fs18Hr img{position:relative;width:40px;height:40px;object-fit:contain;margin-left:3px}
 .fs18Hr .b{display:block;font-size:13px;font-weight:900;color:var(--nc);letter-spacing:-.3px}.fs18Hr .ds{display:block;font-size:11px;font-weight:600;color:var(--bc);margin-top:1px;white-space:nowrap;line-height:1.3}
 .fs18Hr>.i{font-style:normal;font-size:15px;font-weight:900;color:#fff;padding-right:12px;position:relative}
+body:has(#panel>.fs18) #opgBanner{display:none}
