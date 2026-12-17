@@ -15,7 +15,7 @@ function L(){const o=progression.ads1217||{};if(o.day!==kday()){o.day=kday();o.c
 function lstatus(){const a=L(),unl=Math.max(0,Math.floor(Number(progression.sectorUnlocked)||0)),rate=200+60*unl,sec=Math.min(28800,Math.max(0,Math.floor((Date.now()-a.since)/1000)));
  return {counts:{...a.counts},total:Object.values(a.counts).reduce((x,y)=>x+y,0),steps:[...a.steps],patrol:{sec,cap:28800,rate,credits:Math.floor(sec/3600*rate),cores:Math.floor(sec/3600*.5)}}}
 function toast(t){document.querySelector('.ad17Toast')?.remove();const o=$('div','ad17Toast');o.textContent=t;document.body.append(o);setTimeout(()=>o.remove(),1800)}
-const ERR={'Ad limit reached':'오늘 횟수를 다 썼어요','Save version conflict':'저장 동기화 뒤 다시 눌러 주세요','Step not reached':'아직 받을 수 없어요','Step claimed':'이미 받았어요','Patrol not ready':'10분 뒤부터 받을 수 있어요'};
+const ERR={'Already doubled':'이미 2배로 받았어요','Run expired':'받을 수 있는 시간이 지났어요','Run not settled':'정산이 끝난 뒤 다시 눌러 주세요','Unknown run':'이 작전은 2배를 받을 수 없어요','Ad limit reached':'오늘 횟수를 다 썼어요','Save version conflict':'저장 동기화 뒤 다시 눌러 주세요','Step not reached':'아직 받을 수 없어요','Step claimed':'이미 받았어요','Patrol not ready':'10분 뒤부터 받을 수 있어요'};
 const errText=e=>{const m=String(e&&e.message||e||'');for(const k in ERR)if(m.includes(k))return ERR[k];return '잠시 뒤 다시 눌러 주세요'};
 async function load(force){if(!force&&S&&performance.now()-at<20000)return S;if(server()){const q=await cloud.rpc('aiu_ad_status_r137');if(q.error)throw q.error;S=q.data}else S=lstatus();at=performance.now();return S}
 function take(d){if(d.save_data){if(!validCloudSave(d.save_data)||!Number.isSafeInteger(d.save_version)||d.save_version<cloudVersion)throw Error('저장 응답 확인 필요');applySave(d.save_data);cloudVersion=d.save_version;cloudDirty=false}if(d.status){S=d.status;at=performance.now()}}
@@ -70,6 +70,9 @@ window.aiuNeed=function(key,need,redo){const T=TOP[key];if(!T)return;document.ge
   q.onclick=async()=>{q.disabled=true;if(await claim('topup',key)){try{sound('reward')}catch(_){}ov.remove();redo&&redo()}else draw(S||st)};
   const x=$('button','','닫기');x.type='button';x.onclick=()=>ov.remove();p.querySelector('.bt').append(q,x)};
  load().then(draw).catch(()=>ov.remove())};
-window.aiuAds1217={load,claim,step,patrolTake,get:()=>S};
+/* 작전 보상 2배: 서버는 작전 번호로 한 번만, 로컬은 화면에 나온 수량을 한 번 더 */
+async function dbl(run,amts){if(busy)return false;busy=true;try{const st=await load();if(((st.counts||{}).double||0)>=3){toast(ERR['Ad limit reached']);return false}await countdown();
+  if(server())return !!(await rpc('aiu_ad_double_r138',{p_run:run}));const a=L();a.counts.double=(a.counts.double||0)+1;for(const k in (amts||{}))give(k,amts[k]);lsave();return true}catch(e){toast(errText(e));return false}finally{busy=false}}
+window.aiuAds1217={load,claim,step,patrolTake,dbl,adIc,get:()=>S};
 })();
 /*ADS1217 END*/

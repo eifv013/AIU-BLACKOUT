@@ -1,0 +1,3 @@
+-- 2026-12-17 r138 (TEST 적용): 작전 보상 2배(광고). aiu_ad_doubles 표(작전당 한 번), aiu_ad_double_r138(p_run, p_version).
+-- 조건: 내 작전, 정산 끝남(aiu_combat_growth_receipts), 정산 뒤 30분 안, 하루 3회(aiu_ad_counts kind 'double'). 프리즘은 2배에서 뺌.
+-- 본문은 TEST DB 의 함수 정의를 볼 것(Supabase 이력 r138_ad_double).

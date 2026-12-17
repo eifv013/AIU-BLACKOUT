@@ -44,3 +44,12 @@ html body #panel#panel .combatResult.rsKOn{position:fixed!important;inset:0!impo
 html body #panel#panel .combatResult.rsKOn.rsKLog{padding-top:max(48px,env(safe-area-inset-top))!important}
 html body #panel#panel .rsK .btm button,html body #panel#panel .combatResult.rsKOn.rsKLog>.rsKBack{display:grid!important;place-items:center!important;text-align:center!important}
 html body #panel#panel .combatResult.rsKOn:not(.rsKLog)>.rsKBack{display:none!important}
+
+.rsK .hd{display:flex;align-items:center;justify-content:space-between}
+html body #panel#panel .rsK .hd button.x2{display:flex!important;align-items:center;gap:6px;width:auto!important;min-width:0!important;height:34px!important;min-height:0!important;margin:0!important;padding:0 12px!important;border:0!important;box-shadow:none!important;border-radius:9px!important;background:linear-gradient(180deg,#7a49c2,#54308c)!important;color:#fff!important;font-size:13px!important;font-weight:900!important}
+html body #panel#panel .rsK .hd button.x2 em{font-style:normal;opacity:.8;font-size:11px}html body #panel#panel .rsK .hd button.x2 .ad17I{width:20px;height:20px}
+html body #panel#panel .rsK .hd button.x2:disabled{background:#2c2340!important;color:#7d7391!important}html body #panel#panel .rsK .hd button.x2:disabled .ad17I{filter:grayscale(1) brightness(.6)}
+.rsK .goal>div em.rw{display:flex;align-items:center;gap:3px;color:#f3d796;font-weight:900}.rsK .goal>div em.rw u{text-decoration:none;margin-right:4px}.rsK .goal>div.no em.rw{opacity:.45}
+.rsK .goal .resourceIcon{width:18px!important;height:18px!important;min-width:0!important;background:none!important;border:0!important;padding:0!important;flex:none}
+.rsK .prog{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#1b1429;font-size:13px;font-weight:900}
+.rsK .prog .bar{flex:1;height:6px;border-radius:3px;background:#3a1a22;overflow:hidden}.rsK .prog .bar i{display:block;height:100%;background:#ff6b7a}
