@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{if(req.url.split('?')[0]==='/build.js
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const url='http://127.0.0.1:'+server.address().port+'/';
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.AIU_CHROME||undefined});
  try{
   fs.mkdirSync('hq-visual-results',{recursive:true});
   for(const [label,width,height] of [['phone',390,844],['compact',360,640],['desktop',1100,875]]){
@@ -57,12 +57,12 @@ const server=http.createServer((req,res)=>{if(req.url.split('?')[0]==='/build.js
    await page.screenshot({path:'hq-visual-results/'+label+'-roster.png',fullPage:false});
    await page.evaluate(()=>{progression.mastery.nightfall=594000;agentRoster('nightfall')});
    await page.locator('.rewards130').click();
-   assert.equal(await page.locator('.mRow').count(),8);
-   await page.locator('.mRow').last().locator('button').click();
-   await page.locator('.mRow').last().getByText('장착 중').waitFor({timeout:3500});
-   await page.waitForFunction(()=>document.querySelector('#aiuMastery130 img')?.naturalWidth>0);assert(await page.evaluate(()=>{let p=document.querySelector('#aiuMastery130');return p.scrollWidth<=p.clientWidth+1}),'popup width');
+   assert.equal(await page.locator('.a17M').count(),8);/* 2026-12-17 숙련 보상이 팝업에서 탭 화면으로 바뀜 */
+   await page.locator('.a17M').last().locator('button').click();
+   await page.locator('.a17M').last().getByText('장착 중').waitFor({timeout:3500});
+   assert(await page.evaluate(()=>{let p=document.querySelector('#panel .m16Scroll');return p.scrollWidth<=p.clientWidth+1}),'mastery tab width');
    await page.screenshot({path:'hq-visual-results/'+label+'-mastery.png'});
-   await page.locator('#aiuMastery130 header button').click();
+   await page.evaluate(()=>agentRoster('nightfall'));
    assert.equal(await page.locator('.tag130').innerText(),'암전의 전설');
    await page.locator('.rosterDock button').filter({hasText:'본부'}).click();
    await page.locator('.hqRedesign').waitFor({state:'visible'});
