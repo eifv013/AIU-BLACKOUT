@@ -1,5 +1,20 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-17 (Claude) 특수 전술 12종 + 아이콘, 유물 아이콘 20종, 정화 폭탄 줍는 보급품 (TEST 반영, 사용자 OK 시안)
+- 스크립트: tools/ui/lv_1217.py (멱등, 소스 tools/ui/lv1217/lv.js, lv.css, 그림 tools/ui/ref/lv1217/). 파일 끝에 <style id="lv1217css">, <script id="lv1217"> 추가 + 본문 숫자 14곳 교체(/*LV1217*/). 그림 33장은 index.html 안에 넣음
+- 특수 전술: PROTOCOLS를 12종만 보이게(뺀 18종은 열거 안 되는 속성으로 남겨 저장된 작전의 이름 조회는 됨). 수치: 완전 태세/연속 제압/포위 돌파 +20%, 근접/원거리 +25%, 약점 판독 +30%, 조건부 합산 상한 .25 → .45, 긴급 방호 보호막 최대 체력 20%(protoBarrier1217), 응급 처치 10% / 현장 의무 3% 회복(protoHeal1217, 스킬 회복 상한 2.5%를 안 탐), 최후 방어 25%, 위기 기동 +25%, 잔류 데이터 +20%
+- 아이콘: skillGlyph(kind protocol)에 PROTOCOL_ICONS, 레벨업 카드 오른쪽 '특수 전술 n / 3'(decorateLevelChoice 감쌈)
+- 유물 아이콘: #panel을 지켜보다가 제목이 유물 이름인 칸(유물 선택, 보유 유물, 보급관, 유물 도감)에 등급 색 틀 아이콘을 붙임(deco, ARTIFACT_ICONS, 틀 색은 게임의 ARTIFACT_COLORS). 시안의 틀 색(회색/파랑/금/빨강)과 다름: 게임 카드 테두리 색과 맞춤
+- 스킬 도감 패시브, 특수 전술 탭: 이름이 46px 아이콘 칸에 들어가 두 줄로 꺾이던 것 수정(아이콘 칸에 아이콘, 이름 한 줄)
+- 보급품: FIELD_ITEMS.bomb(정화 폭탄, 화면 안 일반 적 처치, 정예 최대 체력 35%), pickFieldSupply에 bomb(화면 안 적 15 이상이면 24, 아니면 8), 정예는 장비 드랍이 없을 때 보급품 15% 추가 굴림(dropFieldItem 감쌈), FIELD_DROP_GAP 9 → 5. 정화 폭탄 그림은 ChatGPT(bomb.webp, drawFieldPickup 감쌈)
+- 확인(휴대폰 크기 390x844, 그림 폴더 막음): 특수 전술 12종, 조건부 피해 1.45 상한, 회복 10%, 보호막 20%, 레벨업 카드 아이콘과 표시, 유물 선택/보유/도감 아이콘, 정화 폭탄 줍기와 그림, 넘침 0, 오류 0. 실제 휴대폰 미확인
+
+## 2026-12-17 (Claude) 시안만: 특수 전술 30 → 12종, 유물 아이콘 20종, 전투 보급품 측정 (게임 미반영)
+- 아이콘 원본(ChatGPT, 화면 캡처본 128px): tools/ui/ref/lv1217/ — t_<PROTOCOLS id>.webp 12개(healthy, combo, close, far, crowd, weak, guard, heal, killheal, resist, evade, collector), r_<ARTIFACTS key>.webp 20개(투명 배경). 시트 tac_sheet.png, rel_a.png, rel_b.png
+- 시안 내용: 특수 전술은 12종만 남기고 수치 상향(조건부 피해 상한 .25 → .45), 유물과 겹치는 7종, 항상 켜지는 5종, 약한 6종 삭제. 유물 등급은 테두리 색. 사용자 확인 대기
+- 전투 보급품 측정(tools/balance/drop_measure_1217.py, 일반 10분, 2,011 처치): 몬스터 드랍 13개(장비 9, 보급 4). 정화 폭탄은 드랍 목록에 없고 돌발 임무 보상 6종 중 하나로만 나옴(12-10에 보급 상자 즉시 효과를 보급물자로 바꾼 뒤). 동작은 정상, 확률이 낮음. 변경안은 시안 페이지에만
+- 빠뜨린 것: '광고 보고 무료' 버튼용 재생 아이콘 3종을 ChatGPT에서 받아 놓고 게임에 안 넣음(ChatGPT '모바일 재화 아이콘 생성' 대화). 사용자가 번호 고르면 반영
+
 ## 2026-12-17 TEST 스칼렛식으로 바꾼 베기 밝게 (Claude, 사용자 지적 '엄청 어둡다')
 - tools/skillfx/fix_bright_1217.py (멱등, /*BRIGHT1217*/): bladeL(데스 사이드, 차원 검격, 잔영 일섬 등 예전 kSlash/drawSlash/rift를 바꾼 칼날 색) → 검은 몸통 옅게(검정 섞음 .94→.78, 불투명 .97→.72), 날 빛과 속 빛 밝게(흰색 섞음). 스칼렛 크레센트 자체(SL.t)와 궤적, 크기, 방향, 타이밍은 그대로.
 
@@ -4754,7 +4769,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 전투 준비 MAP(로드맵): 그림이 불러와지기 전 빈 img 가 네모 테두리로 보이던 것 → 다 불러온 뒤에만 붙임.
 
 ## 2026-12-17 광고 보는 곳 1차 (TEST) — 일일 광고 보급, 광고 누적 보상, 재화 부족 보충, 순찰
-- 소스 tools/ui/ads1217/ (ads.js, ads.css), 넣는 스크립트 tools/ui/ads_1217.py. **돌리는 순서: menu_1216 → research_1216 → mod2_1216 → conv_1216 → ads_1217 (맨 마지막. conv 가 shopMenu 를 다시 정의하므로 ads 가 뒤여야 함)**
+- 소스 tools/ui/ads1217/ (ads.js, ads.css), 넣는 스크립트 tools/ui/ads_1217.py. **돌리는 순서: menu_1216 → research_1216 → mod2_1216 → conv_1216 → lv_1217 → ads_1217 (맨 마지막. conv 가 shopMenu 를 다시 정의하므로 ads 가 뒤여야 함)**
 - 서버 supabase/test/r137_ads.sql (TEST 적용): aiu_ad_counts, aiu_ad_steps, aiu_patrol 표. aiu_ad_status_r137(), aiu_ad_claim_r137(kind,arg,ver), aiu_ad_step_r137(step,ver), aiu_patrol_claim_r137(ver).
 - 일일 광고 보급(보급 > 일일): 프리즘 10 x1, 크레딧 1,000 x3, 에테르 5 x2. 광고 누적 보상: 3회 크레딧 1,000 / 6회 각인권 1 / 10회 프리즘 20 (각인 광고도 횟수에 포함).
 - 재화 부족 보충(window.aiuNeed): 특성 연구, 무기 개조에서 재화만 모자랄 때 버튼을 누르면 창이 뜸. 크레딧 1,000 또는 재료 3, 하루 3회.
