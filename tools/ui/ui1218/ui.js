@@ -16,3 +16,12 @@ function paint(){q=0;if(busy)return;busy=true;try{
   panel.querySelectorAll('.r16Row>button').forEach(b=>{const lack=/재화 부족/.test(b.textContent)||(b.disabled&&b.querySelector('.resourceIcon')&&b.title&&/부족/.test(b.title));b.classList.toggle('u18Lack',!!lack)})}
 }catch(_){}finally{setTimeout(()=>{busy=false},0)}}
 new MutationObserver(()=>{if(busy||q)return;q=setTimeout(paint,120)}).observe(panel,{childList:true,subtree:true});paint()})();
+/* 2026-12-18 마지막으로 고른(플레이한) 구역과 위험도를 기억했다가 다음 접속 때 그대로 보여 줌. 계정별로 이 기기에 저장 + 저장 데이터(progression.lastPick)에도 함께 */
+(()=>{const key=()=>'aiu-lastpick-'+((typeof cloudUser!=='undefined'&&cloudUser&&cloudUser.id)||'local');
+const read=()=>{let v=null;try{v=JSON.parse(localStorage.getItem(key())||'null')}catch(_){}const q=(typeof progression!=='undefined'&&progression&&progression.lastPick)||null;if(q&&(!v||(q.t||0)>(v.t||0)))v=q;return v};
+const save=()=>{try{if(typeof operationMode!=='undefined'&&operationMode!=='campaign')return;const v={s:stageIndex,d:diffIndex,t:Date.now()};localStorage.setItem(key(),JSON.stringify(v));if(progression)progression.lastPick=v}catch(_){}};
+const restore=()=>{try{const v=read();if(!v||typeof v.s!=='number')return;if(typeof stageOpen==='function'&&!stageOpen(v.s))return;stageIndex=v.s;chapterIndex=Math.floor(v.s/5);if(typeof v.d==='number'&&v.d>=0&&v.d<DIFF.length)diffIndex=v.d}catch(_){}};
+if(typeof setup==='function'){const o=setup;setup=function(){const r=o.apply(this,arguments);save();return r}}
+if(typeof applySave==='function'){const o=applySave;applySave=function(){const r=o.apply(this,arguments);restore();return r}}
+if(typeof start==='function'){const o=start;start=function(){save();return o.apply(this,arguments)}}
+window.__aiuLastPick={save,restore,read};restore()})();
