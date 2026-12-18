@@ -54,3 +54,49 @@ html body #panel#panel .rosterRoleFilters{display:flex!important;gap:6px!importa
 html body #panel#panel .rosterRoleFilters .roleFilter{flex:1 1 0!important;height:36px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;border-radius:18px!important;background:#221938!important;color:#e3d9f5!important;font-size:14px!important;font-weight:800!important;box-shadow:none!important;clip-path:none!important}
 html body #panel#panel .rosterRoleFilters .roleFilter b{color:inherit!important;font-size:14px!important}
 html body #panel#panel .rosterRoleFilters .roleFilter.selected{background:linear-gradient(180deg,#8250cc,#55299a)!important;color:#fff!important}
+/* 요원 특성·무기·숙련 줄: 다른 화면 패치(lv.css)가 같은 이름 .a17Row를 써서 줄이 가로로 눌리던 버그. 요원 화면 것은 여기서 고정 */
+html body #panel#panel .m16Agent .a17Row{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:8px!important}
+html body #panel#panel .m16Agent .a17Row>*{min-width:0!important;width:auto!important}
+html body #panel#panel .m16Agent .a17Top{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important}
+html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No)){grid-template-columns:minmax(0,1fr) auto!important}
+html body #panel#panel .m16Agent .a17Tx b{white-space:nowrap!important;overflow:visible!important}
+html body #panel#panel .m16Agent .a17Tx small{white-space:normal!important;word-break:keep-all!important}
+html body #panel#panel .m16Agent button.a17Btn{width:84px!important;min-width:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+html body #panel#panel .m16Agent .a17Up{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:8px!important}
+/* 갈래 탭(섬멸형, 기동형, 고유 전술): 다른 칩과 같은 모양 */
+html body #panel#panel .m16Agent .a17Br .choicegrid,html body #panel#panel .m16Agent .a17Br>div:has(>.traitTab){display:flex!important;gap:6px!important;margin:8px 0!important;padding:0!important;border:0!important;background:none!important}
+html body #panel#panel .m16Agent .traitTab{flex:1 1 0!important;width:auto!important;min-width:0!important;height:36px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;border-radius:18px!important;background:#221938!important;box-shadow:none!important;clip-path:none!important;display:flex!important;align-items:center!important;justify-content:center!important;color:#e3d9f5!important;font-size:14px!important;font-weight:800!important}
+html body #panel#panel .m16Agent .traitTab::before,html body #panel#panel .m16Agent .traitTab::after{display:none!important}
+html body #panel#panel .m16Agent .traitTab b{color:inherit!important;font-size:14px!important;font-weight:800!important}
+html body #panel#panel .m16Agent .traitTab small{display:none!important}
+html body #panel#panel .m16Agent .traitTab.selected{background:linear-gradient(180deg,#8250cc,#55299a)!important;color:#fff!important}
+/* 장착 칸: 이름 글씨를 읽을 수 있게(두 줄까지), 빈 칸은 빈 칸으로 보이게 */
+html body #panel#panel .m16Agent .a17Lo{align-items:start!important}
+html body #panel#panel .m16Agent .a17Sl span{height:28px!important;padding:0 2px!important;font-size:11px!important;letter-spacing:-.3px!important;line-height:13px!important;white-space:normal!important;word-break:keep-all!important;overflow:visible!important;text-overflow:clip!important;display:grid!important;place-items:center!important}
+html body #panel#panel .m16Agent .a17Sl:not(.on){aspect-ratio:auto!important;background:#150f20!important;box-shadow:inset 0 0 0 2px #2a2140!important}
+html body #panel#panel .m16Agent .a17Sl:not(.on)::before{content:""!important;display:block!important;width:100%!important;aspect-ratio:1/1!important}
+html body #panel#panel .m16Agent .a17Sl:not(.on)::after{content:""!important;display:block!important;height:28px!important}
+/* 2026-12-18 요원 특성 장착 칸 점검 */
+/* 위 탭 느낌표: 버튼 모서리 밖으로 나가지 않게 안쪽으로 */
+html body #panel#panel .m16Agent .m16Tabs .m16Dot,html body #panel#panel .m16Tabs .m16Dot{top:4px!important;right:4px!important}
+/* 갈래 탭(섬멸형, 기동형, 고유 전술): 원래 게임 스타일이 더 세서 안 먹던 것 고침. 꽉 찬 너비, 둥근 칩 */
+html body #panel#panel#panel .m16Agent .a17Br .choicegrid{display:flex!important;gap:6px!important;margin:8px 0!important;padding:0!important;border:0!important;background:none!important;grid-template-columns:none!important}
+html body #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab{position:relative!important;flex:1 1 0!important;width:auto!important;min-width:0!important;height:38px!important;min-height:0!important;margin:0!important;padding:0 4px!important;border:0!important;outline:0!important;border-radius:19px!important;background:#221938!important;box-shadow:none!important;clip-path:none!important;display:flex!important;align-items:center!important;justify-content:center!important;color:#e3d9f5!important}
+html body #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab.selected{background:linear-gradient(180deg,#8250cc,#55299a)!important;color:#fff!important}
+html body #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab::before,html body #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab::after{display:none!important}
+html body #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab b{color:inherit!important;font-size:14px!important;font-weight:800!important;white-space:nowrap!important}
+html body #panel#panel .m16Agent .a17Bang{position:absolute!important;top:4px!important;right:8px!important;width:16px;height:16px;border-radius:50%;background:#ff4d5e;color:#fff;font-style:normal;font-size:11px;font-weight:900;display:grid;place-items:center;line-height:1;pointer-events:none}
+/* 빈 장착 칸: 테두리 선 없이 어두운 칸, 가운데 + 하나 */
+html body #panel#panel .m16Agent .a17Sl:not(.on){box-shadow:none!important;background:#1a1328!important;position:relative!important}
+html body #panel#panel .m16Agent .a17Sl:not(.on)::before{background:radial-gradient(circle at 50% 50%,transparent 0 0)!important}
+html body #panel#panel .m16Agent .a17Lo .a17Sl:not(.on)>i.a17Plus{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:18px;height:18px;opacity:.35}
+/* 장착된 줄의 해제 버튼: 어두운 바탕, 밝은 글씨 */
+html body #panel#panel .m16Agent button.a17Btn.off{background:#2c2244!important;color:#e3d9f5!important;box-shadow:none!important;border:0!important}
+html body #panel#panel .m16Agent .a17Row.eq{background:#241a3a!important}
+html body #panel#panel .m16Agent .a17Bang{top:3px!important;right:5px!important;width:14px!important;height:14px!important;font-size:10px!important}
+html body #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab:has(>.a17Bang) b{padding-right:10px!important}
+/* 무기 개조 줄: 이름 오른쪽에 Lv, 장착/해제, 최대를 한 줄로(버튼이 아래로 떨어지던 버그) */
+html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No)){display:flex!important;align-items:center!important;gap:8px!important}
+html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No))>.a17Tx{flex:1 1 auto!important;min-width:0!important}
+html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No))>*:not(.a17Tx){flex:none!important}
+html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No))>button.a17Btn{width:72px!important;height:38px!important}

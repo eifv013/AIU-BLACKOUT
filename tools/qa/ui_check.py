@@ -13,6 +13,7 @@ URL=os.environ.get('AIU_URL','http://localhost:8765/test/index.html')
 BOOT="()=>{try{loginMenu=function(){}}catch(_){};document.getElementById('aiuBoot')?.remove();currentCombatServerMode=()=>'local';progression.credits=16924;progression.cores=97;progression.prisms=135;menu()}"
 CHECK=r"""()=>{const out=[];const P=document.getElementById('panel');const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;for(let p=e;p&&p!==document.documentElement;p=p.parentElement){const s=getComputedStyle(p);if(s.display==='none'||s.visibility==='hidden'||+s.opacity===0)return false}return true};
 const tx=e=>(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,18);
+document.querySelectorAll('#panel .a17Bang,#panel .u18Bang,#panel .m2Bang,#panel .m16Dot').forEach(d=>{if(!vis(d))return;const r=d.getBoundingClientRect();const host=d.parentElement;host.querySelectorAll('b,span:not(.resourceIcon)').forEach(t=>{if(t===d||t.contains(d)||!vis(t)||!t.textContent.trim())return;const rg=document.createRange();rg.selectNodeContents(t);const q=rg.getBoundingClientRect();if(r.left<q.right+3&&r.right>q.left-3&&r.top<q.bottom&&r.bottom>q.top)out.push('3 느낌표가 글자에 붙거나 가림 "'+tx(host)+'"')})});
 if(document.documentElement.scrollWidth>innerWidth+1)out.push('1 좌우 넘침 '+document.documentElement.scrollWidth);
 {let k=0;P.querySelectorAll('*').forEach(e=>{if(k>3||!vis(e))return;const r=e.getBoundingClientRect();if(r.right<=innerWidth+2&&r.left>=-2)return;for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll/.test(s.overflowX)&&p.scrollWidth>p.clientWidth)return;if(s.position==='fixed')break}let hid=false;for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const q=p.getBoundingClientRect();if(getComputedStyle(p).overflowX!=='visible'&&q.right<=innerWidth+2&&q.left>=-2){hid=true;break}}out.push('1 화면 밖으로 나감'+(hid?'(잘려서 안 보임)':'')+' "'+tx(e)+'"');k++})}
 document.querySelectorAll('img').forEach(i=>{if(vis(i)&&i.complete&&!i.naturalWidth)out.push('2 깨진 그림 '+(i.getAttribute('src')||'').slice(0,40))});
@@ -53,6 +54,20 @@ async def main():
         ok=await pg.evaluate("()=>{const c=document.querySelector('#panel .m2Inv button,#panel .m2C5');if(!c)return 0;c.click();return 1}")
         if ok:
           await chk('모듈 > 모듈 정보 창');await pg.evaluate("()=>{document.getElementById('m2Sheet')?.remove();0}")
+    # 요원 특성: 장착 0, 3, 5칸과 갈래 탭 3개, 칸이 다 찼을 때 장착 누르기
+    for eq in ([],[0,6,11],[0,1,6,11,14]):
+      for br in (0,1,2):
+        await pg.evaluate("(eq)=>{const a=restoreAgent();const ns=personnelNodes(a);progression.personnelTrees=progression.personnelTrees||{};progression.personnelTrees[a.id]={unlocked:ns.map(n=>n.id),equipped:eq.map(i=>ns[i].id)};0}",eq)
+        await pg.evaluate("(br)=>{personnelMenu(restoreAgent(),br,()=>menu());0}",br);await chk(f'요원 특성 장착 {len(eq)}칸 갈래 {br}')
+        bad=await pg.evaluate("""(n)=>{const o=[];const sl=[...document.querySelectorAll('.a17Sl')];if(sl.length!==5)o.push('장착 칸 수 '+sl.length);const hs=new Set(sl.map(x=>Math.round(x.getBoundingClientRect().height)));if(hs.size>1)o.push('장착 칸 높이가 다름 '+[...hs]);if(document.querySelectorAll('.a17Sl.on').length!==n)o.push('장착 표시 수가 다름');sl.filter(x=>x.classList.contains('on')).forEach(x=>{const i=x.querySelector('img');if(!i||!i.naturalWidth)o.push('장착 칸 그림 없음 '+x.textContent)});const tb=[...document.querySelectorAll('.a17Br button')];const ws=new Set(tb.map(x=>Math.round(x.getBoundingClientRect().width)));if(ws.size>1)o.push('갈래 탭 너비가 다름');if(tb.some(x=>getComputedStyle(x).borderRadius==='0px'))o.push('갈래 탭 모양이 공통 규칙과 다름');document.querySelectorAll('.a17Row.own button').forEach(x=>{if(x.disabled)o.push('장착 버튼이 눌리지 않음 '+x.closest('.a17Row').querySelector('b').textContent)});document.querySelectorAll('.m16Agent .a17Top').forEach(t=>{const x=t.querySelector('.a17Tx');if(!x)return;const q=x.getBoundingClientRect();[...t.children].forEach(c=>{if(c===x||c.classList.contains('a17Ic'))return;if(c.getBoundingClientRect().top>q.bottom-4)o.push('줄 버튼이 아래로 떨어짐 '+x.textContent.slice(0,8))})});return o}""",len(eq))
+        if bad:fails[f'요원 특성 장착 {len(eq)}칸 갈래 {br} (칸 검사)']=bad
+    # 요원 무기 개조: 장착된 개조, 최대 개조
+    await pg.evaluate("()=>{const a=restoreAgent();const os=armoryOptions(a);progression.armory={[a.id]:{levels:{[os[0].id]:2,[os[1].id]:5},selected:os[0].id}};armoryMenu(a,()=>menu());0}")
+    await chk('요원 무기 개조 장착 상태')
+    for sc in (0,400):
+      await pg.evaluate(f"()=>{{document.querySelector('.m16Scroll').scrollTop={sc};0}}");await pg.wait_for_timeout(200)
+      bad=await pg.evaluate("""()=>{const o=[];document.querySelectorAll('.m16Agent .a17Top').forEach(t=>{const x=t.querySelector('.a17Tx');if(!x)return;const q=x.getBoundingClientRect();[...t.children].forEach(c=>{if(c===x)return;const r=c.getBoundingClientRect();if(r.top>q.bottom-4)o.push('줄 버튼이 아래로 떨어짐 "'+x.textContent.slice(0,8)+'" '+c.textContent.trim())})});return [...new Set(o)]}""")
+      if bad:fails['요원 무기 개조 (줄 검사)']=bad
     await b.close()
   if errs:fails['스크립트 오류']=list(set(errs))
   print(f'검수 {W}x{H}: 화면 {n}개, 문제 화면 {len(fails)}개')

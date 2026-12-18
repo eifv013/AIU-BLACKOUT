@@ -110,6 +110,7 @@ const num17=n=>Number(n).toLocaleString('ko-KR');
 const dur17=m=>m>=1440?(m/1440|0)+'일'+(m%1440?' '+((m%1440)/60|0)+'시간':''):m>=60?(m/60|0)+'시간'+(m%60?' '+(m%60)+'분':''):m+'분';
 const cost17=list=>$('span','a17Cost',list.map(([k,v,ok])=>resourceIcon(k)+'<i'+(ok?'':' class="no"')+'>'+num17(v)+'</i>').join(''));
 const chip17=(t,ok)=>{const c=$('span','a17Chip'+(ok?' ok':''));c.textContent=t;return c};
+const toast17=t=>{document.querySelector('.ad17Toast')?.remove();const o=$('div','ad17Toast');o.textContent=t;document.body.append(o);setTimeout(()=>o.remove(),1800)};
 const btn17=(t,cls,fn,dis)=>{const b=$('button','a17Btn '+(cls||''));b.type='button';b.textContent=t;b.disabled=!!dis;b.onclick=ev=>{ev.stopPropagation();fn()};return b};
 function traitCan17(a,v,x){return !v.unlocked.includes(x.id)&&!devJob('trait',a.id,x.id)&&masteryLevel(a)>=x.need&&(x.rank===0||v.unlocked.includes(x.branch+'-'+(x.rank-1)))&&profile.credits>=x.cr&&(progression.tacticalData||0)>=x.data}
 function armCan17(a,v,o){const lv=v.levels[o.id],c=armoryCost(lv);return lv<5&&!devJob('armory',a.id,o.id)&&masteryLevel(a)>=c.need&&armoryGate(a,c)&&profile.credits>=c.cr&&(progression.alloy||0)>=c.alloy}
@@ -134,24 +135,26 @@ function traitTab17(root,a,branch,ret){const sc=root.querySelector('.m16Scroll')
  const list=$('div','a17List');list.append(slots17('trait','특성 연구 슬롯',redo));
  const change=async id=>{await personnelEquip(a,id);redo()};const tree=branch<2?a.traits[branch]:8,all=personnelNodes(a);
  /* 장착 칸: 아이콘 + 이름 한 줄 (요원 이름 접두어는 뺌) */
- const lo=secs[0].querySelector('.traitLoadout');if(lo){lo.textContent='';lo.classList.add('a17Lo');for(let i=0;i<PERSONNEL_CAP;i++){const n=all.find(x=>x.id===v.equipped[i]);const c=$(n?'button':'div','a17Sl'+(n?' on':''));if(n){c.type='button';const im=$('img');im.alt='';im.src='ui/trait/'+(n.branch<2?a.traits[n.branch]:8)+'_'+n.rank+'.webp?v=1217';const nm=$('span');nm.textContent=n.name.replace(a.name+' / ','');if(nm.textContent.length>6)nm.style.cssText='font-size:8.5px;letter-spacing:-.4px';c.append(im,nm);c.onclick=ev=>{ev.stopPropagation();change(n.id)}}lo.append(c)}}
+ const lo=secs[0].querySelector('.traitLoadout');if(lo){lo.textContent='';lo.classList.add('a17Lo');for(let i=0;i<PERSONNEL_CAP;i++){const n=all.find(x=>x.id===v.equipped[i]);const c=$(n?'button':'div','a17Sl'+(n?' on':''));if(n){c.type='button';const im=$('img');im.alt='';im.src='ui/trait/'+(n.branch<2?a.traits[n.branch]:8)+'_'+n.rank+'.webp?v=1217';const nm=$('span');nm.textContent=n.name.replace(a.name+' / ','');c.append(im,nm);c.onclick=ev=>{ev.stopPropagation();change(n.id)}}else{const pl=$('i','a17Plus','<svg viewBox="0 0 24 24" fill="#cdbbe8"><path d="M10.6 3h2.8v7.6H21v2.8h-7.6V21h-2.8v-7.6H3v-2.8h7.6z"/></svg>');c.append(pl)}lo.append(c)}}
  for(const n of personnelNodes(a).filter(x=>x.branch===branch)){const un=v.unlocked.includes(n.id),eq=v.equipped.includes(n.id),lvOk=masteryLevel(a)>=n.need,prevOk=n.rank===0||v.unlocked.includes(n.branch+'-'+(n.rank-1)),job=devJob('trait',a.id,n.id);
   const r=row17(tree+'_'+n.rank,n.name.replace(a.name+' / ',''),n.desc,TONE17[branch]);
   if(job&&!un){job17(r,job)}
-  else if(un){r.classList.add('own');r._top.append(btn17(eq?'장착 중':'장착',eq?'on':'go',()=>change(n.id),!eq&&v.equipped.length>=PERSONNEL_CAP))}
+  else if(un){r.classList.add('own');if(eq)r.classList.add('eq');/* 장착된 것은 '해제', 칸이 다 차도 장착 버튼은 살려 두고 누르면 알림 */r._top.append(btn17(eq?'해제':'장착',eq?'off':'go',()=>{if(!eq&&v.equipped.length>=PERSONNEL_CAP){toast17('장착 칸이 가득 찼어요');return}change(n.id)}))}
   else{if(!lvOk||!prevOk)r.classList.add('lock');const up=$('div','a17Up');const l=$('div','a17UpL');if(!lvOk)l.append(chip17('숙련 Lv.'+n.need,false));if(!prevOk)l.append(chip17('이전 단계',false));
    l.append(cost17([['credits',n.cr,profile.credits>=n.cr],['tacticalData',n.data,(progression.tacticalData||0)>=n.data]]),$('span','a17Time',dur17(DEV_TIMES.trait[n.rank])));up.append(l);
    /* 재화만 모자라면 버튼을 살려 두고 부족 창(광고 보충)을 띄움 */const lack=lvOk&&prevOk&&devFree('trait')&&window.aiuNeed?(profile.credits<n.cr?['credits',n.cr]:(progression.tacticalData||0)<n.data?['tacticalData',n.data]:null):null;
    up.append(lack?btn17('연구','go',()=>aiuNeed(lack[0],lack[1],redo)):btn17('연구','go',async()=>{if(confirm(n.name+' 연구 비용을 사용하시겠습니까?')&&await personnelBuy(a,n.id))redo()},!traitCan17(a,v,n)||!devFree('trait')));r.append(up)}
   list.append(r)}
- secs[2].replaceWith(list)}
+ secs[2].replaceWith(list);
+ /* 갈래 탭 느낌표: 그 갈래에 장착할 특성이 있거나(빈 칸이 있을 때) 지금 시작할 수 있는 연구가 있으면 */
+ secs[1].querySelectorAll('button').forEach((bt,i)=>{bt.querySelector(':scope>.a17Bang')?.remove();const ns=all.filter(x=>x.branch===i);const can=(v.equipped.length<PERSONNEL_CAP&&ns.some(x=>v.unlocked.includes(x.id)&&!v.equipped.includes(x.id)))||(devFree('trait')&&ns.some(x=>traitCan17(a,v,x)))||ns.some(x=>{const j=devJob('trait',a.id,x.id);return j&&clockUsable()&&devRemaining(j)<=0});if(can)bt.append($('i','a17Bang','!'))})}
 /* 무기 탭 */
 function armTab17(root,a,ret){const sc=root.querySelector('.m16Scroll');if(!sc)return;const sec=sc.querySelector(':scope>section');if(!sec)return;const v=armoryState(a),redo=()=>{if(mode==='armory')armoryMenu(a,ret)};
  const list=$('div','a17List');list.append(slots17('armory','무기 개조 슬롯',redo));
  for(const o of armoryOptions(a)){const lv=v.levels[o.id],c=armoryCost(lv),job=devJob('armory',a.id,o.id),sel=v.selected===o.id;
   const r=row17('',o.name,o.desc,ARMORY_TONES[lv]);const pp=$('span','a17Pips');for(let i=1;i<=5;i++)pp.append($('i',i<=lv?'on':''));r._tx.append(pp);
   r._top.append($('span','a17Lv','Lv.'+lv));
-  if(lv>0)r._top.append(btn17(sel?'장착 중':'장착',sel?'on':'go',async()=>{await armoryEquip(a,o.id);redo()}));
+  if(lv>0){if(sel)r.classList.add('eq');r._top.append(btn17(sel?'해제':'장착',sel?'off':'go',async()=>{await armoryEquip(a,o.id);redo()}))}
   if(job)job17(r,job);
   else if(lv<5){const up=$('div','a17Up');const l=$('div','a17UpL');const mOk=masteryLevel(a)>=c.need,gOk=armoryGate(a,c);if(!mOk)l.append(chip17('숙련 Lv.'+c.need,false));if(!gOk)l.append(chip17('SECTOR '+String(c.sector+1).padStart(2,'0')+' '+DIFF[c.diff].name+' 클리어',false));
    l.append(cost17([['credits',c.cr,profile.credits>=c.cr],['alloy',c.alloy,(progression.alloy||0)>=c.alloy]]),$('span','a17Time',dur17(DEV_TIMES.armory[lv]||0)));up.append(l);
