@@ -14308,7 +14308,7 @@ function armTab17(root,a,ret){const sc=root.querySelector('.m16Scroll');if(!sc)r
    l.append(cost17([['credits',c.cr,profile.credits>=c.cr],['alloy',c.alloy,(progression.alloy||0)>=c.alloy]]),$('span','a17Time',dur17(DEV_TIMES.armory[lv]||0)));up.append(l);
    const lack=mOk&&gOk&&devFree('armory')&&window.aiuNeed?(profile.credits<c.cr?['credits',c.cr]:(progression.alloy||0)<c.alloy?['alloy',c.alloy]:null):null;
    up.append(lack?btn17('개조','go',()=>aiuNeed(lack[0],lack[1],redo)):btn17('개조','go',async()=>{if(confirm(o.name+' 개조 비용을 사용하시겠습니까?')&&await armoryUpgrade(a,o.id))redo()},!armCan17(a,v,o)||!devFree('armory')));r.append(up)}
-  else r._top.append(chip17('최대',true));
+  else{const nb=r.querySelector('.a17Tx b');const c=chip17('최대',true);c.classList.add('a17Max');(nb||r._top).append(c)}/* 최대는 이름 옆에 */
   list.append(r)}
  sec.replaceWith(list)}
 /* 숙련 탭 (예전 팝업을 탭 화면으로) */
@@ -15535,6 +15535,45 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <style id="research1216css">.r16Root .r16Grid{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
 #panel .r16Card{position:relative;display:grid;justify-items:center;text-align:center;padding:10px 6px 8px!important;border:0!important;border-radius:12px!important;background:linear-gradient(180deg,#1f1530,#130d1c)!important;box-shadow:none!important;margin:0!important}
 .r16Card .r16Chip{width:52px;height:52px}.r16Card>b{font-size:13px;color:#f1eafc;margin-top:2px;white-space:nowrap}.r16Card .r16Lv{font-style:normal;font-size:11px;color:#d9b8ff}.r16Card.max .r16Lv{color:#f3d796}
@@ -15680,7 +15719,7 @@ const costHtml=t=>{const m=/([\d,]+)\s*(CR|에테르|CORE)/.exec(t||'');return m
 function compact(root){root.querySelectorAll('.r16Card').forEach(c=>{if(c.dataset.r16c)return;c.dataset.r16c=1;c.classList.add('r16Row');
   const lv=c.querySelector(':scope>.r16Lv'),b=c.querySelector(':scope>b'),m=/Lv\.(\d+)\s*\/\s*(\d+)/.exec(lv?.textContent||'');
   if(b&&m){const i=$('i','r16LvI');i.textContent='Lv.'+m[1]+'/'+m[2];b.append(i);const sm=c.querySelector(':scope>small:not(.r16Cost)');(sm||b).after(pips(+m[1],+m[2]))}
-  const bt=c.querySelector(':scope>button');if(bt){const bb=bt.querySelector(':scope>b');const h=costHtml(bb?.textContent);if(bb&&h)bb.innerHTML=h;else if(bb)bb.textContent=bb.textContent.replace(/^연구\s*\/\s*/,'')}
+  const bt=c.querySelector(':scope>button');if(bt&&/최대 강화/.test(bt.textContent)&&b){const mx=$('i','r16Max');mx.textContent='최대';b.append(mx);bt.remove();c.classList.add('r16Done')}/* 최대는 이름 옆에, 버튼 자리 비움 */else if(bt){const bb=bt.querySelector(':scope>b');const h=costHtml(bb?.textContent);if(bb&&h)bb.innerHTML=h;else if(bb)bb.textContent=bb.textContent.replace(/^연구\s*\/\s*/,'')}
   const ck=c.querySelector(':scope>.r16Cost');if(ck){const h=costHtml(ck.textContent);const pl=$('span','r16Pill',h||ck.textContent);ck.replaceWith(pl)}})}
 function facility(root){root.querySelectorAll('.uicard').forEach(c=>{if(c.dataset.r16f)return;const b=c.querySelector(':scope>b');if(!b||!c.querySelector('.r16Art'))return;const m=/^(.*?)\s*\/\s*Lv\.(\d+)\/(\d+)/.exec(b.textContent.trim());if(!m)return;c.dataset.r16f=1;c.classList.add('r16F');
   b.innerHTML='<span></span><em></em>';b.querySelector('span').textContent=m[1];b.querySelector('em').textContent='Lv.'+m[2]+' / '+m[3];if(+m[2]>=+m[3])c.classList.add('max');
@@ -17107,6 +17146,8 @@ html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No)){display:flex
 html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No))>.a17Tx{flex:1 1 auto!important;min-width:0!important}
 html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No))>*:not(.a17Tx){flex:none!important}
 html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No))>button.a17Btn{width:72px!important;height:38px!important}
+html body #panel#panel .m16Agent .a17Tx b .a17Max{display:inline-block!important;margin-left:6px!important;padding:1px 6px!important;font-size:11px!important;vertical-align:2px!important}
+html body #panel#panel .r16Root .r16Row b .r16Max{display:inline-block!important;margin-left:6px!important;padding:1px 6px!important;border-radius:6px!important;background:#1f3a2a!important;color:#7ee2a2!important;font-size:11px!important;font-style:normal!important;font-weight:800!important;vertical-align:2px!important}
 </style>
 <script id="ui1218">/* 2026-12-18 메뉴 안 느낌표(아래 메뉴에 느낌표가 있으면 화면 안에도 어디를 눌러야 하는지 표시), 재화 부족 버튼 표시 */
 (()=>{const panel=document.getElementById('panel');if(!panel)return;

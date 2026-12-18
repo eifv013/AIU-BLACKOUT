@@ -160,7 +160,7 @@ function armTab17(root,a,ret){const sc=root.querySelector('.m16Scroll');if(!sc)r
    l.append(cost17([['credits',c.cr,profile.credits>=c.cr],['alloy',c.alloy,(progression.alloy||0)>=c.alloy]]),$('span','a17Time',dur17(DEV_TIMES.armory[lv]||0)));up.append(l);
    const lack=mOk&&gOk&&devFree('armory')&&window.aiuNeed?(profile.credits<c.cr?['credits',c.cr]:(progression.alloy||0)<c.alloy?['alloy',c.alloy]:null):null;
    up.append(lack?btn17('개조','go',()=>aiuNeed(lack[0],lack[1],redo)):btn17('개조','go',async()=>{if(confirm(o.name+' 개조 비용을 사용하시겠습니까?')&&await armoryUpgrade(a,o.id))redo()},!armCan17(a,v,o)||!devFree('armory')));r.append(up)}
-  else r._top.append(chip17('최대',true));
+  else{const nb=r.querySelector('.a17Tx b');const c=chip17('최대',true);c.classList.add('a17Max');(nb||r._top).append(c)}/* 최대는 이름 옆에 */
   list.append(r)}
  sec.replaceWith(list)}
 /* 숙련 탭 (예전 팝업을 탭 화면으로) */

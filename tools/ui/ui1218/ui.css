@@ -100,3 +100,5 @@ html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No)){display:flex
 html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No))>.a17Tx{flex:1 1 auto!important;min-width:0!important}
 html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No))>*:not(.a17Tx){flex:none!important}
 html body #panel#panel .m16Agent .a17Top:not(:has(>.a17Ic,>.a17No))>button.a17Btn{width:72px!important;height:38px!important}
+html body #panel#panel .m16Agent .a17Tx b .a17Max{display:inline-block!important;margin-left:6px!important;padding:1px 6px!important;font-size:11px!important;vertical-align:2px!important}
+html body #panel#panel .r16Root .r16Row b .r16Max{display:inline-block!important;margin-left:6px!important;padding:1px 6px!important;border-radius:6px!important;background:#1f3a2a!important;color:#7ee2a2!important;font-size:11px!important;font-style:normal!important;font-weight:800!important;vertical-align:2px!important}

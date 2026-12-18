@@ -30,7 +30,7 @@ const costHtml=t=>{const m=/([\d,]+)\s*(CR|에테르|CORE)/.exec(t||'');return m
 function compact(root){root.querySelectorAll('.r16Card').forEach(c=>{if(c.dataset.r16c)return;c.dataset.r16c=1;c.classList.add('r16Row');
   const lv=c.querySelector(':scope>.r16Lv'),b=c.querySelector(':scope>b'),m=/Lv\.(\d+)\s*\/\s*(\d+)/.exec(lv?.textContent||'');
   if(b&&m){const i=$('i','r16LvI');i.textContent='Lv.'+m[1]+'/'+m[2];b.append(i);const sm=c.querySelector(':scope>small:not(.r16Cost)');(sm||b).after(pips(+m[1],+m[2]))}
-  const bt=c.querySelector(':scope>button');if(bt){const bb=bt.querySelector(':scope>b');const h=costHtml(bb?.textContent);if(bb&&h)bb.innerHTML=h;else if(bb)bb.textContent=bb.textContent.replace(/^연구\s*\/\s*/,'')}
+  const bt=c.querySelector(':scope>button');if(bt&&/최대 강화/.test(bt.textContent)&&b){const mx=$('i','r16Max');mx.textContent='최대';b.append(mx);bt.remove();c.classList.add('r16Done')}/* 최대는 이름 옆에, 버튼 자리 비움 */else if(bt){const bb=bt.querySelector(':scope>b');const h=costHtml(bb?.textContent);if(bb&&h)bb.innerHTML=h;else if(bb)bb.textContent=bb.textContent.replace(/^연구\s*\/\s*/,'')}
   const ck=c.querySelector(':scope>.r16Cost');if(ck){const h=costHtml(ck.textContent);const pl=$('span','r16Pill',h||ck.textContent);ck.replaceWith(pl)}})}
 function facility(root){root.querySelectorAll('.uicard').forEach(c=>{if(c.dataset.r16f)return;const b=c.querySelector(':scope>b');if(!b||!c.querySelector('.r16Art'))return;const m=/^(.*?)\s*\/\s*Lv\.(\d+)\/(\d+)/.exec(b.textContent.trim());if(!m)return;c.dataset.r16f=1;c.classList.add('r16F');
   b.innerHTML='<span></span><em></em>';b.querySelector('span').textContent=m[1];b.querySelector('em').textContent='Lv.'+m[2]+' / '+m[3];if(+m[2]>=+m[3])c.classList.add('max');
