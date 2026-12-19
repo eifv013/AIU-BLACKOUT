@@ -4943,3 +4943,6 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 
 ## 2026-12-19 글씨체 4번 반영 (TEST, 사용자 선택)
 - 한글 넥슨 풋볼고딕(보통 L, 굵게 B), 영문·숫자 Titillium Web(400/600/700). 파일은 tools/ui/font1219/(한글은 완성형 11,172자 woff2로 줄임), tools/ui/font_1219.py가 index.html 안에 data URI로 넣음(<style id="font1219">). 전체 글씨에 적용, 전투 캔버스 글씨도 font 값의 글꼴 이름만 바꿔 같은 글씨(<script id="font1219js">). build_all 마지막 순서.
+
+## 2026-12-19 난이도 아이콘 2번(에너지 결정) 반영 (TEST)
+- ChatGPT로 받은 3×3 시트에서 2열(결정)을 오려 tools/ui/diff1219/{normal,danger,omega}.webp. tools/ui/diff_1219.py가 briefingFitJs의 ICO 앞 3칸을 바꿈(build_all 마지막). 시안: 군용 휘장/에너지 결정/봉인 문장 3묶음 중 2번 선택.

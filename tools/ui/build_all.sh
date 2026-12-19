@@ -2,7 +2,7 @@
 # TEST 화면 패치를 정해진 순서로 전부 다시 적용하고 검수까지 돌린다. 소스를 고치거나 병합한 뒤에는 항상 이것을 실행.
 set -e
 cd "$(dirname "$0")/../.."
-for f in menu_1216 research_1216 mod2_1216 conv_1216 lv_1217 rec_1217 rec_1219 ads_1217 result_1217 crate_1219 ui_1218 cost_1219 tx_1219 font_1219; do python3 tools/ui/$f.py | tail -1; done
+for f in menu_1216 research_1216 mod2_1216 conv_1216 lv_1217 rec_1217 rec_1219 ads_1217 result_1217 crate_1219 ui_1218 cost_1219 tx_1219 font_1219 diff_1219; do python3 tools/ui/$f.py | tail -1; done
 pgrep -f "http.server 8765" >/dev/null || (cd docs && setsid python3 -m http.server 8765 >/dev/null 2>&1 &)
 sleep 1
 python3 tools/qa/ui_check.py 396 858 --shots /tmp/qa && python3 tools/qa/ui_check.py 360 700
