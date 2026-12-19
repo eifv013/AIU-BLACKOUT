@@ -4895,3 +4895,4 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 2026-12-18 'MAX' 표시(처음엔 '최대')를 이름 옆으로: 무기 개조(줄 오른쪽 칩 → 이름 옆), 연구개발(최대 강화 버튼 → 이름 옆 '최대', 버튼 칸 비움). 검수 항목 10(최대가 이름 옆이 아니거나 버튼으로 칸 차지) 추가, 최대 연구가 있는 상태도 검사
 - 2026-12-18 마지막 구역 기억: 작전 준비 화면을 열거나 출격할 때 구역과 위험도를 저장(계정별 기기 저장 'aiu-lastpick-<uid>' + progression.lastPick), 저장을 불러올 때와 시작할 때 되돌림(열린 구역일 때만). tools/ui/ui1218/ui.js 끝
 - 2026-12-19 마지막 보스 뒤 탈출 연출 중 경험치석이 들어오면 레벨업만 되게(선택 창 없음, 소리). 예전엔 100%에서 멈춤. ui1218.js 끝, aiuCineTick 감쌈. 확인 tools/qa/cine_level_check.py
+- 2026-12-19 모듈 부품 상자(사용자 시안 D): 정예 처치 확정, 중장갑 25%, 50초 넘게 없으면 아무 적 3%, 간격 28초, 보스 1개 확정. 자석 범위 안이면 끌려오고 탈출 연출 시작 때 남은 상자는 자동 회수. 상자 1개 = 부품 6 × 위험도(1, 1.5, 2). 결과 화면 획득 재화 맨 앞 칸. 서버 supabase/test/r140_parts_crates.sql(aiu_parts_crate_claim_r140, 판마다 1번, 상한 초/30+2, 30분 안). 그림 docs/test/ui/res/crate_parts.webp(원본 tools/ui/ref/gpt_crate_parts.jpg). 소스 tools/ui/crate1219, build_all 순서 result 뒤 ui 앞. 확인 tools/qa/crate_check.py
