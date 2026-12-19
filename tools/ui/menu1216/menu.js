@@ -65,7 +65,7 @@ for(const [fn,key] of [['signatureCodex','weapon'],['itemCodex','item'],['artifa
 /* 예전 '요원 도감' 목록, 작전 안내도 도감 안에서만 */
 
 /* ── 3. 기록실: 업적 / 작전 기록 / 명예 상점 탭 ── */
-const RT=[['honor','업적',()=>honorMenu(menu)],['records','작전 기록',()=>recordsMenu()],['shop','명예 상점',()=>honorShop(menu)]];
+const RT=[['honor','업적',()=>honorMenu(menu)],['records','기록',()=>recordsMenu()],['shop','명예 상점',()=>honorShop(menu)]];
 function recTabs(on){return tabsEl(RT.map(([k,l,f])=>[k,l,f,k==='honor'&&honorReady().length>0]),on)}
 const _hm=honorMenu;honorMenu=function(returnTo){const r=_hm.call(this,menu);const root=rootNow();if(root&&mode==='honor'){root.classList.add('m16Root','m16Rec');setTitle(root,'AIU / ARCHIVE','기록실');
   if(!root.querySelector(':scope>.resourceMetrics')){const t=document.createElement('div');t.innerHTML=resourceMetrics(['credits','merit','prisms']);root.querySelector(':scope>.navTop')?.after(t.firstElementChild)}

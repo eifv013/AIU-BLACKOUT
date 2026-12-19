@@ -14213,7 +14213,7 @@ for(const [fn,key] of [['signatureCodex','weapon'],['itemCodex','item'],['artifa
 /* 예전 '요원 도감' 목록, 작전 안내도 도감 안에서만 */
 
 /* ── 3. 기록실: 업적 / 작전 기록 / 명예 상점 탭 ── */
-const RT=[['honor','업적',()=>honorMenu(menu)],['records','작전 기록',()=>recordsMenu()],['shop','명예 상점',()=>honorShop(menu)]];
+const RT=[['honor','업적',()=>honorMenu(menu)],['records','기록',()=>recordsMenu()],['shop','명예 상점',()=>honorShop(menu)]];
 function recTabs(on){return tabsEl(RT.map(([k,l,f])=>[k,l,f,k==='honor'&&honorReady().length>0]),on)}
 const _hm=honorMenu;honorMenu=function(returnTo){const r=_hm.call(this,menu);const root=rootNow();if(root&&mode==='honor'){root.classList.add('m16Root','m16Rec');setTitle(root,'AIU / ARCHIVE','기록실');
   if(!root.querySelector(':scope>.resourceMetrics')){const t=document.createElement('div');t.innerHTML=resourceMetrics(['credits','merit','prisms']);root.querySelector(':scope>.navTop')?.after(t.firstElementChild)}
@@ -15004,110 +15004,6 @@ try{const S=window.CODEX_VIDEO_STATS;if(S&&!S.__bal1216){S.__bal1216=1;for(const
 
 
 
-<style id="rec1217css">/* REC1217 기록실 개편 */
-html body #panel#panel .m16Tabs.r17Tabs button{text-align:center!important;padding-left:0!important;padding-right:0!important;font-size:15px!important;font-weight:800!important}
-html body #panel#panel .r17{display:grid;gap:8px;padding:0 0 18px;font-family:inherit}
-html body #panel#panel .r17 button{all:unset;box-sizing:border-box!important;cursor:pointer;font-family:inherit!important;-webkit-tap-highlight-color:transparent}
-html body #panel#panel .r17 .resourceIcon{position:static!important;display:inline-flex!important;flex:none!important;margin:0!important;transform:none!important;background:none!important;border:0!important;padding:0!important;min-width:0!important}
-html body #panel#panel .r17 .r17Rep{display:flex!important;align-items:center!important;gap:10px!important;height:48px!important;padding:0 12px!important;border-radius:12px!important;background:#171124!important;width:100%!important}
-html body #panel#panel .r17Rep small{font-size:12px;color:#9d92b6;font-weight:700;white-space:nowrap}html body #panel#panel .r17Rep b{flex:1;min-width:0;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}html body #panel#panel .r17Rep span{font-size:13px;font-weight:800;color:#d9c3ff;background:#2a1f42;border-radius:8px;padding:7px 12px;white-space:nowrap}
-html body #panel#panel .r17Chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}html body #panel#panel .r17Chips.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
-html body #panel#panel .r17 .r17Chips button{position:relative!important;height:38px!important;border-radius:10px!important;background:#1a1429!important;display:grid!important;place-items:center!important;font-size:14px!important;font-weight:800!important;color:#a99fc0!important;white-space:nowrap!important}
-html body #panel#panel .r17 .r17Chips button.on{background:#4a2a7c!important;color:#fff!important}
-html body #panel#panel .r17Chips i{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#ff5d73}
-html body #panel#panel .r17 .r17All{height:46px!important;width:100%!important;border-radius:12px!important;background:linear-gradient(180deg,#f0cf74,#c2922f)!important;color:#2a1606!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important}
-html body #panel#panel .r17All b{font-size:16px;font-weight:900;color:#2a1606}html body #panel#panel .r17All em{font-style:normal;font-size:16px;font-weight:900;color:#2a1606}html body #panel#panel .r17All .resourceIcon{width:22px!important;height:22px!important}
-html body #panel#panel .r17List{display:grid;gap:7px}
-html body #panel#panel .r17Cd{display:grid;grid-template-columns:minmax(0,1fr) 78px;column-gap:12px;align-items:center;padding:12px 12px 12px 14px;border-radius:14px;background:#171124}
-html body #panel#panel .r17Cd.ready{background:#221833}html body #panel#panel .r17Cd.done{opacity:.62}
-html body #panel#panel .r17N{font-size:17px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-html body #panel#panel .r17G{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px;font-size:13px;color:#cfc5e2;font-weight:600}html body #panel#panel .r17G span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body #panel#panel .r17G em{font-style:normal;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
-html body #panel#panel .r17Bar{height:8px;border-radius:4px;background:#2b2140;margin-top:6px;overflow:hidden}html body #panel#panel .r17Bar i{display:block;height:100%;border-radius:4px}
-html body #panel#panel .r17Pip{display:flex;gap:5px;margin-top:8px}html body #panel#panel .r17Pip i{width:22px;height:6px;border-radius:3px;background:#2b2140}
-html body #panel#panel .r17R{display:flex;flex-direction:column;align-items:center;gap:6px}
-html body #panel#panel .r17Rw{display:flex;align-items:center;gap:4px}html body #panel#panel .r17Rw em{font-style:normal;font-size:16px;font-weight:900;color:#f3d796}html body #panel#panel .r17Rw .resourceIcon{width:24px!important;height:24px!important}
-html body #panel#panel .r17 .r17Bt{width:78px!important;height:38px!important;border-radius:10px!important;background:linear-gradient(180deg,#f0cf74,#c2922f)!important;color:#2a1606!important;font-size:15px!important;font-weight:900!important;display:grid!important;place-items:center!important}
-html body #panel#panel .r17Ck{width:30px;height:30px;display:block;flex:none}html body #panel#panel .r17Lk{width:14px;height:14px;flex:none}
-/* 대표 칭호 창 */
-#r17Pick{position:fixed;inset:0;z-index:2147483600;background:rgba(6,4,10,.72);display:grid;place-items:center;padding:16px}
-.r17Pk{width:100%;max-width:380px;max-height:76vh;display:flex;flex-direction:column;border-radius:16px;background:#1b1429;padding:16px}
-.r17PkH{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.r17PkH b{font-size:18px;color:#fff}.r17PkH span{font-size:13px;color:#9d92b6;font-weight:700}
-.r17PkL{display:grid;gap:7px;overflow-y:auto}
-#r17Pick .r17PkL button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;height:50px;padding:0 14px;border-radius:12px;background:#120d1c;cursor:pointer}
-#r17Pick .r17PkL button.on{background:#2a1f42}#r17Pick .r17PkL b{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#r17Pick .r17Ck{width:26px;height:26px}
-/* 명예 상점 */
-html body #panel#panel .r17Pv{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border-radius:14px;background:#171124}html body #panel#panel .r17Pv small{font-size:13px;font-weight:800}
-html body #panel#panel .r17Fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-html body #panel#panel .r17Ft{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:#171124;min-width:0}html body #panel#panel .r17Ft.eq{background:#241a38}html body #panel#panel .r17Ft.lk{opacity:.6}
-html body #panel#panel .r17 .r17Fr{display:grid!important;place-items:center!important;height:54px!important;min-height:0!important;width:100%!important;margin:0!important;padding:0 8px!important;border-radius:9px!important;background-color:#120d1c!important;box-sizing:border-box!important}
-html body #panel#panel .r17 .r17Pv .r17Fr{width:230px!important;height:58px!important}
-html body #panel#panel .r17Fr b{font-size:15px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}html body #panel#panel .r17Pv .r17Fr b{font-size:18px}
-html body #panel#panel .r17 .r17Bn{height:36px!important;width:100%!important;border-radius:10px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;font-size:15px!important;font-weight:900!important}
-html body #panel#panel .r17 .r17Bn.buy{background:#4a2a7c!important;color:#fff!important}.r17Bn.buy em{font-style:normal;color:#fff}.r17Bn.buy .resourceIcon{width:20px!important;height:20px!important}
-html body #panel#panel .r17 .r17Bn.buy:disabled{background:#2c2340!important}html body #panel#panel .r17 .r17Bn.buy:disabled em{color:#9b8fb0}
-html body #panel#panel .r17 .r17Bn.use{background:#2a1f42!important;color:#d9c3ff!important}
-html body #panel#panel .r17Bn.on{color:#7fe3a4}html body #panel#panel .r17Bn.on .r17Ck{width:22px;height:22px}html body #panel#panel .r17Bn.no{color:#a99fc0;font-size:12px!important;gap:3px!important;font-weight:800!important}html body #panel#panel .r17Bn.no span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-</style>
-<script id="rec1217">/*REC1217 BEGIN — 2026-12-17 기록실 개편(사용자 OK 시안 A): 탭은 업적 / 명예 상점, 업적은 조건마다 한 칸(현재 단계), 받은 것은 체크 표시, 대표 칭호 창, 명예 상점 정리 (TEST)*/
-(()=>{
-const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
-const CK='<svg class="r17Ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#7fe3a4"/><path d="M6.5 12.5l3.6 3.6 7.4-8" fill="none" stroke="#0e2a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const LK='<svg class="r17Lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#8f86a6"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="#8f86a6" stroke-width="2.4"/></svg>';
-const fmt=n=>Number(n).toLocaleString('ko-KR');
-let cat='전체',fcat='all';
-const rootNow=()=>document.querySelector('#panel .uiwrap');
-const btn=(c,h)=>{const b=$('button',c,h);b.type='button';return b};
-function fixTabs(root){const t=root.querySelector(':scope>.m16Tabs');if(!t)return;[...t.children].forEach(b=>{if(/작전 기록/.test(b.textContent))b.remove()});t.classList.add('r17Tabs')}
-function hideOld(root){[...root.children].forEach(e=>{if(e.matches('.navTop,.resourceMetrics,.m16Tabs,.navOriginalTitle,.r17'))return;e.classList.add('m16Hide')})}
-/* 재화 줄의 명예 점수가 늘 0으로 나오던 버그: 실제 잔액으로 */
-if(typeof resourceMetrics==='function'){const _rm=resourceMetrics;resourceMetrics=function(keys){let s=_rm.apply(this,arguments);try{if(s.includes('data-resource="merit"'))s=s.replace(/(data-resource="merit"[\s\S]*?<strong[^>]*>)[^<]*(<\/strong>)/,(m,x,y)=>x+resourceNumber(meritBalance())+y)}catch(_){}return s}}
-/* ── 업적 ── */
-function pick(){document.getElementById('r17Pick')?.remove();const h=honorState();const ov=$('div');ov.id='r17Pick';const bx=$('div','r17Pk','<div class="r17PkH"><b>대표 칭호</b><span></span></div><div class="r17PkL"></div>');
- const own=HONOR_TITLES.filter(t=>h.claimed.includes(t[0])).sort((a,b)=>b[3]-a[3]);bx.querySelector('span').textContent='받은 칭호 '+own.length;const L=bx.querySelector('.r17PkL');const cur=own.some(t=>t[0]===h.selected)?h.selected:null;
- const row=(name,color,on,fn)=>{const b=btn(on?'on':'');const n=$('b');n.textContent=name;n.style.color=color;b.append(n);if(on)b.insertAdjacentHTML('beforeend',CK);b.onclick=async()=>{ov.remove();if(!on)await fn();honorMenu(menu)};L.append(b)};
- row('칭호 없음','#a99fc0',!cur,async()=>{if(cur)await honorEquip(cur)});
- for(const t of own)row(t[1],HONOR_COLORS[t[3]],cur===t[0],async()=>{await honorEquip(t[0])});
- ov.append(bx);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});document.body.append(ov)}
-function drawHonor(root){const h=honorState(),m=(currentCombatServerMode()==='server'&&currentHonorSnapshot()?.metrics)||honorMetrics(),ready=new Set(honorReady().map(t=>t[0]));
- const box=$('div','r17 r17Honor');
- const sel=honorSelected(),rep=btn('r17Rep','<small>대표 칭호</small><b></b><span>변경</span>'),rb=rep.querySelector('b');rb.textContent=sel?sel[1]:'칭호 없음';rb.style.color=sel?HONOR_COLORS[sel[3]]:'#a99fc0';rep.onclick=pick;box.append(rep);
- const chips=$('div','r17Chips');for(const c of ['전체','작전','육성','발견','특수']){const b=btn(c===cat?'on':'');b.textContent=c;if(c!=='전체'&&HONOR_TITLES.some(t=>t[2]===c&&ready.has(t[0])))b.append($('i'));b.onclick=()=>{cat=c;honorMenu(menu)};chips.append(b)}box.append(chips);
- if(ready.size){const tot=[...ready].reduce((n,id)=>n+(Number(honorReward(HONOR_TITLES.find(t=>t[0]===id)))||0),0);const all=btn('r17All','<b>모두 받기</b>'+resourceIcon('merit')+'<em></em>');all.querySelector('em').textContent=tot;
-  all.onclick=()=>{const o=[...root.children].find(e=>e.tagName==='BUTTON'&&/달성 칭호 모두 수령/.test(e.textContent));if(o){all.disabled=true;o.click()}};box.append(all)}
- const chains={};for(const t of HONOR_TITLES)(chains[t[6]]=chains[t[6]]||[]).push(t);
- const list=$('div','r17List'),cards=[];
- for(const [key,ts0] of Object.entries(chains)){const ts=[...ts0].sort((a,b)=>a[5]-b[5]);if(cat!=='전체'&&ts[0][2]!==cat)continue;
-  const cur=ts.find(t=>!h.claimed.includes(t[0])),done=!cur,t=cur||ts[ts.length-1],can=!done&&ready.has(t[0]),v=Math.min(t[5],Number(m[key])||0);
-  const c=$('div','r17Cd'+(can?' ready':done?' done':'')),L=$('div','r17L'),n=$('div','r17N');n.textContent=t[1];n.style.color=HONOR_COLORS[t[3]];
-  const g=$('div','r17G','<span></span><em></em>');g.children[0].textContent=t[4];g.children[1].textContent=fmt(v)+' / '+fmt(t[5]);
-  const bar=$('div','r17Bar','<i></i>');bar.firstChild.style.cssText='width:'+Math.min(100,v/t[5]*100)+'%;background:'+HONOR_COLORS[t[3]];
-  const pip=$('div','r17Pip');for(const x of ts){const i=$('i');if(h.claimed.includes(x[0]))i.style.background=HONOR_COLORS[x[3]];pip.append(i)}L.append(n,g,bar,pip);
-  const R=$('div','r17R');if(done)R.innerHTML=CK;else{R.innerHTML='<span class="r17Rw">'+resourceIcon('merit')+'<em></em></span>';R.querySelector('em').textContent=honorReward(t);
-   if(can){const b=btn('r17Bt');b.textContent='받기';b.onclick=async()=>{b.disabled=true;if(await honorClaim(t[0]))honorReveal(t,1,()=>honorMenu(menu));else honorMenu(menu)};R.append(b)}}
-  c.append(L,R);cards.push([can?0:done?2:1,-(v/t[5]),c])}
- cards.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);for(const x of cards)list.append(x[2]);box.append(list);root.append(box)}
-if(typeof honorMenu==='function'){const _h=honorMenu;honorMenu=function(){try{honorCategory='전체';honorFilter='all';honorPage=0}catch(_){}const r=_h.apply(this,arguments);
- try{const root=rootNow();if(root&&mode==='honor'){fixTabs(root);if(root.querySelector('.honorCard')){hideOld(root);drawHonor(root)}}}catch(e){console.warn('rec1217 honor',e)}return r}}
-/* ── 명예 상점 ── */
-function drawShop(root){const h=frameState(),bal=Number(meritBalance())||0,box=$('div','r17 r17Shop');
- const pv=$('div','r17Pv'),fr=applyProfileFrame($('div','r17Fr')),nm=$('b');nm.textContent=currentIdentity()?.nickname||'AIU 요원';fr.append(nm);pv.append(fr);const sel=honorSelected();if(sel){const s=$('small');s.textContent=sel[1];s.style.color=HONOR_COLORS[sel[3]];pv.append(s)}box.append(pv);
- const chips=$('div','r17Chips c3');for(const [id,name] of [['all','전체'],['owned','보유'],['available','교환 가능']]){const b=btn(id===fcat?'on':'');b.textContent=name;b.onclick=()=>{fcat=id;honorShop(menu)};chips.append(b)}box.append(chips);
- const grid=$('div','r17Fg');
- for(const f of HONOR_FRAMES){const [id,name,rank,cost,req]=f,has=h.frames.includes(id),allowed=frameAllowed(f,h),eq=h.frameSelected===id;
-  if(fcat==='owned'&&!has||fcat==='available'&&(has||!allowed||bal<cost))continue;
-  const t=$('div','r17Ft'+(eq?' eq':!has&&!allowed?' lk':'')),p=applyProfileFrame($('div','r17Fr'),f),b0=$('b');b0.textContent=name;p.append(b0);t.append(p);
-  if(eq)t.append($('div','r17Bn on',CK+'<span>장착 중</span>'));
-  else if(has){const b=btn('r17Bn use');b.textContent='장착';b.onclick=async()=>{b.disabled=true;await frameEquip(id);honorShop(menu)};t.append(b)}
-  else if(!allowed){const d=$('div','r17Bn no',LK+'<span></span>');d.querySelector('span').textContent=HONOR_TITLES.find(x=>x[0]===req)?.[1]||'';t.append(d)}
-  else{const b=btn('r17Bn buy',resourceIcon('merit')+'<em></em>');b.querySelector('em').textContent=cost;b.disabled=bal<cost;b.onclick=async()=>{if(confirm(name+' 프레임을 교환하시겠습니까?\n비용: 명예 '+cost+'점\n교환 후 잔액: '+(bal-cost)+'점')&&await framePurchase(id))frameReveal(f,()=>honorShop(menu));else honorShop(menu)};t.append(b)}
-  grid.append(t)}
- box.append(grid);root.append(box)}
-if(typeof honorShop==='function'){const _s=honorShop;honorShop=function(){try{frameFilter='all';framePage=0}catch(_){}const r=_s.apply(this,arguments);
- try{const root=rootNow();if(root&&mode==='honorShop'){root.classList.add('m16Rec');if(!root.querySelector(':scope>.resourceMetrics')){const t=document.createElement('div');t.innerHTML=resourceMetrics(['credits','merit','prisms']);root.querySelector(':scope>.navTop')?.after(t.firstElementChild)}
-  fixTabs(root);if(root.querySelector('.honorFrameGrid')){hideOld(root);drawShop(root)}}}catch(e){console.warn('rec1217 shop',e)}return r}}
-})();
-/*REC1217 END*/
-</script>
 
 
 
@@ -15470,6 +15366,38 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 })();
 /*PREP1218 END*/
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -16881,6 +16809,199 @@ window.honorSend17=honorSend17;setInterval(()=>{void honorSend17()},5000);
 })();
 /*LV1217 END*/
 </script>
+<style id="rec1217css">/* REC1217 기록실 개편 */
+html body #panel#panel .m16Tabs.r17Tabs button{text-align:center!important;padding-left:0!important;padding-right:0!important;font-size:15px!important;font-weight:800!important}
+html body #panel#panel .r17{display:grid;gap:8px;padding:0 0 18px;font-family:inherit}
+html body #panel#panel .r17 button{all:unset;box-sizing:border-box!important;cursor:pointer;font-family:inherit!important;-webkit-tap-highlight-color:transparent}
+html body #panel#panel .r17 .resourceIcon{position:static!important;display:inline-flex!important;flex:none!important;margin:0!important;transform:none!important;background:none!important;border:0!important;padding:0!important;min-width:0!important}
+html body #panel#panel .r17 .r17Rep{display:flex!important;align-items:center!important;gap:10px!important;height:48px!important;padding:0 12px!important;border-radius:12px!important;background:#171124!important;width:100%!important}
+html body #panel#panel .r17Rep small{font-size:12px;color:#9d92b6;font-weight:700;white-space:nowrap}html body #panel#panel .r17Rep b{flex:1;min-width:0;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}html body #panel#panel .r17Rep span{font-size:13px;font-weight:800;color:#d9c3ff;background:#2a1f42;border-radius:8px;padding:7px 12px;white-space:nowrap}
+html body #panel#panel .r17Chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}html body #panel#panel .r17Chips.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body #panel#panel .r17 .r17Chips button{position:relative!important;height:38px!important;border-radius:10px!important;background:#1a1429!important;display:grid!important;place-items:center!important;font-size:14px!important;font-weight:800!important;color:#a99fc0!important;white-space:nowrap!important}
+html body #panel#panel .r17 .r17Chips button.on{background:#4a2a7c!important;color:#fff!important}
+html body #panel#panel .r17Chips i{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#ff5d73}
+html body #panel#panel .r17 .r17All{height:46px!important;width:100%!important;border-radius:12px!important;background:linear-gradient(180deg,#f0cf74,#c2922f)!important;color:#2a1606!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important}
+html body #panel#panel .r17All b{font-size:16px;font-weight:900;color:#2a1606}html body #panel#panel .r17All em{font-style:normal;font-size:16px;font-weight:900;color:#2a1606}html body #panel#panel .r17All .resourceIcon{width:22px!important;height:22px!important}
+html body #panel#panel .r17List{display:grid;gap:7px}
+html body #panel#panel .r17Cd{display:grid;grid-template-columns:minmax(0,1fr) 78px;column-gap:12px;align-items:center;padding:12px 12px 12px 14px;border-radius:14px;background:#171124}
+html body #panel#panel .r17Cd.ready{background:#221833}html body #panel#panel .r17Cd.done{opacity:.62}
+html body #panel#panel .r17N{font-size:17px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+html body #panel#panel .r17G{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px;font-size:13px;color:#cfc5e2;font-weight:600}html body #panel#panel .r17G span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body #panel#panel .r17G em{font-style:normal;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #panel#panel .r17Bar{height:8px;border-radius:4px;background:#2b2140;margin-top:6px;overflow:hidden}html body #panel#panel .r17Bar i{display:block;height:100%;border-radius:4px}
+html body #panel#panel .r17Pip{display:flex;gap:5px;margin-top:8px}html body #panel#panel .r17Pip i{width:22px;height:6px;border-radius:3px;background:#2b2140}
+html body #panel#panel .r17R{display:flex;flex-direction:column;align-items:center;gap:6px}
+html body #panel#panel .r17Rw{display:flex;align-items:center;gap:4px}html body #panel#panel .r17Rw em{font-style:normal;font-size:16px;font-weight:900;color:#f3d796}html body #panel#panel .r17Rw .resourceIcon{width:24px!important;height:24px!important}
+html body #panel#panel .r17 .r17Bt{width:78px!important;height:38px!important;border-radius:10px!important;background:linear-gradient(180deg,#f0cf74,#c2922f)!important;color:#2a1606!important;font-size:15px!important;font-weight:900!important;display:grid!important;place-items:center!important}
+html body #panel#panel .r17Ck{width:30px;height:30px;display:block;flex:none}html body #panel#panel .r17Lk{width:14px;height:14px;flex:none}
+/* 대표 칭호 창 */
+#r17Pick{position:fixed;inset:0;z-index:2147483600;background:rgba(6,4,10,.72);display:grid;place-items:center;padding:16px}
+.r17Pk{width:100%;max-width:380px;max-height:76vh;display:flex;flex-direction:column;border-radius:16px;background:#1b1429;padding:16px}
+.r17PkH{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.r17PkH b{font-size:18px;color:#fff}.r17PkH span{font-size:13px;color:#9d92b6;font-weight:700}
+.r17PkL{display:grid;gap:7px;overflow-y:auto}
+#r17Pick .r17PkL button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;height:50px;padding:0 14px;border-radius:12px;background:#120d1c;cursor:pointer}
+#r17Pick .r17PkL button.on{background:#2a1f42}#r17Pick .r17PkL b{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#r17Pick .r17Ck{width:26px;height:26px}
+/* 명예 상점 */
+html body #panel#panel .r17Pv{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border-radius:14px;background:#171124}html body #panel#panel .r17Pv small{font-size:13px;font-weight:800}
+html body #panel#panel .r17Fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body #panel#panel .r17Ft{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:#171124;min-width:0}html body #panel#panel .r17Ft.eq{background:#241a38}html body #panel#panel .r17Ft.lk{opacity:.6}
+html body #panel#panel .r17 .r17Fr{display:grid!important;place-items:center!important;height:54px!important;min-height:0!important;width:100%!important;margin:0!important;padding:0 8px!important;border-radius:9px!important;background-color:#120d1c!important;box-sizing:border-box!important}
+html body #panel#panel .r17 .r17Pv .r17Fr{width:230px!important;height:58px!important}
+html body #panel#panel .r17Fr b{font-size:15px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}html body #panel#panel .r17Pv .r17Fr b{font-size:18px}
+html body #panel#panel .r17 .r17Bn{height:36px!important;width:100%!important;border-radius:10px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;font-size:15px!important;font-weight:900!important}
+html body #panel#panel .r17 .r17Bn.buy{background:#4a2a7c!important;color:#fff!important}.r17Bn.buy em{font-style:normal;color:#fff}.r17Bn.buy .resourceIcon{width:20px!important;height:20px!important}
+html body #panel#panel .r17 .r17Bn.buy:disabled{background:#2c2340!important}html body #panel#panel .r17 .r17Bn.buy:disabled em{color:#9b8fb0}
+html body #panel#panel .r17 .r17Bn.use{background:#2a1f42!important;color:#d9c3ff!important}
+html body #panel#panel .r17Bn.on{color:#7fe3a4}html body #panel#panel .r17Bn.on .r17Ck{width:22px;height:22px}html body #panel#panel .r17Bn.no{color:#a99fc0;font-size:12px!important;gap:3px!important;font-weight:800!important}html body #panel#panel .r17Bn.no span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 2026-12-19 업적 C */
+.r19H{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 8px}.r19H b{font-size:15px;color:#fff}
+.r19H .r17All{margin:0!important;width:auto!important;padding:0 14px!important;height:36px!important}
+.r17Cd.r19Big{background:linear-gradient(180deg,#3a2e4a 0%,#2a2236 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important;padding:14px!important}
+.r17Cd.r19Thin{background:none!important;box-shadow:none!important;padding:8px 4px!important;margin:0!important;min-height:0!important}
+.r17Cd.r19Thin .r17Pip{display:none!important}
+.r17Cd.r19Thin .r17N{font-size:14px!important}
+.r17Cd.r19Thin .r17G span{display:none!important}
+.r17Cd.r19Thin .r17L{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
+.r17Cd.r19Thin .r17G{display:contents!important}
+.r17Cd.r19Thin .r17G em{grid-column:2;grid-row:1;font-size:12px;font-weight:800;color:#fff;font-style:normal}
+.r17Cd.r19Thin .r17Bar{grid-column:1/-1;height:4px!important}
+.r17Cd.r19Thin .r17R .r17Rw{display:none!important}
+.r17Cd.r19Thin.done .r17N{opacity:.7}
+.r17Cd.r19Thin .r17R{min-width:0!important}
+html body #panel#panel .r19H .r17All{flex:none!important;width:auto!important;min-width:0!important;padding:0 14px!important;height:36px!important;margin:0!important}
+html body #panel#panel .r19H b{white-space:nowrap}
+</style>
+<script id="rec1217">/*REC1217 BEGIN — 2026-12-17 기록실 개편(사용자 OK 시안 A): 탭은 업적 / 명예 상점, 업적은 조건마다 한 칸(현재 단계), 받은 것은 체크 표시, 대표 칭호 창, 명예 상점 정리 (TEST)*/
+(()=>{
+const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const CK='<svg class="r17Ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#7fe3a4"/><path d="M6.5 12.5l3.6 3.6 7.4-8" fill="none" stroke="#0e2a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LK='<svg class="r17Lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#8f86a6"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="#8f86a6" stroke-width="2.4"/></svg>';
+const fmt=n=>Number(n).toLocaleString('ko-KR');
+let cat='전체',fcat='all';
+const rootNow=()=>document.querySelector('#panel .uiwrap');
+const btn=(c,h)=>{const b=$('button',c,h);b.type='button';return b};
+function fixTabs(root){const t=root.querySelector(':scope>.m16Tabs');if(!t)return;t.classList.add('r17Tabs')}
+function hideOld(root){[...root.children].forEach(e=>{if(e.matches('.navTop,.resourceMetrics,.m16Tabs,.navOriginalTitle,.r17'))return;e.classList.add('m16Hide')})}
+/* 재화 줄의 명예 점수가 늘 0으로 나오던 버그: 실제 잔액으로 */
+if(typeof resourceMetrics==='function'){const _rm=resourceMetrics;resourceMetrics=function(keys){let s=_rm.apply(this,arguments);try{if(s.includes('data-resource="merit"'))s=s.replace(/(data-resource="merit"[\s\S]*?<strong[^>]*>)[^<]*(<\/strong>)/,(m,x,y)=>x+resourceNumber(meritBalance())+y)}catch(_){}return s}}
+/* ── 업적 ── */
+function pick(){document.getElementById('r17Pick')?.remove();const h=honorState();const ov=$('div');ov.id='r17Pick';const bx=$('div','r17Pk','<div class="r17PkH"><b>대표 칭호</b><span></span></div><div class="r17PkL"></div>');
+ const own=HONOR_TITLES.filter(t=>h.claimed.includes(t[0])).sort((a,b)=>b[3]-a[3]);bx.querySelector('span').textContent='받은 칭호 '+own.length;const L=bx.querySelector('.r17PkL');const cur=own.some(t=>t[0]===h.selected)?h.selected:null;
+ const row=(name,color,on,fn)=>{const b=btn(on?'on':'');const n=$('b');n.textContent=name;n.style.color=color;b.append(n);if(on)b.insertAdjacentHTML('beforeend',CK);b.onclick=async()=>{ov.remove();if(!on)await fn();honorMenu(menu)};L.append(b)};
+ row('칭호 없음','#a99fc0',!cur,async()=>{if(cur)await honorEquip(cur)});
+ for(const t of own)row(t[1],HONOR_COLORS[t[3]],cur===t[0],async()=>{await honorEquip(t[0])});
+ ov.append(bx);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});document.body.append(ov)}
+function drawHonor(root){const h=honorState(),m=(currentCombatServerMode()==='server'&&currentHonorSnapshot()?.metrics)||honorMetrics(),ready=new Set(honorReady().map(t=>t[0]));
+ const box=$('div','r17 r17Honor');
+ const sel=honorSelected(),rep=btn('r17Rep','<small>대표 칭호</small><b></b><span>변경</span>'),rb=rep.querySelector('b');rb.textContent=sel?sel[1]:'칭호 없음';rb.style.color=sel?HONOR_COLORS[sel[3]]:'#a99fc0';rep.onclick=pick;box.append(rep);
+ const chips=$('div','r17Chips');for(const c of ['전체','작전','육성','발견','특수']){const b=btn(c===cat?'on':'');b.textContent=c;if(c!=='전체'&&HONOR_TITLES.some(t=>t[2]===c&&ready.has(t[0])))b.append($('i'));b.onclick=()=>{cat=c;honorMenu(menu)};chips.append(b)}box.append(chips);
+ if(ready.size){const tot=[...ready].reduce((n,id)=>n+(Number(honorReward(HONOR_TITLES.find(t=>t[0]===id)))||0),0);const all=btn('r17All','<b>모두 받기</b>'+resourceIcon('merit')+'<em></em>');all.querySelector('em').textContent=tot;
+  all.onclick=()=>{const o=[...root.children].find(e=>e.tagName==='BUTTON'&&/달성 칭호 모두 수령/.test(e.textContent));if(o){all.disabled=true;o.click()}};box._all=all}
+ const chains={};for(const t of HONOR_TITLES)(chains[t[6]]=chains[t[6]]||[]).push(t);
+ const list=$('div','r17List'),cards=[];
+ for(const [key,ts0] of Object.entries(chains)){const ts=[...ts0].sort((a,b)=>a[5]-b[5]);if(cat!=='전체'&&ts[0][2]!==cat)continue;
+  const cur=ts.find(t=>!h.claimed.includes(t[0])),done=!cur,t=cur||ts[ts.length-1],can=!done&&ready.has(t[0]),v=Math.min(t[5],Number(m[key])||0);
+  const c=$('div','r17Cd'+(can?' ready':done?' done':'')),L=$('div','r17L'),n=$('div','r17N');n.textContent=t[1];n.style.color=HONOR_COLORS[t[3]];
+  const g=$('div','r17G','<span></span><em></em>');g.children[0].textContent=t[4];g.children[1].textContent=fmt(v)+' / '+fmt(t[5]);
+  const bar=$('div','r17Bar','<i></i>');bar.firstChild.style.cssText='width:'+Math.min(100,v/t[5]*100)+'%;background:'+HONOR_COLORS[t[3]];
+  const pip=$('div','r17Pip');for(const x of ts){const i=$('i');if(h.claimed.includes(x[0]))i.style.background=HONOR_COLORS[x[3]];pip.append(i)}L.append(n,g,bar,pip);
+  const R=$('div','r17R');if(done)R.innerHTML=CK;else{R.innerHTML='<span class="r17Rw">'+resourceIcon('merit')+'<em></em></span>';R.querySelector('em').textContent=honorReward(t);
+   if(can){const b=btn('r17Bt');b.textContent='받기';b.onclick=async()=>{b.disabled=true;if(await honorClaim(t[0]))honorReveal(t,1,()=>honorMenu(menu));else honorMenu(menu)};R.append(b)}}
+  c.append(L,R);cards.push([can?0:done?2:1,-(v/t[5]),c])}
+ cards.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ /* 2026-12-19 업적 C(사용자 선택): 받을 수 있는 것 먼저 크게 + 모두 받기, 진행 중은 한 줄씩, 완료는 맨 아래 */
+ for(const [k,tt] of [[0,'받을 수 있음'],[1,'진행 중'],[2,'완료']]){const xs=cards.filter(x=>x[0]===k);if(!xs.length)continue;const hh=$('div','r19H'),hb=$('b');hb.textContent=tt+' '+xs.length;hh.append(hb);if(k===0&&box._all)hh.append(box._all);list.append(hh);for(const x of xs){x[2].classList.add(k===0?'r19Big':'r19Thin');list.append(x[2])}}
+ box.append(list);root.append(box)}
+if(typeof honorMenu==='function'){const _h=honorMenu;honorMenu=function(){try{honorCategory='전체';honorFilter='all';honorPage=0}catch(_){}const r=_h.apply(this,arguments);
+ try{const root=rootNow();if(root&&mode==='honor'){fixTabs(root);if(root.querySelector('.honorCard')){hideOld(root);drawHonor(root)}}}catch(e){console.warn('rec1217 honor',e)}return r}}
+/* ── 명예 상점 ── */
+function drawShop(root){const h=frameState(),bal=Number(meritBalance())||0,box=$('div','r17 r17Shop');
+ const pv=$('div','r17Pv'),fr=applyProfileFrame($('div','r17Fr')),nm=$('b');nm.textContent=currentIdentity()?.nickname||'AIU 요원';fr.append(nm);pv.append(fr);const sel=honorSelected();if(sel){const s=$('small');s.textContent=sel[1];s.style.color=HONOR_COLORS[sel[3]];pv.append(s)}box.append(pv);
+ const chips=$('div','r17Chips c3');for(const [id,name] of [['all','전체'],['owned','보유'],['available','교환 가능']]){const b=btn(id===fcat?'on':'');b.textContent=name;b.onclick=()=>{fcat=id;honorShop(menu)};chips.append(b)}box.append(chips);
+ const grid=$('div','r17Fg');
+ for(const f of HONOR_FRAMES){const [id,name,rank,cost,req]=f,has=h.frames.includes(id),allowed=frameAllowed(f,h),eq=h.frameSelected===id;
+  if(fcat==='owned'&&!has||fcat==='available'&&(has||!allowed||bal<cost))continue;
+  const t=$('div','r17Ft'+(eq?' eq':!has&&!allowed?' lk':'')),p=applyProfileFrame($('div','r17Fr'),f),b0=$('b');b0.textContent=name;p.append(b0);t.append(p);
+  if(eq)t.append($('div','r17Bn on',CK+'<span>장착 중</span>'));
+  else if(has){const b=btn('r17Bn use');b.textContent='장착';b.onclick=async()=>{b.disabled=true;await frameEquip(id);honorShop(menu)};t.append(b)}
+  else if(!allowed){const d=$('div','r17Bn no',LK+'<span></span>');d.querySelector('span').textContent=HONOR_TITLES.find(x=>x[0]===req)?.[1]||'';t.append(d)}
+  else{const b=btn('r17Bn buy',resourceIcon('merit')+'<em></em>');b.querySelector('em').textContent=cost;b.disabled=bal<cost;b.onclick=async()=>{if(confirm(name+' 프레임을 교환하시겠습니까?\n비용: 명예 '+cost+'점\n교환 후 잔액: '+(bal-cost)+'점')&&await framePurchase(id))frameReveal(f,()=>honorShop(menu));else honorShop(menu)};t.append(b)}
+  grid.append(t)}
+ box.append(grid);root.append(box)}
+if(typeof honorShop==='function'){const _s=honorShop;honorShop=function(){try{frameFilter='all';framePage=0}catch(_){}const r=_s.apply(this,arguments);
+ try{const root=rootNow();if(root&&mode==='honorShop'){root.classList.add('m16Rec');if(!root.querySelector(':scope>.resourceMetrics')){const t=document.createElement('div');t.innerHTML=resourceMetrics(['credits','merit','prisms']);root.querySelector(':scope>.navTop')?.after(t.firstElementChild)}
+  fixTabs(root);if(root.querySelector('.honorFrameGrid')){hideOld(root);drawShop(root)}}}catch(e){console.warn('rec1217 shop',e)}return r}}
+})();
+/*REC1217 END*/
+</script>
+<style id="rec1219css">.r19Rec{padding:4px 2px 18px}
+.r19Sum{display:flex;gap:8px;margin:6px 0 4px}.r19Sum>div{flex:1;border-radius:14px;background:linear-gradient(180deg,#2b2433,#1e1927);padding:12px 6px;text-align:center}.r19Sum b{display:block;font-size:20px;color:#fff}.r19Sum small{font-size:12px;color:#a399b6}
+.r19Rec .r19H{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 8px}.r19Rec .r19H b{font-size:15px;color:#fff}
+.r19Best{border-radius:14px;background:#1d1826;padding:4px 12px}.r19Best>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:9px 0;font-size:14px}.r19Best>div span{color:#e6dff0;font-weight:700}.r19Best>div i{font-style:normal;color:#f3d796;letter-spacing:2px}.r19Best>div b{text-align:right;color:#fff;font-size:13px}
+.r19Rec p.none{margin:0;padding:12px;text-align:center;color:#7d7391;font-size:13px;font-weight:800}
+.r19Tl{display:flex;flex-direction:column}.r19Day{font-size:12px;color:#a399b6;margin:10px 0 6px 24px}
+.r19It{all:unset;box-sizing:border-box;display:flex;gap:10px;cursor:pointer;margin-bottom:8px}
+.r19It .dot{flex:none;width:12px;height:12px;border-radius:50%;margin:20px 0 0 2px;background:#7ee2a2;box-shadow:0 0 10px rgba(126,226,162,.5)}.r19It.l .dot{background:#ff8a7a;box-shadow:0 0 10px rgba(255,138,122,.5)}
+.r19It .cd{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border-radius:13px;background:linear-gradient(180deg,#2a2332,#1e1927);padding:10px}
+.r19It img{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none}
+.r19It .tx{flex:1;min-width:0}.r19It .tx b{display:block;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r19It .tx small{font-size:12px;color:#a399b6}
+.r19It em{font-style:normal;font-weight:900;font-size:13px;color:#7ee2a2}.r19It.l em{color:#ff8a7a}
+/* 상세 창(가운데) */
+#r19Det{position:fixed;inset:0;z-index:9600;background:rgba(5,3,10,.7);display:grid;place-items:center;padding:12px}
+#r19Det>.bx{position:relative;width:min(100%,420px);max-height:calc(100dvh - 24px);overflow-y:auto;padding:14px 14px 16px}
+#r19Det .x{all:unset;position:absolute;right:10px;top:10px;width:34px;height:34px;display:grid;place-items:center;color:#cdbbe8;cursor:pointer;z-index:2}#r19Det .x svg{width:22px;height:22px}
+#r19Det .r19In{display:flex;flex-direction:column;gap:10px;min-height:0}
+#r19Det .r19In .top{padding-right:30px}
+#r19Det .r19An .resultTitle{font-size:14px;color:#cdbbe8;margin:6px 0}
+#r19Det .r19Old b{font-size:17px;color:#fff;display:block;margin:4px 30px 10px 2px}
+#r19Det .r19Old .kv>div{display:flex;justify-content:space-between;padding:8px 2px;font-size:14px;color:#e6dff0}#r19Det .r19Old .kv span{color:#a399b6}
+html body #panel#panel .r19Rec button.r19It{border:0!important;outline:0!important;box-shadow:none!important;background:none!important;padding:0!important;min-height:0!important;height:auto!important;width:100%!important;margin:0 0 8px!important;clip-path:none!important}
+#r19Det .r19An .resultGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#r19Det .r19An .resultGrid>*{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:#221c2b;font-size:12px;color:#a399b6;text-align:center}
+#r19Det .r19An .resultGrid>* b,#r19Det .r19An .resultGrid>* strong{font-size:16px;color:#f3d796}
+</style>
+<script id="rec1219">/* 2026-12-19 기록 C(사용자 선택): 요약(누적 작전, 성공률, 최장 생존) + 구역 최고 기록 + 날짜별 타임라인. 기록을 누르면 그 작전의 결과 화면 내용을 가운데 창으로 */
+(()=>{const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const uid=()=>(typeof cloudUser!=='undefined'&&cloudUser&&cloudUser.id)||'local';
+const KD=()=>'aiu-rundet-'+uid(),KI=()=>'aiu-runimg-'+uid();
+const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i+=7)h=(h*33^s.charCodeAt(i))>>>0;return 'i'+h.toString(36)+s.length.toString(36)};
+const fmt=n=>Number(n||0).toLocaleString('ko-KR'),ft=s=>{s=Math.max(0,Math.floor(s||0));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+/* ── 결과 화면 내용 저장(그림은 따로 한 번만 저장) ── */
+let saved=null;
+function capture(){const k=document.querySelector('#panel .combatResult .rsK');if(!k||!k.querySelector('.top'))return;const R=progression.records&&progression.records[0];if(!R)return;const sig=[R.time,R.kills,R.win,R.diff,R.stage].join('|');if(saved===sig)return;saved=sig;
+ try{const c=k.cloneNode(true);c.querySelectorAll('.btm,button.x2,.x2').forEach(x=>x.remove());
+  const lg=[...document.querySelectorAll('#panel .combatResult>h3.resultTitle')].find(h=>/전투 분석/.test(h.textContent));let extra='';if(lg&&lg.nextElementSibling)extra='<div class="r19An">'+lg.outerHTML+lg.nextElementSibling.outerHTML+'</div>';
+  const imgs=get(KI())||{};const swap=el=>{el.querySelectorAll('img').forEach(i=>{const s=i.getAttribute('src')||'';if(s.startsWith('data:')){const h=hash(s);imgs[h]=s;i.setAttribute('src','');i.setAttribute('data-r19',h)}})};swap(c);
+  let ex=$('div');ex.innerHTML=extra;swap(ex);
+  const list=(get(KD())||[]).filter(x=>x.sig!==sig);list.unshift({sig,at:Date.now(),h:c.innerHTML,x:ex.innerHTML,stage:k.querySelector('.sec')?.textContent||R.stage});
+  const used=new Set();const keep=list.slice(0,30);keep.forEach(d=>{for(const m of (d.h+d.x).matchAll(/data-r19="([^"]+)"/g))used.add(m[1])});for(const h of Object.keys(imgs))if(!used.has(h))delete imgs[h];
+  if(!put(KI(),imgs)||!put(KD(),keep)){put(KD(),keep.slice(0,10))}}catch(e){console.warn('rec1219 capture',e)}}
+const findDet=r=>{const sig=[r.time,r.kills,r.win,r.diff,r.stage].join('|');return (get(KD())||[]).find(d=>d.sig===sig)};
+/* ── 상세 창 ── */
+function detail(r){document.getElementById('r19Det')?.remove();const d=findDet(r),imgs=get(KI())||{};const ov=$('div');ov.id='r19Det';const bx=$('div','bx');const x=$('button','x','<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>');x.type='button';x.setAttribute('aria-label','닫기');x.onclick=()=>ov.remove();bx.append(x);
+ const inn=$('div','rsK r19In');if(d){inn.innerHTML=d.h+(d.x||'');inn.querySelectorAll('img[data-r19]').forEach(i=>{const s=imgs[i.getAttribute('data-r19')];if(s)i.src=s})}
+ else{inn.innerHTML='<div class="r19Old"><b></b><div class="kv"></div></div>';inn.querySelector('b').textContent=r.stage+' '+r.diff+' '+(r.win?'성공':'실패');const kv=inn.querySelector('.kv');for(const [a,b] of [['요원',r.agent],['생존 시간',ft(r.time)],['처치',fmt(r.kills)],['크레딧',fmt(r.earned)]]){const q=$('div','','<span></span><b></b>');q.children[0].textContent=a;q.children[1].textContent=b;kv.append(q)}}
+ bx.append(inn);ov.append(bx);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});document.body.append(ov)}
+/* ── 기록 화면 ── */
+const face=name=>{try{const a=AGENTS.find(a=>a.name===name);if(!a)return '';let v=hqPortrait(a);if(typeof v!=='string'){const i=v&&v.querySelector&&v.querySelector('img');v=i?i.src:''}return v}catch(_){return ''}};
+const dayOf=t=>{if(!t)return '이전 기록';const d=new Date(t),n=new Date();const k=x=>x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate();if(k(d)===k(n))return '오늘';const y=new Date(n-864e5);if(k(d)===k(y))return '어제';return (d.getMonth()+1)+'월 '+d.getDate()+'일'};
+function draw(root){const recs=(progression.records||[]).slice(0,30),box=$('div','r19 r19Rec');
+ const wins=recs.filter(r=>r.win).length,best=recs.reduce((m,r)=>Math.max(m,r.time||0),0);
+ const sum=$('div','r19Sum');for(const [a,b] of [['누적 작전',fmt(progression.runs)],['성공률',recs.length?Math.round(wins*100/recs.length)+'%':'-'],['최장 생존',ft(best)]]){const q=$('div','','<b></b><small></small>');q.children[0].textContent=b;q.children[1].textContent=a;sum.append(q)}box.append(sum);
+ /* 구역 최고 기록 */const st=$('div','r19Best');const hd=$('div','r19H','<b>구역 최고 기록</b>');box.append(hd);let n=0;
+ for(let i=0;i<STAGES.length;i++){if(typeof stageOpen==='function'&&!stageOpen(i))continue;const rs=recs.filter(r=>r.stage===STAGES[i].name);const top=rs.reduce((m,r)=>Math.max(m,r.kills||0),0);const row=$('div','','<span></span><i></i><b></b>');row.children[0].textContent='SECTOR '+String(i+1).padStart(2,'0');row.children[1].textContent=typeof stageStarText==='function'?stageStarText(i):'';row.children[2].textContent=top?'처치 '+fmt(top):'-';st.append(row);n++}
+ if(!n)st.append($('p','none','아직 기록이 없어요'));box.append(st);
+ /* 최근 작전 타임라인 */box.append($('div','r19H','<b>최근 작전</b>'));const tl=$('div','r19Tl');let lastDay=null;
+ if(!recs.length)tl.append($('p','none','아직 작전 기록이 없어요'));
+ for(const r of recs){const d=findDet(r),day=dayOf(d&&d.at);if(day!==lastDay){const dv=$('div','r19Day');dv.textContent=day;tl.append(dv);lastDay=day}
+  const it=$('button','r19It'+(r.win?' w':' l'),'<span class="dot"></span><span class="cd"><img alt=""><span class="tx"><b></b><small></small></span><em></em></span>');it.type='button';let f='';if(d){const m=d.h.match(/data-r19="([^"]+)"/);if(m)f=(get(KI())||{})[m[1]]||''}if(!f)f=face(r.agent);const im=it.querySelector('img');if(f)im.src=f;else im.remove();
+  const nm=(d&&d.stage)||r.stage;it.querySelector('b').textContent=nm+(d?'':' '+r.diff);it.querySelector('small').textContent=ft(r.time)+' / 처치 '+fmt(r.kills);it.querySelector('em').textContent=r.win?'성공':'실패';it.onclick=()=>detail(r);tl.append(it)}
+ box.append(tl);root.append(box)}
+if(typeof recordsMenu==='function'){const _r=recordsMenu;recordsMenu=function(){const r=_r.apply(this,arguments);try{const root=document.querySelector('#panel .uiwrap');if(root&&mode==='records'){root.classList.add('m16Rec');if(!root.querySelector(':scope>.resourceMetrics')){const t=document.createElement('div');t.innerHTML=resourceMetrics(['credits','merit','prisms']);(root.querySelector(':scope>.navTop')||root.firstElementChild).after(t.firstElementChild)}
+  [...root.children].forEach(e=>{if(e.matches('.navTop,.resourceMetrics,.m16Tabs,nav,footer,header,.r19'))return;e.classList.add('m16Hide')});draw(root)}}catch(e){console.warn('rec1219',e)}return r}}
+const P=document.getElementById('panel');if(P){const ob=new MutationObserver(()=>{capture();ob.takeRecords()});ob.observe(P,{childList:true,subtree:true})}
+window.__aiuRec19={capture,detail,findDet};})();
+</script>
 <style id="ads1217css">.ad17I{width:22px;height:22px;object-fit:contain;flex:none;vertical-align:middle}
 .ad17Toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:99990;padding:10px 16px;border-radius:10px;background:rgba(10,7,18,.94);color:#fff;font:800 13px system-ui;white-space:nowrap}
 html body #panel#panel .sv16Root .svGrid .svT button.pr .ad17I{width:22px;height:22px;margin-right:4px}
@@ -17277,4 +17398,42 @@ if(typeof start==='function'){const o=start;start=function(){save();return o.app
 window.__aiuLastPick={save,restore,read};restore()})();
 /* 2026-12-19 마지막 보스 뒤 탈출 연출 중에 경험치석이 다 들어오면 레벨업은 되게(스킬 선택 창은 띄우지 않음). 예전엔 경험치가 100%에서 멈춤 */
 (()=>{if(typeof window.aiuCineTick!=='function')return;const o=window.aiuCineTick;window.aiuCineTick=function(dt){const r=o.apply(this,arguments);try{if(p&&p.extract&&typeof combatLevelReady==='function'){let n=0;while(combatLevelReady(p)&&n<20){p.xp-=p.next;p.level++;p.next=xpRequired(p.level);n++}if(n){try{sound('level')}catch(_){}try{deviceVibrate?.(20)}catch(_){}p.cineLevelUps=(p.cineLevelUps||0)+n}}}catch(_){}return r}})();
+</script><style id="tx1219css">/* 2026-12-19 팝업 틀(사용자 선택 3, 자연스러운 색으로): 무채색에 가까운 어두운 보라 회색 그라데이션, 버튼은 입체감 */
+#gameDlg .gdBox,#ad17Pop>div,#m2Sheet .in,#cvSheet .in,#r17Pick .r17Pk,#r19Det>.bx{background:linear-gradient(180deg,#2b2433 0%,#211b29 38%,#18141f 100%)!important;box-shadow:0 22px 60px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.06)!important;border-radius:18px!important}
+#gameDlg .gdBox{width:min(330px,calc(100% - 48px))!important;overflow:hidden}
+#gameDlg .gdMsg{padding:30px 22px 20px!important;font-size:16px!important;font-weight:800!important;color:#f4effa!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#gameDlg .gdBtns{gap:10px!important;padding:4px 16px 18px!important}
+#gameDlg .gdBtns button,#gameDlg .gdList button{clip-path:none!important}
+#gameDlg .gdBtns button{height:48px!important;border-radius:11px!important;background:linear-gradient(180deg,#3d3647 0%,#2c2635 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 3px 0 #0e0b13!important;color:#e6dff0!important}
+#gameDlg .gdBtns button.gdOk{background:linear-gradient(180deg,#7f5ab6 0%,#5e3f92 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #2a1c40!important;color:#fff!important}
+#gameDlg .gdTitle{background:linear-gradient(180deg,#3a2f48,#2a2334)!important}
+#gameDlg .gdList button{border-radius:11px!important;background:#2a2433!important}
+#gameDlg .gdList button.on{background:linear-gradient(180deg,#7f5ab6,#5e3f92)!important}
+/* 아래에서 올라오던 시트도 가운데로 */
+#cvSheet{align-items:center!important;padding:12px}#cvSheet .in{border-radius:18px!important;padding-bottom:18px!important}
+/* 탭(사용자 선택 3, 자연스러운 색으로): 상자 없이 글자만, 고른 탭 아래로 은은한 빛 */
+html body #panel#panel#panel .m16Tabs,html body #panel#panel#panel .m2Pg2{background:none!important;gap:2px!important}
+html body #panel#panel#panel .m16Tabs>button,html body #panel#panel#panel .m2Pg2>button,html body #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab{background:transparent!important;border-radius:10px!important;color:#8e84a3!important;box-shadow:none!important;font-size:17px!important;transition:color .18s,background .18s!important}
+html body #panel#panel#panel .m16Tabs>button.on,html body #panel#panel#panel .m2Pg2>button.on,html body #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab.selected{background:radial-gradient(62% 60% at 50% 100%,rgba(160,122,214,.34) 0%,rgba(120,90,170,.12) 55%,transparent 100%)!important;color:#fff!important;text-shadow:0 0 10px rgba(205,180,255,.45)!important}
+html body #panel#panel#panel .m2Pg2>button.ga img{opacity:.28!important}
+html body #panel#panel#panel .svRail>button{background:transparent!important;color:#8e84a3!important;transition:color .18s,background .18s!important}
+html body #panel#panel#panel .svRail>button.on{background:radial-gradient(70% 62% at 0% 50%,rgba(160,122,214,.34) 0%,rgba(120,90,170,.12) 55%,transparent 100%)!important;color:#fff!important;text-shadow:0 0 10px rgba(205,180,255,.45)!important}
+html body #panel#panel#panel .m16Tabs>button.lk{color:#5d566b!important}
+</style><script id="tx1219">/* 2026-12-19 메뉴 전환(사용자 선택 B: 누른 메뉴 방향으로 옆에서 밀려 들어옴). 검은 화면이 비치지 않게 이전 화면을 잠깐 남겨 두고 겹쳐서 넘김(교차). 아래 메뉴 줄은 움직이지 않음 */
+(()=>{const panel=document.getElementById('panel');if(!panel)return;
+const ORDER=['모듈','요원','본부','연구개발','보급'];let last=null;
+const cur=w=>{const a=w.querySelector(':scope>nav button.active b,:scope>nav button.active');if(a)return a.textContent.trim();if(w.classList.contains('hqRedesign'))return '본부';return null};
+const parts=w=>[...w.children].filter(c=>!/^(NAV|FOOTER)$/.test(c.tagName));
+const ez='cubic-bezier(.22,.8,.24,1)',DUR=240;
+function play(w,old,from,to){const d=ORDER.indexOf(to)>ORDER.indexOf(from)?1:-1;
+ /* 새 화면: 옆에서 밀려 들어오며 서서히 */for(const e of parts(w))e.animate([{transform:'translateX('+(34*d)+'px)',opacity:.35},{transform:'none',opacity:1}],{duration:DUR,easing:ez});
+ /* 이전 화면: 반대쪽으로 밀려 나가며 사라짐(새 화면 아래에 깔림) */
+ if(old&&old.nodeType===1&&!window.__txOff){try{old.setAttribute('inert','');old.setAttribute('aria-hidden','true');if(getComputedStyle(panel).position==='static')panel.style.position='relative';const r=panel.getBoundingClientRect();old.classList.add('tx19Old');old.style.cssText+=';position:absolute;left:0;top:'+(panel.scrollTop||0)+'px;width:'+r.width+'px;height:'+r.height+'px;overflow:hidden;pointer-events:none;z-index:0';old.querySelectorAll(':scope>nav,:scope>footer').forEach(x=>x.style.visibility='hidden');panel.append(old);/* 맨 뒤에 붙여야 다른 코드가 '#panel .uiwrap'으로 새 화면을 찾음 */w.style.position=w.style.position||'relative';w.style.zIndex='1';
+  const a=old.animate([{transform:'none',opacity:1},{transform:'translateX('+(-46*d)+'px)',opacity:0}],{duration:DUR,easing:ez,fill:'forwards'});const fin=()=>{old.remove();w.style.zIndex=''};a.onfinish=fin;setTimeout(fin,DUR+120)}catch(_){try{old.remove()}catch(__){}}}}
+const ob=new MutationObserver(ms=>{try{if(typeof mode!=='undefined'&&/^(play|level|cine|setup|result)$/.test(mode))return;let w=null,old=null;for(const m of ms){for(const n of m.addedNodes)if(n.nodeType===1&&n.classList&&n.classList.contains('uiwrap')&&!n.classList.contains('tx19Old'))w=n;for(const n of m.removedNodes)if(n.nodeType===1&&n.classList&&n.classList.contains('uiwrap')&&!n.classList.contains('tx19Old'))old=n}
+ if(!w)return;const to=cur(w);if(!to)return;if(last&&to!==last)play(w,old,last,to);last=to;ob.takeRecords()}catch(e){}});ob.observe(panel,{childList:true});
+/* 팝업: 뒤는 서서히 어두워지고, 창은 살짝 커지며 나타남 */
+const IDS=['gameDlg','ad17Pop','m2Sheet','cvSheet','m16Road','r17Pick','r19Det'];
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1||!IDS.includes(n.id))continue;n.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease-out'});const box=n.firstElementChild;if(box)box.animate([{opacity:0,transform:'scale(.93)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.9,.25,1.12)'})}}).observe(document.body,{childList:true});
+})();
 </script>

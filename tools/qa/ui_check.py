@@ -71,6 +71,11 @@ async def main():
         await pg.evaluate("(br)=>{personnelMenu(restoreAgent(),br,()=>menu());0}",br);await chk(f'요원 특성 장착 {len(eq)}칸 갈래 {br}')
         bad=await pg.evaluate("""(n)=>{const o=[];const sl=[...document.querySelectorAll('.a17Sl')];if(sl.length!==5)o.push('장착 칸 수 '+sl.length);const hs=new Set(sl.map(x=>Math.round(x.getBoundingClientRect().height)));if(hs.size>1)o.push('장착 칸 높이가 다름 '+[...hs]);if(document.querySelectorAll('.a17Sl.on').length!==n)o.push('장착 표시 수가 다름');sl.filter(x=>x.classList.contains('on')).forEach(x=>{const i=x.querySelector('img');if(!i||!i.naturalWidth)o.push('장착 칸 그림 없음 '+x.textContent)});const tb=[...document.querySelectorAll('.a17Br button')];const ws=new Set(tb.map(x=>Math.round(x.getBoundingClientRect().width)));if(ws.size>1)o.push('갈래 탭 너비가 다름');if(tb.some(x=>getComputedStyle(x).borderRadius==='0px'))o.push('갈래 탭 모양이 공통 규칙과 다름');document.querySelectorAll('.a17Row.own button').forEach(x=>{if(x.disabled)o.push('장착 버튼이 눌리지 않음 '+x.closest('.a17Row').querySelector('b').textContent)});document.querySelectorAll('.m16Agent .a17Top').forEach(t=>{const x=t.querySelector('.a17Tx');if(!x)return;const q=x.getBoundingClientRect();[...t.children].forEach(c=>{if(c===x||c.classList.contains('a17Ic'))return;if(c.getBoundingClientRect().top>q.bottom-4)o.push('줄 버튼이 아래로 떨어짐 '+x.textContent.slice(0,8))})});return o}""",len(eq))
         if bad:fails[f'요원 특성 장착 {len(eq)}칸 갈래 {br} (칸 검사)']=bad
+    # 기록실: 업적, 기록, 기록 상세 창
+    for js,nm in (("()=>{menu();honorMenu(menu);0}",'기록실 업적'),("()=>{menu();recordsMenu();0}",'기록실 기록')):
+      await pg.evaluate(js);await chk(nm)
+    if await pg.evaluate("()=>{const b=document.querySelector('.r19It');if(!b)return 0;b.click();return 1}"):
+      await chk('기록 상세 창');await pg.evaluate("()=>{document.getElementById('r19Det')?.remove();0}")
     # 연구개발: 최대까지 한 연구가 있을 때
     await pg.evaluate("()=>{const r=RESEARCH[0];const st=r[8]==='profile'?profile:progression;st[r[1]]=r[4];document.querySelectorAll('#ad17Pop,#m2Sheet').forEach(x=>x.remove());menu();[...document.querySelectorAll('nav button')].find(b=>/연구개발/.test(b.textContent)).click();0}")
     await chk('연구개발 최대 연구 있음')

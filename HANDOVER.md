@@ -4899,3 +4899,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 2026-12-19 느낌표 깜빡임 버그: 아래 메뉴를 누를 때마다 '모듈'(가끔 '연구개발') 느낌표가 2~9프레임 늦게 붙어 반짝이던 것. 원인은 표시를 붙이는 관찰자들이 setTimeout/requestAnimationFrame으로 미뤄서. ads, menu, ui1218, result, crate, lv1217 관찰자를 모두 콜백 안에서 바로 붙이고 takeRecords로 내 변화를 버리게 바꿈. 검수 항목 11(느낌표가 화면이 그려진 뒤 늦게 붙음) 추가: 아래 메뉴와 안쪽 탭을 누를 때마다 감시. 이전 배포본에서 39건 잡히는 것 확인, 지금 0건
 - 규칙: 화면에 표시를 덧붙이는 관찰자는 절대 지연(setTimeout, rAF) 쓰지 말 것. MutationObserver 콜백 안에서 바로 처리하고 ob.takeRecords()
 - 2026-12-19 시안(아직 TEST 본편엔 안 넣음): 메뉴 전환 A~E, 확인 팝업 틀 1~4, 탭 버튼 1~4를 게임에서 바로 눌러 보는 docs/test/tx_sian.html(아래쪽 시안 막대로 전환). 기록실·업적 개편 시안 docs/test/archive_sian.html(업적 A~C, 기록 A~C). 소스 tools/ui/tx1219 (tx.js, dlg.css, tab.css, gen_tx.py로 시안 페이지 생성, rec_sian.py). 고르면 tx.js/dlg.css/tab.css를 본편 패치로 넣을 것
+- 2026-12-19 사용자 선택 반영(TEST): 전환 B(이전 화면을 맨 뒤에 잠깐 겹쳐 두고 교차, 검은 화면 안 보이게, 240ms, inert), 팝업 3(자연스러운 어두운 보라 회색 그라데이션, 입체 버튼, 아래 시트도 가운데), 탭 3(글자만, 고른 탭 아래 은은한 빛). 소스 tools/ui/tx1219/main.{js,css}, tx_1219.py(맨 마지막). hq_visual_smoke는 window.__txOff로 겹침 끔
+- 업적 C: rec1217/rec.js drawHonor에 받을 수 있음(크게, 모두 받기) / 진행 중(한 줄) / 완료 구역. 위 재화 줄(크레딧, 명예 점수, 프리즘) 유지
+- 기록 C: 탭 이름 '기록'(menu.js RT), tools/ui/rec1219: 요약 3칸 + 구역 최고 기록 + 날짜별 타임라인, 누르면 가운데 상세 창(결과 화면 내용 + 전투 분석). 결과 화면을 볼 때 내용을 이 기기에 저장(aiu-rundet-<uid> 30개, 그림은 aiu-runimg-<uid>에 한 번만). 이전 기록은 기본 정보만
+- build_all 순서: menu research mod2 conv lv rec_1217 rec_1219 ads result crate ui tx
