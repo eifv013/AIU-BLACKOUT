@@ -14336,7 +14336,7 @@ function paint17(){if(paint17Busy)return;paint17Busy=true;try{let total=0;for(co
    /* 요원 목록 카드: 그 요원에게 할 일이 있으면 느낌표 */
    const byName=new Map(AGENTS.filter(owned).map(x=>[x.name,x]));document.querySelectorAll('#panel button').forEach(c=>{if(c.closest('nav'))return;const nb=c.querySelector(':scope>b,:scope>span>b,:scope>div>b');const x=nb&&byName.get((nb.textContent||'').trim());if(x&&/보유/.test(c.textContent))mark17(c,agentTodo17(x),'할 일')})}
  }catch(_){}finally{paint17Busy=false}}
-new MutationObserver(()=>{if(paint17Busy||paint17Q)return;paint17Q=requestAnimationFrame(()=>{paint17Q=0;paint17()})}).observe(panel,{childList:true,subtree:true});
+/* 2026-12-19 깜빡임 방지: 그리기 전에 바로 */const ob17=new MutationObserver(()=>{if(paint17Busy)return;paint17();ob17.takeRecords()});ob17.observe(panel,{childList:true,subtree:true});
 /*AG1217 END*/
 })();
 /*MENU1216 END*/
@@ -15470,6 +15470,19 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 })();
 /*PREP1218 END*/
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -16841,7 +16854,7 @@ const aIcon=a=>{const s=document.createElement('span');s.className='a17Ic';s.set
 window.artifactIcon1217=aIcon;
 function deco(){const P=document.getElementById('panel');if(!P)return;P.querySelectorAll('button,.uicard,summary').forEach(el=>{if(el.dataset.a17)return;const t=el.querySelector(':scope>b');let name='',plain=false;if(t)name=t.textContent.trim();else if(!el.childElementCount){name=el.textContent.split(' / ')[0].trim();plain=true}const a=BY[name]||(el.tagName==='SUMMARY'?FAM[name]:null);if(!a||!RI[a.key]){const fo=el.classList.contains('fieldOffer'),pid=fo?({'응급 처치':'heal','회수 비콘':'collector'})[name]:PBY[name],sum=el.tagName==='SUMMARY',src=pid?TI[pid]:(sum&&PAS[name]?PASSIVE_ICONS[PAS[name]]:null);if(src&&!plain&&!el.querySelector('.skillGlyph')){el.dataset.a17='1';const s=document.createElement('span');s.className='a17Ic a17T';s.setAttribute('aria-hidden','true');const i=document.createElement('img');i.alt='';i.src=src;s.append(i);el.prepend(s);el.classList.add(sum?'a17Sum':'a17Btn');return}if(name)el.dataset.a17='0';return}el.dataset.a17='1';
   if(plain){const sp=document.createElement('span');sp.className='a17Tx';sp.textContent=el.textContent;el.textContent='';el.append(aIcon(a),sp);el.classList.add('a17Row')}else{el.prepend(aIcon(a));el.classList.add('a17Btn')}})}
-try{const P=document.getElementById('panel');let q=0;if(P)new MutationObserver(()=>{if(q||(typeof mode!=='undefined'&&mode==='play'))return;q=1;requestAnimationFrame(()=>{q=0;try{deco()}catch(e){console.warn('lv1217 deco',e)}})}).observe(P,{childList:true,subtree:true})}catch(_){}
+try{const P=document.getElementById('panel');if(P){/* 2026-12-19 깜빡임 방지: 그리기 전에 바로 */const ob=new MutationObserver(()=>{if(typeof mode!=='undefined'&&mode==='play')return;try{deco()}catch(e){console.warn('lv1217 deco',e)}ob.takeRecords()});ob.observe(P,{childList:true,subtree:true})}}catch(_){}
 /* 3. 전투 보급품: 정화 폭탄을 줍는 보급품으로, 정예는 장비와 따로 보급품 15% */
 try{FIELD_ITEMS.bomb={name:'정화 폭탄',kind:'소모품',color:'#ffe2a8',symbol:'*',desc:'화면 안 일반 적 처치, 정예 최대 체력 35% 피해',apply:()=>{const prev=vfxWeaponContext;try{vfxWeaponContext='_other';for(const e of enemies.slice()){if(e.hp<=0||e.type==='boss'||!onScreen(e))continue;damage(e,e.elite?e.maxHp*.35:e.maxHp*3,'#e8c783')}}finally{vfxWeaponContext=prev}burst(p.x,p.y,'#ffe2a8',36,420);try{crateFx('bomb')}catch(_){}}}}catch(e){console.warn('lv1217 bomb',e)}
 /* 2026-12-17 조정(사용자 OK, 추천안 A + 간격 분리): 보급품은 흔한 것 / 귀한 것 가중치와 등장 레벨, 장비와 보급품은 간격을 따로 */
@@ -16982,8 +16995,8 @@ function canSupply(){try{if(!S)return false;const c=S.counts||{};return SUP.some
 function canGacha(){try{const adLeft=!!(S&&!((S.counts||{}).gacha));return adLeft||Math.floor(Number(progression.moduleTickets)||0)>=1||(Number(progression.prisms)||0)>=30}catch(_){return false}}
 let dq=0,dbusy=false;
 function paintDock(){dq=0;if(dbusy)return;dbusy=true;try{const onG=canGacha();document.querySelectorAll('nav.hqDock button,nav.rosterDock button').forEach(b=>{const nm=(b.querySelector('b')?.textContent||'').trim();if(nm!=='모듈'&&nm!=='보급')return;const on=nm==='모듈'?onG:canSupply(),tip=nm==='모듈'?'각인 가능':'광고 보급 가능';const has=b.querySelector(':scope>.rewardDot');
-   if(on&&!has){rewardMark(b,1);const m=b.querySelector(':scope>.rewardDot');if(m){m.dataset.ad17='1';m.title=tip;m.setAttribute('aria-label',tip)}}else if(!on&&has&&has.dataset.ad17){has.remove();b.classList.remove('rewardPending')}})}catch(_){}finally{setTimeout(()=>{dbusy=false},0)}}
-new MutationObserver(()=>{if(dbusy||dq)return;dq=setTimeout(paintDock,150)}).observe(panel,{childList:true,subtree:true});
+   if(on&&!has){rewardMark(b,1);const m=b.querySelector(':scope>.rewardDot');if(m){m.dataset.ad17='1';m.title=tip;m.setAttribute('aria-label',tip)}}else if(!on&&has&&has.dataset.ad17){has.remove();b.classList.remove('rewardPending')}})}catch(_){}finally{dbusy=false}}
+/* 늦게 붙이면 느낌표가 깜빡이므로 그리기 전에 바로(관찰 콜백 안에서) 붙이고, 내가 만든 변화는 버림 */const dob=new MutationObserver(()=>{if(dbusy)return;paintDock();dob.takeRecords()});dob.observe(panel,{childList:true,subtree:true});
 load().then(paintDock).catch(()=>{});
 window.aiuNeed=function(key,need,redo){const T=TOP[key];if(!T)return;document.getElementById('ad17Pop')?.remove();const ov=$('div');ov.id='ad17Pop';const p=$('div','ad17P');ov.append(p);ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.append(ov);
  const have=()=>key==='credits'?(profile.credits||0):(progression[key]||0);
@@ -17101,7 +17114,7 @@ function build(root){const st=root.dataset.resultState||'success';if(st==='pendi
 try{if(typeof renderServerCombatResult==='function'){const _r=renderServerCombatResult;renderServerCombatResult=function(pending,a){window.__rsRun={run:pending&&pending.payload&&pending.payload.p_run,dup:!!(a&&a.duplicate===true)};return _r.apply(this,arguments)}}}catch(_){}
 let q=0,busy=false;
 function scan(){q=0;if(busy)return;const root=document.querySelector('#panel .combatResult');if(!root||!root.querySelector('.resultCell'))return;busy=true;try{build(root)}catch(e){console.warn('result1217',e)}finally{setTimeout(()=>{busy=false},0)}}
-new MutationObserver(ms=>{if(busy)return;for(const m of ms){const t=m.target;if(t&&t.closest&&t.closest('.rsK'))continue;if(!q)q=setTimeout(scan,120);return}}).observe(panel,{childList:true,subtree:true});
+/* 2026-12-19 깜빡임 방지: 원래 결과 화면이 잠깐 보이지 않게 바로 */const obr=new MutationObserver(ms=>{if(busy)return;for(const m of ms){const t=m.target;if(t&&t.closest&&t.closest('.rsK'))continue;scan();obr.takeRecords();return}});obr.observe(panel,{childList:true,subtree:true});
 window.aiuResult1217=scan;
 })();
 /*RESULT1217 END*/
@@ -17127,7 +17140,7 @@ if(typeof end==='function'){const _e=end;end=function(){try{window.__crate19={n:
 if(typeof renderServerCombatResult==='function'){const _r=renderServerCombatResult;renderServerCombatResult=function(pending,a){const out=_r.apply(this,arguments);try{const run=pending&&pending.payload&&pending.payload.p_run,C=window.__crate19;if(run&&C){C.run=run;(async()=>{try{const q=await cloud.rpc('aiu_parts_crate_claim_r140',{p_run:run,p_crates:C.n});if(q.error)throw q.error;C.parts=Number(q.data&&q.data.parts_gained)||0;paint(true)}catch(e){console.warn('crate19 claim',e)}})()}}catch(_){}return out}}
 /* 결과 화면 획득 재화에 부품 칸 */
 function paint(force){const C=window.__crate19;const res=document.querySelector('#panel .rsK .res');if(!res||!C||!(C.n>0))return;let t=res.querySelector('.pt19');const v=C.parts!=null?C.parts:C.n*C.per;if(t&&!force&&t.dataset.v===String(v))return;if(!t){t=document.createElement('div');t.className='pt19';res.querySelector('p.none')?.remove();res.prepend(t)}t.dataset.v=String(v);const src=(window.__uires&&__uires('ui/res/parts.webp'))||'ui/res/parts.webp';t.innerHTML='<span class="resourceIcon"><img src="'+src+'" alt="모듈 부품"></span><b>+'+v.toLocaleString('ko-KR')+'</b>'}
-let q=0;const P=document.getElementById('panel');if(P)new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;paint(false)})}).observe(P,{childList:true,subtree:true});
+const P=document.getElementById('panel');if(P){const ob=new MutationObserver(()=>{paint(false);ob.takeRecords()});ob.observe(P,{childList:true,subtree:true})}
 window.__aiuCrate19={count,per,paint};})();
 </script>
 <style id="ui1218css">/* 2026-12-18 버튼 공통 규칙(모든 메뉴): 고른 것은 밝은 보라로 채우고 흰 굵은 글씨, 안 고른 것도 글씨는 밝게. 가는 테두리 상자 없음. '선택됨' 글 없음. */
@@ -17251,8 +17264,8 @@ function paint(){q=0;if(busy)return;busy=true;try{
   panel.querySelectorAll('.tabBody .growthWorkCard[data-work-state=ready] button,.tabBody .growthWorkCard[data-work-state=done] button').forEach(b=>bang(b));
   /* 재화가 모자란 연구 줄 */
   panel.querySelectorAll('.r16Row>button').forEach(b=>{const lack=/재화 부족/.test(b.textContent)||(b.disabled&&b.querySelector('.resourceIcon')&&b.title&&/부족/.test(b.title));b.classList.toggle('u18Lack',!!lack)})}
-}catch(_){}finally{setTimeout(()=>{busy=false},0)}}
-new MutationObserver(()=>{if(busy||q)return;q=setTimeout(paint,120)}).observe(panel,{childList:true,subtree:true});paint()})();
+}catch(_){}finally{busy=false}}
+const ob=new MutationObserver(()=>{if(busy)return;paint();ob.takeRecords()});ob.observe(panel,{childList:true,subtree:true});paint()})();
 /* 2026-12-18 마지막으로 고른(플레이한) 구역과 위험도를 기억했다가 다음 접속 때 그대로 보여 줌. 계정별로 이 기기에 저장 + 저장 데이터(progression.lastPick)에도 함께 */
 (()=>{const key=()=>'aiu-lastpick-'+((typeof cloudUser!=='undefined'&&cloudUser&&cloudUser.id)||'local');
 const read=()=>{let v=null;try{v=JSON.parse(localStorage.getItem(key())||'null')}catch(_){}const q=(typeof progression!=='undefined'&&progression&&progression.lastPick)||null;if(q&&(!v||(q.t||0)>(v.t||0)))v=q;return v};

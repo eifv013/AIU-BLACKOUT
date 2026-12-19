@@ -71,8 +71,8 @@ function canSupply(){try{if(!S)return false;const c=S.counts||{};return SUP.some
 function canGacha(){try{const adLeft=!!(S&&!((S.counts||{}).gacha));return adLeft||Math.floor(Number(progression.moduleTickets)||0)>=1||(Number(progression.prisms)||0)>=30}catch(_){return false}}
 let dq=0,dbusy=false;
 function paintDock(){dq=0;if(dbusy)return;dbusy=true;try{const onG=canGacha();document.querySelectorAll('nav.hqDock button,nav.rosterDock button').forEach(b=>{const nm=(b.querySelector('b')?.textContent||'').trim();if(nm!=='모듈'&&nm!=='보급')return;const on=nm==='모듈'?onG:canSupply(),tip=nm==='모듈'?'각인 가능':'광고 보급 가능';const has=b.querySelector(':scope>.rewardDot');
-   if(on&&!has){rewardMark(b,1);const m=b.querySelector(':scope>.rewardDot');if(m){m.dataset.ad17='1';m.title=tip;m.setAttribute('aria-label',tip)}}else if(!on&&has&&has.dataset.ad17){has.remove();b.classList.remove('rewardPending')}})}catch(_){}finally{setTimeout(()=>{dbusy=false},0)}}
-new MutationObserver(()=>{if(dbusy||dq)return;dq=setTimeout(paintDock,150)}).observe(panel,{childList:true,subtree:true});
+   if(on&&!has){rewardMark(b,1);const m=b.querySelector(':scope>.rewardDot');if(m){m.dataset.ad17='1';m.title=tip;m.setAttribute('aria-label',tip)}}else if(!on&&has&&has.dataset.ad17){has.remove();b.classList.remove('rewardPending')}})}catch(_){}finally{dbusy=false}}
+/* 늦게 붙이면 느낌표가 깜빡이므로 그리기 전에 바로(관찰 콜백 안에서) 붙이고, 내가 만든 변화는 버림 */const dob=new MutationObserver(()=>{if(dbusy)return;paintDock();dob.takeRecords()});dob.observe(panel,{childList:true,subtree:true});
 load().then(paintDock).catch(()=>{});
 window.aiuNeed=function(key,need,redo){const T=TOP[key];if(!T)return;document.getElementById('ad17Pop')?.remove();const ov=$('div');ov.id='ad17Pop';const p=$('div','ad17P');ov.append(p);ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.append(ov);
  const have=()=>key==='credits'?(profile.credits||0):(progression[key]||0);

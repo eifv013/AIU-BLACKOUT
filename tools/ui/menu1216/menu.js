@@ -188,7 +188,7 @@ function paint17(){if(paint17Busy)return;paint17Busy=true;try{let total=0;for(co
    /* 요원 목록 카드: 그 요원에게 할 일이 있으면 느낌표 */
    const byName=new Map(AGENTS.filter(owned).map(x=>[x.name,x]));document.querySelectorAll('#panel button').forEach(c=>{if(c.closest('nav'))return;const nb=c.querySelector(':scope>b,:scope>span>b,:scope>div>b');const x=nb&&byName.get((nb.textContent||'').trim());if(x&&/보유/.test(c.textContent))mark17(c,agentTodo17(x),'할 일')})}
  }catch(_){}finally{paint17Busy=false}}
-new MutationObserver(()=>{if(paint17Busy||paint17Q)return;paint17Q=requestAnimationFrame(()=>{paint17Q=0;paint17()})}).observe(panel,{childList:true,subtree:true});
+/* 2026-12-19 깜빡임 방지: 그리기 전에 바로 */const ob17=new MutationObserver(()=>{if(paint17Busy)return;paint17();ob17.takeRecords()});ob17.observe(panel,{childList:true,subtree:true});
 /*AG1217 END*/
 })();
 /*MENU1216 END*/

@@ -27,6 +27,9 @@ const bgOf=e=>{for(let p=e;p;p=p.parentElement){const s=getComputedStyle(p);cons
 P.querySelectorAll('button').forEach(b=>{if(!vis(b)||b.closest('nav'))return;const t=tx(b);if(!t)return;const r=b.getBoundingClientRect();if(r.height<30&&r.width>20)out.push('8 작은 버튼 "'+t+'" '+Math.round(r.height));const s=getComputedStyle(b);if(b.querySelector('img')&&!b.querySelector('b,span'))return;const fg=rgb(s.color),bg=bgOf(b);if(!fg||!bg)return;const a=lum(fg),c=lum(bg);const cr=(Math.max(a,c)+.05)/(Math.min(a,c)+.05);if(cr<3)out.push('7 흐린 버튼 "'+t+'" 명암비 '+cr.toFixed(1)+(b.disabled?' (누를 수 없음)':''))});
 const tiles=[...P.querySelectorAll('.svGrid .svT:not(.wide)')].filter(vis);if(tiles.length>1){const ic=new Set(tiles.map(t=>{const i=t.querySelector('.ic');const r=i?i.getBoundingClientRect():{width:0,height:0};return Math.round(r.width)+'x'+Math.round(r.height)}));if(ic.size>1)out.push('9 보급 칸 그림 크기가 다름 '+[...ic].join(' / '));const hs=new Set(tiles.map(t=>Math.round(t.getBoundingClientRect().height)));if(hs.size>1)out.push('9 보급 칸 높이가 다름 '+[...hs].join(' / '));const st=new Set(tiles.map(t=>[...t.children].map(c=>c.tagName+(c.className?'.'+String(c.className).split(' ')[0]:'')).filter(x=>!/tag|lim/.test(x)).join('>')));if(st.size>1)out.push('9 보급 칸 구성이 다름 '+[...st].join(' / '))}
 return [...new Set(out)]}"""
+WATCH="""()=>{if(window.__fw)window.__fw.disconnect();window.__flog=[];window.__ffr=0;if(!window.__frl){window.__frl=1;(function f(){window.__ffr++;requestAnimationFrame(f)})()}const f0=window.__ffr;const MK=/rewardDot|u18Bang|m2Bang|a17Bang|m16Dot/;
+const born=new WeakMap();window.__fw=new MutationObserver(ms=>{const fr=window.__ffr-f0;for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(n=>{if(n.nodeType===1&&!MK.test(String(n.className)))born.set(n,fr)});}for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(n=>{if(n.nodeType===1&&MK.test(String(n.className))&&!n.closest('#ad17Pop,#m2Sheet')&&!(function(){for(let a=n.parentElement;a;a=a.parentElement){if(born.has(a)&&born.get(a)===fr)return true}return false})())__flog.push([fr,(n.parentElement&&(n.parentElement.querySelector('b')||n.parentElement).textContent||'').trim().slice(0,10)])});}});window.__fw.observe(document.body,{childList:true,subtree:true});0}"""
+FLASH="()=>{const o=[...new Set(__flog.filter(x=>x[0]>=1).map(x=>'11 느낌표가 늦게 붙어 깜빡임 \"'+x[1]+'\"'))];return o}"
 async def main():
   fails={}
   async with async_playwright() as pw:
@@ -43,13 +46,19 @@ async def main():
     navs=await pg.evaluate("()=>[...document.querySelectorAll('nav.hqDock button,nav.rosterDock button')].map(b=>(b.querySelector('b')||b).textContent.trim())")
     for nv in navs:
       go=f"()=>{{const b=[...document.querySelectorAll('nav.hqDock button,nav.rosterDock button')].find(b=>(b.querySelector('b')||b).textContent.trim()==={json.dumps(nv)});b&&b.click();0}}"
-      await pg.evaluate(go);await chk(nv)
+      await pg.evaluate(WATCH);await pg.evaluate(go);await chk(nv)
+      fl=await pg.evaluate(FLASH)
+      if fl:fails[f'아래 메뉴 {nv} 누름 (깜빡임)']=fl
       for sel in ('.m16Tabs button','.svRail button','.m2Pg2 button','.rosterActions button','.rosterQuick button','.rosterRoleFilters button','.hqCards button','.hqTools button','.choicegrid button.selected~button'):
         k=await pg.evaluate(f"()=>document.querySelectorAll('#panel {sel}').length")
         for i in range(k):
           await pg.evaluate("()=>{document.querySelectorAll('#ad17Pop,#m2Sheet,#gameDlg,#cvSheet,#m16Road').forEach(x=>x.remove());try{menu()}catch(_){};0}");await pg.wait_for_timeout(250);await pg.evaluate(go);await pg.wait_for_timeout(350)
+          await pg.evaluate(WATCH)
           t=await pg.evaluate(f"()=>{{const b=document.querySelectorAll('#panel {sel}')[{i}];if(!b)return null;const t=b.textContent.trim().slice(0,10);b.click();return t}}")
-          if t is not None:await chk(nv+' > '+t)
+          if t is not None:
+            await chk(nv+' > '+t)
+            fl=await pg.evaluate(FLASH)
+            if fl:fails[f'{nv} > {t} (깜빡임)']=fl
       if nv=='모듈':
         await pg.evaluate(go);await pg.wait_for_timeout(500)
         ok=await pg.evaluate("()=>{const c=document.querySelector('#panel .m2Inv button,#panel .m2C5');if(!c)return 0;c.click();return 1}")

@@ -6,3 +6,5 @@ for f in menu_1216 research_1216 mod2_1216 conv_1216 lv_1217 ads_1217 result_121
 pgrep -f "http.server 8765" >/dev/null || (cd docs && setsid python3 -m http.server 8765 >/dev/null 2>&1 &)
 sleep 1
 python3 tools/qa/ui_check.py 396 858 --shots /tmp/qa && python3 tools/qa/ui_check.py 360 700
+python3 tools/qa/crate_check.py | tail -2
+python3 tools/qa/cine_level_check.py | tail -1

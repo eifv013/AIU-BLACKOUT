@@ -14,8 +14,8 @@ function paint(){q=0;if(busy)return;busy=true;try{
   panel.querySelectorAll('.tabBody .growthWorkCard[data-work-state=ready] button,.tabBody .growthWorkCard[data-work-state=done] button').forEach(b=>bang(b));
   /* 재화가 모자란 연구 줄 */
   panel.querySelectorAll('.r16Row>button').forEach(b=>{const lack=/재화 부족/.test(b.textContent)||(b.disabled&&b.querySelector('.resourceIcon')&&b.title&&/부족/.test(b.title));b.classList.toggle('u18Lack',!!lack)})}
-}catch(_){}finally{setTimeout(()=>{busy=false},0)}}
-new MutationObserver(()=>{if(busy||q)return;q=setTimeout(paint,120)}).observe(panel,{childList:true,subtree:true});paint()})();
+}catch(_){}finally{busy=false}}
+const ob=new MutationObserver(()=>{if(busy)return;paint();ob.takeRecords()});ob.observe(panel,{childList:true,subtree:true});paint()})();
 /* 2026-12-18 마지막으로 고른(플레이한) 구역과 위험도를 기억했다가 다음 접속 때 그대로 보여 줌. 계정별로 이 기기에 저장 + 저장 데이터(progression.lastPick)에도 함께 */
 (()=>{const key=()=>'aiu-lastpick-'+((typeof cloudUser!=='undefined'&&cloudUser&&cloudUser.id)||'local');
 const read=()=>{let v=null;try{v=JSON.parse(localStorage.getItem(key())||'null')}catch(_){}const q=(typeof progression!=='undefined'&&progression&&progression.lastPick)||null;if(q&&(!v||(q.t||0)>(v.t||0)))v=q;return v};

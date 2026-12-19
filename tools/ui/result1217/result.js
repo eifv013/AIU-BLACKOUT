@@ -42,7 +42,7 @@ function build(root){const st=root.dataset.resultState||'success';if(st==='pendi
 try{if(typeof renderServerCombatResult==='function'){const _r=renderServerCombatResult;renderServerCombatResult=function(pending,a){window.__rsRun={run:pending&&pending.payload&&pending.payload.p_run,dup:!!(a&&a.duplicate===true)};return _r.apply(this,arguments)}}}catch(_){}
 let q=0,busy=false;
 function scan(){q=0;if(busy)return;const root=document.querySelector('#panel .combatResult');if(!root||!root.querySelector('.resultCell'))return;busy=true;try{build(root)}catch(e){console.warn('result1217',e)}finally{setTimeout(()=>{busy=false},0)}}
-new MutationObserver(ms=>{if(busy)return;for(const m of ms){const t=m.target;if(t&&t.closest&&t.closest('.rsK'))continue;if(!q)q=setTimeout(scan,120);return}}).observe(panel,{childList:true,subtree:true});
+/* 2026-12-19 깜빡임 방지: 원래 결과 화면이 잠깐 보이지 않게 바로 */const obr=new MutationObserver(ms=>{if(busy)return;for(const m of ms){const t=m.target;if(t&&t.closest&&t.closest('.rsK'))continue;scan();obr.takeRecords();return}});obr.observe(panel,{childList:true,subtree:true});
 window.aiuResult1217=scan;
 })();
 /*RESULT1217 END*/
