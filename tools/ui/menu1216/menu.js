@@ -65,17 +65,17 @@ for(const [fn,key] of [['signatureCodex','weapon'],['itemCodex','item'],['artifa
 /* 예전 '요원 도감' 목록, 작전 안내도 도감 안에서만 */
 
 /* ── 3. 기록실: 업적 / 작전 기록 / 명예 상점 탭 ── */
-const RT=[['honor','업적',()=>honorMenu(menu)],['records','기록',()=>recordsMenu()],['shop','명예 상점',()=>honorShop(menu)]];
+/* 2026-12-19 작전 기록은 본부 위 '작전 기록' 버튼으로 따로(사용자 지시), 여기는 업적 / 명예 상점만 */const RT=[['honor','업적',()=>honorMenu(menu)],['shop','명예 상점',()=>honorShop(menu)]];
 function recTabs(on){return tabsEl(RT.map(([k,l,f])=>[k,l,f,k==='honor'&&honorReady().length>0]),on)}
-const _hm=honorMenu;honorMenu=function(returnTo){const r=_hm.call(this,menu);const root=rootNow();if(root&&mode==='honor'){root.classList.add('m16Root','m16Rec');setTitle(root,'AIU / ARCHIVE','기록실');
+const _hm=honorMenu;honorMenu=function(returnTo){const r=_hm.call(this,menu);const root=rootNow();if(root&&mode==='honor'){root.classList.add('m16Root','m16Rec');setTitle(root,'AIU / HONOR','칭호 및 업적');
   if(!root.querySelector(':scope>.resourceMetrics')){const t=document.createElement('div');t.innerHTML=resourceMetrics(['credits','merit','prisms']);root.querySelector(':scope>.navTop')?.after(t.firstElementChild)}
   afterHead(root,recTabs('honor'));
   root.querySelectorAll(':scope>.uicard.details').forEach(e=>e.classList.add('m16Hide'));root.querySelectorAll(':scope>.resourceCard').forEach(e=>e.classList.add('m16Hide'));
   root.querySelectorAll('.honorCard').forEach(c=>{const b=c.querySelector('button');if(!b)return;const t=b.querySelector('b,strong')||b;const s=(b.textContent||'').trim();const nt=s.startsWith('✓')?'장착 중':s==='칭호 장착'?'장착':s==='칭호 수령'?'받기':s==='미달성'?'진행':s;if(t.childNodes.length<=1)t.textContent=nt;else b.firstChild.textContent=nt;if(s==='칭호 수령')b.classList.add('m16Go');const rw=c.querySelector('.honorMeritReward>span:last-child');if(rw){const m=rw.textContent.match(/\+(\d+)/);if(m)rw.textContent=m[1]}});
   [...root.children].forEach(e=>{const tx=e.textContent||'';if(e.tagName!=='NAV'&&!e.classList.contains('resourceMetrics')&&(/^\s*보유 명예 점수/.test(tx)||(e.tagName==='BUTTON'&&/^\s*명예 상점/.test(tx))))e.classList.add('m16Hide')})}
  return r};
-const _rm=recordsMenu;recordsMenu=function(){const r=_rm.apply(this,arguments);const root=rootNow();if(root&&mode==='records'){root.classList.add('m16Root');setTitle(root,'AIU / ARCHIVE','기록실');afterHead(root,recTabs('records'))}return r};
-const _hs=honorShop;honorShop=function(){const r=_hs.call(this,menu);const root=rootNow();if(root&&mode==='honorShop'){root.classList.add('m16Root');setTitle(root,'AIU / ARCHIVE','기록실');afterHead(root,recTabs('shop'))}return r};
+const _rm=recordsMenu;recordsMenu=function(){const r=_rm.apply(this,arguments);const root=rootNow();if(root&&mode==='records'){root.classList.add('m16Root');setTitle(root,'AIU / ARCHIVE','작전 기록')}return r};
+const _hs=honorShop;honorShop=function(){const r=_hs.call(this,menu);const root=rootNow();if(root&&mode==='honorShop'){root.classList.add('m16Root');setTitle(root,'AIU / HONOR','칭호 및 업적');afterHead(root,recTabs('shop'))}return r};
 
 /* ── 4. 요원 상세: 프로필 크게 + 정보 / 특성 / 무기 / 숙련 탭 (전신 일러스트는 판매용이라 넣지 않음) ── */
 function agentHead(root,a,on,ret){root.classList.add('m16Root','m16Agent');

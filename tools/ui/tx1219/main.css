@@ -12,7 +12,8 @@
 /* 아래에서 올라오던 시트도 가운데로 */
 #cvSheet{align-items:center!important;padding:12px}#cvSheet .in{border-radius:18px!important;padding-bottom:18px!important}
 /* 탭(사용자 선택 3, 자연스러운 색으로): 상자 없이 글자만, 고른 탭 아래로 은은한 빛 */
-html body #panel#panel#panel .m16Tabs,html body #panel#panel#panel .m2Pg2{background:none!important;gap:2px!important}
+/* 위에 붙는(sticky) 탭 줄은 바탕을 재화 줄과 같은 색으로 채워 아래 글이 비치지 않게 */html body #panel#panel#panel .m16Tabs{background:rgb(13,10,20)!important;gap:2px!important;margin-top:0!important;padding:6px 0!important;box-shadow:0 -16px 0 0 rgb(13,10,20),0 10px 10px -8px rgb(13,10,20)!important}
+html body #panel#panel#panel .m2Pg2{background:none!important;gap:2px!important}
 html body #panel#panel#panel .m16Tabs>button,html body #panel#panel#panel .m2Pg2>button,html body #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab{background:transparent!important;border-radius:10px!important;color:#8e84a3!important;box-shadow:none!important;font-size:17px!important;transition:color .18s,background .18s!important}
 html body #panel#panel#panel .m16Tabs>button.on,html body #panel#panel#panel .m2Pg2>button.on,html body #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab.selected{background:radial-gradient(62% 60% at 50% 100%,rgba(160,122,214,.34) 0%,rgba(120,90,170,.12) 55%,transparent 100%)!important;color:#fff!important;text-shadow:0 0 10px rgba(205,180,255,.45)!important}
 html body #panel#panel#panel .m2Pg2>button.ga img{opacity:.28!important}

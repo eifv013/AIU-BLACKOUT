@@ -14213,17 +14213,17 @@ for(const [fn,key] of [['signatureCodex','weapon'],['itemCodex','item'],['artifa
 /* 예전 '요원 도감' 목록, 작전 안내도 도감 안에서만 */
 
 /* ── 3. 기록실: 업적 / 작전 기록 / 명예 상점 탭 ── */
-const RT=[['honor','업적',()=>honorMenu(menu)],['records','기록',()=>recordsMenu()],['shop','명예 상점',()=>honorShop(menu)]];
+/* 2026-12-19 작전 기록은 본부 위 '작전 기록' 버튼으로 따로(사용자 지시), 여기는 업적 / 명예 상점만 */const RT=[['honor','업적',()=>honorMenu(menu)],['shop','명예 상점',()=>honorShop(menu)]];
 function recTabs(on){return tabsEl(RT.map(([k,l,f])=>[k,l,f,k==='honor'&&honorReady().length>0]),on)}
-const _hm=honorMenu;honorMenu=function(returnTo){const r=_hm.call(this,menu);const root=rootNow();if(root&&mode==='honor'){root.classList.add('m16Root','m16Rec');setTitle(root,'AIU / ARCHIVE','기록실');
+const _hm=honorMenu;honorMenu=function(returnTo){const r=_hm.call(this,menu);const root=rootNow();if(root&&mode==='honor'){root.classList.add('m16Root','m16Rec');setTitle(root,'AIU / HONOR','칭호 및 업적');
   if(!root.querySelector(':scope>.resourceMetrics')){const t=document.createElement('div');t.innerHTML=resourceMetrics(['credits','merit','prisms']);root.querySelector(':scope>.navTop')?.after(t.firstElementChild)}
   afterHead(root,recTabs('honor'));
   root.querySelectorAll(':scope>.uicard.details').forEach(e=>e.classList.add('m16Hide'));root.querySelectorAll(':scope>.resourceCard').forEach(e=>e.classList.add('m16Hide'));
   root.querySelectorAll('.honorCard').forEach(c=>{const b=c.querySelector('button');if(!b)return;const t=b.querySelector('b,strong')||b;const s=(b.textContent||'').trim();const nt=s.startsWith('✓')?'장착 중':s==='칭호 장착'?'장착':s==='칭호 수령'?'받기':s==='미달성'?'진행':s;if(t.childNodes.length<=1)t.textContent=nt;else b.firstChild.textContent=nt;if(s==='칭호 수령')b.classList.add('m16Go');const rw=c.querySelector('.honorMeritReward>span:last-child');if(rw){const m=rw.textContent.match(/\+(\d+)/);if(m)rw.textContent=m[1]}});
   [...root.children].forEach(e=>{const tx=e.textContent||'';if(e.tagName!=='NAV'&&!e.classList.contains('resourceMetrics')&&(/^\s*보유 명예 점수/.test(tx)||(e.tagName==='BUTTON'&&/^\s*명예 상점/.test(tx))))e.classList.add('m16Hide')})}
  return r};
-const _rm=recordsMenu;recordsMenu=function(){const r=_rm.apply(this,arguments);const root=rootNow();if(root&&mode==='records'){root.classList.add('m16Root');setTitle(root,'AIU / ARCHIVE','기록실');afterHead(root,recTabs('records'))}return r};
-const _hs=honorShop;honorShop=function(){const r=_hs.call(this,menu);const root=rootNow();if(root&&mode==='honorShop'){root.classList.add('m16Root');setTitle(root,'AIU / ARCHIVE','기록실');afterHead(root,recTabs('shop'))}return r};
+const _rm=recordsMenu;recordsMenu=function(){const r=_rm.apply(this,arguments);const root=rootNow();if(root&&mode==='records'){root.classList.add('m16Root');setTitle(root,'AIU / ARCHIVE','작전 기록')}return r};
+const _hs=honorShop;honorShop=function(){const r=_hs.call(this,menu);const root=rootNow();if(root&&mode==='honorShop'){root.classList.add('m16Root');setTitle(root,'AIU / HONOR','칭호 및 업적');afterHead(root,recTabs('shop'))}return r};
 
 /* ── 4. 요원 상세: 프로필 크게 + 정보 / 특성 / 무기 / 숙련 탭 (전신 일러스트는 판매용이라 넣지 않음) ── */
 function agentHead(root,a,on,ret){root.classList.add('m16Root','m16Agent');
@@ -15366,6 +15366,85 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 })();
 /*PREP1218 END*/
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -16958,6 +17037,10 @@ html body #panel#panel .r19Rec button.r19It{border:0!important;outline:0!importa
 #r19Det .r19An .resultGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #r19Det .r19An .resultGrid>*{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:#221c2b;font-size:12px;color:#a399b6;text-align:center}
 #r19Det .r19An .resultGrid>* b,#r19Det .r19An .resultGrid>* strong{font-size:16px;color:#f3d796}
+
+/* 구역 최고 기록 ALL 버튼, 전체 보기 창 */html body #panel#panel .r19Rec .r19H button.r19All{all:unset;flex:0 0 auto;width:auto;min-height:0;cursor:pointer;font-size:12px;font-weight:800;letter-spacing:.08em;color:#e9dcff;padding:6px 12px;border-radius:999px;background:linear-gradient(180deg,#3d3647,#2c2635)}
+#r19Det .r19H{display:flex;margin:2px 40px 10px 2px}#r19Det .r19H b{font-size:16px;color:#fff}#r19Det .r19BestAll{max-height:calc(100dvh - 120px);overflow-y:auto}
+#r19Det .r19TlAll{max-height:calc(100dvh - 120px);overflow-y:auto}#r19Det .r19TlAll .r19Day:first-child{margin-top:0}
 </style>
 <script id="rec1219">/* 2026-12-19 기록 C(사용자 선택): 요약(누적 작전, 성공률, 최장 생존) + 구역 최고 기록 + 날짜별 타임라인. 기록을 누르면 그 작전의 결과 화면 내용을 가운데 창으로 */
 (()=>{const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
@@ -16983,19 +17066,29 @@ function detail(r){document.getElementById('r19Det')?.remove();const d=findDet(r
  else{inn.innerHTML='<div class="r19Old"><b></b><div class="kv"></div></div>';inn.querySelector('b').textContent=r.stage+' '+r.diff+' '+(r.win?'성공':'실패');const kv=inn.querySelector('.kv');for(const [a,b] of [['요원',r.agent],['생존 시간',ft(r.time)],['처치',fmt(r.kills)],['크레딧',fmt(r.earned)]]){const q=$('div','','<span></span><b></b>');q.children[0].textContent=a;q.children[1].textContent=b;kv.append(q)}}
  bx.append(inn);ov.append(bx);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});document.body.append(ov)}
 /* ── 기록 화면 ── */
-const face=name=>{try{const a=AGENTS.find(a=>a.name===name);if(!a)return '';let v=hqPortrait(a);if(typeof v!=='string'){const i=v&&v.querySelector&&v.querySelector('img');v=i?i.src:''}return v}catch(_){return ''}};
-const dayOf=t=>{if(!t)return '이전 기록';const d=new Date(t),n=new Date();const k=x=>x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate();if(k(d)===k(n))return '오늘';const y=new Date(n-864e5);if(k(d)===k(y))return '어제';return (d.getMonth()+1)+'월 '+d.getDate()+'일'};
+const face=name=>{try{const a=AGENTS.find(a=>a.name===name);if(!a)return '';return (typeof agentArtPack!=='undefined'&&agentArtPack&&agentArtPack.profiles&&agentArtPack.profiles[a.id])||(typeof HQ_PORTRAITS!=='undefined'&&HQ_PORTRAITS[a.id])||''}catch(_){return ''}};
+/* 서버 기록은 구역이 'SECTOR 00'(0부터)으로 와서 화면 번호(1부터)로 바꿈 */const secIdx=r=>{const m=typeof r.stage==='string'&&r.stage.match(/^SECTOR (\d{2})$/);if(m&&r.serverManaged===true)return Number(m[1]);if(m)return Number(m[1])-1;const i=STAGES.findIndex(s=>s.name===r.stage);return i};
+const secName=r=>{const i=secIdx(r);return i>=0?'SECTOR '+String(i+1).padStart(2,'0'):String(r.stage||'')};
+const dayOf=t=>{if(!t)return '';const d=new Date(t);if(isNaN(d))return '';return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')};
+/* 서버 작전 끝난 시각(r141) — 한 번 받아 두고 기록 화면을 다시 그림 */const DATES={};let datesAsked='';const dateOf=r=>{const d=findDet(r);return (d&&d.at)||(r.runId&&DATES[r.runId])||r.at||null};
+async function loadDates(recs){try{if(typeof cloud==='undefined'||!cloud||!cloud.rpc)return;const ids=recs.map(r=>r.runId).filter(x=>x&&!DATES[x]);const key=ids.join(',');if(!ids.length||key===datesAsked)return;datesAsked=key;const q=await cloud.rpc('aiu_run_dates_r141',{p_ids:ids});if(q.error)throw q.error;let n=0;for(const x of q.data||[]){DATES[x.run_id]=x.at;n++}if(n&&mode==='records'&&document.querySelector('#panel .r19Rec'))recordsMenu()}catch(e){console.warn('rec19 dates',e)}}
+function bestAll(rows){document.getElementById('r19Det')?.remove();const ov=$('div','','<div class="bx"><div class="r19H"><b>구역 최고 기록</b></div><div class="r19Best r19BestAll"></div><button type="button" class="x" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>');ov.id='r19Det';const g=ov.querySelector('.r19Best');rows.forEach(r=>g.append(r));ov.onclick=e=>{if(e.target===ov||e.target.closest('.x'))ov.remove()};document.body.append(ov)}
+function runList(list,tl,days){let lastDay=null;for(const r of list){const d=findDet(r),day=dayOf(dateOf(r));if(days&&day&&day!==lastDay){const dv=$('div','r19Day');dv.textContent=day;tl.append(dv);lastDay=day}
+  const it=$('button','r19It'+(r.win?' w':' l'),'<span class="dot"></span><span class="cd"><img alt=""><span class="tx"><b></b><small></small></span><em></em></span>');it.type='button';let f='';if(d){const m=d.h.match(/data-r19="([^"]+)"/);if(m)f=(get(KI())||{})[m[1]]||''}if(!f)f=face(r.agent);const im=it.querySelector('img');if(f)im.src=f;else im.remove();
+  it.querySelector('b').textContent=secName(r)+' / '+r.diff;it.querySelector('small').textContent=(!days&&day?day+' / ':'')+ft(r.time)+' / 처치 '+fmt(r.kills);it.querySelector('em').textContent=r.win?'성공':'실패';it.onclick=()=>{document.getElementById('r19Det')?.remove();detail(r)};tl.append(it)}}
 function draw(root){const recs=(progression.records||[]).slice(0,30),box=$('div','r19 r19Rec');
  const wins=recs.filter(r=>r.win).length,best=recs.reduce((m,r)=>Math.max(m,r.time||0),0);
  const sum=$('div','r19Sum');for(const [a,b] of [['누적 작전',fmt(progression.runs)],['성공률',recs.length?Math.round(wins*100/recs.length)+'%':'-'],['최장 생존',ft(best)]]){const q=$('div','','<b></b><small></small>');q.children[0].textContent=b;q.children[1].textContent=a;sum.append(q)}box.append(sum);
- /* 구역 최고 기록 */const st=$('div','r19Best');const hd=$('div','r19H','<b>구역 최고 기록</b>');box.append(hd);let n=0;
- for(let i=0;i<STAGES.length;i++){if(typeof stageOpen==='function'&&!stageOpen(i))continue;const rs=recs.filter(r=>r.stage===STAGES[i].name);const top=rs.reduce((m,r)=>Math.max(m,r.kills||0),0);const row=$('div','','<span></span><i></i><b></b>');row.children[0].textContent='SECTOR '+String(i+1).padStart(2,'0');row.children[1].textContent=typeof stageStarText==='function'?stageStarText(i):'';row.children[2].textContent=top?'처치 '+fmt(top):'-';st.append(row);n++}
+ /* 구역 최고 기록 */const st=$('div','r19Best');const hd=$('div','r19H','<b>구역 최고 기록</b>');box.append(hd);let n=0;const rows=[];
+ for(let i=0;i<STAGES.length;i++){if(typeof stageOpen==='function'&&!stageOpen(i))continue;const rs=recs.filter(r=>secIdx(r)===i);const top=rs.reduce((m,r)=>Math.max(m,r.kills||0),0);const stars=typeof stageStars==='function'?stageStars(i).filter(Boolean).length:0;if(!rs.length&&!stars)continue;const row=$('div','','<span></span><i></i><b></b>');row.children[0].textContent='SECTOR '+String(i+1).padStart(2,'0');row.children[1].textContent=typeof stageStarText==='function'?stageStarText(i):'';row.children[2].textContent=top?'처치 '+fmt(top):'-';rows.push([i,row]);n++}
+ /* 최근 구역부터 3개만, 나머지는 ALL */rows.reverse();rows.slice(0,3).forEach(x=>st.append(x[1]));
+ if(rows.length>3){const al=$('button','r19All','ALL');al.type='button';al.onclick=()=>bestAll(rows.map(x=>x[1].cloneNode(true)));hd.append(al)}
  if(!n)st.append($('p','none','아직 기록이 없어요'));box.append(st);
- /* 최근 작전 타임라인 */box.append($('div','r19H','<b>최근 작전</b>'));const tl=$('div','r19Tl');let lastDay=null;
+ /* 최근 작전: 3개만, 나머지는 LIST 창(날짜별) */const th=$('div','r19H','<b>최근 작전</b>');box.append(th);const tl=$('div','r19Tl');
  if(!recs.length)tl.append($('p','none','아직 작전 기록이 없어요'));
- for(const r of recs){const d=findDet(r),day=dayOf(d&&d.at);if(day!==lastDay){const dv=$('div','r19Day');dv.textContent=day;tl.append(dv);lastDay=day}
-  const it=$('button','r19It'+(r.win?' w':' l'),'<span class="dot"></span><span class="cd"><img alt=""><span class="tx"><b></b><small></small></span><em></em></span>');it.type='button';let f='';if(d){const m=d.h.match(/data-r19="([^"]+)"/);if(m)f=(get(KI())||{})[m[1]]||''}if(!f)f=face(r.agent);const im=it.querySelector('img');if(f)im.src=f;else im.remove();
-  const nm=(d&&d.stage)||r.stage;it.querySelector('b').textContent=nm+(d?'':' '+r.diff);it.querySelector('small').textContent=ft(r.time)+' / 처치 '+fmt(r.kills);it.querySelector('em').textContent=r.win?'성공':'실패';it.onclick=()=>detail(r);tl.append(it)}
+ runList(recs.slice(0,3),tl);
+ if(recs.length>3){const al=$('button','r19All','LIST');al.type='button';al.onclick=()=>{document.getElementById('r19Det')?.remove();const ov=$('div','','<div class="bx"><div class="r19H"><b>작전 기록 '+recs.length+'</b></div><div class="r19Tl r19TlAll"></div><button type="button" class="x" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>');ov.id='r19Det';runList(recs,ov.querySelector('.r19Tl'),true);ov.onclick=e=>{if(e.target===ov||e.target.closest('.x'))ov.remove()};document.body.append(ov)};th.append(al)}
+ loadDates(recs);
  box.append(tl);root.append(box)}
 if(typeof recordsMenu==='function'){const _r=recordsMenu;recordsMenu=function(){const r=_r.apply(this,arguments);try{const root=document.querySelector('#panel .uiwrap');if(root&&mode==='records'){root.classList.add('m16Rec');if(!root.querySelector(':scope>.resourceMetrics')){const t=document.createElement('div');t.innerHTML=resourceMetrics(['credits','merit','prisms']);(root.querySelector(':scope>.navTop')||root.firstElementChild).after(t.firstElementChild)}
   [...root.children].forEach(e=>{if(e.matches('.navTop,.resourceMetrics,.m16Tabs,nav,footer,header,.r19'))return;e.classList.add('m16Hide')});draw(root)}}catch(e){console.warn('rec1219',e)}return r}}
@@ -17412,7 +17505,8 @@ window.__aiuLastPick={save,restore,read};restore()})();
 /* 아래에서 올라오던 시트도 가운데로 */
 #cvSheet{align-items:center!important;padding:12px}#cvSheet .in{border-radius:18px!important;padding-bottom:18px!important}
 /* 탭(사용자 선택 3, 자연스러운 색으로): 상자 없이 글자만, 고른 탭 아래로 은은한 빛 */
-html body #panel#panel#panel .m16Tabs,html body #panel#panel#panel .m2Pg2{background:none!important;gap:2px!important}
+/* 위에 붙는(sticky) 탭 줄은 바탕을 재화 줄과 같은 색으로 채워 아래 글이 비치지 않게 */html body #panel#panel#panel .m16Tabs{background:rgb(13,10,20)!important;gap:2px!important;margin-top:0!important;padding:6px 0!important;box-shadow:0 -16px 0 0 rgb(13,10,20),0 10px 10px -8px rgb(13,10,20)!important}
+html body #panel#panel#panel .m2Pg2{background:none!important;gap:2px!important}
 html body #panel#panel#panel .m16Tabs>button,html body #panel#panel#panel .m2Pg2>button,html body #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab{background:transparent!important;border-radius:10px!important;color:#8e84a3!important;box-shadow:none!important;font-size:17px!important;transition:color .18s,background .18s!important}
 html body #panel#panel#panel .m16Tabs>button.on,html body #panel#panel#panel .m2Pg2>button.on,html body #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab.selected{background:radial-gradient(62% 60% at 50% 100%,rgba(160,122,214,.34) 0%,rgba(120,90,170,.12) 55%,transparent 100%)!important;color:#fff!important;text-shadow:0 0 10px rgba(205,180,255,.45)!important}
 html body #panel#panel#panel .m2Pg2>button.ga img{opacity:.28!important}
