@@ -25,3 +25,5 @@ if(typeof setup==='function'){const o=setup;setup=function(){const r=o.apply(thi
 if(typeof applySave==='function'){const o=applySave;applySave=function(){const r=o.apply(this,arguments);restore();return r}}
 if(typeof start==='function'){const o=start;start=function(){save();return o.apply(this,arguments)}}
 window.__aiuLastPick={save,restore,read};restore()})();
+/* 2026-12-19 마지막 보스 뒤 탈출 연출 중에 경험치석이 다 들어오면 레벨업은 되게(스킬 선택 창은 띄우지 않음). 예전엔 경험치가 100%에서 멈춤 */
+(()=>{if(typeof window.aiuCineTick!=='function')return;const o=window.aiuCineTick;window.aiuCineTick=function(dt){const r=o.apply(this,arguments);try{if(p&&p.extract&&typeof combatLevelReady==='function'){let n=0;while(combatLevelReady(p)&&n<20){p.xp-=p.next;p.level++;p.next=xpRequired(p.level);n++}if(n){try{sound('level')}catch(_){}try{deviceVibrate?.(20)}catch(_){}p.cineLevelUps=(p.cineLevelUps||0)+n}}}catch(_){}return r}})();
