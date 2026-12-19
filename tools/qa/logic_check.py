@@ -4,6 +4,7 @@
 3 특성 장착 칸: 서버 칸 수(2)를 넘는 칸은 자물쇠, 다음 칸만 누를 수 있음
 4 각인 느낌표: 프리즘만 있고 뽑기권과 무료가 없으면 느낌표 없음
 5 화면에 영어 문장(서버 오류 원문)이 보이지 않음
+6 모듈 가방 기본 정렬이 등급 높은 순
 사용: python3 tools/qa/logic_check.py  (docs 폴더를 8765로 띄운 상태)"""
 import asyncio, os, sys
 from playwright.async_api import async_playwright
@@ -38,13 +39,17 @@ async def main():
     r=await pg.evaluate("""()=>{progression.prisms=999;progression.moduleTickets=0;try{const A=window.aiuAds1217;if(A&&A.get){const S=A.get();if(S){S.counts=S.counts||{};S.counts.gacha=1}}}catch(_){}menu();
       return new Promise(res=>setTimeout(()=>{const nb=[...document.querySelectorAll('nav button')].find(b=>/모듈/.test(b.textContent));res(nb&&nb.querySelector('.rewardDot[data-ad17]')?'프리즘만 있는데 모듈 메뉴에 각인 느낌표':'')},500))}""")
     if r: bad.append('4 각인 느낌표: '+r)
+    # 6 모듈 기본 정렬: 등급 높은 순
+    r=await pg.evaluate("""()=>{menu();[...document.querySelectorAll('nav button')].find(b=>/모듈/.test(b.textContent)).click();
+      return new Promise(res=>setTimeout(()=>{const g=[...document.querySelectorAll('#panel .m2G5 .m2C5')].map(c=>{const v=getComputedStyle(c).getPropertyValue('--gc').trim();return v});const GC=['#aab4c4','#72b5ed','#c59afa','#e8c783','#ff6a5c'];const gi=g.map(v=>GC.indexOf(v));for(let i=1;i<gi.length;i++)if(gi[i]>gi[i-1])return res('가방 '+(i+1)+'번째가 앞보다 등급이 높음');const sb=document.querySelector('#panel .srt span');res(sb&&sb.textContent==='등급순'?'':'정렬 버튼 없음 또는 기본이 등급순 아님')},700))}""")
+    if r: bad.append('6 모듈 정렬: '+r)
     # 5 영어 문장
     for js in ["()=>menu()","()=>recordsMenu()","()=>honorMenu(menu)"]:
       await pg.evaluate(js);await pg.wait_for_timeout(400)
       e=await pg.evaluate(ENG)
       if e: bad.append('5 영어 문장: '+' / '.join(e))
     await b.close()
-  print('로직 검수: 항목 5개, 문제 '+str(len(bad))+'개')
+  print('로직 검수: 항목 6개, 문제 '+str(len(bad))+'개')
   for x in bad: print('  - '+x)
   return 1 if bad else 0
 sys.exit(asyncio.run(main()))

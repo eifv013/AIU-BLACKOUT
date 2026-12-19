@@ -8,7 +8,7 @@ const NAME=Object.fromEntries(MODULE_PREVIEW_CATALOG.map(m=>[m[0],m[1]]));
 const STAT=id=>MODULE_PREVIEW_STATS[id]?.[0]||id;
 const GN=['일반','고급','희귀','기밀','Ω'],GC=['#aab4c4','#72b5ed','#c59afa','#e8c783','#ff6a5c'];
 const MULT=[.4,.55,.7,.85,1];
-const SETS={atk:['섬멸',['fire',.06],['critpower',.15]],sur:['철벽',['health',.08],['armor',.06]],tec:['전술',['cool',.04],['range',.12]],mob:['질주',['speed',.06],['magnet',.30]],grw:['보급',['xp',.08],['credit',.15]],spc:['사냥',['elite',.08],['boss',.15]]};
+/* 2026-12-19 종류마다 2세트, 4세트(사용자 지시). 4세트는 2세트보다 크게 */const SETS={atk:['섬멸',['fire',.06],['critpower',.25]],sur:['철벽',['health',.08],['armor',.10]],tec:['전술',['cool',.04],['range',.20]],mob:['질주',['speed',.06],['magnet',.50]],grw:['보급',['xp',.08],['credit',.25]],spc:['사냥',['elite',.08],['boss',.25]]};
 const SUBS=[['fire',1,3],['crit',1,2],['critpower',2,5],['pierce',1,3],['health',1,3],['cool',1,2],['range',1,3],['speed',1,2],['xp',1,3],['boss',2,4],['elite',2,4]];
 const ENH=[100,100,100,85,70,60,50,40,30,25,20,15,10,8,5];
 const CAP={fire:.40,crit:.20,critpower:.65,pierce:.40,boss:.50};const capOf=k=>CAP[k]??Math.round(DEF[k][1]*1.25*2*100)/100;
@@ -115,7 +115,7 @@ window.tactics1216=async function(keep){if(!keep){pend=null}
  draw(root);root.scrollTop=prevSc;if(sheetId!=null&&st.items.some(i=>i.id===sheetId))sheet(sheetId)};
 function rerender(){window.tactics1216(true)}
 /* 2026-12-16 시안대로 탭 화면: 장착, 가방, 합성, 분해, 보급 */
-let page='equip',bagSort='all';
+let page='equip',bagSort='grade';
 const PAGES=[['equip','장착'],['bag','가방'],['fuse','합성'],['dis','분해'],['gacha','각인']];
 function go2(k){page=k;selMode=k==='fuse'?'fuse':k==='dis'?'dis':'';sel.clear();pend=null;const r=document.querySelector('#panel .t16Root');if(r)r.scrollTop=0;rerender()}
 function draw(root){
@@ -159,28 +159,23 @@ function drawHub(root){
 function hubBar(root,t){const b=$('div','m2HBar','<b></b>');b.querySelector('b').textContent=t;const x=$('button','x',XI);x.type='button';x.onclick=()=>go2('equip');b.append(x);root.append(b)}
 function hubMain(root,v,adFree){
  if(v!=='a'){const g=$('button','m2HGa','<img alt=""><b>모듈 각인</b><span class="rm"></span>');g.type='button';g.querySelector('img').src=BAN;g.querySelector('.rm').innerHTML=sunIcon()+'<i></i>';g.querySelector('.rm i').textContent=(st.mileage||0).toLocaleString('ko-KR');if(adFree)g.append($('span','fr','무료 1회'));g.onclick=()=>go2('gacha');root.append(g)}
- /* 장착 고리(왼쪽) + 세트, 효과 합계(오른쪽) */
- const row=$('div','m2HRow');const a=restoreAgent();const rig=$('div','m2HRig');const ag=$('div','t16Ag');const ai=$('img');ai.alt='';ai.src=agentArtPack?.profiles?.[a.id]||HQ_PORTRAITS?.[a.id]||'';ag.append(ai);rig.append(ag);
- const bySlot={};for(const i of st.items)if(i.slot)bySlot[i.slot]=i;
- for(let i=0;i<8;i++){const an=-Math.PI/2+i*Math.PI/4,x=50+Math.cos(an)*38,y=50+Math.sin(an)*38,n=i+1,open=n<=st.slots,it=bySlot[n];
-  const s=$('button','t16Sl m2Sl'+(open?'':' lk')+(open&&!it?' em':'')+(pend&&open?' pick':''));s.type='button';s.style.left=x+'%';s.style.top=y+'%';
+ /* 2026-12-19 A안: 요원 그림 옆 장착 8칸(4×2), 아래 세트 효과, 전체 효과는 한 줄 버튼(누르면 목록 창) */
+ const row=$('div','m2A19');const a=restoreAgent();const ag=$('div','pf');const ai=$('img');ai.alt='';ai.src=agentArtPack?.profiles?.[a.id]||HQ_PORTRAITS?.[a.id]||'';ag.append(ai);ag.append($('span','nm',a.name||''));
+ const gs=$('div','g8');const bySlot={};for(const i of st.items)if(i.slot)bySlot[i.slot]=i;
+ for(let i=0;i<8;i++){const n=i+1,open=n<=st.slots,it=bySlot[n];
+  const s=$('button','m2S19'+(open?'':' lk')+(open&&!it?' em':'')+(pend&&open?' pick':''));s.type='button';if(it&&open)s.style.setProperty('--gc',GC[it.g]);
   if(it&&open){s.append(chipEl(it));s.onclick=()=>{if(pend)return doEquip(pend,n);sheet(it.id)}}
-  else if(open){s.innerHTML='<span class="pl">+</span>';s.onclick=()=>{if(pend)doEquip(pend,n);else document.querySelector('#panel .m2HBh')?.scrollIntoView({block:'start'})}}
-  else{s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';if(n===st.slots+1){const hq=HQ_FACILITIES.reduce((m,v)=>m+hqLevel(v[0]),0),free=st.kind==='server'&&hq>=(n-3)*5;s.insertAdjacentHTML('beforeend','<small>'+(free?'개방':resourceIcon('prisms')+MODULE_PREVIEW_SLOT_COSTS[n-1])+'</small>');s.onclick=()=>expandSheet(n,free)}}
-  rig.append(s)}
- const side=$('div','m2HSide');
- const eq=st.items.filter(i=>i.slot&&i.slot<=st.slots),cnt={};for(const i of eq)cnt[cat(i.m)]=(cnt[cat(i.m)]||0)+1;
- const order=Object.keys(SETS).sort((x,y)=>(cnt[y]||0)-(cnt[x]||0)).slice(0,2);
- for(const c of order){const n=cnt[c]||0,[nm,a2,a4]=SETS[c],on=n>=2,b=n>=4?a4:a2;const d=$('div','set'+(on?' on':''),'<small></small><b></b>');d.querySelector('small').textContent=nm+(n>=4?' 4세트':n>=2?' 2세트':' '+n+' / 2');d.querySelector('b').textContent=STAT(b[0])+' +'+pct(b[1]);side.append(d)}
- const e=M.effects(st),ks=Object.keys(e).sort((x,y)=>e[y]-e[x]);const sum=$('button','sum','<small>효과 합계</small>');sum.type='button';
- if(!ks.length)sum.append($('b','','없음'));for(const k of ks.slice(0,3)){const l=$('b');l.textContent=STAT(k)+' +'+pct(e[k]);sum.append(l)}sum.onclick=effSheet;side.append(sum);
- row.append(rig,side);root.append(row);
- /* 가방: 머리에 합성, 분해 */
- const bh=$('div','m2HBh m2Fl');for(const [k,l] of [['all','전체'],['grade','등급'],['cat','분류']]){const b=$('button',k===bagSort?'on':'');b.type='button';b.textContent=l;b.onclick=()=>{bagSort=k;rerender()};bh.append(b)}
- bh.append($('span','n',st.items.length+' / '+BAG));
+  else if(open){s.innerHTML='<span class="pl">+</span>';s.onclick=()=>{if(pend)doEquip(pend,n);else document.querySelector('#panel .m2HBh')?.scrollIntoView({block:'start',behavior:'smooth'})}}
+  else{s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';if(n===st.slots+1){const hq=HQ_FACILITIES.reduce((m,v)=>m+hqLevel(v[0]),0),free=st.kind==='server'&&hq>=(n-3)*5;s.classList.add('nx');s.insertAdjacentHTML('beforeend','<small>'+(free?'개방':resourceIcon('prisms')+MODULE_PREVIEW_SLOT_COSTS[n-1])+'</small>');s.onclick=()=>expandSheet(n,free)}}
+  gs.append(s)}
+ row.append(ag,gs);root.append(row);
+ root.append(setBox());
+ const e=M.effects(st),ks=Object.keys(e).sort((x,y)=>e[y]-e[x]);const sum=$('button','m2All19','<b>전체 효과</b><span class="ls"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>');sum.type='button';
+ const ls=sum.querySelector('.ls');if(!ks.length)ls.textContent='없음';else ls.textContent=ks.length+'개 능력치';sum.onclick=effSheet;root.append(sum);
+ /* 가방: 정렬, 개수, 합성, 분해 */
+ const bh=$('div','m2HBh m2Fl');sortBar(bh);bh.append($('span','n',st.items.length+' / '+BAG));
  const bf=$('button','act','합성');bf.type='button';bf.onclick=()=>go2('fuse');const bd=$('button','act','분해');bd.type='button';bd.onclick=()=>go2('dis');bh.append(bf,bd);root.append(bh);
- const co=Object.keys(CATN);const list=st.items.slice().sort(bagSort==='grade'?(x,y)=>y.g-x.g||y.p-x.p||y.s-x.s||x.id-y.id:bagSort==='cat'?(x,y)=>co.indexOf(cat(x.m))-co.indexOf(cat(y.m))||y.g-x.g||y.p-x.p||x.id-y.id:(x,y)=>(!!y.slot-!!x.slot)||y.g-x.g||y.p-x.p||y.s-x.s||x.id-y.id);
- root.append(grid5(list,it=>sheet(it.id)))}
+ root.append(grid5(sortList(st.items),it=>sheet(it.id)))}
 function hubFuse(root){
  const its=[...sel].map(id=>st.items.find(i=>i.id===id)).filter(Boolean);const g0=its[0]?.g;
  const stg=$('div','m2HFu');const sl=$('div','sl');
@@ -226,11 +221,20 @@ function pgEquip(root){
  if(ks.length>1){const l=$('p','m2SumL');l.textContent=ks.slice(1,4).map(k=>STAT(k)+' +'+pct(e[k])).join(', ');root.append(l)}}
 /* 가방 */
 function pgBag(root){
- const h=$('div','m2Fl');for(const [k,l] of [['all','전체'],['grade','등급'],['cat','분류']]){const b=$('button',k===bagSort?'on':'');b.type='button';b.textContent=l;b.onclick=()=>{bagSort=k;rerender()};h.append(b)}
- h.append($('span','n',st.items.length+' / '+BAG));root.append(h);
- const co=Object.keys(CATN);const list=st.items.slice().sort(bagSort==='grade'?(x,y)=>y.g-x.g||y.p-x.p||y.s-x.s||x.id-y.id:bagSort==='cat'?(x,y)=>co.indexOf(cat(x.m))-co.indexOf(cat(y.m))||y.g-x.g||y.p-x.p||x.id-y.id:(x,y)=>(!!y.slot-!!x.slot)||y.g-x.g||y.p-x.p||y.s-x.s||x.id-y.id);
- root.append(grid5(list,it=>sheet(it.id)));
+ const h=$('div','m2Fl');sortBar(h);h.append($('span','n',st.items.length+' / '+BAG));root.append(h);
+ root.append(grid5(sortList(st.items),it=>sheet(it.id)));
  const au=$('button','m2Tg'+(st.auto?' on':''),'<span>일반 등급 자동 분해</span><i></i>');au.type='button';au.disabled=st.kind==='preview';au.onclick=async()=>{if(await act('settings',!st.auto))sound('equip');rerender()};root.append(au)}
+/* 정렬: 기본 등급 높은 순 */const SORTS=[['grade','등급순'],['plus','강화순'],['cat','분류순'],['new','최신순']];
+function sortList(list){const co=Object.keys(CATN);const f={grade:(x,y)=>y.g-x.g||y.p-x.p||y.s-x.s||x.id-y.id,plus:(x,y)=>y.p-x.p||y.g-x.g||x.id-y.id,cat:(x,y)=>co.indexOf(cat(x.m))-co.indexOf(cat(y.m))||y.g-x.g||y.p-x.p||x.id-y.id,new:(x,y)=>y.id-x.id}[bagSort]||((x,y)=>y.g-x.g||y.p-x.p||x.id-y.id);return list.slice().sort(f)}
+function sortBar(h){const cur=SORTS.find(x=>x[0]===bagSort)||SORTS[0];const b=$('button','srt','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span></span>');b.type='button';b.querySelector('span').textContent=cur[1];const w=$('div','srtW');w.append(b);b.onclick=ev=>{ev.stopPropagation();const old=w.querySelector('.srtM');if(old){old.remove();return}const m=$('div','srtM');for(const [k,l] of SORTS){const o=$('button',k===bagSort?'on':'');o.type='button';o.textContent=l;o.onclick=e2=>{e2.stopPropagation();bagSort=k;rerender()};m.append(o)}w.append(m);setTimeout(()=>document.addEventListener('click',()=>m.remove(),{once:true}),0)};h.append(w)}
+/* 세트 효과 칸: 장착한 종류마다 2세트, 4세트 줄과 n / 4 */
+function setBox(){const eq=st.items.filter(i=>i.slot&&i.slot<=st.slots);const seen=new Set();const u=eq.filter(i=>!seen.has(i.m)&&seen.add(i.m));const cnt={};for(const i of u)cnt[cat(i.m)]=(cnt[cat(i.m)]||0)+1;
+ const box=$('div','m2Set19','<div class="hd"><b>세트 효과</b></div>');const ks=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]);
+ if(!ks.length)box.append($('p','emp','같은 종류 모듈을 2개, 4개 장착하면 세트 효과가 켜져요'));
+ for(const c of ks){const n=cnt[c],[nm,a2,a4]=SETS[c];const r=$('div','r','<div class="t"><img alt=""><b></b><span class="pp"></span></div><div class="l"><i>2세트</i><span></span></div><div class="l"><i>4세트</i><span></span></div>');
+  r.querySelector('img').src='ui/mod/'+c+'_2.webp?v=1216m';r.querySelector('.t b').textContent=nm;const pp=r.querySelector('.pp');for(let k=0;k<4;k++)pp.append($('i',k<n?'on':''));pp.append($('em','',n+' / 4'));
+  const ls=r.querySelectorAll('.l');ls[0].classList.toggle('on',n>=2);ls[1].classList.toggle('on',n>=4);ls[0].querySelector('span').textContent=STAT(a2[0])+' +'+pct(a2[1]);ls[1].querySelector('span').textContent=STAT(a4[0])+' +'+pct(a4[1]);box.append(r)}
+ return box}
 function grid5(list,click,pick){const g=$('div','m2G5');
  for(const it of list){const c=$('button','m2C5'+(it.slot?' eq':'')+(pick&&sel.has(it.id)?' sel':'')+(pick&&!canPick(it)?' dim':''));c.type='button';c.style.setProperty('--gc',GC[it.g]);c.append(chipEl(it));
   if(it.slot)c.append($('span','tg','장착'));if(it.lk)c.append($('span','lkI','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'));
@@ -350,9 +354,9 @@ function sheet(id){const it=st.items.find(i=>i.id===id);if(!it)return closeSheet
   if(!it.slot&&!it.lk){const b4=$('button','dz','분해');b4.type='button';b4.onclick=()=>{sel=new Set([it.id]);closeSheet();doDis()};bt.append(b4)}}
  inn.append(bt);ov.onclick=e=>{if(e.target===ov)closeSheet()};document.body.append(ov)}
 function effSheet(){document.getElementById('m2Sheet')?.remove();const e=M.effects(st);const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in');ov.append(inn);
- const top=$('div','top','<div class="tx"><b>장착 능력치</b></div>');const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);
+ const top=$('div','top','<div class="tx"><b>전체 효과</b></div>');const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);
  const l=$('div','m2Subs');const ks=Object.keys(e).sort((a,b)=>e[b]-e[a]);for(const k of ks){const r=$('div','','<span></span><b>+'+pct(e[k])+'</b>');r.querySelector('span').textContent=STAT(k);l.append(r)}if(!ks.length)l.append($('div','emp','<span>장착한 모듈이 없어요</span>'));inn.append(l);
- const s=$('div','m2Subs');for(const [c,[n,a2,a4]] of Object.entries(SETS)){const r=$('div','set','<span></span><b></b>');r.querySelector('span').textContent=n+' 세트';r.querySelector('b').textContent='2개 '+STAT(a2[0])+' +'+pct(a2[1])+', 4개 '+STAT(a4[0])+' +'+pct(a4[1]);s.append(r)}inn.append(s);
+ inn.append(setBox());
  ov.onclick=ev=>{if(ev.target===ov)closeSheet()};document.body.append(ov)}
 function expandSheet(n,free){document.getElementById('m2Sheet')?.remove();const ov=$('div','');ov.id='m2Sheet';const inn=$('div','in');ov.append(inn);
  const top=$('div','top','<div class="tx"><b>'+n+'번 칸 개방</b></div>');const x=$('button','x','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>');x.type='button';x.onclick=closeSheet;top.append(x);inn.append(top);

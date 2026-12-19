@@ -339,3 +339,24 @@ html body #panel#panel .m2Hub .m2Pg2 button.ga .fr{right:28px!important}
 #m2Sheet .m2Subs>.empRow span{flex:1 1 0;padding:6px 0;border-radius:8px;background:#150f20;color:#7d7192;font-size:11px;text-align:center;white-space:nowrap}
 #m2Sheet .m2En{grid-template-columns:repeat(3,minmax(0,1fr)) 1.25fr!important;align-items:stretch}
 #m2Sheet .m2En .m2Go{grid-column:auto!important;padding:0!important;font-size:16px!important}
+/* 2026-12-19 모듈 A안: 요원 + 장착 4×2, 세트 효과, 전체 효과, 정렬, 가방 6열 */
+#panel .m2A19{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:stretch;margin:0 0 12px}
+#panel .m2A19 .pf{position:relative;border-radius:14px;overflow:hidden;background:#150f20;min-height:120px}#panel .m2A19 .pf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#panel .m2A19 .pf .nm{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-size:12px;font-weight:900;color:#fff;background:linear-gradient(0deg,rgba(10,7,15,.9),transparent)}
+#panel .m2A19 .g8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-content:center}
+#panel button.m2S19{all:unset;position:relative;aspect-ratio:1;border-radius:11px;display:grid;place-items:center;cursor:pointer;background:radial-gradient(80% 80% at 50% 35%,color-mix(in srgb,var(--gc,#3a3050) 26%,#1b1526),#141019);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--gc,#3a3050) 70%,transparent)}
+#panel button.m2S19 .m2Chip{width:86%;height:86%}#panel button.m2S19.em{background:#16111e;box-shadow:none;color:#6a5f80;font-size:20px}#panel button.m2S19.em .pl{font-weight:300}
+#panel button.m2S19.lk{background:#110d17;box-shadow:none;color:#4c4260}#panel button.m2S19.lk svg{width:18px;height:18px}#panel button.m2S19.lk.nx{color:#b9a6d8}#panel button.m2S19 small{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;display:flex;justify-content:center;align-items:center;gap:2px}#panel button.m2S19 small .resourceIcon{width:12px;height:12px}
+#panel button.m2S19.pick{box-shadow:0 0 0 2px #c9a3ff inset}
+.m2Set19{background:#17121f;border-radius:14px;padding:10px 12px;margin:0 0 8px;display:grid;gap:8px}.m2Set19 .hd b{font-size:14px;color:#fff}.m2Set19 .emp{margin:0;font-size:12px;color:#8a7fa3}
+.m2Set19 .r{display:grid;gap:3px}.m2Set19 .t{display:flex;align-items:center;gap:8px}.m2Set19 .t img{width:24px;height:24px}.m2Set19 .t b{font-size:14px;color:#e9dcff}
+.m2Set19 .pp{margin-left:auto;display:flex;align-items:center;gap:3px}.m2Set19 .pp i{width:14px;height:5px;border-radius:3px;background:#2d2539}.m2Set19 .pp i.on{background:#c9a3ff}.m2Set19 .pp em{font-style:normal;font-size:12px;font-weight:800;color:#a399b6;margin-left:6px}
+.m2Set19 .l{display:flex;gap:10px;font-size:13px;color:#6f6585;padding-left:32px}.m2Set19 .l i{font-style:normal;font-weight:800;min-width:38px}.m2Set19 .l.on{color:#fff}.m2Set19 .l.on i{color:#c9a3ff}
+#panel button.m2All19{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:12px 12px;border-radius:14px;background:#17121f;cursor:pointer;margin:0 0 14px}#panel button.m2All19 b{font-size:14px;color:#fff}#panel button.m2All19 .ls{margin-left:auto;font-size:13px;color:#a399b6}#panel button.m2All19 svg{width:16px;height:16px;color:#a399b6}
+#panel .m2Fl .srtW{position:relative}#panel .m2Fl .srt{all:unset;display:flex!important;align-items:center;gap:5px;font-size:13px;font-weight:800;color:#e9dcff;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.05);cursor:pointer}#panel .m2Fl .srt svg{width:15px;height:15px}
+#panel .m2Fl .srtM{position:absolute;left:0;top:calc(100% + 4px);z-index:30;display:grid;min-width:110px;padding:6px;border-radius:12px;background:linear-gradient(180deg,#2b2433,#18141f);box-shadow:0 12px 30px rgba(0,0,0,.5)}#panel .m2Fl .srtM button{all:unset;background:transparent!important;border:0!important;box-shadow:none!important;padding:9px 10px;border-radius:8px;font-size:13px;color:#cfc4e0;cursor:pointer}#panel .m2Fl .srtM button.on{color:#fff;background:rgba(160,122,214,.22)!important}
+#panel .m2G5{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important}
+#m2Sheet .m2Set19{background:none;padding:6px 0 0}
+html body #panel#panel button.m2S19,html body #panel#panel button.m2All19,html body #panel#panel .m2Fl .srt{border:0!important;outline:0!important}
+html body #panel#panel button.m2S19:not(.em):not(.lk){box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--gc,#3a3050) 70%,transparent)!important}html body #panel#panel button.m2S19.em,html body #panel#panel button.m2S19.lk{box-shadow:none!important}
+#panel .m2Fl .srtM{top:auto!important;bottom:calc(100% + 4px)}
