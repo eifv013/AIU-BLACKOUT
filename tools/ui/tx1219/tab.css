@@ -1,0 +1,29 @@
+/* 탭 버튼 시안: body.tab1~tab4. 대상: 요원 상세 위 탭/연구·시설(.m16Tabs), 모듈·각인(.m2Pg2), 특성 갈래(.a17Br), 보급 옆 탭(.svRail) */
+/* 공통 리셋 */
+body[class*=tab] #panel#panel#panel .m16Tabs>button,body[class*=tab] #panel#panel#panel .m2Pg2>button,body[class*=tab] #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab,body[class*=tab] #panel#panel#panel .svRail>button{transition:background .18s,color .18s,transform .12s,box-shadow .18s!important}
+body[class*=tab] #panel#panel#panel .m2Pg2>button.ga img{opacity:.35!important}
+/* 1 트랙(어두운 홈 안에서 고른 칸만 떠오름) */
+body.tab1 #panel#panel#panel .m16Tabs,body.tab1 #panel#panel#panel .m2Pg2,body.tab1 #panel#panel#panel .m16Agent .a17Br .choicegrid{background:#0f0a18!important;border-radius:16px!important;padding:4px!important;gap:4px!important}
+body.tab1 #panel#panel#panel .m16Tabs>button,body.tab1 #panel#panel#panel .m2Pg2>button,body.tab1 #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab{background:transparent!important;border-radius:12px!important;color:#9d90b5!important;box-shadow:none!important}
+body.tab1 #panel#panel#panel .m16Tabs>button.on,body.tab1 #panel#panel#panel .m2Pg2>button.on,body.tab1 #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab.selected{background:linear-gradient(180deg,#8a58d6,#5a2ca3)!important;color:#fff!important;box-shadow:0 4px 14px #6a3fb566!important}
+body.tab1 #panel#panel#panel .svRail{background:#0f0a18!important;border-radius:16px!important;padding:4px!important;gap:4px!important}
+body.tab1 #panel#panel#panel .svRail>button{background:transparent!important;color:#9d90b5!important}
+body.tab1 #panel#panel#panel .svRail>button.on{background:linear-gradient(180deg,#8a58d6,#5a2ca3)!important;color:#fff!important;box-shadow:0 4px 14px #6a3fb566!important}
+/* 2 거친 금속(비스듬한 모서리, 금속 질감, 고른 칸은 보라 빛) */
+body.tab2 #panel#panel#panel .m16Tabs>button,body.tab2 #panel#panel#panel .m2Pg2>button,body.tab2 #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab,body.tab2 #panel#panel#panel .svRail>button{border-radius:4px!important;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)!important;background:linear-gradient(180deg,#3a3348 0%,#221c2e 55%,#1a1524 100%)!important;color:#b9adcc!important;box-shadow:inset 0 1px 0 #ffffff18!important}
+body.tab2 #panel#panel#panel .m16Tabs>button.on,body.tab2 #panel#panel#panel .m2Pg2>button.on,body.tab2 #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab.selected,body.tab2 #panel#panel#panel .svRail>button.on{background:radial-gradient(120% 90% at 50% 0%,#b07cff 0%,#6a36b8 45%,#3a1d6a 100%)!important;color:#fff!important;text-shadow:0 0 8px #d6b8ff99!important}
+body.tab2 #panel#panel#panel .m16Tabs .m16Dot,body.tab2 #panel#panel#panel .m2Pg2 .m2Bang,body.tab2 #panel#panel#panel .a17Bang{top:6px!important;right:10px!important}
+/* 3 글자 탭(상자 없이 글자만, 고른 칸 아래로 보라 빛이 번짐) */
+body.tab3 #panel#panel#panel .m16Tabs>button,body.tab3 #panel#panel#panel .m2Pg2>button,body.tab3 #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab{background:transparent!important;border-radius:0!important;color:#7f7398!important;box-shadow:none!important;font-size:17px!important}
+body.tab3 #panel#panel#panel .m16Tabs>button.on,body.tab3 #panel#panel#panel .m2Pg2>button.on,body.tab3 #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab.selected{background:radial-gradient(60% 55% at 50% 100%,#8a58d699 0%,transparent 100%)!important;color:#fff!important;text-shadow:0 0 12px #b58cff!important}
+body.tab3 #panel#panel#panel .svRail>button{background:transparent!important;color:#7f7398!important}
+body.tab3 #panel#panel#panel .svRail>button.on{background:radial-gradient(70% 60% at 0% 50%,#8a58d699 0%,transparent 100%)!important;color:#fff!important;text-shadow:0 0 12px #b58cff!important}
+/* 4 폴더 탭(고른 칸이 아래 내용 칸과 이어짐) */
+body.tab4 #panel#panel#panel .m16Tabs,body.tab4 #panel#panel#panel .m2Pg2{gap:2px!important;margin-bottom:0!important;align-items:end!important}
+body.tab4 #panel#panel#panel .m16Tabs>button,body.tab4 #panel#panel#panel .m2Pg2>button{border-radius:14px 14px 0 0!important;background:#120d1b!important;color:#7f7398!important;height:42px!important;min-height:42px!important;box-shadow:none!important}
+body.tab4 #panel#panel#panel .m16Tabs>button.on,body.tab4 #panel#panel#panel .m2Pg2>button.on{background:#221938!important;color:#fff!important;height:50px!important;min-height:50px!important}
+body.tab4 #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab{border-radius:12px 12px 0 0!important;background:#120d1b!important;color:#7f7398!important}
+body.tab4 #panel#panel#panel .m16Agent .a17Br .choicegrid>button.traitTab.selected{background:#221938!important;color:#fff!important}
+body.tab4 #panel#panel#panel .svRail{gap:2px!important}
+body.tab4 #panel#panel#panel .svRail>button{border-radius:14px 0 0 14px!important;background:#120d1b!important;color:#7f7398!important}
+body.tab4 #panel#panel#panel .svRail>button.on{background:#221938!important;color:#fff!important;margin-right:-8px!important}

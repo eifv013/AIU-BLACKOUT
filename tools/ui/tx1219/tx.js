@@ -1,0 +1,17 @@
+/* 2026-12-19 메뉴 전환 연출 시안. window.__tx = 'A'~'E' (기본 A). 아래 메뉴로 다른 메뉴에 들어갈 때만, 아래 메뉴 줄은 움직이지 않음 */
+(()=>{const panel=document.getElementById('panel');if(!panel)return;
+const ORDER=['모듈','요원','본부','연구개발','보급'];let last=null;
+const cur=w=>{const a=w.querySelector('nav button.active b,nav button.active');if(a)return a.textContent.trim();if(w.classList.contains('hqRedesign'))return '본부';return null};
+const targets=w=>[...w.children].filter(c=>!/^(NAV|FOOTER)$/.test(c.tagName)&&getComputedStyle(c).display!=='none');
+function play(w,from,to){const mode=window.__tx||'A';const els=targets(w);if(!els.length)return;const ez='cubic-bezier(.2,.8,.2,1)';
+ if(mode==='A')els.forEach(e=>e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:200,easing:ez}));
+ else if(mode==='B'){const d=(ORDER.indexOf(to)>ORDER.indexOf(from))?1:-1;els.forEach(e=>e.animate([{opacity:0,transform:'translateX('+(28*d)+'px)'},{opacity:1,transform:'none'}],{duration:220,easing:ez}))}
+ else if(mode==='C')els.forEach(e=>e.animate([{opacity:0,transform:'scale(.965)'},{opacity:1,transform:'none'}],{duration:210,easing:ez}));
+ else if(mode==='D'){const body=w.querySelector(':scope>.tabBody')||w;let items=[...body.children].filter(c=>getComputedStyle(c).display!=='none'&&c.getBoundingClientRect().height>4);const hd=[...w.children].filter(c=>c!==body&&!/^(NAV|FOOTER)$/.test(c.tagName));hd.forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:160}));
+  /* 칸이 하나로 묶여 있으면 그 안의 칸들로 */if(items.length<3){const inner=items.flatMap(c=>[...c.children]).filter(c=>c.getBoundingClientRect().height>4);if(inner.length>items.length)items=inner}
+  items.slice(0,10).forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:220,delay:i*35,easing:ez,fill:'backwards'}))}
+ else if(mode==='E'){const v=document.createElement('div');v.className='tx19Veil';const r=w.getBoundingClientRect(),nav=w.querySelector(':scope>nav');const bottom=nav?nav.getBoundingClientRect().top:r.bottom;v.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+Math.max(0,bottom-r.top)+'px;background:#07040c;z-index:50;pointer-events:none';document.body.append(v);v.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out'}).onfinish=()=>v.remove();els.forEach(e=>e.animate([{filter:'brightness(1.6)'},{filter:'none'}],{duration:260}))}}
+const ob=new MutationObserver(ms=>{try{if(typeof mode!=='undefined'&&/^(play|level|cine)$/.test(mode))return;let w=null;for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList&&n.classList.contains('uiwrap'))w=n;if(!w)return;const to=cur(w);if(!to){return}if(last&&to!==last)play(w,last,to);last=to}catch(e){}});ob.observe(panel,{childList:true});
+window.__aiuTx={play}})();
+/* 팝업이 열릴 때 자연스럽게(살짝 커지며 나타남, 뒤 배경은 서서히 어두워짐) — 확인창, 정보 창, 순찰, 시트 공통 */
+(()=>{const IDS=['gameDlg','ad17Pop','m2Sheet','cvSheet','m16Road'];const ob=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1||!IDS.includes(n.id))continue;if(window.__txPop===0)continue;n.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease-out'});const box=n.firstElementChild;if(box)box.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.9,.25,1.15)'})}});ob.observe(document.body,{childList:true})})();
