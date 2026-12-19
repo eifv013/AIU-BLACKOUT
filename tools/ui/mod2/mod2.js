@@ -169,7 +169,7 @@ function hubMain(root,v,adFree){
   else{s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';if(n===st.slots+1){const hq=HQ_FACILITIES.reduce((m,v)=>m+hqLevel(v[0]),0),free=st.kind==='server'&&hq>=(n-3)*5;s.classList.add('nx');s.insertAdjacentHTML('beforeend','<small>'+(free?'개방':resourceIcon('prisms')+MODULE_PREVIEW_SLOT_COSTS[n-1])+'</small>');s.onclick=()=>expandSheet(n,free)}}
   gs.append(s)}
  row.append(ag,gs);root.append(row);
- root.append(setBox());
+ root.append(setChips());
  const e=M.effects(st),ks=Object.keys(e).sort((x,y)=>e[y]-e[x]);const sum=$('button','m2All19','<b>전체 효과</b><span class="ls"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>');sum.type='button';
  const ls=sum.querySelector('.ls');if(!ks.length)ls.textContent='없음';else ls.textContent=ks.length+'개 능력치';sum.onclick=effSheet;root.append(sum);
  /* 가방: 정렬, 개수, 합성, 분해 */
@@ -235,6 +235,9 @@ function setBox(){const eq=st.items.filter(i=>i.slot&&i.slot<=st.slots);const se
   r.querySelector('img').src='ui/mod/'+c+'_2.webp?v=1216m';r.querySelector('.t b').textContent=nm;const pp=r.querySelector('.pp');for(let k=0;k<4;k++)pp.append($('i',k<n?'on':''));pp.append($('em','',n+' / 4'));
   const ls=r.querySelectorAll('.l');ls[0].classList.toggle('on',n>=2);ls[1].classList.toggle('on',n>=4);ls[0].querySelector('span').textContent=STAT(a2[0])+' +'+pct(a2[1]);ls[1].querySelector('span').textContent=STAT(a4[0])+' +'+pct(a4[1]);box.append(r)}
  return box}
+/* 화면에는 세트 이름과 개수만(효과는 전체 효과 창에서) */function setChips(){const eq=st.items.filter(i=>i.slot&&i.slot<=st.slots);const seen=new Set();const u=eq.filter(i=>!seen.has(i.m)&&seen.add(i.m));const cnt={};for(const i of u)cnt[cat(i.m)]=(cnt[cat(i.m)]||0)+1;
+ const box=$('div','m2SetC19');const ks=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]);if(!ks.length)return box;
+ for(const c of ks){const n=cnt[c];const d=$('button','c'+(n>=4?' s4':n>=2?' s2':''),'<img alt=""><b></b><em></em>');d.type='button';d.querySelector('img').src='ui/mod/'+c+'_2.webp?v=1216m';d.querySelector('b').textContent=SETS[c][0];d.querySelector('em').textContent=n+' / 4';d.onclick=effSheet;box.append(d)}return box}
 function grid5(list,click,pick){const g=$('div','m2G5');
  for(const it of list){const c=$('button','m2C5'+(it.slot?' eq':'')+(pick&&sel.has(it.id)?' sel':'')+(pick&&!canPick(it)?' dim':''));c.type='button';c.style.setProperty('--gc',GC[it.g]);c.append(chipEl(it));
   if(it.slot)c.append($('span','tg','장착'));if(it.lk)c.append($('span','lkI','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'));

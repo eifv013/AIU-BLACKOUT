@@ -360,3 +360,8 @@ html body #panel#panel .m2Hub .m2Pg2 button.ga .fr{right:28px!important}
 html body #panel#panel button.m2S19,html body #panel#panel button.m2All19,html body #panel#panel .m2Fl .srt{border:0!important;outline:0!important}
 html body #panel#panel button.m2S19:not(.em):not(.lk){box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--gc,#3a3050) 70%,transparent)!important}html body #panel#panel button.m2S19.em,html body #panel#panel button.m2S19.lk{box-shadow:none!important}
 #panel .m2Fl .srtM{top:auto!important;bottom:calc(100% + 4px)}
+/* 세트 이름과 개수만 한 줄 */
+#panel .m2SetC19{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#panel .m2SetC19:empty{display:none}
+html body #panel#panel .m2SetC19 button.c{all:unset;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border-radius:999px;background:#17121f!important;cursor:pointer;border:0!important}
+#panel .m2SetC19 .c img{width:22px;height:22px}#panel .m2SetC19 .c b{font-size:13px;color:#a399b6}#panel .m2SetC19 .c em{font-style:normal;font-size:12px;font-weight:800;color:#6f6585}
+#panel .m2SetC19 .c.s2 b,#panel .m2SetC19 .c.s4 b{color:#fff}#panel .m2SetC19 .c.s2 em{color:#c9a3ff}#panel .m2SetC19 .c.s4 em{color:#f3d796}
