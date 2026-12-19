@@ -145,3 +145,12 @@ html body #panel#panel .m16Agent .a17Sl{aspect-ratio:auto!important;display:flex
 html body #panel#panel .m16Agent .a17Sl:not(.on){aspect-ratio:1/1.3!important}
 html body #panel#panel .m16Agent .a17Sl span{position:static!important;height:20px!important;flex:none;background:#1b1429}
 /*AG1217CSS END*/
+/* 2026-12-19 잠긴 장착 칸(서버 칸 수 넘는 칸): 자물쇠, 다음 칸은 눌러서 열기 */
+html body #panel#panel .a17Lo .a17Sl.a17Lk{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#5d5270;background:#141019!important}
+html body #panel .a17Lo .a17Sl.a17Lk .a17LkI{display:grid;place-items:center}html body #panel .a17Lo .a17Sl.a17Lk svg{width:22px;height:22px}
+html body #panel .a17Lo button.a17Sl.a17Lk.nx{color:#cdbbe8;cursor:pointer}html body #panel .a17Lo .a17Sl.a17Lk small{font-size:11px;font-weight:800}
+#r19Det .tr19 .kv>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 2px;font-size:14px;color:#e6dff0}#r19Det .tr19 .kv span{color:#a399b6}#r19Det .tr19 .kv b{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}#r19Det .tr19 .kv .resourceIcon{width:18px;height:18px}#r19Det .tr19 .kv em.no{font-style:normal;color:#ff8a7a}
+#r19Det .tr19 .bt{display:flex;gap:8px;margin-top:12px}#r19Det .tr19 .bt button{all:unset;flex:1;display:flex;align-items:center;justify-content:center;gap:5px;height:44px;border-radius:12px;font-weight:900;font-size:15px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#7f5ab6 0%,#5e3f92 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #2a1c40}
+#r19Det .tr19 .bt button.pr{background:linear-gradient(180deg,#3d3647 0%,#2c2635 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 3px 0 #17121f}#r19Det .tr19 .bt button .resourceIcon{width:18px;height:18px}#r19Det .tr19 .bt button:disabled{opacity:.45}
+html body #panel#panel .a17Lo{align-items:stretch!important}html body #panel#panel .a17Lo .a17Sl.a17Lk{aspect-ratio:auto!important;height:auto!important;align-self:stretch!important;position:relative}
+html body #panel#panel .a17Lo .a17Sl.a17Lk small{position:absolute;left:0;right:0;bottom:8px;text-align:center}

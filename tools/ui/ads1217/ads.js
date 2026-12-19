@@ -68,7 +68,7 @@ const _mn=menu;menu=function(){const r=_mn.apply(this,arguments);try{requestAnim
 /* ── 3. 재화 부족 보충 (특성, 무기 개조 버튼에서 부름) ── */
 /* ── 아래 메뉴 '모듈': 각인할 수 있으면 느낌표 (오늘 광고 각인이 남았거나, 뽑기권 1장 이상, 프리즘 30 이상) ── */
 function canSupply(){try{if(!S)return false;const c=S.counts||{};return SUP.some(([k])=>(c[k]||0)<CAP[k])||STEP.some(([n])=>S.total>=n&&!(S.steps||[]).includes(n))}catch(_){return false}}
-function canGacha(){try{const adLeft=!!(S&&!((S.counts||{}).gacha));return adLeft||Math.floor(Number(progression.moduleTickets)||0)>=1||(Number(progression.prisms)||0)>=30}catch(_){return false}}
+function canGacha(){try{const adLeft=!!(S&&!((S.counts||{}).gacha));return adLeft||Math.floor(Number(progression.moduleTickets)||0)>=1}catch(_){return false}}
 let dq=0,dbusy=false;
 function paintDock(){dq=0;if(dbusy)return;dbusy=true;try{const onG=canGacha();document.querySelectorAll('nav.hqDock button,nav.rosterDock button').forEach(b=>{const nm=(b.querySelector('b')?.textContent||'').trim();if(nm!=='모듈'&&nm!=='보급')return;const on=nm==='모듈'?onG:canSupply(),tip=nm==='모듈'?'각인 가능':'광고 보급 가능';const has=b.querySelector(':scope>.rewardDot');
    if(on&&!has){rewardMark(b,1);const m=b.querySelector(':scope>.rewardDot');if(m){m.dataset.ad17='1';m.title=tip;m.setAttribute('aria-label',tip)}}else if(!on&&has&&has.dataset.ad17){has.remove();b.classList.remove('rewardPending')}})}catch(_){}finally{dbusy=false}}

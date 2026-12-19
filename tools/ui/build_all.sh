@@ -8,3 +8,4 @@ sleep 1
 python3 tools/qa/ui_check.py 396 858 --shots /tmp/qa && python3 tools/qa/ui_check.py 360 700
 python3 tools/qa/crate_check.py | tail -2
 python3 tools/qa/cine_level_check.py | tail -1
+python3 tools/qa/logic_check.py

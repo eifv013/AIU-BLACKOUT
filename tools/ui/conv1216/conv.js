@@ -53,7 +53,9 @@ function prepStars(pn){const b2=pn.querySelector('.b2');if(!b2||b2.dataset.pv)re
  const box=pn.querySelector('.b2Goals'),cw=pn.querySelector('.b2Chests');if(!box||!cw)return;
  const goals=[...box.querySelectorAll('.b2G')],chests=[...cw.querySelectorAll('.b2C')];const have=goals.filter(g=>g.classList.contains('ok')).length;
  const hd=$('div','pvHd','<span>별 목표</span><span><em></em> / 3</span>');hd.querySelector('em').textContent=have;const list=$('div','pvGl');
- goals.forEach((g,k)=>{const c=chests[k];const state=c?(c.classList.contains('open')?'open':c.classList.contains('ready')?'ready':'shut'):'shut';const ok=g.classList.contains('ok');
+ /* 별 상자는 '별 N개' 순서라서, 달성한 목표 줄부터 차례로 1번, 2번 상자를 붙이고 남은 줄에 나머지 상자를 붙임(받음이 미달성 줄에 뜨던 버그) */
+ const okIdx=goals.map((g,k)=>g.classList.contains('ok')?k:-1).filter(k=>k>=0),noIdx=goals.map((g,k)=>g.classList.contains('ok')?-1:k).filter(k=>k>=0),map={};[...okIdx,...noIdx].forEach((gk,j)=>map[gk]=chests[j]);
+ goals.forEach((g,k)=>{const c=map[k];const state=c?(c.classList.contains('open')?'open':c.classList.contains('ready')?'ready':'shut'):'shut';const ok=g.classList.contains('ok');
   const row=$('button','pvR '+state+(ok?' done':''),'<b class="ck"></b><span></span><div class="rw"></div>');row.type='button';row.querySelector('span').textContent=g.querySelector('span')?.textContent||'';
   if(ok)row.querySelector('.ck').innerHTML='<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="#2a1606" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const rw=row.querySelector('.rw');const src=c&&c.querySelector('.b2Rw');if(src)rw.innerHTML=src.innerHTML;

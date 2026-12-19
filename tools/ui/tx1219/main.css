@@ -20,3 +20,18 @@ html body #panel#panel#panel .m2Pg2>button.ga img{opacity:.28!important}
 html body #panel#panel#panel .svRail>button{background:transparent!important;color:#8e84a3!important;transition:color .18s,background .18s!important}
 html body #panel#panel#panel .svRail>button.on{background:radial-gradient(70% 62% at 0% 50%,rgba(160,122,214,.34) 0%,rgba(120,90,170,.12) 55%,transparent 100%)!important;color:#fff!important;text-shadow:0 0 10px rgba(205,180,255,.45)!important}
 html body #panel#panel#panel .m16Tabs>button.lk{color:#5d566b!important}
+/* 2026-12-19 남은 메뉴 버튼을 탭 3 / 팝업 3 계열로 통일 */
+/* 아래 줄 분류 버튼(업적 분류, 명예 상점 분류, 연구 분류와 표시, 요원 역할, 모듈 거르기): 상자 없이 글자, 고른 것만 은은한 빛 */
+html body #panel#panel#panel .r17Chips>button,html body #panel#panel#panel .choicegrid:has(>button.selected)>button:not(.traitTab),html body #panel#panel#panel .rosterRoleFilters>.roleFilter,html body #panel#panel#panel .m2Fl>button{background:transparent!important;box-shadow:none!important;border:0!important;color:#8a7fa3!important;transition:background .18s,color .18s!important}
+html body #panel#panel#panel .choicegrid:has(>button.selected)>button:not(.traitTab) b,html body #panel#panel#panel .rosterRoleFilters>.roleFilter b{color:inherit!important}
+html body #panel#panel#panel .r17Chips>button.on,html body #panel#panel#panel .choicegrid:has(>button.selected)>button.selected:not(.traitTab),html body #panel#panel#panel .rosterRoleFilters>.roleFilter.selected,html body #panel#panel#panel .m2Fl>button.on{background:radial-gradient(70% 85% at 50% 100%,rgba(160,122,214,.34) 0%,rgba(160,122,214,.10) 55%,transparent 100%),rgba(255,255,255,.035)!important;color:#fff!important;text-shadow:0 0 10px rgba(200,170,255,.55)!important}
+/* 업적과 명예 상점의 누르는 버튼: 팝업 버튼과 같은 입체 버튼 */
+html body #panel#panel#panel .r17Bn.buy,html body #panel#panel#panel .r17Bt,html body #panel#panel#panel .r19H .r19AllGet,html body #panel#panel#panel .r17Rep>span{background:linear-gradient(180deg,#7f5ab6 0%,#5e3f92 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #2a1c40!important;color:#fff!important;border:0!important}
+html body #panel#panel#panel .r17Bn.use{background:linear-gradient(180deg,#3d3647 0%,#2c2635 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 3px 0 #17121f!important;color:#e6defa!important;border:0!important}
+/* 별 목표 보상 획득 창, 받기/받음 표시: 팝업 3과 같은 틀(잘린 모서리 없음) */
+html body .b2Got .in{clip-path:none!important;border-radius:18px!important;background:linear-gradient(180deg,#2b2433 0%,#211b29 38%,#18141f 100%)!important;box-shadow:0 18px 40px rgba(0,0,0,.55)!important;border:0!important;padding:18px 26px 20px!important;text-align:center!important}
+html body .b2Got .in b{color:#fff!important;font-size:17px!important}
+html body .b2Got .in .g{justify-content:center!important;gap:14px!important;margin-top:10px!important}
+html body .b2Got .in .g i{font-style:normal;display:inline-flex;align-items:center;gap:6px}html body .b2Got .in .g i span{color:#f3d796!important;font-weight:900;font-size:20px}
+html body .pvR .rw .pvGet{background:linear-gradient(180deg,#7f5ab6 0%,#5e3f92 100%)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 #2a1c40!important;border-radius:8px!important}
+html body .pvR .rw .pvGot{background:none!important;color:#8a7fa3!important;padding-left:0!important;padding-right:0!important}

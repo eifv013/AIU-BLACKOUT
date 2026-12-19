@@ -140,7 +140,7 @@ const BAN='ui/res/gacha_ban.webp?v=1217';
 function drawHub(root){
  const v=hubV();if(pend||page==='bag')page='equip';selMode=page==='fuse'?'fuse':page==='dis'?'dis':'';root.classList.add('m2Hub');
  const adFree=st.kind!=='preview'&&!mshop.ad_used;
- const tkN=Math.floor(Number(progression.moduleTickets)||0),canGa=st.kind!=='preview'&&(adFree||tkN>=1||(Number(progression.prisms)||0)>=30);/* 각인할 수 있으면 느낌표 */
+ const tkN=Math.floor(Number(progression.moduleTickets)||0),canGa=st.kind!=='preview'&&(adFree||tkN>=1);/* 무료(광고)나 뽑기권으로 각인할 수 있을 때만 느낌표. 프리즘은 넣지 않음(항상 떠 있게 됨) */
  const top=$('div','m2Top');const met=$('div','resourceMetrics m2Met');met.style.gridTemplateColumns='repeat('+(page==='gacha'?3:2)+',minmax(0,1fr))';
  met.innerHTML='<div class="metric resourceMetric" data-resource="prisms">'+resourceIcon('prisms')+'<div style="min-width:0"><small>프리즘</small><strong style="color:#c9a3ff">'+resourceNumber(progression.prisms||0)+'</strong></div></div>'
   +(page==='gacha'?'<div class="metric resourceMetric" data-resource="moduleTickets">'+resourceIcon('moduleTickets')+'<div style="min-width:0"><small>모듈 뽑기권</small><strong style="color:#c9a3ff">'+resourceNumber(tkN)+'</strong></div></div>':'')

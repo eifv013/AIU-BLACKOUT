@@ -27,3 +27,6 @@ html body #panel#panel .r19Rec button.r19It{border:0!important;outline:0!importa
 /* 구역 최고 기록 ALL 버튼, 전체 보기 창 */html body #panel#panel .r19Rec .r19H button.r19All{all:unset;flex:0 0 auto;width:auto;min-height:0;cursor:pointer;font-size:12px;font-weight:800;letter-spacing:.08em;color:#e9dcff;padding:6px 12px;border-radius:999px;background:linear-gradient(180deg,#3d3647,#2c2635)}
 #r19Det .r19H{display:flex;margin:2px 40px 10px 2px}#r19Det .r19H b{font-size:16px;color:#fff}#r19Det .r19BestAll{max-height:calc(100dvh - 120px);overflow-y:auto}
 #r19Det .r19TlAll{max-height:calc(100dvh - 120px);overflow-y:auto}#r19Det .r19TlAll .r19Day:first-child{margin-top:0}
+
+.r19Best>div i{color:#f3c86a;letter-spacing:2px;font-style:normal}.r19Best>div i u{text-decoration:none;color:#4a4158}
+#r19Det .r19In .r19An{margin-top:4px}
