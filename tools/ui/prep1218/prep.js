@@ -8,4 +8,14 @@ function show(chip){const name=chip.querySelector('b')?.textContent.trim()||'',r
  d.addEventListener('click',e=>{e.stopPropagation();if(!e.target.closest('.mp18P'))d.remove()});document.body.append(d)}
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#m16Road .m16MD .c');if(c){e.stopPropagation();try{show(c)}catch(err){console.warn('prep1218',err)}}},true);
 })();
+
+/*PREP1218B — 2026-12-20 버그: MAP 안에서 구역이나 CH 탭을 누르면 창을 지웠다가 다시 만드는데, 팝업이 새로 뜰 때의 서서히 나타나기(tx1219)가 매번 다시 돌아 뒤의 작전 준비 화면이 비치며 깜빡였음.
+ 같은 팝업이 방금(0.4초 안) 지워졌다가 다시 붙은 것은 '다시 그리기'로 보고 나타나기 연출을 건너뜀. 처음 열 때는 그대로 연출함 */
+(()=>{const IDS=['gameDlg','ad17Pop','m2Sheet','cvSheet','m16Road','r17Pick','r19Det'],gone={};const P=Element.prototype;
+ const mark=el=>{try{if(el&&el.nodeType===1){if(IDS.includes(el.id))gone[el.id]=performance.now();else for(const id of IDS)if(el.querySelector&&el.querySelector('#'+id))gone[id]=performance.now()}}catch(_){}};
+ const r0=P.remove;P.remove=function(){mark(this);return r0.apply(this,arguments)};
+ const rc=Node.prototype.removeChild;Node.prototype.removeChild=function(c){mark(c);return rc.apply(this,arguments)};
+ const rw=P.replaceWith;if(rw)P.replaceWith=function(){mark(this);return rw.apply(this,arguments)};
+ const a0=P.animate;P.animate=function(k,o){try{const h=IDS.includes(this.id)?this:(this.parentElement&&IDS.includes(this.parentElement.id)?this.parentElement:null);if(h&&gone[h.id]&&performance.now()-gone[h.id]<400)return a0.call(this,k,{duration:0})}catch(_){}return a0.apply(this,arguments)};
+})();
 /*PREP1218 END*/
