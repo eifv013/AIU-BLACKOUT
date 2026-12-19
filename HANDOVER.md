@@ -4930,3 +4930,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 각인 느낌표: 프리즘 조건 뺌(무료 각인 또는 뽑기권 있을 때만).
 - 메뉴 전환: 같은 아래 메뉴 안에서 들어가고 나올 때도 제자리에서 살짝 떠오르며 겹쳐 바뀜(위 제목, 재화 줄, 탭은 그대로). 300ms.
 - 검수 추가: tools/qa/logic_check.py(별 목표 받음 위치, 작전 기록 얼굴과 구역 번호, 특성 잠긴 칸, 각인 느낌표, 화면 영어 문장). 이전 빌드에서 4개 잡히는 것 확인. build_all 마지막에 실행.
+
+## 2026-12-19 연구 비용 C안 (TEST, 사용자 선택)
+- 서버 r143(supabase/test/r143_research_cost_c.sql): 일반 연구 CR 기본×10×(1+0.35×lv²) 10의 자리 반올림, 에테르 연구 올림(기본×(1+0.35×lv²)). 고급 연구 CR 기본×(1+0.1×lv²), 에테르 기본+lv²/40. 시설 개발 CR 기본×(1+0.2×r²), 잔류핵 기본+r. aiu_research_live_preview_action, aiu_research_pilot_action, aiu_advanced_research_cost, aiu_development_action 안의 식을 바꿈.
+- 화면/로컬: tools/ui/cost_1219.py가 같은 공식으로 index.html 안 4곳을 바꾸고 aiuCostC/aiuAdvC/aiuFacC를 넣음(build_all에 추가). 확인: 전술 무기 Lv.4→1,980, 신속 재장전 Lv.6→13,600, 서버 aiu_research_cost_c(30,9,'CR')=8,810.
