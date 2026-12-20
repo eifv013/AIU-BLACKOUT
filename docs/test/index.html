@@ -17973,6 +17973,9 @@ html body #panel#panel.shell.bf2 .b2Diff .b2D{justify-content:center!important;g
 html body #panel#panel.shell.bf2 .b2Diff .b2D::before,html body #panel#panel.shell.bf2 .b2Diff .b2D.on::before{clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%,0 7px)!important}
 /* STAGE 칸도 오른쪽을 왼쪽과 같게(위 양쪽 비스듬히, 아래 양쪽 곧게) */
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Dots .b2Dot::before,html body #panel#panel.shell.bf2:has(.b2Diff) .b2Dots .b2Dot.on::before{clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%,0 7px)!important}
+/* 요원 변경, 정규 격리 칸: 네 모서리 모두 비스듬히 */
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Row .b2Swap{clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Row .b2Op{clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)!important}
 </style>
 <script id="prep1220">/* 작전 준비: 구역 칸 01~05를 STAGE 1~5로, '별 목표'를 '임무'로 (2026-12-20) */
 (()=>{const run=()=>{try{const p=document.getElementById('panel');if(!p||!p.querySelector('.b2Diff'))return;
