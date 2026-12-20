@@ -17987,13 +17987,21 @@ html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag .b2Swap::before,html body #p
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag .b2Swap .p20Rot{width:14px!important;height:14px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.4!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:drop-shadow(0 0 3px rgba(255,190,60,.5))}
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag{display:flex!important;flex-direction:column!important;align-items:flex-end!important}
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T{flex-wrap:wrap!important;row-gap:2px!important;max-width:calc(100% - 84px)!important}
+/* 요원 변경: 글씨 없이 요원 이름 바로 옆 노란 회전 아이콘(이름을 눌러도 열림) */
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag>b.p20N{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;cursor:pointer!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag>b.p20N .b2Swap{font-size:0!important;margin:0!important;gap:0!important;padding:2px!important;line-height:0!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag>b.p20N .b2Swap .p20Rot{width:17px!important;height:17px!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T .b2Op{gap:4px!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T .b2OpC{width:9px!important;height:9px!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T .b2Op .b2OpC{width:6px!important;height:6px!important;border-right-width:1.6px!important;border-bottom-width:1.6px!important;transform:translateY(-2px) rotate(45deg)!important;margin-left:2px!important}
 </style>
 <script id="prep1220">/* 작전 준비: 구역 칸 01~05를 STAGE 1~5로, '별 목표'를 '임무'로 (2026-12-20) */
 (()=>{const ROT='<svg class="p20Rot" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5v4.6h-4.6"/><path d="M15.5 12a3.5 3.5 0 1 1-1.2-2.6"/></svg>';
  /* 정규 격리는 구역 이름 옆으로, 요원 변경은 요원 이름 위로 옮김(버튼 그대로 옮겨서 누르는 동작 유지) */
  const mv=p=>{const info=p.querySelector('.b2Info'),row=p.querySelector('.b2Info .b2Row'),op=p.querySelector('.b2Op'),sw=p.querySelector('.b2Swap'),ag=p.querySelector('.b2Ag');if(!info)return;
   const t=info.querySelector(':scope>b');if(t&&op&&op.parentElement!==t){t.classList.add('p20T');t.appendChild(op)}
-  if(ag&&sw&&sw.parentElement!==ag){if(!sw.querySelector('.p20Rot'))sw.insertAdjacentHTML('afterbegin',ROT);ag.insertBefore(sw,ag.firstChild)}
+  const nm=ag&&ag.querySelector(':scope>b');if(nm&&sw&&sw.parentElement!==nm){if(!sw.querySelector('.p20Rot'))sw.insertAdjacentHTML('afterbegin',ROT);sw.setAttribute('aria-label','요원 변경');nm.classList.add('p20N');nm.appendChild(sw)}
+  if(nm&&sw&&!nm.dataset.p20){nm.dataset.p20='1';nm.addEventListener('click',e=>{if(e.target.closest('.b2Swap'))return;const b=nm.querySelector('.b2Swap');b&&b.click()})}
   if(row&&!row.children.length)row.style.display='none'};
  const run=()=>{try{const p=document.getElementById('panel');if(!p||!p.querySelector('.b2Diff'))return;
  p.querySelectorAll('.b2Dots .b2Dot>b').forEach(b=>{if(b.querySelector('small'))return;const m=b.textContent.trim().match(/^0?(\d+)$/);if(m)b.innerHTML='<small>STAGE</small>'+m[1]});
