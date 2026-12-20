@@ -1,0 +1,28 @@
+/* 작전 준비: 위험도 탭 + 임무 판(현재 칸 스타일), STAGE 표기 (2026-12-20) */
+/* 위험도 탭 + 별 목표 판을 현재 칸 스타일(비스듬히 자른 모서리, 보라 빛)로 */
+#panel:has(.b2Diff) .b2Diff{gap:5px!important;padding:0 10px!important;align-items:flex-end!important;height:auto!important}
+#panel:has(.b2Diff) .b2Diff .b2D{height:44px!important}
+#panel:has(.b2Diff) .b2Diff .b2D::before{clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px)!important}
+#panel:has(.b2Diff) .b2Diff .b2D.on{height:50px!important}
+#panel:has(.b2Diff) .pvHd{margin:-5px 10px 0!important;padding:8px 14px 4px!important;width:auto!important;height:auto!important;box-sizing:border-box!important;background:rgba(36,26,58,.8)!important}
+#panel:has(.b2Diff) .pvGl{margin:-6px 10px 0!important;padding:2px 8px 10px!important;width:auto!important;box-sizing:border-box!important;background:rgba(36,26,58,.8)!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%)!important}
+#panel:has(.b2Diff) .pvGl .pvR{width:100%!important}
+#panel:has(.b2Diff) .b2Diff button.b2D::before,#panel:has(.b2Diff) .b2Diff button.b2D.on::before{clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px)!important;bottom:0!important}
+#panel:has(.b2Diff) .pvHd{margin-top:-7px!important;background:#20172f!important}
+#panel:has(.b2Diff) .pvGl{margin-top:-7px!important;background:#20172f!important}
+html body #panel#panel.shell.bf2 .b2Diff .b2D::before,html body #panel#panel.shell.bf2 .b2Diff .b2D.on::before{clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px)!important}
+#panel:has(.b2Diff) .b2Dot>b{font-size:12px!important;letter-spacing:.5px!important;white-space:nowrap!important}
+#panel:has(.b2Diff) .b2Dot>b{font-size:13px!important;letter-spacing:0!important;display:flex!important;align-items:baseline!important;justify-content:center!important;gap:3px!important}
+#panel:has(.b2Diff) .b2Dot>b small{font-size:8.5px!important;letter-spacing:1.2px!important;font-weight:700!important;opacity:.75}
+#panel:has(.b2Diff) .b2Dot>b small{margin:0!important;position:static!important}
+#panel:has(.b2Diff) .pvHd{justify-content:flex-start!important;gap:8px!important}
+#panel:has(.b2Diff) .pvHd>span{flex:none!important;width:auto!important;margin:0!important}
+#panel:has(.b2Diff) .b2Diff .b2D{justify-content:center!important;padding:0 6px!important;gap:6px!important;height:42px!important}
+#panel:has(.b2Diff) .b2Diff .b2D.on{height:46px!important}
+#panel:has(.b2Diff) .b2Diff .b2D .b2Ico{width:34px!important;height:34px!important;margin:0!important;position:static!important;flex:none!important}
+#panel:has(.b2Diff) .b2Diff .b2D .b2DT{flex:none!important;width:auto!important;margin:0!important;position:static!important}
+#panel:has(.b2Diff) .b2Diff .b2D .b2DT b{font-size:14px!important}
+html body #panel#panel.shell.bf2 .b2Diff .b2D{justify-content:center!important;gap:6px!important;padding:0 6px!important}
+#panel:has(.b2Diff) .b2Diff .b2D .b2Ico{width:40px!important;height:40px!important}
+#panel:has(.b2Diff) .b2Diff .b2D .b2DT b{font-size:15px!important}
+#panel:has(.b2Diff) .b2Diff .b2D .b2Ico{width:36px!important;height:36px!important}
