@@ -33,3 +33,14 @@ html body #panel#panel.shell.bf2:has(.b2Diff) .b2Dots .b2Dot::before,html body #
 /* 요원 변경, 정규 격리 칸: 네 모서리 모두 비스듬히 */
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Row .b2Swap{clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)!important}
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Row .b2Op{clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)!important}
+/* 정규 격리: 칸 없이 구역 이름 옆 작은 글씨 */
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T{display:flex!important;align-items:baseline!important;gap:10px!important;white-space:nowrap!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T .b2Op{all:unset!important;display:inline-flex!important;align-items:center!important;gap:5px!important;font-size:13px!important;font-weight:800!important;color:#cdb8ff!important;cursor:pointer!important;letter-spacing:-.2px!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T .b2Op::before,html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T .b2Op::after{display:none!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T .b2OpC{position:static!important;width:11px!important;height:11px!important;margin:0!important}
+/* 요원 변경: 칸 없이 요원 이름 위, 회전 화살표 + 노란 글씨 */
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag .b2Swap{all:unset!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important;margin-bottom:3px!important;font-size:12px!important;font-weight:800!important;color:#ffd257!important;cursor:pointer!important;white-space:nowrap!important;text-shadow:0 1px 3px #000,0 0 8px rgba(255,190,60,.45)!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag .b2Swap::before,html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag .b2Swap::after{display:none!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag .b2Swap .p20Rot{width:14px!important;height:14px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.4!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:drop-shadow(0 0 3px rgba(255,190,60,.5))}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag{display:flex!important;flex-direction:column!important;align-items:flex-end!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T{flex-wrap:wrap!important;row-gap:2px!important;max-width:calc(100% - 84px)!important}
