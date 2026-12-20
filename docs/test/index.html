@@ -18018,3 +18018,49 @@ html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag::after{content:""!important;
  const h=p.querySelector('.pvHd>span');if(h&&h.textContent.trim()==='별 목표')h.textContent='임무'}catch(e){}};
  let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;run()})}).observe(document.documentElement,{childList:true,subtree:true});run()})();
 </script>
+<style id="agdlg1220css">/* 요원 변경 창: 큰 미리보기 + 원형 얼굴 (2026-12-20, 시안 2-3) */
+body #gameDlg .gdAgents.ag20{width:min(366px,calc(100% - 24px))!important;height:min(774px,calc(100dvh - 70px))!important;max-height:none!important;display:flex!important;flex-direction:column!important;padding:0!important;background:linear-gradient(180deg,#2a2238,#17121f)!important;border-radius:0!important;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);overflow:hidden!important}
+body #gameDlg .gdAgents.ag20>.gdTitle,body #gameDlg .gdAgents.ag20>.gdAgGrid,body #gameDlg .gdAgents.ag20>.gdBtns{display:none!important}
+.ag20 .a2Hd{display:flex;align-items:center;gap:8px;padding:14px 14px 10px;flex:none}
+.ag20 .a2Hd .tt{flex:1;font-size:17px;font-weight:900;color:#fff;letter-spacing:-.3px}
+.ag20 .a2B{height:34px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;background:rgba(255,255,255,.07);color:#d9ccff;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+.ag20 .a2B.x{width:34px;padding:0}.ag20 .a2B svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.ag20 .a2Pv{position:relative;flex:none;height:min(300px,38dvh);margin:0 10px;overflow:hidden;background:#1d1729 center 18%/cover no-repeat;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+.ag20 .a2Pv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,18,31,0) 42%,rgba(23,18,31,.95) 90%)}
+.ag20 .a2Pv.fd{animation:ag20fd .22s ease}@keyframes ag20fd{from{opacity:.25}to{opacity:1}}
+.ag20 .a2In{position:absolute;left:14px;right:112px;bottom:12px;z-index:2;display:flex;flex-direction:column;gap:3px}
+.ag20 .a2In b{font-size:23px;font-weight:900;color:#fff;letter-spacing:-.4px;text-shadow:0 2px 4px #000}
+.ag20 .a2In span{font-size:12.5px;font-weight:600;color:#c3bad6;text-shadow:0 1px 3px #000}.ag20 .a2In span.ps{color:#6fe3b8;font-weight:700}
+.ag20 .a2Go{position:absolute;right:14px;bottom:14px;z-index:3;width:88px;height:42px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;letter-spacing:1px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#7a52d0,#4b2a8e);box-shadow:inset 0 2px 0 rgba(255,255,255,.3);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+.ag20 .a2Go.dis{background:#2b2340;color:#8f86a6;box-shadow:none;cursor:default}.ag20 .a2Go.wait{opacity:.6;pointer-events:none}
+.ag20 .a2Gr{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:84px;gap:4px 6px;padding:14px 10px 12px;align-content:start;scrollbar-width:none}.ag20 .a2Gr::-webkit-scrollbar{display:none}
+.ag20 .a2C{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;min-width:0}
+.ag20 .a2C i{position:relative;display:block;width:56px;height:56px;border-radius:50%;background:#1d1729 center 14%/cover no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 3px 6px rgba(0,0,0,.5);transition:box-shadow .2s}
+.ag20 .a2C i u{position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:#ffd257;box-shadow:0 0 6px #ffd257}
+.ag20 .a2C em{font-style:normal;font-size:10.5px;font-weight:700;color:#b7aecb;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* 고른 원: 야광처럼 은은하게 숨쉬는 빛 */
+.ag20 .a2C.f i{box-shadow:0 0 0 2px #d6c0ff,0 0 8px 2px rgba(190,150,255,.85),0 0 20px 4px rgba(150,105,255,.45);animation:ag20glow 2.4s ease-in-out infinite}
+.ag20 .a2C.f em{color:#fff}
+@keyframes ag20glow{0%,100%{box-shadow:0 0 0 2px #d6c0ff,0 0 8px 2px rgba(190,150,255,.8),0 0 18px 3px rgba(150,105,255,.4)}50%{box-shadow:0 0 0 2px #efe4ff,0 0 12px 4px rgba(205,170,255,.95),0 0 30px 8px rgba(150,105,255,.55)}}
+</style>
+<script id="agdlg1220">/* 요원 변경 창: 큰 미리보기 + 원형 얼굴 (2026-12-20). 원래 버튼(.gdAg, 요원 탭, 닫기)은 숨기고 그대로 눌러서 동작은 게임 코드가 처리 */
+(()=>{const ROLE={nightfall:'근접 광역 피해',vesper:'표적 범위 감속, 표식',blaze:'표적 범위 폭발',longshot:'직선 관통 피해',rampart:'근접 피해, 넉백',halo:'광역 피해, 회복',scanner:'광역 피해, 감속',breaker:'근접 광역 피해, 넉백',echo:'광역 피해 2회',inferno:'전방 부채꼴 화염 피해',frost:'광역 피해, 긴 감속',anchor:'광역 피해, 넉백',thunder:'연쇄 피해',vortex:'흡인, 범위 피해',requiem:'직선 관통 저격',ironside:'광역 피해, 넉백, 보호막',blackbox:'흡인, 감속',ghost:'단일 적 대량 피해',judge:'정예 우선 단일 사격',aegis:'광역 감속, 넉백, 보호막',oracle:'표적 범위 감속, 표식',eclipse:'흡인 후 2회 피해',reaper:'저체력 적 추가 피해',bolt:'표적 주변 연쇄 피해',phantom:'표적 범위 감속',titan:'넉백, 장갑 일부 무시',exorcist:'보호막 추가 피해, 회복'};
+ const IG='<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>',IX='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+ const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+ const build=box=>{try{box.classList.add('ag20');const src=[...box.querySelectorAll('.gdAgGrid .gdAg')];if(!src.length){box.classList.remove('ag20');return}
+  const L=src.map(b=>{const sm=b.querySelectorAll('small');const on=b.classList.contains('on');const ph=b.querySelector('.ph');return {b,id:b.dataset.id,on,n:(b.querySelector('b')||{}).textContent||'',r:on?(ROLE[b.dataset.id]||''):((sm[0]||{}).textContent||''),p:(b.querySelector('small.ps')||{}).textContent||'',img:ph?ph.style.backgroundImage:''}});
+  let F=Math.max(0,L.findIndex(x=>x.on));
+  const w=document.createElement('div');w.className='a2W';w.style.cssText='display:contents';
+  w.innerHTML='<div class="a2Hd"><div class="tt">요원 변경</div><div class="a2B a2All" role="button">'+IG+'요원 탭</div><div class="a2B x a2X" role="button" aria-label="닫기">'+IX+'</div></div><div class="a2Pv"><div class="a2In"></div><div class="a2Go" role="button"></div></div><div class="a2Gr">'+L.map((x,i)=>'<div class="a2C" role="button" data-i="'+i+'"><i>'+(x.on?'<u></u>':'')+'</i><em>'+esc(x.n)+'</em></div>').join('')+'</div>';
+  box.appendChild(w);
+  const pv=w.querySelector('.a2Pv'),inf=w.querySelector('.a2In'),go=w.querySelector('.a2Go'),cs=[...w.querySelectorAll('.a2C')];cs.forEach((c,i)=>{c.querySelector('i').style.backgroundImage=L[i].img});
+  const show=()=>{const x=L[F];pv.style.backgroundImage=x.img;pv.classList.remove('fd');void pv.offsetWidth;pv.classList.add('fd');inf.innerHTML='<b>'+esc(x.n)+'</b><span>'+esc(x.r)+'</span><span class="ps">'+esc(x.p)+'</span>';go.textContent=x.on?'출격 중':'선택';go.classList.toggle('dis',x.on);cs.forEach((c,i)=>c.classList.toggle('f',i===F))};
+  cs.forEach((c,i)=>c.onclick=e=>{e.stopPropagation();F=i;show()});
+  go.onclick=e=>{e.stopPropagation();const x=L[F];if(x.on)return;go.classList.add('wait');x.b.click()};
+  w.querySelector('.a2All').onclick=e=>{e.stopPropagation();const b=box.querySelector('.gdBtns .gdAll');b&&b.click()};
+  w.querySelector('.a2X').onclick=e=>{e.stopPropagation();const b=[...box.querySelectorAll('.gdBtns button')].find(b=>!b.classList.contains('gdAll'));b&&b.click()};
+  show();const fc=cs[F];if(fc){const g=w.querySelector('.a2Gr');g.scrollTop=Math.max(0,fc.offsetTop-g.offsetTop-8)}
+ }catch(e){box.classList.remove('ag20');box.querySelector('.a2W')?.remove()}};
+ const run=()=>{const box=document.querySelector('#gameDlg .gdAgents');if(box&&!box.classList.contains('ag20'))build(box)};
+ let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;run()})}).observe(document.documentElement,{childList:true,subtree:true});run()})();
+</script>
