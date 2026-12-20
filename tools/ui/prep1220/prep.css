@@ -26,3 +26,7 @@ html body #panel#panel.shell.bf2 .b2Diff .b2D{justify-content:center!important;g
 #panel:has(.b2Diff) .b2Diff .b2D .b2Ico{width:40px!important;height:40px!important}
 #panel:has(.b2Diff) .b2Diff .b2D .b2DT b{font-size:15px!important}
 #panel:has(.b2Diff) .b2Diff .b2D .b2Ico{width:36px!important;height:36px!important}
+/* 탭 오른쪽 위 모서리도 왼쪽처럼 비스듬히 */
+html body #panel#panel.shell.bf2 .b2Diff .b2D::before,html body #panel#panel.shell.bf2 .b2Diff .b2D.on::before{clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%,0 7px)!important}
+/* STAGE 칸도 오른쪽을 왼쪽과 같게(위 양쪽 비스듬히, 아래 양쪽 곧게) */
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Dots .b2Dot::before,html body #panel#panel.shell.bf2:has(.b2Diff) .b2Dots .b2Dot.on::before{clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%,0 7px)!important}

@@ -1,5 +1,9 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-20 TEST: 작전 준비 위험도 탭, STAGE 칸 모서리 좌우 같게 (Claude)
+- tools/ui/prep1220/prep.css에 추가: 위험도 탭과 STAGE 칸의 오른쪽 위 모서리도 왼쪽처럼 비스듬히, 아래 양쪽은 곧게. prep_1220.py 다시 실행.
+- 확인: 390, 360, 430에서 탭 누름, 편의, 출격 오류 0, 넘침 0.
+
 ## 2026-12-20 TEST: 작전 준비 위험도 탭 + 임무 판, STAGE 표기 (Claude)
 - tools/ui/prep_1220.py (멱등, 소스 tools/ui/prep1220/prep.css, prep.js). <style id="prep1220css">, <script id="prep1220">.
 - 위험도(일반/위험/Ω급)를 임무 판 위에 붙은 탭으로. 현재 칸 스타일(비스듬히 자른 모서리, 보라 빛) 유지, 아이콘과 글씨는 칸 가운데.
