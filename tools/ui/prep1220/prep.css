@@ -43,7 +43,7 @@ html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag .b2Swap{all:unset!important;
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag .b2Swap::before,html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag .b2Swap::after{display:none!important}
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag .b2Swap .p20Rot{width:14px!important;height:14px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.4!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:drop-shadow(0 0 3px rgba(255,190,60,.5))}
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag{display:flex!important;flex-direction:column!important;align-items:flex-end!important}
-html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T{flex-wrap:wrap!important;row-gap:2px!important;max-width:calc(100% - 84px)!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T{flex-wrap:wrap!important;row-gap:2px!important;max-width:calc(100% - 112px)!important}
 /* 요원 변경: 글씨 없이 요원 이름 바로 옆 노란 회전 아이콘(이름을 눌러도 열림) */
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag>b.p20N{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;cursor:pointer!important}
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag>b.p20N .b2Swap{font-size:0!important;margin:0!important;gap:0!important;padding:2px!important;line-height:0!important}
@@ -51,3 +51,5 @@ html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag>b.p20N .b2Swap .p20Rot{width
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T .b2Op{gap:4px!important}
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T .b2OpC{width:9px!important;height:9px!important}
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T .b2Op .b2OpC{width:6px!important;height:6px!important;border-right-width:1.6px!important;border-bottom-width:1.6px!important;transform:translateY(-2px) rotate(45deg)!important;margin-left:2px!important}
+/* 요원 이름 칸을 카드로(시안 5 사진대로): 어두운 바탕, 네 모서리 비스듬히, 카드 전체를 누르면 요원 변경 */
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag{padding:8px 10px 8px 12px!important;background:rgba(23,19,34,.72)!important;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important;cursor:pointer!important}

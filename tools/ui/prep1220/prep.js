@@ -4,7 +4,7 @@
  const mv=p=>{const info=p.querySelector('.b2Info'),row=p.querySelector('.b2Info .b2Row'),op=p.querySelector('.b2Op'),sw=p.querySelector('.b2Swap'),ag=p.querySelector('.b2Ag');if(!info)return;
   const t=info.querySelector(':scope>b');if(t&&op&&op.parentElement!==t){t.classList.add('p20T');t.appendChild(op)}
   const nm=ag&&ag.querySelector(':scope>b');if(nm&&sw&&sw.parentElement!==nm){if(!sw.querySelector('.p20Rot'))sw.insertAdjacentHTML('afterbegin',ROT);sw.setAttribute('aria-label','요원 변경');nm.classList.add('p20N');nm.appendChild(sw)}
-  if(nm&&sw&&!nm.dataset.p20){nm.dataset.p20='1';nm.addEventListener('click',e=>{if(e.target.closest('.b2Swap'))return;const b=nm.querySelector('.b2Swap');b&&b.click()})}
+  if(ag&&sw&&!ag.dataset.p20){ag.dataset.p20='1';ag.addEventListener('click',e=>{if(e.target.closest('.b2Swap'))return;const b=ag.querySelector('.b2Swap');b&&b.click()})}
   if(row&&!row.children.length)row.style.display='none'};
  const run=()=>{try{const p=document.getElementById('panel');if(!p||!p.querySelector('.b2Diff'))return;
  p.querySelectorAll('.b2Dots .b2Dot>b').forEach(b=>{if(b.querySelector('small'))return;const m=b.textContent.trim().match(/^0?(\d+)$/);if(m)b.innerHTML='<small>STAGE</small>'+m[1]});
