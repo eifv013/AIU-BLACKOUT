@@ -1,5 +1,8 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-20 TEST: 요원 변경 창 고른 원 테두리 선 없앰 (Claude)
+- agdlg1220/ag.css에 추가: 고른 원의 단단한 2px 테두리와 다른 원의 1px 테두리를 없애고, 부드러운 보라 빛만 숨쉬듯 커졌다 작아짐(2.4초).
+
 ## 2026-12-20 TEST: 요원 변경 창 개편 (큰 미리보기 + 원형 얼굴) (Claude)
 - tools/ui/agdlg_1220.py (멱등, 소스 tools/ui/agdlg1220/ag.css, ag.js). <style id="agdlg1220css">, <script id="agdlg1220">.
 - #gameDlg .gdAgents가 생기면 원래 칸(.gdAgGrid, .gdBtns)은 숨기고 새 화면을 덧붙임: 제목 + 요원 탭 버튼 + X, 고른 요원 큰 그림(이름, 역할, 패시브, 선택/출격 중), 아래 원형 얼굴 5열.
