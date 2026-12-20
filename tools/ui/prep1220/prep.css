@@ -53,3 +53,10 @@ html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T .b2OpC{width:9px!im
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Info>b.p20T .b2Op .b2OpC{width:6px!important;height:6px!important;border-right-width:1.6px!important;border-bottom-width:1.6px!important;transform:translateY(-2px) rotate(45deg)!important;margin-left:2px!important}
 /* 요원 이름 칸을 카드로(시안 5 사진대로): 어두운 바탕, 네 모서리 비스듬히, 카드 전체를 누르면 요원 변경 */
 html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag{padding:8px 10px 8px 12px!important;background:rgba(23,19,34,.72)!important;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important;cursor:pointer!important}
+/* 요원 카드: 차원 검격 위, 아이콘 + 나이트폴 아래(아이콘은 이름 왼쪽) */
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag>span{order:-1!important;margin:0 0 2px!important}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag>b.p20N .b2Swap{order:-1!important}
+/* 요원 카드 반짝임: 왼쪽 위에서 오른쪽 아래로 빛이 지나감 */
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag{position:absolute!important;overflow:hidden!important;isolation:isolate}
+html body #panel#panel.shell.bf2:has(.b2Diff) .b2Ag::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;pointer-events:none!important;z-index:2!important;background-image:linear-gradient(135deg,rgba(255,255,255,0) 40%,rgba(255,236,190,.35) 47%,rgba(255,255,255,.6) 50%,rgba(255,236,190,.35) 53%,rgba(255,255,255,0) 60%)!important;background-repeat:no-repeat!important;background-color:transparent!important;background-size:300% 300%;background-position:0% 0%;animation:p20Shine 3.2s ease-in-out infinite!important}
+@keyframes p20Shine{0%{background-position:100% 100%}45%,100%{background-position:0% 0%}}
