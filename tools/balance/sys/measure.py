@@ -18,7 +18,7 @@ B3=open(%r,encoding='utf8').read()
 SRC=open(%r,encoding='utf8').read()
 SETUP=re.search(r'SETUP=r"""(.*?)"""',SRC,re.S).group(1)
 WRAP=re.search(r'WRAP=r"""(.*?)"""',B3,re.S).group(1)
-SPECS=re.search(r'SPECS="""(.*?)"""',B3,re.S).group(1)
+SPECS=open(os.environ['SPECS_JS'],encoding='utf8').read() if os.environ.get('SPECS_JS') else re.search(r'SPECS="""(.*?)"""',B3,re.S).group(1)
 K,N,NAME,ONLY,SEC=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3],sys.argv[4],int(sys.argv[5])
 OUT=f'%s/{NAME}_{K}.json'
 async def main():

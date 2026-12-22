@@ -1,0 +1,1 @@
+()=>{const o=[];for(const id of Object.keys(SKILL_TRAITS)){const nm=WEAPONS[id].name;for(let b=0;b<3;b++){const bn=(SKILL_TRAITS[id][b]||[])[0]||('갈래'+(b+1));for(const lv of [5,6,7])o.push(['Lv'+lv,id,nm,bn,{kind:'basic',id,lv,branch:b}])}}return o}
