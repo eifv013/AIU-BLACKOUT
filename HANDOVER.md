@@ -1,5 +1,14 @@
 # AIU : BLACKOUT SURVIVORS — 개발 인수인계
 
+## 2026-12-22 융합 이온 랜스(nf31, 서지 + 오버차지) 시안 5안 (실험실만, TEST 미반영) (Claude)
+- 전용 연출 없는 융합: nf16~27, nf31~34, nf36~41 (nf17~19는 12-12 시안만 있음). 이번엔 nf31.
+- 참고: 핀터레스트 'lightning spear vfx', 'electric lance thrust skill effect'(흰빛 심의 창 줄기, 쏘는 자리 납작한 빛 원반, 땅에 박힌 빛 창 사이 번개). 금빛 이온(포크드의 푸른 번개와 구분).
+- 그림 tools/skillfx/rough/gen_lance.py → out/ilance_g|k, ibeam_g|k, iwrap(안 씀: 고리처럼 보여 뺌), iburst0~1.
+- fu3_draft.js 끝: PIL, R.ilL(창), ilCharge, ilHit, ilCrawl, ilDisc, ilGlow, ilWrap, ilLine, ilEnd, FD.il1~il5.
+  il1 투창 / il2 과충전 포격(0.6초 줄기, 줄 위 적을 끝으로 밀어냄) / il3 낙창(창 5자루 낙하 → 한꺼번에 방전) / il4 삼연 찌르기 / il5 회수(던짐 → 번개 사슬 → 되돌아옴 → 손에서 방전)
+- 실험실 docs/test/il_lab.html (lab_il.js, 빌드 `python3 tools/skillfx/build_fu3_lab.py lab_il.js il_lab.html "이온 랜스 시안"`). 효과 수 최대 55/90/117/106/52, 오류 0.
+- 고르면: apply_fu3_game_1211.py MAP에 nf31 추가 → 밸런스(nf31 배율)는 새 연출 피해로 다시 재야 함(tools/balance/sys).
+
 ## 2026-12-22 TEST: 갈래 Lv5~7 피해가 Lv8보다 세던 버그 수정 + 레벨 곡선 검수 (Claude)
 - 문제: 12-16 배율 래퍼가 갈래 Lv5~7에서 배율만 기본(B) → Lv8(L)로 옮겨, 원래 피해가 큰 갈래는 Lv5가 Lv8보다 셈(예: 폭주 전격 Lv5 4830% → Lv8 902%, 기본 Lv1=100). 81갈래 중 다수가 Lv5→Lv8로 피해가 줄었음.
 - 수정(skillbal_1216.py mul(), skillbal_1216.json lv): 갈래마다 원래 피해 비율을 재서 피해가 Lv4 → Lv8로 곱셈 비율로 고르게 늘도록 Lv5~7 배율 계산.
