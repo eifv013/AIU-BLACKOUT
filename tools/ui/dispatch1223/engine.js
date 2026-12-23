@@ -1,0 +1,49 @@
+/* 움직임 장치: 게임과 같은 걷기 규칙(옆 32장, 위 16장, 아래 16장, 멈춤 8장), 움직인 거리만큼만 발이 바뀜 */
+const MW=900,MH=760,cache={},I=k=>{if(!cache[k]){const i=new Image();i.src=IM[k];cache[k]=i}return cache[k]},ok=i=>i.complete&&i.naturalWidth,rnd=(a,b)=>a+Math.random()*(b-a),ease=(r,dt)=>1-Math.exp(-dt*r);
+let NOW=0;
+class Act{constructor(k,x,y,o={}){Object.assign(this,{k,kind:k[0],x,y,vx:0,vy:0,S:66,sp:52,phase:Math.random(),walk:0,face:1,dy:0,tx:x,ty:y,a:1,flash:0,lx:0,ly:0,seed:Math.random()*9},o)}
+ step(dt,arr=16){const dx=this.tx-this.x,dy=this.ty-this.y,d=Math.hypot(dx,dy),v=d<2?0:this.sp*Math.min(1,d/arr),r=ease(7,dt);this.vx+=((d?dx/d*v:0)-this.vx)*r;this.vy+=((d?dy/d*v:0)-this.vy)*r;const mx=this.vx*dt,my=this.vy*dt,m=Math.hypot(mx,my),s=m/dt||0;this.x+=mx;this.y+=my;
+  this.walk+=(Math.min(1,s/26)-this.walk)*ease(s>6?14:9,dt);if(s>4){this.phase=(this.phase+m/(this.S*(this.kind==='a'?.92:1.05)))%1;const n=my/m;this.dy+=(n-this.dy)*ease(9,dt);if(Math.abs(this.vx)>7)this.face=this.vx<0?-1:1}
+  this.flash=Math.max(0,this.flash-dt*5);this.lx*=1-ease(10,dt);this.ly*=1-ease(10,dt);return d}
+ look(x){if(Math.abs(x-this.x)>4)this.face=x<this.x?-1:1}
+ draw(c,ox,oy,z){const im=I(this.k),X=(this.x+this.lx)*z+ox,Y=(this.y+this.ly)*z+oy,S=this.S*z;if(!ok(im)||this.a<=0)return;c.globalAlpha=this.a*.5;c.fillStyle='#000';c.beginPath();c.ellipse(X,Y,S*(this.kind==='a'?.19:.33),S*(this.kind==='a'?.06:.09),0,0,7);c.fill();c.globalAlpha=this.a;c.save();c.translate(X,Y);c.scale(this.face,1);let q;
+  if(this.kind==='a'){const f=this.walk<.14?64+Math.floor(NOW*4+this.seed)%8:Math.abs(this.dy)<=.8?Math.floor(this.phase*32)%32:(this.dy<0?32:48)+Math.floor(this.phase*16)%16,w=im.naturalWidth/8,h=im.naturalHeight/9;q=()=>c.drawImage(im,f%8*w,Math.floor(f/8)*h,w,h,-S*.6,-S*.9167,S*1.2,S)}
+  else{const w=im.naturalHeight,f=Math.floor((this.walk>.1?this.phase:(NOW*.55+this.seed)%1)*8)%8,br=1+.012*Math.sin(NOW*2.4+this.seed);c.scale(1,br);q=()=>c.drawImage(im,f*w,0,w,w,-S*.5,-S*.885,S,S)}
+  q();if(this.flash>0){c.globalCompositeOperation='lighter';c.globalAlpha=this.a*this.flash*.85;q()}c.restore();c.globalAlpha=1}}
+const CC={0:'#b68cff',1:'#c5a4ff',2:'#ff8a5c',3:'#c8d8e8',4:'#8fa8d8',5:'#ffe2a0',6:'#6fd6e8',7:'#ff9a4a',9:'#ff6a3c',10:'#9fd8ff',12:'#ffe05a',13:'#d07cff'};
+class Dust{constructor(){this.p=[]}add(x,y,n,col,o={}){for(let i=0;i<n;i++)this.p.push({x:x+rnd(-1,1)*(o.w||16),y:y-rnd(0,o.h||40),vx:rnd(-14,14),vy:rnd(-34,-8),t:0,l:rnd(.5,1.3),r:rnd(1,3.4),col})}
+ step(dt){for(const p of this.p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985}this.p=this.p.filter(p=>p.t<p.l)}
+ draw(c,ox,oy,z){c.save();c.globalCompositeOperation='lighter';for(const p of this.p){const u=1-p.t/p.l;c.globalAlpha=u*.8;c.fillStyle=p.col;c.beginPath();c.arc(p.x*z+ox,p.y*z+oy,p.r*u*z*.7,0,7);c.fill()}c.restore()}}
+/* 챕터마다 다른 날씨: 비, 떠다니는 포자, 불티, 눈과 균열 가루 */
+class Air{constructor(w,h){this.w=w;this.h=h;this.p=Array.from({length:Math.round(w*h/5200)},()=>({x:Math.random()*w,y:Math.random()*h,s:Math.random(),q:Math.random()*7}))}
+ draw(c,sec,dt){const ch=Math.floor(sec/5),W=this.w,H=this.h,snow=sec===15;c.save();for(const p of this.p){let a=.5;if(ch===0){p.y+=(520+p.s*260)*dt;p.x-=95*dt;c.strokeStyle='#b9b4e6';c.globalAlpha=.07+.12*p.s;c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+2.4,p.y-13-p.s*9);c.stroke()}
+   else{const up=ch===2,col=ch===1?'#a8f0c0':up?'#ff9a4a':snow?'#e8f4ff':'#b88cff';p.y+=(up?-(16+p.s*34):snow?22+p.s*30:-(4+p.s*9))*dt;p.x+=(Math.sin(NOW*.8+p.q)*9+(up?8:snow?-14:0))*dt;a=(.25+.5*p.s)*(.55+.45*Math.sin(NOW*2+p.q*3));c.globalCompositeOperation='lighter';c.globalAlpha=Math.max(0,a);c.fillStyle=col;c.beginPath();c.arc(p.x,p.y,.7+p.s*1.5,0,7);c.fill()}
+   if(p.y>H+20){p.y=-10;p.x=Math.random()*(W+80)}if(p.y<-20){p.y=H+10;p.x=Math.random()*W}if(p.x<-30)p.x=W+20;if(p.x>W+90)p.x=-10}c.restore()}}
+const fit2=(cv,w,h)=>{const d=Math.min(2.5,devicePixelRatio||1);cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.imageSmoothingQuality='high';return c};
+/* 현장: 섹터 맵 위를 요원들이 돌아다님. mode: view(아무도 없음) stage(출발 대기) out(순찰) done(복귀 준비, 보급 상자) */
+class Scene{constructor(cv,w,h,z=1.55,o={}){Object.assign(this,{cv,w,h,z,sec:-1,ag:[],foe:[],mode:'view',cx:MW/2,cy:MH/2,trail:[],pause:0,next:rnd(2,5),dust:new Dust(),air:new Air(w,h),old:null,of:0,crate:0,shake:0,kills:0,lead:0},o);this.c=fit2(cv,w,h)}
+ way(){for(let i=0;i<12;i++){const x=rnd(.25,.75)*MW,y=rnd(.4,.62)*MH;if(Math.hypot(x-this.wx,y-this.wy)>110||!this.wx){this.wx=x;this.wy=y;return}}}
+ snap(){const s=document.createElement('canvas');s.width=this.cv.width;s.height=this.cv.height;s.getContext('2d').drawImage(this.cv,0,0);this.old=s;this.of=1}
+ set(sec,ids,mode){ids=ids.filter(n=>n!=null);const ch=sec!==this.sec;if(ch){if(this.sec>=0)this.snap();this.sec=sec;this.foe=[];this.dust.p=[];this.ag=[];this.cx=MW*.5;this.cy=MH*.52;this.next=rnd(3,6)}
+  const wasOut=this.mode;this.mode=mode;const half=this.w/this.z/2;for(const a of this.ag)a.bye=!ids.includes(a.n);ids.forEach((n,i)=>{let a=this.ag.find(x=>x.n===n&&!x.bye);if(!a){a=new Act('a'+n,this.cx-half-40-i*34,this.cy+[8,-16,26][i],{n});a.phase=i*.31;this.ag.push(a)}a.i=i});
+  if(mode==='out'&&wasOut!=='out'){this.trail=[];this.wx=0;this.wy=0;this.way()}if(mode==='done'&&wasOut!=='done'){this.crate=0;const l=this.ag[0];if(l){this.kx=Math.max(MW*.3,Math.min(MW*.7,ch?this.cx:l.x));this.ky=Math.max(MH*.42,Math.min(MH*.6,ch?this.cy:l.y))}}if(mode!=='out')this.foe=[]}
+ hitp(f){return{x:f.x*this.z+this.ox,y:(f.y-f.S*.45)*this.z+this.oy}}
+ step(dt){const A=this.ag.filter(a=>!a.bye).sort((a,b)=>a.i-b.i),l=A[0],half=this.w/this.z/2;
+  if(this.mode==='out'&&l){if(!this.trail.length)this.trail=[{x:l.x,y:l.y}];const f=this.foe[0];this.next-=dt;
+   if(!f&&this.next<0){const s=Math.random()<.5?-1:1;this.foe.push(new Act((Math.random()<.6?'e':'f')+Math.min(13,this.sec),l.x+s*(half+50),l.y+rnd(-26,26),{S:62,sp:46,hp:7,t:0}));this.next=99}
+   if(f&&!f.dead){const near=Math.hypot(f.x-l.x,f.y-l.y)<96;f.tx=l.x+(f.x<l.x?-58:58);f.ty=l.y+4;f.look(l.x);if(near){l.tx=l.x;l.ty=l.y;A.forEach(a=>a.look(f.x));f.t+=dt;if(f.t>.34){f.t=0;const a=A[(f.hp)%A.length],dx=f.x-a.x,dy=f.y-a.y,m=Math.hypot(dx,dy)||1;a.lx=dx/m*15;a.ly=dy/m*8;f.flash=1;f.lx=dx/m*7;f.hp--;this.dust.add(f.x,f.y-10,6,CC[a.n],{h:34});if(f.hp<=0){f.dead=1;this.kills++;this.dust.add(f.x,f.y,34,'#9a78d8',{w:24,h:52});this.onloot&&this.onloot(this.hitp(f));this.next=rnd(5,9)}}}}
+   if(!f||f.dead||Math.hypot(f.x-l.x,f.y-l.y)>=96){if(this.pause>0){this.pause-=dt;l.tx=l.x;l.ty=l.y}else{l.tx=this.wx;l.ty=this.wy;if(Math.hypot(l.x-this.wx,l.y-this.wy)<14){this.way();this.pause=Math.random()<.45?rnd(.8,2.2):0}}}
+   const e=this.trail[this.trail.length-1];if(Math.hypot(e.x-l.x,e.y-l.y)>4){this.trail.push({x:l.x,y:l.y});if(this.trail.length>90)this.trail.shift()}
+   A.forEach((a,i)=>{if(!i)return;let need=i*42,j=this.trail.length-1,p=l;while(j>0&&need>0){need-=Math.hypot(p.x-this.trail[j].x,p.y-this.trail[j].y);p=this.trail[j];j--}const far=Math.hypot(a.x-p.x,a.y-p.y);a.tx=p.x;a.ty=p.y+(i===1?-9:9);if(l.walk<.2&&far<30){a.tx=a.x;a.ty=a.y}a.sp=far>70?74:54})}
+  else if(this.mode==='done'){this.crate=Math.min(1,this.crate+dt*1.6);A.forEach((a,i)=>{a.sp=54;a.tx=this.kx+[-52,54,-4][i];a.ty=this.ky+[10,14,-22][i];if(Math.hypot(a.x-a.tx,a.y-a.ty)<6)a.look(this.kx+.01*i)})}
+  else{const n=A.length;A.forEach((a,i)=>{a.sp=70;a.tx=MW*.5+(n===1?0:n===2?[24,-34][i]:[4,-56,60][i]);a.ty=MH*.52+[12,-6,-8][i];if(Math.hypot(a.x-a.tx,a.y-a.ty)<4)a.face=1})}
+  /* 요원끼리 겹치지 않게 살짝 밀어냄 */for(const a of A)for(const q of A)if(a!==q){const dx=a.x-q.x,dy=a.y-q.y,d=Math.hypot(dx,dy*1.6);if(d<24&&d>0){a.x+=dx/d*(24-d)*dt*3;a.y+=dy/d*(24-d)*dt*2}}
+  for(const a of this.ag){if(a.bye){a.sp=90;a.tx=this.cx-half-80;a.ty=a.y}a.step(dt)}this.ag=this.ag.filter(a=>!a.bye||a.x>this.cx-half-60);
+  for(const f of this.foe){f.step(dt);if(f.dead)f.a-=dt*2.4}this.foe=this.foe.filter(f=>f.a>0);this.dust.step(dt);
+  let tx=MW/2+Math.sin(NOW*.12)*70,ty=MH*.52+Math.cos(NOW*.09)*20;if(A.length&&this.mode!=='view'){tx=0;ty=0;if(this.mode==='stage'){tx=MW*.5;ty=MH*.5}else if(this.mode==='done'){tx=this.kx;ty=this.ky-8}else{for(const a of A){tx+=a.x;ty+=a.y}tx/=A.length;ty/=A.length;tx+=l.vx*.5;ty-=6}}
+  const hw=half,hh=this.h/this.z/2,k=ease(1.8,dt);this.cx+=(Math.max(hw,Math.min(MW-hw,tx))-this.cx)*k;this.cy+=(Math.max(hh,Math.min(MH-hh,ty-(this.lift||0)))-this.cy)*k;this.of=Math.max(0,this.of-dt*1.5)}
+ draw(dt){const{c,w,h,z}=this;this.ox=w/2-this.cx*z+(this.shx||0);this.oy=h/2-this.cy*z;const m=I('m'+this.sec);c.globalAlpha=1;c.fillStyle='#0b0811';c.fillRect(0,0,w,h);if(ok(m))c.drawImage(m,this.ox,this.oy,MW*z,MH*z);
+  /* 요원 둘레 은은한 빛 */const A=this.ag;if(A.length&&this.mode!=='view'){const a=A[0],X=a.x*z+this.ox,Y=(a.y-20)*z+this.oy,g=c.createRadialGradient(X,Y,0,X,Y,120*z);g.addColorStop(0,'#b69cff2e');g.addColorStop(1,'#b69cff00');c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over'}
+  const L=[...A,...this.foe];if(this.mode==='done'&&this.crate>0)L.push({y:this.ky+2,draw:(c,ox,oy,z)=>{const b=I('crate_parts'),u=this.crate,q=1-Math.pow(1-u,3),X=this.kx*z+ox,Y=this.ky*z+oy,s=46*z,g=c.createRadialGradient(X,Y-s*.3,0,X,Y-s*.3,s*1.5);g.addColorStop(0,'#ffc86a55');g.addColorStop(1,'#ffc86a00');c.globalCompositeOperation='lighter';c.globalAlpha=q*(.75+.25*Math.sin(NOW*3));c.fillStyle=g;c.fillRect(X-s*2,Y-s*2,s*4,s*4);c.globalCompositeOperation='source-over';c.globalAlpha=q;if(ok(b))c.drawImage(b,X-s/2,Y-s*.88-(1-q)*40,s,s);c.globalAlpha=1}});
+  L.sort((a,b)=>a.y-b.y);for(const a of L)a.draw(c,this.ox,this.oy,z);this.dust.draw(c,this.ox,this.oy,z);this.extra&&this.extra(c,dt);this.air.draw(c,this.sec,dt);if(this.of>0&&this.old){c.globalAlpha=this.of;c.drawImage(this.old,0,0,w,h);c.globalAlpha=1}}
+ tick(dt){this.step(dt);this.draw(dt)}}
