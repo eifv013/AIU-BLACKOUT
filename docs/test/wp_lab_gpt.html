@@ -15,15 +15,29 @@ button{border:1px solid #ac843c;border-radius:8px;color:#f5da9f;background:#241b
 /* Replace only the skill and controller inside the established isolated lab.
    No TEST index.html, old lab or unrelated skills edited. */
 function wpControls(){
-  const names=['삼각 매복','교차 질주','연쇄 추격','포위 섬멸','낙뢰 분열'];
+  if(!window.__wpGPT){setTimeout(wpControls,100);return}
+  const names=window.__wpGPT.names;
+  const params=new URLSearchParams(location.search),perf=params.get('perf')==='1';
+  let cycle=perf&&params.get('cycle')==='1';
   const id='nf32';let selected=1,started=false,booted=false,armedPlayer=null,lastCast=-Infinity;
   const style=document.createElement('style');
-  style.textContent='#fl{position:fixed;left:0;right:0;bottom:0;z-index:9600;background:linear-gradient(to bottom,transparent,rgba(8,6,14,.95) 13px);padding:16px 8px calc(8px + env(safe-area-inset-bottom,0px));color:#e9d570;font:700 12px system-ui,sans-serif}#fl .wphead{font-size:15px;margin:0 0 6px}#fl .wphead small{display:block;color:#baaebd;font:500 11px system-ui,sans-serif;margin-top:3px}#fl .wpgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:720px}#fl button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border:1px solid #4b3e24;background:#201b22;color:#e4d9ba;border-radius:6px;padding:8px 1px;white-space:normal;min-height:42px;font-size:11px}#fl button b{display:block;font-size:13px;margin-bottom:2px}#fl button.on{background:#e9d570;color:#17130d;border-color:#f1e3a0}';
+  style.textContent=`
+  #fl{position:fixed;z-index:9600;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,510px);box-sizing:border-box;padding:12px 8px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(11,10,16,.94) 16%);color:#eddb98;font:600 12px system-ui,sans-serif}
+  #fl .wphead{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 6px;font-size:14px}
+  #fl .wphead small{font:500 11px system-ui,sans-serif;color:#c6bdba}
+  #fl .wpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #fl button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #564430;background:#201b22;color:#ebdfc5;border-radius:5px;min-height:37px;font-size:12px;white-space:nowrap;touch-action:manipulation}
+  #fl button b{font-size:10px;font-weight:600;opacity:.83}
+  #fl button.on{background:#e9d570;color:#17130d;border-color:#fff0b6}
+  #fl button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+  @media(max-width:369px){#fl button{font-size:11px;gap:3px}#fl button b{font-size:9px}}
+  @media(max-height:540px) and (min-aspect-ratio:3/2){#fl{width:310px;left:auto;right:2px;transform:none}#fl button{min-height:30px;gap:3px;font-size:10px}}
+  `;
   document.head.append(style);const el=document.createElement('div');el.id='fl';document.body.append(el);
   const header=document.createElement('div');header.className='wphead';el.append(header);const g=document.createElement('div');g.className='wpgrid';el.append(g);
   const buttons=names.map((n,i)=>{const b=document.createElement('button');b.innerHTML='<b>시안 '+(i+1)+'</b>'+n;
-    b.onclick=e=>{e.stopPropagation();selected=i+1;render()};g.append(b);return b});
-  function render(){header.innerHTML='울프 팩 · '+selected+'안 '+names[selected-1]+'<small>연쇄 번개 + 고스트 · 다음 시전부터 선택 적용</small>';buttons.forEach((b,i)=>{b.classList.toggle('on',selected===i+1);b.setAttribute('aria-pressed',String(selected===i+1))})}
+    b.onclick=e=>{e.stopPropagation();cycle=false;selected=i+1;render()};g.append(b);return b});
+  function render(){header.innerHTML='울프 팩 · '+selected+'안 '+names[selected-1]+'<small>다음 시전부터 적용</small>';buttons.forEach((b,i)=>{b.classList.toggle('on',selected===i+1);b.setAttribute('aria-pressed',String(selected===i+1))})}
   render();
   function arm(){
     if(armedPlayer===p)return;const f=FUSIONS[id];
@@ -38,7 +52,12 @@ function wpControls(){
     if(!booted||!p||armedPlayer!==p)return true;
     const now=performance.now();if(now-lastCast<900)return true;
     if(!window.__fd3||typeof window.__fd3['wp'+selected]!=='function')return true;
-    const metrics=window.__wpGPT;if(Number.isFinite(lastCast)){const gap=now-lastCast;metrics.minCastGapMs=Math.min(metrics.minCastGapMs??Infinity,gap)}lastCast=now;window.__sgPow=power/1.9;window.__fd3['wp'+selected]();return true;
+    const metrics=window.__wpGPT;
+    if(Number.isFinite(lastCast)){
+      const gap=now-lastCast;metrics.minCastGapMs=Math.min(metrics.minCastGapMs??Infinity,gap);
+      if(cycle){selected=selected%9+1;render()}
+    }
+    lastCast=now;window.__sgPow=power/1.9;window.__fd3['wp'+selected]();return true;
   };
   const SPOTS=[...Array(8)].map((_,i)=>[i/8*Math.PI*2,150]).concat([...Array(4)].map((_,i)=>[-Math.PI/2+(i-1.5)*.45,270]));
   function dummies(){
@@ -68,9 +87,9 @@ function wpControls(){
   setInterval(()=>{if(!booted||typeof p==='undefined'||!p||mode!=='play')return;
     try{if(p!==armedPlayer)arm();p.hp=p.maxHp;dummies()}catch(e){console.warn('[wp-lab dummies]',e)}
   },100);
-  if(new URLSearchParams(location.search).get('perf')==='1'){
-    const d=document.createElement('div');d.id='wpPerf';d.style.cssText='position:fixed;left:8px;top:175px;z-index:9999;pointer-events:none;background:#151016dd;color:#e9d570;font:11px/1.5 monospace;padding:6px 8px;border-radius:5px;white-space:pre';document.body.append(d);
-    const update=()=>{const z=window.__wpGPT;if(!z)return;d.textContent='WP draw CPU · avg / max ms\n'+z.variants.map(m=>m.id+' '+m.avgDrawMs.toFixed(3)+' / '+m.maxDrawMs.toFixed(3)+' · '+m.casts+' casts / '+m.frames+'f').join('\n')+'\nGradients '+z.gradientsCreated+' · dummies '+(z.dummies||0)+' · boots '+(z.boots||0)+'\nMin cast gap '+(z.minCastGapMs?.toFixed(0)||'—')+' ms'};
+  if(perf){
+    const d=document.createElement('div');d.id='wpPerf';d.style.cssText='position:fixed;left:8px;top:4px;z-index:9999;pointer-events:none;background:#151016dd;color:#e9d570;font:10px/1.25 monospace;padding:6px 8px;border-radius:5px;white-space:pre';document.body.append(d);
+    const update=()=>{const z=window.__wpGPT;if(!z)return;d.textContent='WP draw CPU · avg / max ms\n'+z.variants.map(m=>m.id+' '+m.avgDrawMs.toFixed(3)+' / '+m.maxDrawMs.toFixed(3)+' · '+m.casts+' casts / '+m.frames+'f').join('\n')+'\nGradients '+z.gradientsCreated+' · dummies '+(z.dummies||0)+' · boots '+(z.boots||0)+'\nMin cast gap '+(z.minCastGapMs?.toFixed(0)||'—')+' ms · drops '+z.variants.reduce((n,m)=>n+m.dropped,0)};
     update();setInterval(update,1000);
   }
 }
@@ -78,14 +97,14 @@ function wpControls(){
  const status=document.getElementById('status'),retry=document.getElementById('retry');retry.onclick=()=>location.reload();
  try{
    const read=async path=>{const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.text()};
-   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=1')]);
+   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=9')]);
    const marker='window.__fd3=FD;',labMarker='/* 이온 랜스 시안 8(호위 창)만.';
    const i=base.lastIndexOf(labMarker),j=base.indexOf('<'+'/script>',i);
-   if(base.split(marker).length!==2||i<0||j<0||!fx.includes('R.wpGPT=')||!base.includes('허수아비'))throw Error('실험실 호환성 검사 실패');
+   if(base.split(marker).length!==2||i<0||j<0||!fx.includes('R.wpGPT=')||!fx.includes('version:9')||!base.includes('허수아비'))throw Error('실험실 호환성 검사 실패');
    if(/<\/script/i.test(fx))throw Error('잘못된 연출 소스');
    const next=(base.slice(0,i)+'('+wpControls.toString()+')();\n'+base.slice(j))
      .replace(marker,()=>fx+'\n'+marker)
-     .replace(/<title>[\s\S]*?<\/title>/i,'<title>AIU : BLACKOUT | 울프 팩 · GPT 시안 1~5</title>');
+     .replace(/<title>[\s\S]*?<\/title>/i,'<title>AIU : BLACKOUT | 울프 팩 · GPT 시안 1~9</title>');
    document.open();document.write(next);document.close();
  }catch(e){console.error('[wp-lab]',e);status.textContent='실험실 로딩 실패: '+e.message;retry.hidden=false}
 })();
