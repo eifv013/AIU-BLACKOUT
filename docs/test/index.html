@@ -17695,7 +17695,10 @@ function scan(){q=0;if(busy)return;const root=document.querySelector('#panel .co
 window.aiuResult1217=scan;
 })();
 /*RESULT1217 END*/
-</script><style id="crate1219css">html body #panel#panel .rsK .res>.pt19 img{width:24px;height:24px;object-fit:contain;display:block}
+</script><style id="crate1219css">/* 2026-12-23: 크기 규칙이 #panel 안에서만 걸려, #panel 밖에 뜨는 작전 기록 창(#r19Det)에서 부품 그림이 원본 크기로 터져 나왔음. 어디에 떠도 칸에 맞게 */
+html body #panel#panel .rsK .res>.pt19 img,html body .rsK .res>.pt19 img{width:24px;height:24px;object-fit:contain;display:block}
+/* 재화 아이콘 칸에 그림을 바로 넣은 곳은 따로 정하지 않아도 칸을 못 넘게 */
+.resourceIcon>img{width:100%;height:100%;object-fit:contain;display:block}
 </style><script id="crate1219">/* 2026-12-19 모듈 부품 상자 (사용자 시안 D): 정예 처치 때 따로 떨어지는 효과 없는 상자. 주우면 정산 때 모듈 부품.
    상자 1개 = 부품 6, 위험도 배율 일반 x1, 위험 x1.5, Ω급 x2. 서버 aiu_parts_crate_claim_r140 */
 (()=>{const ID='parts19',GAP=28,PER=6,MULT=[1,1.5,2];

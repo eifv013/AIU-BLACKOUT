@@ -4,6 +4,7 @@
  5 금지 글('선택됨', 가운뎃점)  6 아래 메뉴에 느낌표가 있는데 화면 안에는 표시가 없음
  7 버튼 글이 바탕과 구분이 안 됨(명암비 3 미만)  8 너무 작은 버튼(높이 30 미만)
  9 보급 칸 모양이 서로 다름(그림 칸 크기, 칸 높이)
+ 13 재화 아이콘이 자기 칸보다 큼(떠 있는 창 포함)
 앱과 같은 조건: ui/ 폴더 요청을 막고(그림은 index.html 안에 있어야 함) 휴대폰 크기로 본다."""
 import asyncio,sys,os,json
 from playwright.async_api import async_playwright
@@ -19,6 +20,7 @@ const rgb=c=>{const m=c.match(/[\d.]+/g);return m?m.map(Number):null};P.querySel
 if(document.documentElement.scrollWidth>innerWidth+1)out.push('1 좌우 넘침 '+document.documentElement.scrollWidth);
 {let k=0;P.querySelectorAll('*').forEach(e=>{if(k>3||!vis(e))return;const r=e.getBoundingClientRect();if(r.right<=innerWidth+2&&r.left>=-2)return;for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll/.test(s.overflowX)&&p.scrollWidth>p.clientWidth)return;if(s.position==='fixed')break}let hid=false;for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const q=p.getBoundingClientRect();if(getComputedStyle(p).overflowX!=='visible'&&q.right<=innerWidth+2&&q.left>=-2){hid=true;break}}out.push('1 화면 밖으로 나감'+(hid?'(잘려서 안 보임)':'')+' "'+tx(e)+'"');k++})}
 document.querySelectorAll('img').forEach(i=>{if(vis(i)&&i.complete&&!i.naturalWidth)out.push('2 깨진 그림 '+(i.getAttribute('src')||'').slice(0,40))});
+document.querySelectorAll('.resourceIcon img,.resourceIcon svg').forEach(i=>{if(!vis(i))return;const r=i.getBoundingClientRect(),q=i.closest('.resourceIcon').getBoundingClientRect();if(r.width>q.width*1.12+1||r.height>q.height*1.12+1)out.push('13 아이콘이 칸보다 큼 '+Math.round(r.width)+'x'+Math.round(r.height)+' / 칸 '+Math.round(q.width)+'x'+Math.round(q.height)+' "'+tx(i.closest('.resourceIcon').parentElement)+'"')});
 document.querySelectorAll('.rewardDot,.m2Bang,.u18Bang,.svRail button>i,.fr,.tag,.lim').forEach(d=>{if(!vis(d))return;const r=d.getBoundingClientRect();for(let p=d.parentElement;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(s.overflow==='visible'&&s.overflowX==='visible'&&s.overflowY==='visible')continue;const q=p.getBoundingClientRect();if(/auto|scroll/.test(s.overflowY)&&p.scrollHeight>p.clientHeight+4)d.__vs=1;const sc=!!d.__vs;if(r.left<q.left-1||r.right>q.right+1||(!sc&&(r.top<q.top-1||r.bottom>q.bottom+1))){out.push('3 잘린 표시 "'+tx(d.parentElement)+'" ('+d.className+') 가린 칸 '+p.className.slice(0,30)+' '+[Math.round(r.left),Math.round(r.right),Math.round(r.top),Math.round(r.bottom)]+' / '+[Math.round(q.left),Math.round(q.right),Math.round(q.top),Math.round(q.bottom)]+' '+s.overflowY);break}}});
 P.querySelectorAll('b,span,small,strong,button,h2,h3,em').forEach(e=>{if(!vis(e))return;const s=getComputedStyle(e);if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;if((s.overflow!=='visible'||s.textOverflow==='ellipsis')&&e.scrollWidth>e.clientWidth+1&&s.whiteSpace==='nowrap')out.push('4 글 잘림 "'+tx(e)+'"')});
 const T=P.innerText||'';[...P.querySelectorAll('*')].forEach(e=>{if(e.children.length||!vis(e))return;const t=e.textContent;if(/선택됨/.test(t))out.push('5 금지 글 선택됨');if(/ · /.test(t))out.push('5 금지 글 가운뎃점 "'+tx(e)+'"')});
@@ -75,6 +77,16 @@ async def main():
     # 기록실: 업적, 기록, 기록 상세 창
     for js,nm in (("()=>{menu();honorMenu(menu);0}",'기록실 업적'),("()=>{menu();recordsMenu();0}",'기록실 기록')):
       await pg.evaluate(js);await chk(nm)
+    # 2026-12-23: 기록이 비어 있어 상세 창을 한 번도 안 열던 것 수정. 실제로 작전을 끝내(성공, 실패, 부품 획득) 결과 화면과 기록 상세 창을 검사
+    for win,nm in (('true','성공'),('false','실패')):
+      await pg.evaluate("()=>{setup();start();0}");await pg.wait_for_timeout(2500)
+      await pg.evaluate("()=>{p.items=p.items||{};kills=win?1750:185;0}".replace('win?1750:185','1750' if win=='true' else '185'))
+      await pg.evaluate("()=>{runBosses=3;p.rewardCores=6;end(%s);window.__crate19={n:4,per:27,run:null,parts:108};0}"%win);await pg.wait_for_timeout(2500)
+      await pg.evaluate("()=>{window.__aiuCrate19.paint(true);0}");await pg.wait_for_timeout(500);await chk('작전 결과 '+nm)
+      if not await pg.evaluate("()=>!!document.querySelector('#panel .rsK .pt19 img')"):fails['작전 결과 '+nm+' (준비)']=['부품 칸이 없어 검사 못 함']
+      await pg.evaluate("()=>{menu();recordsMenu();0}");await pg.wait_for_timeout(700)
+      if not await pg.evaluate("()=>{const b=document.querySelector('.r19It');if(!b)return 0;b.click();return 1}"):fails['기록 상세 '+nm+' (준비)']=['기록이 없어 창을 못 엶']
+      await chk('기록 상세 창 '+nm);await pg.evaluate("()=>{document.getElementById('r19Det')?.remove();0}")
     if await pg.evaluate("()=>{const b=document.querySelector('.r19It');if(!b)return 0;b.click();return 1}"):
       await chk('기록 상세 창');await pg.evaluate("()=>{document.getElementById('r19Det')?.remove();0}")
     # 연구개발: 최대까지 한 연구가 있을 때
