@@ -23,3 +23,4 @@ for u in U:
   if u.startswith(('fx/r122/a','fx/r125','fx/r123')):
     os.makedirs('art/'+os.path.dirname(u),exist_ok=True);shutil.copy(R/u,'art/'+u)
 print({f:os.path.getsize('art/'+f)//1e6 for f in('index.html','m.js','s.js')},len(S),len(I))
+shutil.copytree(R/'fx/zero','art/fx/zero',dirs_exist_ok=True)

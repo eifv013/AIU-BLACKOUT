@@ -96,3 +96,6 @@ body.dpPv #game{height:47vh!important}
 .md .bs{height:104%;right:34px;top:-14px}.md .rt{bottom:14px}.skl{justify-content:center}
 .rw.g3{display:grid!important;grid-template-columns:repeat(3,auto);justify-content:center;column-gap:34px}
 @media(max-height:720px){.rs .bx.tall{height:168px}.rs .rw{padding-top:16px;row-gap:10px}.rs .rw img{width:36px;height:36px}.rs .fc{height:84px}.ss .af{width:27px;height:27px;margin-left:-14px;top:3px}.ss b{bottom:3px;font-size:13px}.ss.on b{font-size:15px}}
+
+/* 근원체 그림은 자르지 않고 전체가 보이게 */
+.md .bs{height:94%;top:3%;right:40px}.bx .bs{height:auto;max-height:94%;max-width:78%;width:auto;top:50%;bottom:auto;right:10px;transform:translateY(-50%);object-fit:contain}
