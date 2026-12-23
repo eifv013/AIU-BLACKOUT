@@ -5122,3 +5122,12 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ### 출석체크 4차 시안 (TEST 미반영)
 - page6.html. 문구 '출석 보충' 확정. 무료로 받는 날은 바로 받기, 프리즘을 쓰는 출석 보충은 확인 창. 등급 색, 출석한 날 수, 다음 보상까지 남은 시간, 버튼에 받을 날짜 표시.
 - 출석체크 보상 다시 짬(page7.html, 제안 단계): 처음 임시 값은 작전 1판 수입보다 적었음(부품 50 < 108, 합금 5 < 6, 데이터 5 < 10, 프리즘 20 = 매일 무료 프리즘). 7/14/21/28일 = 뽑기권 2, 프리즘 50, 뽑기권 3, 뽑기권 10.
+
+## 2026-12-23 출석체크 TEST 반영
+- 화면: `tools/ui/attend1223/{attend.js,attend.css}` → `tools/ui/attend_1223.py`(build_all 마지막). 본부 오른쪽 위 달력 아이콘. 시안 page7과 같은 배치. 머리 그림 `docs/test/ui/res/attend.webp`(index.html 안에 넣음).
+- 서버(TEST DB에 적용함, 운영 아님): `supabase/TEST_ATTENDANCE_20261223.sql`. 표 `aiu_attendance`, `aiu_attendance_claims`, `aiu_season_pass`(직접 접근 막음), 함수 `aiu_attendance_status()`, `aiu_attendance_claim(p_days,p_price,p_version)`.
+- 규칙: 28일 주기(한국 날짜), 첫 접속일이 1일. 오늘 무료, 못 받은 날은 프리즘(못 받은 날 수 x 10, 최대 50, 모두 채우면 줄어드는 값의 합), 패스가 있고 일일 임무 4개를 끝내면 다음날 것 하루치 먼저.
+- 패스 보유는 `aiu_season_pass.until_at`으로 판정. 결제가 아직 없어 채우는 곳이 없음. 결제 연결 때 여기에 넣을 것.
+- 로컬 모드는 localStorage `aiu-attend-v1`. 보상표가 서버(`aiu_attendance_rewards`)와 attend.js(REW) 두 곳에 있으니 바꿀 때 같이 바꿀 것.
+- 같이 고친 것: `conv_1216.py`가 프리즘 확인 창 패치 뒤로 중간에 멈춰 새 그림이 안 들어가던 문제.
+- 검수: `tools/qa/attend_check.py` 41항목(396x858, 360x640), ui_check 46화면 문제 0, 서버 되돌림 시험 통과.

@@ -23,8 +23,10 @@ REPL=[
  ("if(n===ident.nickname)return;if(ident.nickname&&!confirm('프리즘 20개를 사용하여 변경하시겠습니까?'))return;","if(n===ident.nickname)return;if(ident.nickname&&progression.prisms<20){window.aiuNeedPrisms&&aiuNeedPrisms();return}if(ident.nickname&&!confirm('프리즘 20개를 사용하여 변경하시겠습니까?'))return;"),
  ("request('nickname',{new_nickname:n})},'',!!ident.nickname&&progression.prisms<20);","request('nickname',{new_nickname:n})},'',false);"),
 ]
+# 뒤 패치(prism_ask_1223)가 같은 자리를 더 고친 경우도 이미 바뀐 것으로 봄
+LATER=[("cost){window.aiuNeedPrisms&&aiuNeedPrisms();return}b.disabled=true;try{if(cost&&!(k==='PRISM'?await aiuPrismAsk(",'async()=>{if(!root.isConnected||b.disabled||shopBusy)return;b.disabled')]
 for a,b in REPL:
-    if b in s: continue  # 이미 바뀜(b가 a를 품는 경우도 있어 먼저 확인)
+    if b in s or any(x in s and a.startswith(y) for x,y in LATER): continue  # 이미 바뀜(b가 a를 품는 경우도 있어 먼저 확인)
     if a in s: s=s.replace(a,b)
     else: raise SystemExit('없음: '+a[:60])
 js=(D/'conv.js').read_text(encoding='utf-8');css=(D/'conv.css').read_text(encoding='utf-8')
