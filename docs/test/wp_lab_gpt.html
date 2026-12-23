@@ -17,6 +17,22 @@ button{border:1px solid #ac843c;border-radius:8px;color:#f5da9f;background:#241b
 function wpControls(){
   if(!window.__wpGPT){setTimeout(wpControls,100);return}
   const names=window.__wpGPT.names;
+  // These four packs stay in place. Keep their faces above large tanks.
+  // Defer the original draw once, with the engine's elapsed time, so there
+  // is still just one effect draw and one timing sample per frame.
+  if(typeof drawFieldActors==='function'&&typeof ctx!=='undefined'&&window.__fdR){
+    const before=drawFieldActors,registry=window.__fdR,draw=registry.wpGPT;
+    let pending=null,age=0,ratio=0;
+    registry.wpGPT=(context,o,q,t)=>{
+      if(o.id!==2&&o.id!==4&&o.id!==6&&o.id!==8)return draw(context,o,q,t);
+      pending=o;age=t;ratio=q
+    };
+    drawFieldActors=function(){
+      const result=before.apply(this,arguments);
+      if(pending){const o=pending;pending=null;draw(ctx,o,ratio,age)}
+      return result
+    }
+  }
   const params=new URLSearchParams(location.search),perf=params.get('perf')==='1';
   let cycle=perf&&params.get('cycle')==='1';
   const id='nf32';let selected=1,started=false,booted=false,armedPlayer=null,lastCast=-Infinity;
@@ -97,7 +113,7 @@ function wpControls(){
  const status=document.getElementById('status'),retry=document.getElementById('retry');retry.onclick=()=>location.reload();
  try{
    const read=async path=>{const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.text()};
-   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=9')]);
+   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=9.2')]);
    const marker='window.__fd3=FD;',labMarker='/* 이온 랜스 시안 8(호위 창)만.';
    const i=base.lastIndexOf(labMarker),j=base.indexOf('<'+'/script>',i);
    if(base.split(marker).length!==2||i<0||j<0||!fx.includes('R.wpGPT=')||!fx.includes('version:9')||!base.includes('허수아비'))throw Error('실험실 호환성 검사 실패');

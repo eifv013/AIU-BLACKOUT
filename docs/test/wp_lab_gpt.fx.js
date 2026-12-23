@@ -5,7 +5,7 @@
 'use strict';
 const names=['천둥 합창','송곳니 덫','검은 쇄도','거신의 발톱','지하 사냥','밤의 눈','벼락 도약','뇌전의 올가미','폭풍의 숨결'];
 const RADIUS=150, GOLD='#e9d570', DURATION=2.32;
-const report=window.__wpGPT={version:9,names,gradientsCreated:0,active:1,
+const report=window.__wpGPT={version:9,revision:2,names,gradientsCreated:0,active:1,
   variants:names.map((name,i)=>({name,id:i+1,casts:0,frames:0,avgDrawMs:0,maxDrawMs:0,totalDrawMs:0,maxBolts:0,maxPoints:0,dropped:0}))};
 const {sin,cos,abs,min,max,sqrt,floor,PI}=Math;
 const clamp=x=>min(1,max(0,x)),ease=x=>(x=clamp(x),x*x*(3-2*x)),rise=(t,a,b)=>ease((t-a)/(b-a));
@@ -15,7 +15,17 @@ for(let k=0;k<noise.length;k++){state^=state<<13;state^=state>>>17;state^=state<
 const hash=k=>noise[(k*173|0)&8191];
 function vary(k,t){const u=floor(t),a=hash(k+u*13);return a+(hash(k+(u+1)*13)-a)*ease(t-u)}
 const ink='#0c0b12',shade='#29222a',bronze='#85552a',honey='#db9d46',pale='#ffeeab';
-const path=s=>new Path2D(s);
+// Keep subpaths disjoint even on renderers that connect addPath endpoints.
+const firstPoints=new WeakMap();
+function path(s){
+  const q=new Path2D(s),m=/^M(-?[0-9.]+) (-?[0-9.]+)/.exec(s);
+  firstPoints.set(q,[+m[1],+m[2]]);return q
+}
+function append(q,shape,M){
+  const [x,y]=firstPoints.get(shape);
+  q.moveTo(M.a*x+M.c*y+M.e,M.b*x+M.d*y+M.f);
+  q.addPath(shape,M)
+}
 // Long skull, sloping stop, black nose, split lips. Each lower jaw pivots
 // independently of the ear, cranium and nape. Local hinge at (0,0).
 const muzzle=path('M-45 34 Q-42 17 -53 18 L-43 8 -58 13 -43 -6 -55 -4 Q-48 -13 -34 -21 L-44 -19 -24 -36 -29 -35 -26 -43 Q-28 -58 -23 -69 L-1 -45 9 -41 Q25 -38 31 -24 L47 -20 63 -19 70 -15 69 -7 63 -2 43 1 22 -3 6 4 -4 18 -17 34 -17 26 -34 43 -30 30Z');
@@ -66,6 +76,7 @@ function pelt(spec,seed){
       const k=seed++*11,u=hash(k),X=x+w*u,Y=y+h*u+6*(hash(k+1)-.5);
       const l=.37+.96*hash(k+2),ex=X+dx*l,ey=Y+dy*l+(hash(k+3)-.5)*7;
       const mx=(X+ex)*.5,my=(Y+ey)*.5+hash(k+4)*3;
+      if(!firstPoints.has(q))firstPoints.set(q,[X,Y]);
       q.moveTo(X,Y);q.quadraticCurveTo(mx,my,ex,ey);q.quadraticCurveTo(mx,my-.35-hash(k+5)*1.35,X,Y);
     }
   }return q
@@ -82,6 +93,15 @@ const frontGum=path('M-13 39 Q-3 32 12 38 L8 44 5 42 4 46 -6 46 -9 42Z');
 const thigh=path('M-15 -12 Q-20 0 -5 24 L0 31 9 29 Q18 13 13 -3 L12 -12Z');
 const legGold=path('M-15 -9 Q-17 7 -4 24 L-8 12 -5 13 -12 -3Z M12 -8 L12 6 5 17 8 2 4 7Z');
 
+// Assemble the two halves per pigment once. One fill per layer for both
+// eyes/cheeks; keep the animated jaw, pelt and eye glints independent.
+function twins(source){
+  const q=new Path2D(source);
+  append(q,source,{a:-1,b:0,c:0,d:1,e:0,f:0});return q
+}
+const maskBase=twins(fSkull),maskPlane=twins(fPlane),maskOchre=twins(fFur),
+  maskRim=twins(fLight),maskHatch=twins(maskShade),maskBlack=twins(fShadow),
+  maskIvory=twins(cheekWhites),maskShine=twins(fBright),maskTufts=twins(cheek);
 let c,time,frame,haze,hot;
 const paints=new WeakMap();
 function prepare(ctx){
@@ -94,7 +114,8 @@ function prepare(ctx){
 function pool(x,y,w,h,opacity,lit=false,angle=0){
   if(opacity<.015)return;
   c.save();c.translate(x,y);if(angle)c.rotate(angle);c.scale(w,h);
-  c.globalCompositeOperation='lighter';c.globalAlpha=clamp(opacity);c.fillStyle=lit?hot:haze;c.fillRect(-1,-1,2,2);c.restore();
+  if(lit)c.globalCompositeOperation='lighter';
+  c.globalAlpha=clamp(opacity);c.fillStyle=lit?hot:haze;c.fillRect(-1,-1,2,2);c.restore();
 }
 function fill(q,color){c.fillStyle=color;c.fill(q)}
 function sideHead(x,y,s,dir,rot,jaw,alpha){
@@ -111,14 +132,17 @@ function sideHead(x,y,s,dir,rot,jaw,alpha){
 }
 function front(x,y,s,jaw,alpha,tilt=0,eyes=0){
   if(alpha<.008)return;
-  pool(x,y-3*s,98*s,79*s,alpha*.56);
+  if(eyes<1)pool(x,y-3*s,98*s,79*s,alpha*.56);
   c.save();c.translate(x,y);c.rotate(tilt);c.scale(s,s);c.globalAlpha=alpha;
 
-  for(let j=0;j<2;j++){
-    if(j)c.scale(-1,1);
-    fill(fSkull,ink);fill(fPlane,shade);fill(fFur,bronze);fill(fLight,honey);fill(maskShade,'#361f1b');fill(fShadow,ink);fill(cheekWhites,'#cf9556');fill(fBright,pale);
-    c.save();c.rotate(.029*cos(x+time*22));c.globalAlpha=alpha*.69;fill(cheek,'#e8ae54');c.restore();
+  fill(maskBase,ink);fill(maskPlane,shade);fill(maskOchre,bronze);
+  fill(maskRim,honey);fill(maskHatch,'#361f1b');fill(maskBlack,ink);
+  fill(maskIvory,'#cf9556');fill(maskShine,pale);
+  c.save();c.scale(1+.028*cos(x+time*22),1);c.globalAlpha=alpha*.69;
+  fill(maskTufts,'#e8ae54');c.restore();
+  if(eyes<1){
     pool(18,-9,18+eyes*19,7+eyes*4,alpha*(.65+.33*eyes),true,-.28);
+    pool(-18,-9,18+eyes*19,7+eyes*4,alpha*(.65+.33*eyes),true,.28)
   }
   c.save();c.translate(0,4*jaw);c.scale(1,.83+jaw*.24);
   fill(frontGum,'#7d3b20');fill(fChin,GOLD);c.restore();c.restore()
@@ -134,8 +158,8 @@ function legsAt(k,l){
   function leg(x,y,a,b,hind,q){
     const A={a:cos(a),b:sin(a),c:-sin(a),d:cos(a),e:x,f:y},sy=hind?.91:1;
     const B={a:cos(b),b:sin(b),c:-sin(b)*sy,d:cos(b)*sy,e:x-30*sin(a),f:y+30*cos(a)};
-    q.addPath(hind?thigh:limb,A);q.addPath(shin,B);
-    if(q===near){edge.addPath(shinRim,B);edge.addPath(legGold,A)}
+    append(q,hind?thigh:limb,A);append(q,shin,B);
+    if(q===near){append(edge,shinRim,B);append(edge,legGold,A)}
   }
   leg(-48,0,-.1-.66*l,.38+.78*k,true,far);
   leg(39,1,.19+.89*l,-.24-1.06*k,false,far);
@@ -202,10 +226,10 @@ function current(x,y,X,Y,amp,seed){
   const m=.45+.2*vary(seed+107,time*13),mx=x+(X-x)*m+8*sin(time*23+seed),my=y+(Y-y)*m+8*cos(seed+time*18);
   arc(x,y,mx,my,amp*.57,seed+31,1);arc(mx,my,X,Y,amp*.7,seed+73,1)
 }
-function staticFur(x,y,r,v,id){
+function staticFur(x,y,r,v,id,n=5){
   if(v<.05)return;
   const a=frame*.34;
-  for(let i=0;i<5;i++){
+  for(let i=0;i<n;i++){
     const m=id+i*7,sign=i%2?1:-1,u=(hash(m)+time*(.45+.43*hash(m+1)))%1;
     const px=x+r*(u*2-1),py=y+sign*r*(.25+.3*vary(m,a));
     arc(px,py,px-r*(.21+.5*hash(m+2)),py+sign*(vary(m+9,time*19)-.45)*r*.52,v*(.41+.6*hash(m+frame)),m,1);
@@ -345,16 +369,17 @@ function burrow(t){
 function gaze(t,o){
   // Darkness is local to the animals. Pairs of eyes predate the muzzles.
   for(let j=0;j<5;j++){
-    const x=(j-2)*65,y=-80-(j%2)*56-9*sin(t*5+j*.64),u=t-.052*j,v=gate(u,.03,1.47,.15,.32),
+    const x=(j-2)*65,y=-63-(j%2)*73-7*sin(t*5+j*.64),u=t-.052*j,v=gate(u,.03,1.47,.15,.32),
       reveal=gate(u,.29,1.36,.41,.34),s=.49+reveal*.22;
-    front(x,y,s,.1,reveal*.92,0,1);staticFur(x,y-8,30,v*.7,180+j*35);
+    front(x,y,s,.1,reveal*.92,0,1);staticFur(x,y-8,30,v*.7,180+j*35,3);
     for(let n=-1;n<=1;n+=2){
       const px=x+18*s*n,py=y-9*s;
       pool(px,py,23*max(v,.01),5,v,true,-n*.28);
       if(v>.16)fl=brush(flecks,fl,px-n*8,py+1,px+n*8,py-2,2.3*v)
     }
     const dst=o.focus[j],beam=gate(u,.47,1.35,.18,.21),z=rise(u,.47,.8);
-    current(x,y-4,x+(dst.x-x)*z,y-4+(dst.y-y+4)*z,beam*.86,j*67+201);
+    arc(x,y-4,x+(dst.x-x)*z,y-4+(dst.y-y+4)*z,beam*1.1,j*67+201,3);
+    if(j%2===0)arc(x+5,y,x+(dst.x-x)*z,y+(dst.y-y)*z,beam*.42,j*67+235,1);
     const q=u-1.01-j*.071;
     cut(dst.x-55,dst.y+63,dst.x+50,dst.y-49,q,.66,9,910+j*3,2);
     scatter(dst.x,dst.y,-.66,q/.5,j*43,76)
@@ -387,17 +412,17 @@ function loom(t){
   const v=gate(t,.01,1.96,.47,.43),tight=rise(t,1.02,1.47);
   for(let j=0;j<4;j++){
     const d=j%2?-1:1,k=j<2?-1:1,u=t-.066*j,
-      a=gate(u,0,1.78,.26,.31),x=-d*(142-19*rise(u,.1,.63)),y=k*(84-19*tight);
+      a=gate(u,0,1.78,.26,.31),x=-d*(140-14*rise(u,.1,.63)),y=k*(68-24*tight);
     sideHead(x,y,.72*a,d,-k*.23,.12+.44*(1-tight),a);
-    staticFur(x,y,39,a,493+j*41);
+    staticFur(x,y,39,a,493+j*41,3);
     const endX=x+42*d, endY=y-k*3;
     const lane=(j-1.5)*(43-34*tight),l=rise(u,.33,.76),z=gate(u,.33,1.65,.18,.29);
-    current(endX,endY,endX+(d*94-endX)*l,endY+(lane-endY)*l,z,591+j*93);
-    arc(d*94,lane,d*127,k*84,z*.7,293+j*49);
+    arc(endX,endY,endX+(d*94-endX)*l,endY+(lane-endY)*l,z*1.35,591+j*93,3);
+    arc(d*94,lane,d*127,k*68,z*.7,293+j*49);
   }
   for(let i=0;i<3;i++){
     const x=(i-1)*(70-47*tight),u=t-.56-.106*i;
-    arc(x,-73,x,73,gate(u,.01,1,.19,.28)*v,898+i*51);
+    arc(x,-64,x,64,gate(u,.01,1,.19,.28)*v,898+i*51,3);
   }
   // The threads snap perpendicular to the weave and recoil out of frame.
   cut(-154,-5,155,5,t-1.29,.7,15,356,3);
