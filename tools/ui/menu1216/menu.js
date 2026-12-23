@@ -142,7 +142,7 @@ function trSlotPop(a){const slot=trCap()+1,T=TRS&&TRS.next_terms,R=TRS&&TRS.rese
  if(R){const left=Math.max(0,new Date(R.completes_at)-Date.now()),h=Math.floor(left/3600000),m=Math.ceil(left%3600000/60000);add('연구',done?'완료':'남은 시간 '+(h?h+'시간 ':'')+m+'분');}
  else add('연구',resourceIcon('credits')+' '+num17(T.credits)+'  '+resourceIcon('tacticalData')+' '+num17(T.tacticalData)+'  / '+(T.minutes>=1440?T.minutes/1440+'일':T.minutes/60+'시간'));
  if(done)B('받기','ok',()=>act('claim'));else if(!R)B('연구 시작','ok',()=>act('start'),lv<T.mastery||profile.credits<T.credits||(progression.tacticalData||0)<T.tacticalData);
- B('<span>즉시 열기</span>'+resourceIcon('prisms')+'<i>'+num17(T.prisms)+'</i>','pr',()=>act('purchase'),lv<T.mastery||(progression.prisms||0)<T.prisms);
+ B('<span>즉시 열기</span>'+resourceIcon('prisms')+'<i>'+num17(T.prisms)+'</i>','pr',async()=>{if(await aiuPrismAsk(slot+'번 특성 칸 즉시 열기',T.prisms))return act('purchase');bt.querySelectorAll('button.pr').forEach(b=>b.disabled=false)},lv<T.mastery||(progression.prisms||0)<T.prisms);
  ov.onclick=e=>{if(e.target===ov||e.target.closest('.x'))ov.remove()};document.body.append(ov)}
 /* 서버 오류 영어 문장을 한국어로(게임 확인 창) */
 const ERR_KO={'Trait equipment limit reached':'장착 칸이 가득 찼어요','Trait not unlocked':'아직 연구하지 않은 특성이에요','Invalid trait equipment request':'장착하지 못했어요, 다시 시도해 주세요','Insufficient credits':'크레딧이 부족해요','Insufficient cores':'에테르가 부족해요','Insufficient merit':'명예 점수가 부족해요',...TR_ERR};

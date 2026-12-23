@@ -370,7 +370,7 @@ function expandSheet(n,free){document.getElementById('m2Sheet')?.remove();const 
 /* ── 동작 ── */
 const fx=(k,ok,o)=>window.M2FX?window.M2FX.play(k,ok,o):Promise.resolve();
 async function doEquip(id,slot){pend=null;const r=await act('equip',id,slot);if(r)sound('equip');closeSheet();rerender()}
-async function doGacha(n){if(busy)return;if(st&&st.kind!=='preview'&&Math.floor(Number(progression.moduleTickets)||0)<n&&(progression.prisms||0)<(n===1?30:270)){window.aiuNeedPrisms&&aiuNeedPrisms();return}const r=await act('gacha',n);if(!r){rerender();return}closeSheet();await fx('gacha',true,{items:r.results.map(q=>({k:cat(q.m),g:q.g}))});
+async function doGacha(n){if(busy)return;if(st&&st.kind!=='preview'&&Math.floor(Number(progression.moduleTickets)||0)<n&&(progression.prisms||0)<(n===1?30:270)){window.aiuNeedPrisms&&aiuNeedPrisms();return}/* 2026-12-23 뽑기권이 모자라 프리즘으로 각인할 때만 확인 */if(st&&st.kind!=='preview'&&Math.floor(Number(progression.moduleTickets)||0)<n&&!await aiuPrismAsk('모듈 각인 '+n+'회',n===1?30:270,{icon:'moduleTickets'}))return;const r=await act('gacha',n);if(!r){rerender();return}closeSheet();await fx('gacha',true,{items:r.results.map(q=>({k:cat(q.m),g:q.g}))});
  const auto=r.results.filter(q=>q.auto).length;msgText=auto?'일반 '+auto+'개 자동 분해, 부품 +'+r.parts_gained:'';rerender()}
 async function doEnhance(id){const it=st.items.find(i=>i.id===id);if(!it||busy)return;const from=it.p,g=it.g,m=it.m,s=it.s;const r=await act('enhance',id);if(!r){rerender();return}
  document.getElementById('m2Sheet')?.remove();await fx('enhance',r.ok,{k:cat(m),g,from,line:STAT(m)+' +'+pct(M.value(m,g,from,s))+' → +'+pct(M.value(m,g,r.ok?from+1:from,s))});
