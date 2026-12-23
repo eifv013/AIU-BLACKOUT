@@ -18897,7 +18897,7 @@ function battle(o){clearField();time=Math.max(time,70)+(R?R.n*14:60);const k0=ki
  };spawn=.3;fight()}
 /* 미리보기: 허수아비(움직이지 않는 실제 몬스터)를 두고 고른 분대가 실제로 싸움 */
 const SP=[[-120,-34],[-88,62],[-150,24],[118,-40],[92,66],[150,18],[0,-92],[-52,-84],[56,-82]];
-async function preview(T,stage,lv,o={}){const seq=preview.s=(preview.s||0)+1;pvStage(true);if(!p||o.fresh||stageIndex!==stage||!SQ.length){await deploy(T,stage)}else{clearField();formation(T)}if(seq!==preview.s)return;p.hp=p.maxHp=1e8;p.cooldowns={};arm(lv);p.damage=CONFIG.damage;TK={hpK:1,gap:1e9,boss:false};
+async function preview(T,stage,lv,o={}){const seq=preview.s=(preview.s||0)+1;pvStage(true);if(!p||o.fresh||stageIndex!==stage||!SQ.length){await deploy(T,stage)}else{clearField();formation(T)}if(seq!==preview.s)return;p.hp=p.maxHp=1e8;p.cooldowns={};arm(lv);p.damage=CONFIG.damage;TK={hpK:1,gap:1e9,boss:false};spawn=1e9;enemies.length=0;
  const bossy=o.boss;TK.tick=()=>{p.hp=p.maxHp;hazards.length=0;try{AIU_HZ.state.list.length=0}catch(_){}spawn=1e9;if(p.drops)p.drops.length=0;gems.length=0;
   if(bossy){let b=enemies.find(e=>e.dm);if(!b){b=addEnemy({type:'elite',angle:0,radius:120});if(!b)return;Object.assign(b,{dm:1,type:'boss',final:true,r:46,x:p.x+112,y:p.y+4,pattern:0,castUntil:0,weakUntil:0,moveLockUntil:1e9,phaseGate:3,name:'',armor:0,shield:0,maxShield:0})}b.speed=0;b.contactScale=0;b.hp=b.maxHp=1e8;b.x=p.x+112;b.y=p.y+4;return}
   SP.forEach(([x,y],k)=>{let e=enemies.find(q=>q.dm===k+1);if(!e){e=addEnemy({type:k%4===3?'tank':'normal',angle:0,radius:100});if(!e)return;e.dm=k+1;e.x=p.x+x;e.y=p.y+y}e.speed=0;e.specialCd=1e9;e.contactScale=0;e.maxHp=1e7;if(e.hp<5e6)e.hp=1e7;e.shield=0;e.x+=(p.x+x-e.x)*.08;e.y+=(p.y+y-e.y)*.08})};

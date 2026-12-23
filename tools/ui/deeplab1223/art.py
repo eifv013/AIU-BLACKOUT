@@ -17,7 +17,7 @@ const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object
 open('art/s.js','w').write('window.__PS='+json.dumps(S)+';\n'+r'''(()=>{const k=u=>'audio/'+String(u).split('?')[0].split('/audio/').pop().replace(/^audio\//,'');const bin=s=>{const b=atob(s.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 const f=window.fetch;window.fetch=function(u,o){const s=typeof u==='string'&&u.includes('audio/')&&__PS[k(u)];return s?Promise.resolve(new Response(bin(s),{status:200,headers:{'Content-Type':'audio/mpeg'}})):f.apply(this,arguments)};
 const d=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');Object.defineProperty(HTMLMediaElement.prototype,'src',{...d,set(v){const s=typeof v==='string'&&v.includes('audio/')&&__PS[k(v)];d.set.call(this,s?URL.createObjectURL(new Blob([bin(s)],{type:'audio/mpeg'})):v)}})})();''')
-h=open('art/index.html').read();i=h.index('<script');h=h[:i]+'<script src="m.js"></script><script src="s.js"></script>'+h[i:];open('art/index.html','w').write(h)
+h=open('art/index.html').read();i=h.index('<script');h=h[:i]+'<script src="m.js"></script><script src="s.js"></script>'+h[i:];h='<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>특수 작전 시안</title></head><body>\n'+h;open('art/index.html','w').write(h)
 import shutil
 for u in U:
   if u.startswith(('fx/r122/a','fx/r125','fx/r123')):

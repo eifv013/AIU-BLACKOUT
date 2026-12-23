@@ -291,4 +291,4 @@ map/x15.webp
 map/x16.webp
 map/x17.webp
 map/x18.webp
-map/x19.webpmap/fx/abyss_a.webp
+map/x19.webp
