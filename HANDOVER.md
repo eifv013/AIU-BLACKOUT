@@ -5131,3 +5131,8 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 로컬 모드는 localStorage `aiu-attend-v1`. 보상표가 서버(`aiu_attendance_rewards`)와 attend.js(REW) 두 곳에 있으니 바꿀 때 같이 바꿀 것.
 - 같이 고친 것: `conv_1216.py`가 프리즘 확인 창 패치 뒤로 중간에 멈춰 새 그림이 안 들어가던 문제.
 - 검수: `tools/qa/attend_check.py` 41항목(396x858, 360x640), ui_check 46화면 문제 0, 서버 되돌림 시험 통과.
+
+## 2026-12-23 순찰 개편 시안 5안 (TEST 미반영, 고르기 전)
+- 소스 tools/ui/patrol1223/ (page.html, build.py, shot.py 검사, cap3.py 구역 맵 찍기). 1 현장, 2 지도, 3 복귀 차량, 4 감시 화면, 5 본부에서 바로.
+- 규칙과 수치는 현재 게임 그대로(최대 8시간, 1시간 크레딧 200+60x열린 구역, 에테르 0.5, 10분부터 받기, 광고 2시간 하루 1회).
+- 구역 맵, 요원, 몬스터는 게임 그림. 복귀 차량만 ChatGPT로 새로 만듦(tools/ui/ref/gpt_patrol_truck.jpg).
