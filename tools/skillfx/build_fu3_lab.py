@@ -12,7 +12,7 @@ import io, json, base64
 from PIL import Image
 tex = {}
 for f in sorted((R / 'tools/skillfx/rough/out').glob('*.png')):
-    buf = io.BytesIO(); Image.open(f).save(buf, 'WEBP', quality=90, method=6)
+    buf = io.BytesIO(); Image.open(f).save(buf, 'WEBP', quality=90, method=int(__import__("os").environ.get("WEBP_M","6")))
     tex[f.stem] = 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()
 assert d.count('/*RX_TEX*/{}') == 1
 d = d.replace('/*RX_TEX*/{}', json.dumps(tex))

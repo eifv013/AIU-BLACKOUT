@@ -5096,7 +5096,7 @@ function drawCreatureBody(c,e){
   c.save();c.translate(e.x+(e.hitX||0)*r*.22*hit,ground-air+(e.hitY||0)*r*.15*hit);
   c.scale(s.face*(rush?1.07:1),1+breath*.009+compression-hit*.035);c.rotate(tilt-.038*hit);
   if(native&&fieldMotion121.creature(c,e,s,size,active)){
-    if(hit>.38){c.globalCompositeOperation="lighter";c.globalAlpha*=hit*.62;fieldMotion121.creature(c,e,s,size,active)}
+    if(hit>.38){c.globalCompositeOperation="lighter";c.globalAlpha*=Math.min(1,hit*1.3)/*HITFLASH1223*/;fieldMotion121.creature(c,e,s,size,active)}
     c.restore();return true}if(native||!sheet){c.restore();return true}/*OLDART1216*/   const baseline=native?residentBaseline(e.species):fieldSoles.creature[form.row];
   function paint(index){
     const sy=form.row*cell,sx=index*cell,top=-size*baseline[index];
@@ -18102,3 +18102,16 @@ window.skillBalMul1216=mul;
 const _d=damage;damage=function(e,n,c,o){const id=typeof vfxWeaponContext!=='undefined'?vfxWeaponContext:null;if(id&&typeof n==='number')n*=mul(id);return _d.call(this,e,n,c,o)};
 try{const S=window.CODEX_VIDEO_STATS;if(S&&!S.__bal1216){S.__bal1216=1;for(const k of Object.keys(S)){const v=S[k];if(!v||typeof v.hit!=='number')continue;let m=1,q;if(q=k.match(/^b_(.+)$/))m=T.b[q[1]]??1;else if(q=k.match(/^e_(.+)_(\d)$/))m=(T.e[q[1]]||[])[+q[2]]??(T.b[q[1]]??1);else if(q=k.match(/^f_(.+)$/))m=T.f[q[1]]??1;v.hit*=m;if(typeof v.max==='number')v.max*=m}}}catch(_){}
 })();</script>
+<script id="rift1223">(()=>{const SK=window.AIU_SKILL_FX;if(!SK||!SK.R||SK.__rift1223)return;SK.__rift1223=1;const R=SK.R,rnd=(a,b)=>a+Math.random()*(b-a);
+// 1) 칼날을 개체 위에: top 표시가 붙은 칼날은 아래 차례에서 건너뛰고, 개체를 다 그린 뒤 같은 좌표로 그림
+const sl0=R.slLine;R.slLine=(c,o,q,age)=>{if(o.top&&!SK.__top)return;return sl0(c,o,q,age)};
+if(typeof drawFieldActors==='function'){const oa=drawFieldActors;drawFieldActors=function(){const r=oa.apply(this,arguments);try{if(p&&SK.list.some(o=>o.top)){const c=ctx;c.save();SK.__top=1;for(const o of SK.list){if(!o.top)continue;const age=SK.clock-o.t0-(o.delay||0);if(age<0||age>o.dur)continue;c.save();try{sl0(c,o,age/o.dur,age)}catch(_){}c.restore()}SK.__top=0;c.globalAlpha=1;c.globalCompositeOperation='source-over';c.restore()}}catch(e){SK.__top=0}return r}}
+// 2) 타격감
+const fx0=window.__fdxRift;if(typeof fx0!=='function')return;let lastStop=0;
+window.__fdxRift=o=>{const first=!o._fx,n0=SK.list.length,ret=fx0(o);if(!first)return ret;try{const mine=SK.list.slice(n0).filter(q=>q.k==='slLine');if(!mine.length)return ret;for(const q of mine)q.top=1;
+ const Lr=mine[0].L,hit=[];for(let i=0;i<o.cuts.length;i++){const k=o.cuts[i],q=mine[i]||mine[0],ca=Math.cos(k.a),sa=Math.sin(k.a),half=q.len/2;
+  for(const e of enemies){if(!(e.hp>0)||hit.length>=12||hit.some(h=>h.e===e))continue;const dx=e.x-q.x,dy=e.y-q.y,al=dx*ca+dy*sa,pr=Math.abs(-dx*sa+dy*ca);if(Math.hypot(e.x-o.x,e.y-o.y)>o.r+(e.r||10))continue;if(o.cuts.length>1&&pr>(e.r||10)+q.th*2.2&&i<o.cuts.length-1)continue;hit.push({e,k,ca,sa,al})}}
+ for(const h of hit){const e=h.e,r=e.r||10,dl=(h.k.dl||0)+.03+Math.min(.05,Math.abs(h.al)*.0002),a2=h.k.a+rnd(-.45,.45);
+  SK.add({k:'slLine',x:e.x,y:e.y-r*.25,ang:a2,len:r*4.6,th:Math.max(7,r*.55),L:Lr,v:(Math.random()*3)|0,T:.035,hold:.05,fo:.13,dur:.24,delay:dl,t:3,top:1});
+  if(R.kStreak){const dir=h.k.a+(Math.random()<.5?0:Math.PI);SK.add({k:'kStreak',x:e.x,y:e.y,ps:Array.from({length:5},()=>{const a=dir+rnd(-.5,.5),s=rnd(140,330);return {x:e.x+rnd(-3,3),y:e.y-r*.25+rnd(-3,3),vx:Math.cos(a)*s,vy:Math.sin(a)*s*.85,d:dl+rnd(0,.02),T:rnd(.12,.24),L:26,k:.06,w:2,col:Math.random()<.4?'#ffffff':'#d9b3ff',g:0,dr:5}}),dur:dl+.4,t:3})}}
+ if(hit.length){const F=window.AIU_COMBAT_FX,t=performance.now();if(F&&t-lastStop>450){lastStop=t;F.stopUntil=Math.max(F.stopUntil||0,t+26)}}}catch(_){}return ret}})();</script>

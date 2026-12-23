@@ -1300,10 +1300,24 @@ setTimeout(()=>{try{zBake(PE2);for(const [t,cs] of [['flare_01',[PE2.col,PE2.lt,
 // 그림은 tools/skillfx/rough/gen_lance.py(ilance_g/k, ibeam_g/k, iwrap, iburst0~1)
 const PIL={dk:'#1a0c02',col:'#ff9a1e',mid:'#ffd27a',lt:'#fff3d6',smk:'#2a1a0c'};
 // 창 한 자루: (x,y)가 창 꼬리(tip:1이면 창끝). 길이 L0→L1로 뻗고(gt), vx/vy로 날아감. 검은 몸통 위에 빛을 더함
-R.ilL=(c,o,q,age)=>{const G=KIMG.ilance_g,Kd=KIMG.ilance_k;if(!G)return;const e=1-Math.pow(1-clamp(age/(o.gt||.001),0,1),3),L=o.L0+(o.L1-o.L0)*e,f=(o.fin?clamp(age/o.fin,0,1):1)*(o.fout?clamp((o.dur-age)/o.fout,0,1):1)*(o.a??1);if(f<=.01||L<4)return;
- const mv=Math.min(age,o.mT??1e9),x=o.x+(o.vx||0)*mv,y=o.y+(o.vy||0)*mv,fk=o.flick?(.82+.18*Math.sin(age*61+o.ph)):1,h=o.h*(o.hk?(1+o.hk*Math.sin(age*37)):1);
- c.save();c.translate(x+(o.jit?rnd(-o.jit,o.jit):0),y);c.rotate(o.ang);const x0=o.tip?-L:0;if(Kd){c.globalCompositeOperation='source-over';c.globalAlpha=clamp(f*.9,0,1);c.drawImage(Kd,x0,-h/2,L,h)}
- c.globalCompositeOperation='lighter';c.globalAlpha=clamp(f*fk,0,1);c.drawImage(G,x0,-h/2,L,h);c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'};
+// 창 한 자루(2026-12-23 다시): 그림 한 장을 늘여 붙이지 않고, 창 모양 안에서 금빛 결이 창끝→꼬리로 계속 흐르게 그림.
+// 날아갈 때는 지나온 자리에 늘어진 잔상이 따라붙고 꼬리에서 불티가 흘러나옴. 사라질 때는 흐려지지 않고 꼬리가 창끝으로 빨려 들어가며 빠짐
+const IL_MK=new WeakMap(),ilMask=G=>{let m=IL_MK.get(G);if(m)return m;m=document.createElement('canvas');m.width=512;m.height=128;const g=m.getContext('2d',{willReadFrequently:true});g.drawImage(G,0,0,512,128);try{const d=g.getImageData(0,0,512,128),D=d.data;for(let i=0;i<D.length;i+=4){const v=Math.max(D[i],D[i+1],D[i+2]);D[i+3]=Math.min(255,v*1.7);D[i]=D[i+1]=D[i+2]=255}g.putImageData(d,0,0)}catch(_){}IL_MK.set(G,m);return m};
+let IL_OC=null;const ilBody=(G,Kd,age,ph,sp)=>{if(!IL_OC){IL_OC=document.createElement('canvas');IL_OC.width=512;IL_OC.height=128}const F=KIMG.iflow,g=IL_OC.getContext('2d');g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,512,128);
+ if(F){const o1=((age*sp+ph*57)%512+512)%512,o2=((age*sp*1.7+ph*131)%512+512)%512;g.globalAlpha=1;g.drawImage(F,-o1,0);g.drawImage(F,512-o1,0);g.globalCompositeOperation='lighter';g.globalAlpha=.8;g.save();g.translate(0,128);g.scale(1,-1);g.drawImage(F,-o2,0);g.drawImage(F,512-o2,0);g.restore();
+  g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(ilMask(G),0,0);g.globalCompositeOperation='lighter';g.globalAlpha=.5;g.drawImage(G,0,0,512,128)}else g.drawImage(G,0,0,512,128);
+ g.globalCompositeOperation='source-over';g.globalAlpha=1;return IL_OC};
+R.ilL=(c,o,q,age)=>{const G=KIMG.ilance_g,Kd=KIMG.ilance_k;if(!G)return;const e=1-Math.pow(1-clamp(age/(o.gt||.001),0,1),3),L=o.L0+(o.L1-o.L0)*e,fi=(o.fin?clamp(age/o.fin,0,1):1)*(o.a??1);if(L<4)return;
+ const ret=o.fout?clamp(1-(o.dur-age)/o.fout,0,1):0,cut=ret*ret*.94,f=fi*(ret>.7?1-(ret-.7)/.3:1);if(f<=.01)return;
+ const mT=o.mT??1e9,mv=Math.min(age,mT),x=o.x+(o.vx||0)*mv,y=o.y+(o.vy||0)*mv,sp2=Math.hypot(o.vx||0,o.vy||0),moving=sp2>40&&age<mT,fk=o.flick?(.86+.14*Math.sin(age*61+o.ph)):1,h=o.h*(o.hk?(1+o.hk*Math.sin(age*37)):1)*(1+.1*Math.sin(age*23+o.ph));
+ const B=ilBody(G,Kd,age,o.ph,moving?1500:760),sx=cut*512,sw=512-sx;
+ const one=(px,py,LL,al,dk)=>{c.save();c.translate(px,py);c.rotate(o.ang);const x0=o.tip?-LL:0,dx=x0+LL*cut,dw=LL*(1-cut);if(dk&&Kd){c.globalCompositeOperation='source-over';c.globalAlpha=clamp(al*.85,0,1);c.drawImage(Kd,sx/512*Kd.width,0,sw/512*Kd.width,Kd.height,dx,-h/2,dw,h)}c.globalCompositeOperation='lighter';c.globalAlpha=clamp(al*fk,0,1);c.drawImage(B,sx,0,sw,128,dx,-h/2,dw,h);c.restore()};
+ if(moving){for(const [lag,st,al] of [[.05,1.45,.16],[.025,1.22,.32]]){const m2=Math.max(0,mv-lag);if(o.tip)one(o.x+o.vx*m2,o.y+o.vy*m2,L*st,f*al,0);else one(o.x+o.vx*m2-Math.cos(o.ang)*L*(st-1),o.y+o.vy*m2-Math.sin(o.ang)*L*(st-1),L*st,f*al,0)}
+  if(age-(o._e||0)>.04){o._e=age;const ca=Math.cos(o.ang),sa=Math.sin(o.ang),tx=o.tip?x-ca*L*.8:x+ca*L*.2,ty=o.tip?y-sa*L*.8:y+sa*L*.2;try{kSpray(tx,ty,1,o.ang+Math.PI,.5,sp2*.25+80,Math.random()<.5?PIL.lt:PIL.mid,0,{life:.2,L:6,g:0})}catch(_){}}}
+ one(x+(o.jit?rnd(-o.jit,o.jit):0),y,L,f,1);
+ // 창끝의 흰 심: 창이 살아 있는 동안 계속 떨리며 앞장섬
+ if(ret<.5){const ca=Math.cos(o.ang),sa=Math.sin(o.ang),tx=o.tip?x:x+ca*L,ty=o.tip?y:y+sa*L,r=h*(.42+.1*Math.sin(age*47+o.ph)),gr=c.createRadialGradient(tx-ca*h*.3,ty-sa*h*.3,0,tx-ca*h*.3,ty-sa*h*.3,r);gr.addColorStop(0,'rgba(255,250,232,'+(.8*f).toFixed(3)+')');gr.addColorStop(.4,'rgba(255,196,96,'+(.32*f).toFixed(3)+')');gr.addColorStop(1,'rgba(255,150,30,0)');c.globalCompositeOperation='lighter';c.globalAlpha=1;c.fillStyle=gr;c.fillRect(tx-ca*h*.3-r,ty-sa*h*.3-r,r*2,r*2)}
+ c.globalAlpha=1;c.globalCompositeOperation='source-over'};
 const ilL=(x,y,ang,L0,L1,h,dl,dur,o={})=>add({k:'ilL',x,y,ang,L0,L1,h,dur,delay:dl||0,ph:rnd(0,9),t:3,...o});
 // 충전: 금빛 알갱이가 손으로 빨려 들고 손에서 잔전기가 튐
 const ilCharge=(mx,my,K,D,S=1)=>{const M={x:mx,y:my,e:p};kS('flare_01',PIL.col,mx,my,190*K*S,0,D,{s0:30*K,a:.55,fin:D*.6,fout:.04});kS('flare_01','#ffffff',mx,my,56*K*S,D*.4,D*.6,{s0:8*K,a:.85,fin:D*.4,fout:.03});kS('circle_05',PIL.col,mx,my+16,200*K*S,0,D+.05,{ground:1,sy:.45,a:.26,fin:D*.6,fout:.05});
