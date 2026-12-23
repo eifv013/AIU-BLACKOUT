@@ -1,15 +1,15 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>팬텀 · 미러 댄스 | TEST</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#090912;color:#efeafc;font:14px system-ui;display:grid;grid-template-rows:1fr auto;height:100dvh}iframe{border:0;width:100%;height:100%;min-height:0}footer{display:flex;justify-content:center;align-items:center;gap:8px;padding:10px 4px max(10px,env(safe-area-inset-bottom))}button{font:inherit;color:inherit;background:#282435;border:1px solid #67597a;padding:10px;border-radius:7px}button.active{background:#67429b}#msg{position:absolute;top:42%;width:100%;text-align:center;pointer-events:none}</style>
 <iframe title="TEST 전투" sandbox="allow-scripts"></iframe><div id="msg">팬텀 전투 준비 중…</div>
-<footer><button>기존</button><button class="active">잔영 교차</button><button>재시전</button><button>일시정지</button></footer>
+<footer><button>이전안</button><button class="active">스칼렛 잔영</button><button>재시전</button><button>일시정지</button></footer>
 <script>
 function lab(){
-try{if(typeof focusStrike127==='function'){const focus=focusStrike127;focusStrike127=function(i,f,m,power,t){const ok=focus.apply(this,arguments);if(i===id&&active&&p.focusVisual127)cast={x:p.focusVisual127.x,y:p.focusVisual127.y,r:160,start:time};return ok}}}catch(_){};
+try{if(typeof focusStrike127==='function'){const focus=focusStrike127;focusStrike127=function(i,f,m,power,t){const ok=focus.apply(this,arguments);if(i===id&&p.focusVisual127)cast={x:p.focusVisual127.x,y:p.focusVisual127.y,r:160,start:time};return ok}}}catch(_){};
 try{loginMenu=function(){}}catch(_){};const id='nf20',C=x=>Math.max(0,Math.min(1,x)),E=x=>1-(1-C(x))**3,{cos,sin,PI}=Math;
 let active=true,cast=null,paused=false,armed=false;
 const strike=extendedFusionAttack,actors=drawFieldActors;
 extendedFusionAttack=function(i,f,m,t,pow){
- if(i!==id||!active)return strike.apply(this,arguments);
+ if(i!==id)return strike.apply(this,arguments);
  const r=(f.rad||160)*(m.range||1);
  cast={x:t.x,y:t.y,r,start:time};
  const original=window.fusion1219,emit=effect;
@@ -52,7 +52,52 @@ for(let j=0;j<7;j++){
 }
 if(f>-.24&&f<.4){let k=C(1+f/.24)*C(1-f/.4);G(0,0,72,4,'#ae44ff',k);G(0,0,15,27,'#cb65ff',k)}
 }
-drawFieldActors=function(){let v=actors.apply(this,arguments);if(cast&&active&&time-cast.start<2.46){ctx.save();try{ctx.translate(cast.x,cast.y);draw(ctx,time-cast.start,cast.r)}finally{ctx.restore()}}return v};
+function scarlet(c,d,r){
+ const kit=window.__scarKit,ox=p.x-cast.x,oy=p.y-cast.y;
+ if(!cast.cuts){
+  const cuts=cast.cuts=[];
+  function cut(t,x,y,a,L,th,side,variant,fin=false){
+   let arc=kit.arc(x,y,a,L,fin?.6:.75,side);
+   cuts.push({t,x,y,a,side,fin,tex:'blade'+variant,L:kit.layers,r:arc.r,a0:arc.a0,sw:arc.sw,th,T:fin?.09:.063,hold:fin?.145:.065,fo:fin?.29:.17,Lf:1,sy:1,cx:arc.cx,cy:arc.cy})
+  }
+  for(let i=0;i<5;i++){
+   let a=[.24,2.5,4.37,3.28,-.88][i],t=[.24,.45,.625,.77,.90][i],side=i%2?1:-1;
+   for(let j=0;j<3;j++){
+    let b=a+[0,.53,-.35][j]*side,o=[0,41,-37][j]*side;
+    cut(t+j*.043,-sin(b)*o,cos(b)*o-12,b,r*[1.86,1.22,1.48][j],j===0?31:21,side,(i+j)%3)
+   }
+  }
+  cut(1.29,0,-12,.53,2.55*r,43,-1,2,true);
+  cut(1.385,0,-12,2.59,2.6*r,46,1,0,true);
+  cut(1.505,0,-12,-.08,2.95*r,54,1,1,true);
+ }
+ function ghost(x,y,a,dir,lean){
+  c.save();c.translate(x,y);c.transform(dir,0,-lean*dir,1,0,0);c.translate(-p.x,-p.y);c.globalAlpha=C(a);drawFieldOperative(c);c.restore()
+ }
+ for(let i=0;i<17;i++){
+  let o=cast.cuts[i],z=d-o.t;if((i<15&&i%3)||z<-.24||z>.31)continue;
+  let X=cos(o.a),Y=sin(o.a),dir=X<0?-1:1;
+  for(let j=3;j>=0;j--){
+   let u=z-j*.019,k=E((u+.24)/.22),b=sin(k*PI)*o.side*38;
+   let q=u<0?0:E(u/.19),x=ox*(1-k)+X*r*k*(q*2-1)-Y*b,y=oy*(1-k)+Y*r*k*(q*2-1)+X*b;
+   ghost(x,y,k*C((.26-u)/.16)*(j?.29-j*.05:.96),dir,u<0?.13:.44)
+  }
+ }
+ for(let i=0;i<cast.cuts.length;i++){
+  let o=cast.cuts[i],z=d-o.t;
+  if(z<0||z>o.T+o.hold+o.fo)continue;
+  if(!o.fired){
+   o.fired=true;
+   const x=cast.x+o.x,y=cast.y+o.y;
+   kit.spray(x,y,o.fin?16:7,o.a+o.side*.57,.65,o.fin?620:440,i%2?'#ff3448':'#ff9276',0,{life:.3,L:o.fin?18:11,g:350});
+   if(i%3===0||o.fin)kit.smoke('smoke_07','#35102d',x,y,o.fin?245:145,0,.62,{blend:'source-over',ang:o.a,a:.62,fin:.04,fout:.42,vy:-28,s0:50});
+   if(i===17){if(typeof hitStopFx==='function')hitStopFx(48);if(typeof camShake==='function')camShake(3)}
+  }
+  if(!o.shape)o.shape={...o,x:o.cx,y:o.cy};
+  c.save();kit.blade(c,o.shape,z);c.restore()
+ }
+}
+drawFieldActors=function(){let v=actors.apply(this,arguments);if(cast&&time-cast.start<2.46){ctx.save();try{ctx.translate(cast.x,cast.y);(active&&window.__scarKit?scarlet:draw)(ctx,time-cast.start,cast.r)}finally{ctx.restore()}}return v};
 function arm(){p.weapons={};p.mods={};p.cooldowns={[id]:0};p.traitsChosen={};p.evolved={};p.fusions={[id]:3};p.fusionMods={[id]:{}};p.fusionInherited={[id]:{damage:1,range:1,cool:1,extra:0,duration:1,pull:0,branches:[1,1]}};p.level=40;p.next=1e12;p.hp=p.maxHp=1e9;visual.autoLevel=false;armed=true}
 window.addEventListener('message',e=>{if(e.source!==parent||!armed)return;let n=e.data;if(n===3){window.__freeze=!window.__freeze;return}if(n===0||n===1)active=!!n;cast=null;p.cooldowns[id]=0});
 setInterval(()=>{if(typeof p==='undefined'||!p||mode!=='play'||window.__freeze)return;if(!armed||!p.fusions[id]){arm();parent.postMessage('battle-ready','*')}p.hp=p.maxHp;
@@ -71,6 +116,7 @@ buttons.forEach((b,i)=>b.onclick=()=>{frame.contentWindow.postMessage(i,'*');if(
 window.addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data==='battle-ready')msg.hidden=true});
 setTimeout(()=>{if(!msg.hidden)msg.textContent='전투 준비가 지연되고 있습니다. 새로고침해 주세요.'},25000);
 function mount(raw){let src=raw.replace(/\/\*ONLINE_ONLY BEGIN\*\/[\s\S]*?\/\*ONLINE_ONLY END\*\//,'');
+src=src.replace('const xThorn=',"window.__scarKit={arc:arcThru,blade:(c,o,d)=>R.slS(c,o,0,d),layers:SL.t,spray:kSpray,smoke:kS};const xThorn=");
 frame.srcdoc='<!doctype html><meta charset="utf-8"><base href="https://eifv013.github.io/AIU-BLACKOUT/test/"><meta http-equiv="Content-Security-Policy" content="connect-src https://eifv013.github.io data: blob:; form-action \'none\'"><script>('+isolate+')()<\/script>'+src+'<script>('+lab+')()<\/script>'}
 fetch('./index.html',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.text()}).then(mount).catch(()=>msg.textContent='TEST 로드 실패');
 </script></html>
