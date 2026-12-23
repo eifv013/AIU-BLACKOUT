@@ -1,7 +1,7 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>팬텀 · 미러 댄스 | TEST</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#090912;color:#efeafc;font:14px system-ui;display:grid;grid-template-rows:1fr auto;height:100dvh}iframe{border:0;width:100%;height:100%;min-height:0}footer{display:flex;justify-content:center;align-items:center;gap:8px;padding:10px 4px max(10px,env(safe-area-inset-bottom))}button{font:inherit;color:inherit;background:#282435;border:1px solid #67597a;padding:10px;border-radius:7px}button.active{background:#67429b}#msg{position:absolute;top:42%;width:100%;text-align:center;pointer-events:none}</style>
 <iframe title="TEST 전투" sandbox="allow-scripts"></iframe><div id="msg">팬텀 전투 준비 중…</div>
-<footer><button>기존</button><button class="active">강화안</button><button>재시전</button><button>일시정지</button></footer>
+<footer><button>기존</button><button class="active">잔영 교차</button><button>재시전</button><button>일시정지</button></footer>
 <script>
 function lab(){
 try{if(typeof focusStrike127==='function'){const focus=focusStrike127;focusStrike127=function(i,f,m,power,t){const ok=focus.apply(this,arguments);if(i===id&&active&&p.focusVisual127)cast={x:p.focusVisual127.x,y:p.focusVisual127.y,r:160,start:time};return ok}}}catch(_){};
@@ -12,34 +12,45 @@ extendedFusionAttack=function(i,f,m,t,pow){
  if(i!==id||!active)return strike.apply(this,arguments);
  const r=(f.rad||160)*(m.range||1);
  cast={x:t.x,y:t.y,r,start:time};
- return strike.apply(this,arguments)
+ const original=window.fusion1219,emit=effect;
+ window.fusion1219=function(key,...args){return key===id?true:original?.call(this,key,...args)};
+ effect=function(kind,...args){if(!['fire','ring','pulse','wave','shockwave'].includes(kind))return emit.call(this,kind,...args)};
+ try{return strike.apply(this,arguments)}finally{effect=emit;window.fusion1219=original}
 };
 function draw(c,d,r){
 const G=(x,y,w,h,col,a)=>{if(a<=0)return;c.save();c.translate(x,y);c.scale(w,h);c.globalCompositeOperation='lighter';c.globalAlpha=C(a);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(.32,col+'66');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()};
 function clone(x,y,a,s,flip){c.save();c.translate(x,y);c.scale(flip?-s:s,s);c.translate(-p.x,-p.y);c.globalAlpha=C(a);drawFieldOperative(c);c.restore()}
 function path(v,col,w){c.beginPath();for(let [x,y] of v)c.lineTo(x,y);c.closePath();if(w){c.strokeStyle=col;c.lineWidth=w;c.stroke()}else{c.fillStyle=col;c.fill()}}
-const f=d-1.55,open=E(d/.29),end=E((d-1.26)/.3),R=r*.87*open*(1-end*.94);
-G(0,0,r*1.38,r,'#5128cf',open*C(-f*5)*.51);
-if(f<0&&R>0)for(let i=0;i<6;i++){
- let a=i*PI/3+d*.85+d*d*.53+end*.8,x=cos(a)*R,y=sin(a)*R*.74;
- c.save();c.translate(x,y);c.rotate(.18*cos(a));let s=open*(1-end*.8);c.scale(s*(.82+.18*Math.abs(cos(a))),s);
- G(0,0,52,78,'#9442ff',.9);
- let v=[[0,-50],[22,-34],[22,32],[0,48],[-22,32],[-22,-34]];
- path(v,'#1b0e38');path(v,'#a364ff',3);path(v,'#f4e4ff',1);c.save();c.clip();
- let g=c.createLinearGradient(-20,-45,20,40);g.addColorStop(0,'#9464df');g.addColorStop(.45,'#160e29');g.addColorStop(1,'#7140af');c.fillStyle=g;c.fillRect(-24,-52,48,104);
- clone(0,6,.97,1.04,cos(a)>0);let h=(d*175+i*31)%155-77;path([[-27,h],[27,h-35],[27,h-21],[-27,h+14]],'#ebdeff50');c.restore();
- G(0,-49,35,3,'#efd3ff',1);G(0,46,32,3,'#b8e4ff',.8);c.restore()
+// Each double peels off the player, cuts across the target, then dissolves along its exit vector.
+const f=d-1.48,ox=p.x-cast.x,oy=p.y-cast.y;
+for(let j=0;j<7;j++){
+ const fin=j>=5,z=fin?f-(j-5)*.044:d-.28-j*.19;
+ if(z<-.26||z>.58)continue;
+ const a=fin?(j===5?.49:-.49):[.23,2.48,4.48,3.34,-.86][j],l=r*(fin?1.22:.91),bend=fin?0:(j%2?-1:1)*r*.16;
+ const X=cos(a),Y=sin(a),point=q=>{let x=(2*q-1)*l,y=bend*sin(PI*q);return [x*X-y*Y,x*Y+y*X]};
+ if(z<0){
+ let k=E(1+z/.26),x=ox+(-l*X-ox)*k-32*Y*sin(k*PI),y=oy+(-l*Y-oy)*k+32*X*sin(k*PI);
+ G(x,y-12,33,43,'#6d25da',.65*k);clone(x,y,k*.86,1,X<0);
+ for(let h=0;h<9;h++){let m=h*2.4,b=24*(1-k)+6;G(x+cos(m)*b,y-12+sin(m)*b*1.7,2,5,'#d990ff',k*.8)}
+ continue}
+ let u=E(z/.2),v=E((z-.115)/.38),fade=C(1-z/.5);
+ c.save();c.rotate(a);
+ for(let k=0;k<5;k++){let A=[],B=[];
+ for(let n=0;n<=36;n++){let q=v+(u-v)*n/36,x=(2*q-1)*l,y=bend*sin(PI*q),w=sin(PI*n/36)*[17,10,5,2,.65][k]*fade*(fin?1.6:1);
+ A.push([x,y-w]);B.unshift([x,y+w])}
+ if(k===1)c.globalCompositeOperation='lighter';
+ path(A.concat(B),['#10031fb0','#7127e24a','#a947f1a0','#eeacff','#fff0ff'][k])}
+ c.restore();
+ for(let h=3;h>=0;h--){let q=E((z-.013*h)/.2),[x,y]=point(q);
+ c.save();c.translate(x,y);c.transform(1,0,-X*.38,1,0,0);clone(0,0,C(1-(z-.14)*4)*(h?.14:.9),1,X<0);c.restore()}
+ c.save();c.globalCompositeOperation='lighter';c.globalAlpha=fade;
+ for(let h=0;h<33;h++){let q=.5+.47*sin(h*33.77+j),age=z-q*.125;if(age<0)continue;
+ let [x,y]=point(q),w=(fin?18:9)*fade*(.6+.4*cos(h)),b=age*120*sin(74*h);
+ x+=X*age*96-Y*b;y+=Y*age*96+X*b;
+ path([[x,y],[x+X*w,y+Y*w],[x-Y*1.4,y+X*1.4]],h%3?'#bd62fa':'#ffbce9')}
+ c.restore()
 }
-for(let j=0;j<8;j++){
- let z=j<6?d-.32-j*.151:f;if(z<0||z>.34)continue;
- let a=j<6?j*2.4+.3:j===6?.51:-.51,b=j<6?sin(j*4+.4)*r*.34:0,l=r*(j<6?1:1.4),u=E(z/.113),v=E((z-.062)/.28),fade=C(1-z/.34);
- c.save();c.rotate(a);c.globalCompositeOperation='lighter';
- for(let k=0;k<4;k++){let A=[],B=[];for(let n=0;n<=30;n++){let q=v+(u-v)*n/30,X=(2*q-1)*l,Y=b*sin(PI*q),w=sin(PI*n/30)*[19,8,3,1][k]*fade*(j<6?1:1.45);A.push([X,Y-w]);B.unshift([X,Y+w])}path(A.concat(B),['#8021fc50','#bd45ff98','#ffc6ff','#ffffff'][k])}
- c.restore();if(j<6&&z<.16)for(let k=3;k>=0;k--){let q=E((z-k*.008)/.113),X=(q*2-1)*l,Y=b*sin(PI*q);clone(X*cos(a)-Y*sin(a),X*sin(a)+Y*cos(a),k?.2:.9,.95,cos(a)<0)}
-}
-if(f>-.26&&f<.15){c.save();c.globalAlpha=C(1-f*7);for(let i=0;i<17;i++){let x=0,y=0;c.beginPath();c.moveTo(0,0);for(let j=0;j<8;j++){let a=i*2.4+.44*sin(j*23+i),l=r*.14*C((f+.26)*39-j);x+=l*cos(a);y+=l*sin(a);c.lineTo(x,y);if(j%3===1){c.lineTo(x+l*.62*cos(a+.8),y+l*.62*sin(a+.8));c.moveTo(x,y)}}c.strokeStyle='#ebcbff';c.lineWidth=.9;c.stroke()}c.restore()}
-if(f>=0){G(0,0,r*1.65,r*1.25,'#dabaff',Math.exp(-10*f));G(0,0,r*1.8,6,'#d8beff',Math.exp(-6*f));
-for(let i=0;i<144;i++){let a=i*2.4,q=.5+.5*sin(i*17.91),L=r*(.15+q*1.36)*(1-Math.exp(-4*f)),w=(1+9*q**5)*C(1.2-f);c.save();c.translate(cos(a)*L,sin(a)*L*.8+68*f*f);c.rotate(a+f*sin(i)*6);c.globalAlpha=C(1.1-f*1.24);c.scale(1,.14+Math.abs(cos(i+f*7)));let V=[[-w,0],[w,-w*.31],[w*.27,w*.53]];path(V,i%3?'#aa7de1aa':'#b3f3ffaa');path(V,'#f8edff',.65);c.restore()}}
+if(f>-.24&&f<.4){let k=C(1+f/.24)*C(1-f/.4);G(0,0,72,4,'#ae44ff',k);G(0,0,15,27,'#cb65ff',k)}
 }
 drawFieldActors=function(){let v=actors.apply(this,arguments);if(cast&&active&&time-cast.start<2.46){ctx.save();try{ctx.translate(cast.x,cast.y);draw(ctx,time-cast.start,cast.r)}finally{ctx.restore()}}return v};
 function arm(){p.weapons={};p.mods={};p.cooldowns={[id]:0};p.traitsChosen={};p.evolved={};p.fusions={[id]:3};p.fusionMods={[id]:{}};p.fusionInherited={[id]:{damage:1,range:1,cool:1,extra:0,duration:1,pull:0,branches:[1,1]}};p.level=40;p.next=1e12;p.hp=p.maxHp=1e9;visual.autoLevel=false;armed=true}
