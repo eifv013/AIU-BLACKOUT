@@ -107,7 +107,7 @@ function wpControls(){
  const status=document.getElementById('status'),retry=document.getElementById('retry');retry.onclick=()=>location.reload();
  try{
    const read=async path=>{const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.text()};
-   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=10.1')]);
+   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=10.2')]);
    const marker='window.__fd3=FD;',labMarker='/* 이온 랜스 시안 8(호위 창)만.';
    const i=base.lastIndexOf(labMarker),j=base.indexOf('<'+'/script>',i);
    if(base.split(marker).length!==2||i<0||j<0||!fx.includes('R.wpGPT=')||!fx.includes('version:10')||!base.includes('허수아비'))throw Error('실험실 호환성 검사 실패');

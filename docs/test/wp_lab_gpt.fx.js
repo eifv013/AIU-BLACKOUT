@@ -415,15 +415,24 @@ function perform(o,t){
 }
 // Isolate the small transparent drawing surface from the stage's image-heavy
 // command queue. No copy/readback, image scaling or re-rasterized sprite sheet.
-let layer,pen,dirty=false,sx=1,sy=1;
+let layer,pen,dirty=false,viewW=0,viewH=0,pixel=1,dx=0,dy=0;
 function initLayer(){
   const host=document.getElementById('game');if(!host)return;
   layer=document.createElement('canvas');layer.id='wpInk';
   layer.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100dvh;pointer-events:none;background:transparent';
   host.after(layer);pen=layer.getContext('2d');
   const fit=()=>{
-    const d=min(2,window.devicePixelRatio||1);
-    layer.width=Math.round(host.clientWidth*d);layer.height=Math.round(host.clientHeight*d)
+    const d=min(2,window.devicePixelRatio||1),w=host.clientWidth,h=host.clientHeight;
+    if(!w||!h||(viewW===w&&viewH===h&&pixel===d))return;
+    // Reserve only the local combat area. Allocate the backing store and the
+    // reusable paint before the cooldown starts. Avoid ResizeObserver's duplicate reset.
+    viewW=w;viewH=h;pixel=d;dx=dy=0;
+    const lw=min(w,568),lh=min(h,620);
+    layer.style.width=lw+'px';layer.style.height=lh+'px';
+    layer.style.left=(w-lw)*.5+'px';layer.style.top=(h-lh)*.5+'px';
+    layer.style.transform='none';
+    layer.width=Math.round(lw*d);layer.height=Math.round(lh*d);
+    prepare(pen);pen.fillStyle=light;pen.fillRect(0,0,1,1);pen.clearRect(0,0,1,1)
   };
   fit();window.addEventListener('resize',fit);
   if(typeof ResizeObserver==='function')new ResizeObserver(fit).observe(host);
@@ -449,9 +458,16 @@ R.wpGPT=(context,o,q,t)=>{
   c=pen||context;
   if(pen){
     const a=context.getTransform();
-    sx=layer.width/context.canvas.width;sy=layer.height/context.canvas.height;
+    const sx=viewW*pixel/context.canvas.width,sy=viewH*pixel/context.canvas.height;
+    const x=(a.e+a.a*o.x+a.c*o.y)*sx-viewW*pixel*.5;
+    const y=(a.f+a.b*o.x+a.d*o.y)*sy-viewH*pixel*.5;
+    // Follow only displacement beyond the margin; keep small movements subpixel.
+    if(abs(x-dx)>32*pixel||abs(y-dy)>32*pixel){
+      dx=x;dy=y;layer.style.transform='translate('+dx/pixel+'px,'+dy/pixel+'px)'
+    }
     c.clearRect(0,0,layer.width,layer.height);dirty=true;
-    c.save();c.setTransform(a.a*sx,a.b*sy,a.c*sx,a.d*sy,a.e*sx,a.f*sy)
+    c.save();c.setTransform(a.a*sx,a.b*sy,a.c*sx,a.d*sy,
+      a.e*sx-(viewW*pixel-layer.width)*.5-dx,a.f*sy-(viewH*pixel-layer.height)*.5-dy)
   }else c.save();
   c.globalAlpha=1;c.globalCompositeOperation='source-over';c.translate(o.x,o.y);
   prepare(c);perform(o,t);c.restore();
