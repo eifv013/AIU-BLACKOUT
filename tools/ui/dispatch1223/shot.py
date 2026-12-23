@@ -14,7 +14,10 @@ async def m():
     for W in ((412,360) if len(sys.argv)<2 else (412,)):
       pg=await b.new_page(viewport={'width':W,'height':1080},device_scale_factor=1.5,is_mobile=True,has_touch=True);er=[];pg.on('pageerror',lambda e:er.append(str(e)));E=pg.evaluate;w=pg.wait_for_timeout
       await pg.goto('file:///home/claude/pat3/index.html');await w(1500)
-      async def C(s):await pg.click(s,timeout=5000)
+      async def C(s):
+        if s=='.bub':
+          x=await (await pg.query_selector(s)).bounding_box();return await pg.touchscreen.tap(x['x']+x['width']/2,x['y']+x['height']/2)
+        await pg.click(s,timeout=5000)
       async def sh(k,t=500):
         await w(t);o=await E(OV);ck(k+' 화면',not o,o)
         if W==412:await (await pg.query_selector('#ph')).screenshot(path=k+'.png')
