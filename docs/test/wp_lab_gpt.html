@@ -61,6 +61,7 @@ function wpControls(){
     lastCast=now;window.__sgPow=power/1.9;window.__fd3['wp'+selected]();return true;
   };
   const SPOTS=[...Array(8)].map((_,i)=>[i/8*Math.PI*2,[121,146,125,139,116,141,132,147][i]]).concat([...Array(4)].map((_,i)=>[-Math.PI/2+(i-1.5)*.45,270]));
+  window.__wpGPT.spots=SPOTS;
   function dummies(){
     for(let i=enemies.length-1;i>=0;i--)if(!enemies[i].dummy)enemies.splice(i,1);
     try{if(Array.isArray(hazards))hazards.length=0}catch(_){}try{AIU_HZ.state.list.length=0;AIU_HZ.state.next=1e9}catch(_){}try{boss=null}catch(_){}
@@ -113,10 +114,10 @@ function wpControls(){
  const status=document.getElementById('status'),retry=document.getElementById('retry');retry.onclick=()=>location.reload();
  try{
    const read=async path=>{const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.text()};
-   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=11.0')]);
+   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=12.0')]);
    const marker='window.__fd3=FD;',labMarker='/* 이온 랜스 시안 8(호위 창)만.';
    const i=base.lastIndexOf(labMarker),j=base.indexOf('<'+'/script>',i);
-   if(base.split(marker).length!==2||i<0||j<0||!fx.includes('R.wpGPT=')||!fx.includes('version:11')||!base.includes('허수아비'))throw Error('실험실 호환성 검사 실패');
+   if(base.split(marker).length!==2||i<0||j<0||!fx.includes('R.wpGPT=')||!fx.includes('version:12')||!base.includes('허수아비'))throw Error('실험실 호환성 검사 실패');
    if(/<\/script/i.test(fx))throw Error('잘못된 연출 소스');
    const next=(base.slice(0,i)+'('+wpControls.toString()+')();\n'+base.slice(j))
      .replace(marker,()=>fx+'\n'+marker)

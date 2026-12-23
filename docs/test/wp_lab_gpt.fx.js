@@ -7,7 +7,7 @@ const names=['전광 추격','협공 단두대','뇌운 강습','뒤늦은 일�
 const G='#e9d570',A='#ed9e37',H='#fff2be',B='#15111d',D='#17131f',S='#827485';
 const P={col:'#ffad31',mid:'#ffe58a',lt:H},L=bladeL(G).map(t=>t.slice());
 L[0][1]='#ffae28';L[0][3]=.88;L[1][1]='#09070e';L[1][3]=.98;L[2][1]='#a46424';
-const stats=window.__wpGPT={version:11,names,active:1,poses:0,ready:false,variants:names.map((name,i)=>({
+const stats=window.__wpGPT={version:12,names,active:1,poses:0,ready:false,variants:names.map((name,i)=>({
  id:i+1,name,casts:0,frames:0,totalDrawMs:0,avgDrawMs:0,maxDrawMs:0,over8:0,maxBuildMs:0,maxJobs:0
 }))};
 const {sin,cos,abs,min,max,atan2,hypot,floor,PI}=Math;
@@ -84,10 +84,24 @@ function warm(){
   while(bank.length<16)if(!pose(bank.length))return false;
   return true
 }
+// In this lab the eight inner dummies always have the same offsets. Compile
+// local-space cues before combat, then bind the living victims at each cast.
+// Never invoke kLater, kPush or damage while priming the paint surfaces.
+const plans=[];
 stats.initLayer=async function init(){
  try{
    if(!warm()){setTimeout(init,80);return}
-   await freezePaint();stats.ready=true
+   await freezePaint();
+   const v=surface(128,128),g=v.getContext('2d');
+   g.setTransform(.24,0,0,.24,64,64);
+   for(let id=1;id<=9;id++){
+     const plan=compile(id);
+     plans[id]=plan;
+     for(const t of [.16,.58,1.18,1.81,2.02])drawScore(g,plan,t);
+     if(typeof requestAnimationFrame==='function')await new Promise(resolve=>requestAnimationFrame(()=>resolve()))
+   }
+   g.getImageData(0,0,1,1);
+   stats.ready=true
  }catch(e){console.error('[wp-lab materials]',e);stats.error=e.message}
 };
 // Translate the rig along a lunge. Previous *poses* lag in space and time.
@@ -176,21 +190,15 @@ function paintBatch(score,fn){
  }
  buf.length=0
 }
-function cast(id){
- const start=performance.now(),M=stats.variants[id-1],x=p.x,y=p.y;
+function compile(id){
+ const x=0,y=0;
  const o={k:'wpGPT',x,y,r:150,t:3,dur:2.83,id,layers:Array.from({length:7},()=>[]),scratch:[]};
  const pt=(u,v)=>pos(x+u,y-14+v),C=pt(0,0);
- // Eight field sectors give every formation an actual target in the normal lab.
- const inside=e=>e.hp>0&&(e.x-x)**2+(e.y-y)**2<=(150+(e.r||0))**2;
- const victims=live().filter(inside),free=victims.slice(),marks=[];
- for(let i=0;i<8;i++){
-   const a=i*PI/4,seed=pt(120*cos(a),99*sin(a));let b=-1,dist=Infinity;
-   for(let j=0;j<free.length;j++){const d=hypot(free[j].x-seed.x,free[j].y-14-seed.y);if(d<dist){b=j;dist=d}}
-   const e=b>=0?free.splice(b,1)[0]:victims[i%victims.length];
-   marks.push(e?{x:e.x,y:e.y-14,e}:seed)
- }
+ const marks=stats.spots.slice(0,8).map(([a,r],i)=>({
+   x:r*cos(a),y:r*.8*sin(a)-14,slot:i
+ }));
  const Q=i=>marks[(i+8)%8],batch=fn=>paintBatch(o,fn);
- const contacts=[],done=new Set();
+ const contacts=[];
  function fog(a,t,s,life,alpha,ink=B,dx=0,dy=-26,flat=1){
    kS('smoke_07',ink,a.x,a.y,s,t,life,{s0:s*.35,ang:rnd(-.42,.42),sy:flat,a:alpha,fin:min(.14,life*.25),fout:life*.68,spin:rnd(-.42,.42),vx:dx,vy:dy,blend:'source-over',ground:flat<.65})
  }
@@ -492,20 +500,29 @@ function cast(id){
    });break
  }
  }
- // Tie each hit to its visual beat and recheck the current target. No push on dummies.
- add(o);
- for(const {a,b,t,r} of contacts){
-   if(!a.e||done.has(a.e))continue;
-   done.add(a.e);
-   at(t,()=>{if(enemies.includes(a.e)&&inside(a.e))kHitD(a.e,a.x-cos(r)*20,a.y-sin(r)*20,0,0,16*FP,G)});
-   if(b.e&&a.e!==b.e)at(t+.07,()=>{if(enemies.includes(b.e)&&inside(b.e))kHitD(b.e,a.x,a.y,0,0,7*FP,G)})
+ o.contacts=contacts;
+ return o
+}
+function cast(id){
+ const start=performance.now(),M=stats.variants[id-1],x=p.x,y=p.y;
+ const plan=plans[id];
+ if(!plan)return;
+ const enemiesBySlot=[];
+ for(const e of live())if(e.dummy>0&&e.dummy<=8)enemiesBySlot[e.dummy-1]=e;
+ const inside=e=>e.hp>0&&enemies.includes(e)&&(e.x-x)**2+(e.y-y)**2<=(150+(e.r||0))**2;
+ // Fresh clock, damage events and target references, reusable geometry.
+ add({...plan,x,y});
+ for(const {a,b,t,r} of plan.contacts){
+   const first=enemiesBySlot[a.slot],next=enemiesBySlot[b.slot];
+   if(first)at(t,()=>{if(inside(first))kHitD(first,x+a.x-cos(r)*20,y+a.y-sin(r)*20,0,0,16*FP,G)});
+   if(next&&first!==next)at(t+.07,()=>{if(inside(next))kHitD(next,x+a.x,y+a.y,0,0,7*FP,G)})
  }
- fdHit(x,y,150,o.peak,9*FP,G);
- at(o.peak,()=>{fuShake(1.5);hitStopFx(27)});
+ fdHit(x,y,150,plan.peak,9*FP,G);
+ at(plan.peak,()=>{fuShake(1.5);hitStopFx(27)});
  stats.active=id;M.casts++;M.maxBuildMs=max(M.maxBuildMs,performance.now()-start)
 }
-R.wpGPT=(c,o,q,t)=>{
- const start=performance.now(),m=stats.variants[o.id-1];let n=0;
+function drawScore(c,o,t){
+ let n=0;
  for(let h=0;h<o.layers.length;h++){
    const row=o.layers[h];
    for(let j=0;j<row.length;j++){
@@ -514,6 +531,13 @@ R.wpGPT=(c,o,q,t)=>{
      if(it.render)it.render(c,it.q,age/it.q.dur,age);else ghost(c,it.q,age)
    }
  }
+ return n
+}
+R.wpGPT=(c,o,q,t)=>{
+ const start=performance.now(),m=stats.variants[o.id-1];
+ c.save();c.translate(o.x,o.y);
+ const n=drawScore(c,o,t);
+ c.restore();
  const ms=performance.now()-start;
  m.frames++;m.totalDrawMs+=ms;m.avgDrawMs=m.totalDrawMs/m.frames;m.maxDrawMs=max(m.maxDrawMs,ms);
  m.maxJobs=max(m.maxJobs,n);if(ms>8)m.over8++
