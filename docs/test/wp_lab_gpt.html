@@ -16,7 +16,7 @@ button{border:1px solid #ac843c;border-radius:8px;color:#f5da9f;background:#241b
    No TEST index.html, old lab or unrelated skills edited. */
 function wpControls(){
   const names=['삼각 매복','교차 질주','연쇄 추격','포위 섬멸','낙뢰 분열'];
-  const id='nf32';let selected=1,booted=false,armedPlayer=null,lastCast=-Infinity;
+  const id='nf32';let selected=1,started=false,booted=false,armedPlayer=null,lastCast=-Infinity;
   const style=document.createElement('style');
   style.textContent='#fl{position:fixed;left:0;right:0;bottom:0;z-index:9600;background:linear-gradient(to bottom,transparent,rgba(8,6,14,.95) 13px);padding:16px 8px calc(8px + env(safe-area-inset-bottom,0px));color:#e9d570;font:700 12px system-ui,sans-serif}#fl .wphead{font-size:15px;margin:0 0 6px}#fl .wphead small{display:block;color:#baaebd;font:500 11px system-ui,sans-serif;margin-top:3px}#fl .wpgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:720px}#fl button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border:1px solid #4b3e24;background:#201b22;color:#e4d9ba;border-radius:6px;padding:8px 1px;white-space:normal;min-height:42px;font-size:11px}#fl button b{display:block;font-size:13px;margin-bottom:2px}#fl button.on{background:#e9d570;color:#17130d;border-color:#f1e3a0}';
   document.head.append(style);const el=document.createElement('div');el.id='fl';document.body.append(el);
@@ -26,10 +26,10 @@ function wpControls(){
   function render(){header.innerHTML='울프 팩 · '+selected+'안 '+names[selected-1]+'<small>연쇄 번개 + 고스트 · 다음 시전부터 선택 적용</small>';buttons.forEach((b,i)=>{b.classList.toggle('on',selected===i+1);b.setAttribute('aria-pressed',String(selected===i+1))})}
   render();
   function arm(){
-    if(armedPlayer===p)return;armedPlayer=p;const f=FUSIONS[id];
+    if(armedPlayer===p)return;const f=FUSIONS[id];
     p.weapons={};p.mods={};p.cooldowns={[id]:.90};p.traitsChosen={};p.evolved={};p.fusions={[id]:3};p.fusionMods={[id]:{}};
     p.fusionInherited={[id]:{damage:1.2,range:1.1,cool:1,extra:1,duration:1,pull:0,branches:[f.ta,f.tb]}};
-    p.level=40;p.next=1e12;p.hp=p.maxHp=1e9;visual.autoLevel=false;
+    p.level=40;p.next=1e12;p.hp=p.maxHp=1e9;visual.autoLevel=false;armedPlayer=p;
   }
   /* One boot, one arm, one cooldown clock. Never recast/restart on selection.
      Ignore same-tick duplicates even if two dispatch routes reach this wrapper. */
@@ -51,13 +51,20 @@ function wpControls(){
     window.__wpGPT.dummies=enemies.filter(e=>e.dummy).length;
   }
   try{loginMenu=function(){}}catch(_){}
+  // start() can enter play mode before optional UI hooks finish. Do not call
+  // it again or lose arming if a legacy lab hook throws during the transition.
   const boot=setInterval(()=>{if(booted)return;try{
     if(typeof start!=='function'||typeof AGENTS==='undefined'||typeof FUSIONS==='undefined'||!FUSIONS[id]||!window.__fd3||!window.__fd3.wp1)return;
-    clearInterval(boot);const b=document.getElementById('aiuBoot');if(b)b.style.display='none';
-    const agent='nightfall';progression.owned=AGENTS.map(a=>a.id);progression.selectedAgent=agent;agentIndex=AGENTS.findIndex(a=>a.id===agent);
-    menu();setup();agentIndex=AGENTS.findIndex(a=>a.id===agent);start();
-    arm();dummies();booted=true;window.__wpGPT.boots=(window.__wpGPT.boots||0)+1;
-  }catch(e){console.error('[wp-lab boot]',e)}},300);
+    if(!started){
+      started=true;const b=document.getElementById('aiuBoot');if(b)b.style.display='none';
+      const agent='nightfall';progression.owned=AGENTS.map(a=>a.id);progression.selectedAgent=agent;agentIndex=AGENTS.findIndex(a=>a.id===agent);
+      menu();setup();agentIndex=AGENTS.findIndex(a=>a.id===agent);
+      try{start()}catch(e){if(mode!=='play')throw e;console.warn('[wp-lab optional start hook]',e)}
+      return;
+    }
+    if(typeof p==='undefined'||!p||mode!=='play'||!Array.isArray(enemies))return;
+    arm();dummies();booted=true;window.__wpGPT.boots=(window.__wpGPT.boots||0)+1;clearInterval(boot);
+  }catch(e){console.error('[wp-lab boot]',e.stack||e)}},100);
   setInterval(()=>{if(!booted||typeof p==='undefined'||!p||mode!=='play')return;
     try{if(p!==armedPlayer)arm();p.hp=p.maxHp;dummies()}catch(e){console.warn('[wp-lab dummies]',e)}
   },100);
