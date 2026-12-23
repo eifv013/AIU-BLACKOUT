@@ -12120,6 +12120,66 @@ FD.il5=()=>{const t=ilT(),K=FK*1.25,P=FP,a=t.a,ca=Math.cos(a),sa=Math.sin(a),aa=
  ilLine(mx,my,a,L,50*K).forEach(([e,u],i)=>{const d=S2+T2*(1-u);at(d,()=>ilHit(e.x,e.y-12,K,.55));kHitD(e,mx+ca*L*u,my+sa*L*u*.85+(i%2?-6:6),24,d,14*P,PIL.col)});
  const E=S2+T2;at(E,()=>{ilHit(mx,my,K,.95);fdHit(p.x,p.y,125*K,0,22*P,PIL.col);fuShake(1);hitStopFx(90);for(let i=0;i<4;i++){const an=i/4*TAU+rnd(-.4,.4),r=rnd(90,140)*K;xZap(M,{x:p.x+Math.cos(an)*r,y:p.y+Math.sin(an)*r*.85},4*K,PIL,i*.015,.12,{hq:1,n:1,br:2,light:0})}});fdKb(mx,my+18,125*K,58,E+.02)};
 
+// ----- 이온 랜스 2차 시안(6~10) — 2026-12-23: 1차(투창, 포격, 낙창, 찌르기, 회수)와 짜임새가 다른 다섯 가지 -----
+// 날아가는 창: (sx,sy)에서 (ex,ey)까지 T초에 날아가 창끝이 닿음
+const ilFly=(sx,sy,ex,ey,Ll,h,dl,T,o={})=>{const an=Math.atan2(ey-sy,ex-sx),d=Math.max(10,Math.hypot(ex-sx,ey-sy)-Ll*.5),c=Math.cos(an),s=Math.sin(an);ilL(sx-c*Ll*.5,sy-s*Ll*.5,an,Ll*.6,Ll*1.15,h,dl,T+(o.stay||.03),{gt:T,vx:c*d/T,vy:s*d/T,mT:T,flick:1,fout:.03,...o});return an};
+// 경로 위 적(화면 좌표 두 점 사이)
+const ilPath=(sx,sy,ex,ey,W)=>{const a=Math.atan2((ey-sy)/.85,ex-sx),L=Math.hypot(ex-sx,(ey-sy)/.85);return ilLine(sx,sy,a,L,W)};
+
+// 랜스 6: 연발 — 바닥에 금빛 궤도가 먼저 깔림 → 같은 줄로 창 세 자루가 연달아 쏘아짐(작게, 작게, 크게, 살짝씩 어긋남) → 세 번째 큰 창이 끝에서 터짐
+FD.il6=()=>{const t=ilT(),K=FK*1.25,P=FP,a=t.a,ca=Math.cos(a),sa=Math.sin(a),aa=psAng(a),L=300*K,mx=p.x,my=p.y-18,B=.3,ex=mx+ca*L,ey=my+sa*L*.85,nx=-Math.sin(aa),ny=Math.cos(aa),Ls=Math.hypot(ca*L,sa*L*.85);ilCharge(mx,my,K,B,.9);
+ ilGlow(mx,my,ca,sa,L,aa,K,.06,B+.55,.45);ilCrawl(mx,my,ca,sa,L,K,.08,B,5,8);
+ [[-13,56,170,10,.12],[13,60,180,10,.12],[0,100,250,18,.13]].forEach(([off,h,Ll,dm,T],k)=>{const d=B+k*.14+(k===2?.05:0),ox=nx*off*K,oy=ny*off*K;
+  ilFly(mx+ox,my+oy,ex+ox,ey+oy,Ll*K,h*K,d,T,{stay:k===2?.1:.03,fout:k===2?.08:.03});at(d,()=>{ilDisc(mx+ox,my+oy,aa,K,0,.12,k===2?1.1:.7);fuShake(1)});
+  kImg('ibeam_g',mx+ca*L*.5+ox,my+sa*L*.5*.85+oy,Ls,(k===2?74:40)*K,d+T*.5,.24,{blend:'lighter',ang:aa,kx:k%2?-1:1,a:k===2?.8:.55,fin:.04,fout:.18});
+  ilLine(mx,my,a,L,(k===2?56:44)*K).forEach(([e,u],i)=>{const dd=d+T*u;at(dd,()=>ilHit(e.x,e.y-12,K,k===2?.6:.4));kHitD(e,mx+ca*L*u-ox,my+sa*L*u*.85-oy,k===2?34:12,dd,dm*P,PIL.col)});
+  if(k<2)at(d+T,()=>ilHit(ex+ox,ey+oy,K,.6));else{ilCrawl(mx,my,ca,sa,L,K,d+.03,.35,7,16);ilEnd(ex,ey,K,P,d+T+.02,1.15,24*P,52)}})};
+
+// 랜스 7: 창벽 — 요원 앞 바닥에서 금빛 창이 가로로 줄지어 솟구침 → 창 줄이 네 번에 걸쳐 앞으로 전진하며 솟고(뒤 줄은 스러짐) 적을 앞으로 떠밀어 냄 → 마지막 줄이 가장 크게 솟으며 방전
+FD.il7=()=>{const t=ilT(),K=FK*1.25,P=FP,a=t.a,ca=Math.cos(a),sa=Math.sin(a),aa=psAng(a),mx=p.x,my=p.y,B=.16,nx=-sa,ny=ca;
+ kS('flare_01',PIL.col,mx,my+10,200*K,0,B+.1,{ground:1,sy:.45,s0:60*K,a:.5,fin:.1,fout:.08});
+ for(let r=0;r<4;r++){const dist=(60+r*58)*K,d=B+r*.16,last=r===3,n=last?6:5,cxr=mx+ca*dist,cyr=my+sa*dist*.85,W=(last?70:54)*K;
+  for(let i=0;i<n;i++){const o=(i-(n-1)/2),px=cxr+nx*o*W*.62+rnd(-5,5)*K,py=cyr+ny*o*W*.62*.85+rnd(-4,4)*K,dd=d+Math.abs(o)*.018,len=(last?215:150)*K*rnd(.8,1.15),lean=-Math.PI/2+ca*.28+o*.07;
+   ilL(px,py+6,lean,len*.12,len,(last?62:46)*K,dd,last?.42:.3,{gt:.08,flick:1,fout:last?.16:.12});kS('flare_01',PIL.col,px,py+6,(last?120:84)*K,dd,.3,{ground:1,sy:.45,a:.5,fin:.03,fout:.2});
+   at(dd,()=>{kSpray(px,py,3,-Math.PI/2,.5,360,PIL.lt,0,{life:.25,L:6,g:520});kS('scorch_03','#0c0602',px,py+8,(last?70:50)*K,0,1.3,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.45,a:.45,fin:.04,fout:.8})})}
+  at(d,()=>{fuShake(1);const hw=n*W*.36;for(const e of live()){const dx=e.x-cxr,dy=(e.y-cyr)/.85,f=dx*ca+dy*sa,s=dx*nx+dy*ny;if(Math.abs(f)<46*K&&Math.abs(s)<hw){ilHit(e.x,e.y-12,K,last?.6:.42);kHitD(e,e.x-ca*20,e.y-sa*20,last?56:36,.02,(last?22:12)*P,PIL.col)}}});
+  if(r<3)for(let j=0;j<2;j++)at(d+.04+j*.04,()=>{const o1=rnd(-1,1)*W*1.2,o2=rnd(-1,1)*W*1.2;xZap({x:cxr+nx*o1,y:cyr+ny*o1*.85-10},{x:cxr+ca*58*K+nx*o2,y:cyr+sa*58*K*.85+ny*o2*.85-10},2.8*K,PIL,0,.08,{hq:1,n:1,br:1,light:0})});
+  else at(d+.06,()=>{hitStopFx(80);for(let i=0;i<3;i++)ilHit(cxr+nx*(i-1)*W*1.1,cyr+ny*(i-1)*W*1.1*.85-50*K,K,i===1?.95:.7)})}};
+
+// 랜스 8: 호위 창 — 요원 둘레에 창 네 자루가 차례로 맺혀 창끝을 표적으로 돌림 → 한 자루씩 번갈아 쏘아져 제각기 다른 길로 줄 끝에 모여듦 → 네 번째가 꽂히는 순간 모인 자리에서 방전
+FD.il8=()=>{const t=ilT(),K=FK*1.25,P=FP,a=t.a,ca=Math.cos(a),sa=Math.sin(a),aa=psAng(a),L=290*K,mx=p.x,my=p.y-18,ex=mx+ca*L,ey=my+sa*L*.85,nx=-Math.sin(aa),ny=Math.cos(aa),cA=Math.cos(aa),sA=Math.sin(aa),Ll=170*K,B=.42,G=.1,T=.12;
+ kS('flare_01',PIL.col,mx,my,170*K,0,B,{s0:40*K,a:.45,fin:.2,fout:.05});
+ [[-62,-18],[62,-18],[-30,-46],[30,-46]].forEach(([so,bo],k)=>{const sx=mx+nx*so*K+cA*bo*K,sy=my+ny*so*K+sA*bo*K,d0=k*.07,dl=B+k*G,an=Math.atan2(ey-sy,ex-sx);
+  at(d0,()=>{kS('flare_01','#ffffff',sx,sy,70*K,0,.1,{a:.8,fout:.07});xZap({x:mx,y:my,e:p},{x:sx,y:sy},2.6*K,PIL,0,.08,{hq:1,n:1,br:0,light:0})});
+  ilL(sx-Math.cos(an)*Ll*.5,sy-Math.sin(an)*Ll*.5,an,Ll*.15,Ll,50*K,d0,dl-d0,{gt:.16,fin:.06,flick:1,jit:.7});
+  ilFly(sx,sy,ex,ey,Ll,58*K,dl,T,{stay:.05});at(dl,()=>{ilDisc(sx,sy,an,K,0,.1,.6);if(k%2)fuShake(1)});
+  kImg('ibeam_g',(sx+ex)/2,(sy+ey)/2,Math.hypot(ex-sx,ey-sy),34*K,dl+T*.5,.2,{blend:'lighter',ang:an,kx:k%2?-1:1,a:.5,fin:.04,fout:.15});
+  ilPath(sx,sy,ex,ey,42*K).forEach(([e,u],i)=>{const dd=dl+T*u;at(dd,()=>ilHit(e.x,e.y-12,K,.45));kHitD(e,sx+(ex-sx)*u+(k%2?8:-8),sy+(ey-sy)*u,14,dd,9*P,PIL.col)});
+  if(k<3)at(dl+T,()=>ilHit(ex+rnd(-10,10)*K,ey+rnd(-10,10)*K,K,.6))});
+ ilEnd(ex,ey,K,P,B+3*G+T+.02,1.2,26*P,56)};
+
+// 랜스 9: 강하와 역류 — 줄 끝 하늘에서 거대한 창 한 자루가 내리꽂힘(둘레 적을 밀어냄) → 박힌 창에서 방전이 줄을 타고 요원 쪽으로 거슬러 달리며 줄 위 적을 차례로 터뜨려 양옆으로 튕겨 냄 → 창이 스러짐
+FD.il9=()=>{const t=ilT(),K=FK*1.25,P=FP,a=t.a,ca=Math.cos(a),sa=Math.sin(a),aa=psAng(a),L=135*K,mx=p.x,my=p.y-18,ex=mx+ca*L,ey=my+sa*L*.85+16,B=.3,T=.13,sd=ca>=0?1:-1,fa=Math.PI/2+sd*.22,fx=Math.cos(fa),fy=Math.sin(fa),Ll=400*K;
+ kS('flare_01',PIL.col,mx,my-26*K,130*K,0,B,{s0:30*K,a:.55,fin:.15,fout:.06});kS('circle_05',PIL.col,ex,ey,220*K,0,B+T,{ground:1,sy:.45,s0:60*K,a:.4,fin:.2,fout:.03});kS('flare_01',PIL.col,ex-fx*380*K,ey-fy*380*K,420*K,.05,B+T,{sy:.35,a:.35,fin:.15,fout:.1});
+ ilL(ex-fx*640*K,ey-fy*640*K,fa,Ll,Ll,130*K,B,T,{tip:1,vx:fx*640*K/T,vy:fy*640*K/T,fin:.03});const H=.62;ilL(ex,ey,fa,Ll*.9,Ll*.9,120*K,B+T,H,{tip:1,flick:1,jit:1,fout:.16});
+ at(B+T,()=>{ilHit(ex,ey-8,K,.85);fdHit(ex,ey,125*K,0,24*P,PIL.col);fuShake(1);hitStopFx(90);kSpray(ex,ey,12,-Math.PI/2,1.3,520,PIL.lt,0,{life:.35,L:8,g:700})});fdKb(ex,ey,120*K,48,B+T+.02);
+ const N=4,S0=B+T+.16,pts=[];for(let i=0;i<=N;i++){const u=1-i/N*.92;pts.push({x:mx+ca*L*u+rnd(-9,9)*K,y:my+sa*L*u*.85+rnd(-7,7)*K+(i?10:0)})}
+ for(let i=0;i<N;i++){const d=S0+i*.045;xZap(pts[i],pts[i+1],(5.2-i*.3)*K,PIL,d,.13,{hq:1,n:1,br:2,light:0});xZap(pts[i],pts[i+1],3*K,PIL,d+.07,.08,{hq:1,wk:1.3,n:1,br:1,light:0});at(d+.03,()=>{kS('flare_01',PIL.col,pts[i+1].x,pts[i+1].y,110*K,0,.25,{ground:1,sy:.45,a:.45,fout:.2});if(i%2)ilHit(pts[i+1].x,pts[i+1].y-8,K,.42)})}
+ ilGlow(mx,my,ca,sa,L,aa,K,S0,.6,.4);
+ ilLine(mx,my,a,L,54*K).forEach(([e,u],i)=>{const d=S0+(1-u)/.92*N*.045+.03;at(d,()=>ilHit(e.x,e.y-12,K,.6));kHitD(e,mx+ca*L*u+(i%2?5:-5),my+sa*L*u*.85+(i%2?-5:5),38,d,17*P,PIL.col)});
+ at(S0+N*.045+.05,()=>{ilHit(mx+ca*24*K,my+sa*24*K,K,.7);fuShake(1)})};
+
+// 랜스 10: 교차 관통 — 손에서 번개가 양옆 뒤로 튀어 창 두 자루가 맺힘 → 두 창이 표적 자리에서 엇갈리며 가위처럼 꿰뚫음 → 엇갈린 자리에 금빛 이온 덩이가 맺혔다가 터져 둘레 적에게 번개가 튀고 밀려남
+FD.il10=()=>{const t=ilT(),K=FK*1.25,P=FP,a=t.a,ca=Math.cos(a),sa=Math.sin(a),mx=p.x,my=p.y-18,D=190*K,cx=mx+ca*D,cy=my+sa*D*.85,B=.34,T=.16,Ll=200*K,R1=250*K;
+ kS('flare_01',PIL.col,mx,my,150*K,0,B,{s0:40*K,a:.5,fin:.15,fout:.05});kS('circle_05',PIL.col,cx,cy+14,170*K,.1,B+T,{ground:1,sy:.45,s0:50*K,a:.35,fin:.15,fout:.05});
+ [1,-1].forEach((sg,k)=>{const an=a+Math.PI+sg*.62,sx=cx+Math.cos(an)*R1,sy=cy+Math.sin(an)*R1*.85,tx=cx-Math.cos(an)*R1*.8,ty=cy-Math.sin(an)*R1*.8*.85,sc=Math.atan2(ty-sy,tx-sx);
+  at(.04+k*.05,()=>{xZap({x:mx,y:my,e:p},{x:sx,y:sy},3.2*K,PIL,0,.1,{hq:1,n:1,br:1,light:0});kS('flare_01','#ffffff',sx,sy,80*K,.04,.1,{a:.8,fout:.07})});
+  ilL(sx-Math.cos(sc)*Ll*.5,sy-Math.sin(sc)*Ll*.5,sc,Ll*.15,Ll,58*K,.1+k*.05,B-.1-k*.05,{gt:.16,fin:.06,flick:1,jit:.8});
+  ilFly(sx,sy,tx,ty,Ll*1.1,74*K,B,T,{stay:.04});at(B,()=>ilDisc(sx,sy,sc,K,0,.12,.8));
+  kImg('ibeam_g',(sx+tx)/2,(sy+ty)/2,Math.hypot(tx-sx,ty-sy),54*K,B+T*.45,.26,{blend:'lighter',ang:sc,kx:k?-1:1,a:.7,fin:.04,fout:.2});
+  ilPath(sx,sy,tx,ty,46*K).forEach(([e,u],i)=>{const dd=B+T*u;at(dd,()=>ilHit(e.x,e.y-12,K,.5));kHitD(e,sx+(tx-sx)*u,sy+(ty-sy)*u+(sg*6),22,dd,15*P,PIL.col)});at(B+T,()=>ilHit(tx,ty,K,.55))});
+ const X=B+T*.52;at(B,()=>fuShake(1));at(X,()=>{kS('flare_01','#ffffff',cx,cy,90*K,0,.28,{s0:20*K,a:.85,ease:1.4,fout:.05});kS('flare_01',PIL.col,cx,cy,230*K,0,.3,{s0:60*K,a:.6,ease:1.4,fout:.06});for(let i=0;i<5;i++)at(i*.05,()=>{const an=rnd(0,TAU),r=rnd(30,60)*K;xZap({x:cx,y:cy},{x:cx+Math.cos(an)*r,y:cy+Math.sin(an)*r},2.8*K,PIL,0,.07,{hq:1,n:1,br:0,light:0})})});
+ ilEnd(cx,cy,K,P,X+.28,1.25,26*P,58)};
 window.__fd3=FD;window.__fdR=R;window.__arc=arcThru;window.__live=live;try{window.__SKS=()=>SK.stats;window.__fsOK=()=>typeof FIRE_SHEET!=='undefined'&&FIRE_OK;window.__SKL=()=>SK.list.length;window.__SKK=()=>{const m={};for(const e of SK.list){const k=e.k+(e.tex?":"+e.tex:"");m[k]=(m[k]||0)+1}return m}}catch(_){}window.__fdx={xTornado,xWcut,xThorn,xEMoon,xFlash,xSlash,xCut,xGash,xClaw,xXg,xSplat,xMaw,xRift,xTwister,xBeam,xMoon,xTear,xImpact,xHits,fdHit,rS};
 try{window.__kTint=kTint}catch(_){}
 
@@ -18161,7 +18221,7 @@ try{const S=window.CODEX_VIDEO_STATS;if(S&&!S.__bal1216){S.__bal1216=1;for(const
 const st=document.createElement('style');st.textContent=`#fl{position:fixed;left:0;right:0;bottom:0;z-index:9600;background:linear-gradient(to bottom,rgba(8,6,14,0),rgba(8,6,14,.93) 16px);padding:16px 8px calc(8px + env(safe-area-inset-bottom,0px));font:700 13px -apple-system,"Noto Sans KR",sans-serif;color:#efe7f7}#fl .hd{font-size:15px;margin:0 2px 6px;color:#ffd27a}#fl .hd small{display:block;color:#b9a6d6;font-size:11px;font-weight:600}#fl .t{font-size:11px;color:#b9a6d6;margin:6px 2px 4px}#fl .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#fl button{all:unset;box-sizing:border-box;text-align:center;background:#1c1628;color:#d9cfe8;border-radius:8px;padding:10px 2px;cursor:pointer}#fl button.on{background:#c7a0ff;color:#160f22}`;document.head.append(st);
 const el=document.createElement('div');el.id='fl';document.body.append(el);
 function render(){el.innerHTML='<div class="hd">'+(cur?L[cur[0]][1]+' 시안 '+cur[1]+'<small>'+L[cur[0]][2]+'</small>':'시안을 고르세요')+'</div>';L.forEach((f,fi)=>{const h=document.createElement('div');h.className='t';h.textContent=f[1]+' ('+f[2]+')';el.append(h);const g=document.createElement('div');g.className='g';for(const v of (f[4]||[1,2,3])){const b=document.createElement('button');b.textContent='시안 '+v;if(cur&&cur[0]===fi&&cur[1]===v)b.className='on';b.onclick=e=>{e.stopPropagation();pick(fi,v)};g.append(b)}el.append(g)})}
-function arm(){const id=L[cur[0]][0],f=FUSIONS[id];p.weapons={};p.mods={};p.cooldowns={[id]:0};p.traitsChosen={};p.evolved={};p.fusions={[id]:3};p.fusionMods={[id]:{}};p.fusionInherited={[id]:{damage:1.2,range:1.1,cool:.9,extra:1,duration:1,pull:0,branches:[f.ta,f.tb]}};p.level=40;p.next=1e12;p.hp=p.maxHp=1e9;visual.autoLevel=false}
+function arm(){const id=L[cur[0]][0],f=FUSIONS[id];if(p.fusions&&p.fusions[id]&&p.hp>=1e8)return;p.weapons={};p.mods={};p.cooldowns={[id]:.5};p.traitsChosen={};p.evolved={};p.fusions={[id]:3};p.fusionMods={[id]:{}};p.fusionInherited={[id]:{damage:1.2,range:1.1,cool:.9,extra:1,duration:1,pull:0,branches:[f.ta,f.tb]}};p.level=40;p.next=1e12;p.hp=p.maxHp=1e9;visual.autoLevel=false}
 function pick(fi,v){cur=[fi,v];window.__fdSel={id:L[fi][0],fn:L[fi][3]+v};render();try{const id='nightfall';progression.owned=AGENTS.map(a=>a.id);progression.selectedAgent=id;agentIndex=AGENTS.findIndex(a=>a.id===id);menu();setup();agentIndex=AGENTS.findIndex(a=>a.id===id);start();setTimeout(()=>{try{arm()}catch(_){}},600)}catch(e){console.warn(e)}}
 const _efa=extendedFusionAttack;extendedFusionAttack=function(id,f,m,target,power){const s=window.__fdSel;if(s&&s.id===id&&window.__fd3&&window.__fd3[s.fn]){window.__sgPow=power/1.9;try{window.__fd3[s.fn]()}catch(e){console.warn(e)}return true}return _efa.apply(this,arguments)};
 setInterval(()=>{try{if(typeof p==='undefined'||!p||mode!=='play')return;p.hp=p.maxHp;if(cur&&!p.fusions[L[cur[0]][0]])arm()}catch(_){}},500);
@@ -18174,7 +18234,7 @@ setInterval(()=>{try{if(typeof p==='undefined'||!p||mode!=='play'||!cur)return;
 render();
 /* 실험실: 로그인 화면 없이 바로 게임 시작(첫 시안 자동 선택) */
 try{loginMenu=function(){}}catch(_){}
-const boot=setInterval(()=>{try{if(typeof start!=='function'||typeof AGENTS==='undefined'||typeof FUSIONS==='undefined'||!FUSIONS.nf01)return;const b=document.getElementById('aiuBoot');if(b)b.remove();clearInterval(boot);if(!cur)pick(0,1)}catch(_){}},300);
+const boot=setInterval(()=>{try{if(typeof start!=='function'||typeof AGENTS==='undefined'||typeof FUSIONS==='undefined'||!FUSIONS.nf01)return;const b=document.getElementById('aiuBoot');if(b)b.remove();clearInterval(boot);if(!cur)pick(0,L[0][4][0])}catch(_){}},300);
 })();
 
 </script>
