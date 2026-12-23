@@ -7,7 +7,7 @@ const names=['전광 추격','협공 단두대','뇌운 강습','뒤늦은 일�
 const G='#e9d570',A='#ed9e37',H='#fff2be',B='#15111d',D='#17131f',S='#827485';
 const P={col:'#ffad31',mid:'#ffe58a',lt:H},L=bladeL(G).map(t=>t.slice());
 L[0][1]='#ffae28';L[0][3]=.88;L[1][1]='#09070e';L[1][3]=.98;L[2][1]='#a46424';
-const stats=window.__wpGPT={version:12,names,active:1,poses:0,ready:false,variants:names.map((name,i)=>({
+const stats=window.__wpGPT={version:13,names,active:1,poses:0,ready:false,variants:names.map((name,i)=>({
  id:i+1,name,casts:0,frames:0,totalDrawMs:0,avgDrawMs:0,maxDrawMs:0,over8:0,maxBuildMs:0,maxJobs:0
 }))};
 const {sin,cos,abs,min,max,atan2,hypot,floor,PI}=Math;
@@ -54,31 +54,132 @@ function prime(tex,col){
  if(v)paints.add(tex+col);
  return v
 }
+// Build a tightly bounded, immutable sample from each approved texture. Work
+// in normalized source coordinates so neither the pivot nor reach changes.
+// Read only a small coverage map, never the game canvas.
+const masks=surface(96,96).getContext('2d',{willReadFrequently:true});
+const plates=[],arcs=[],storm=[],inks=new Map(),samples=[];
+function trim(src,limit,threshold=6,rgb=false){
+ const m=masks;
+ m.clearRect(0,0,96,96);m.drawImage(src,0,0,96,96);
+ const px=m.getImageData(0,0,96,96).data;
+ let l=96,r=0,t=96,b=0,peak=0;
+ for(let y=0,i=0;y<96;y++)for(let x=0;x<96;x++,i+=4){
+   const a=rgb?max(px[i],px[i+1],px[i+2])*px[i+3]/255:px[i+3];
+   peak=max(peak,a);
+   if(a<threshold)continue;
+   l=min(l,x);r=max(r,x+1);t=min(t,y);b=max(b,y+1)
+ }
+ if(l>=r||t>=b){l=t=0;r=b=96}
+ const w=src.width,h=src.height,k=min(1,limit/max(w,h));
+ l=max(0,floor((l-2)*w/96));r=min(w,Math.ceil((r+2)*w/96));
+ t=max(0,floor((t-2)*h/96));b=min(h,Math.ceil((b+2)*h/96));
+ const img=surface(Math.ceil((r-l)*k),Math.ceil((b-t)*k)),g=img.getContext('2d');
+ g.imageSmoothingQuality='high';
+ g.drawImage(src,l,t,r-l,b-t,0,0,img.width,img.height);
+ const tile={img,l:l/w,t:t/h,w:(r-l)/w,h:(b-t)/h,peak:peak/255};
+ samples.push(tile);
+ return tile
+}
+// slLine has an additive halo, two ink passes and three additive edges.
+// Fold the halo left visible by the ink into the edges: the opaque scene
+// then needs just an ink sample and an additive sample. Keep separate fade
+// densities because the black underpainting changes during withdrawal.
+function bakeBlade(v,opacity){
+ const ink=surface(256,154),glow=surface(256,154);
+ const g=glow.getContext('2d'),c=ink.getContext('2d');
+ slLineDraw(c,128,77,0,256,154/3.75,L.slice(1,3),1,opacity,v);
+ slLineDraw(g,128,77,0,256,154/3.75,L.slice(0,1),1,opacity,v);
+ g.globalCompositeOperation='destination-out';g.drawImage(ink,0,0);
+ slLineDraw(g,128,77,0,256,154/3.75,L.slice(3),1,opacity,v);
+ return {ink:trim(ink,256,3),light:trim(glow,256,4),opacity}
+}
 async function freezePaint(){
- if(typeof createImageBitmap!=='function')return;
- const bolts=zBake2(P);
- async function replace(list,key){
-   try{list[key]=await createImageBitmap(list[key])}catch(_){/* canvas fallback */}
- }
- for(let j=0;j<bolts.length;j++)await replace(bolts,j);
  for(const key of paints){
-   try{KTINT.set(key,await createImageBitmap(KTINT.get(key)))}catch(_){}
+   if(key.startsWith('blade'))continue;
+   const small=key.startsWith('smoke')||key.startsWith('flare');
+   inks.set(key,trim(KTINT.get(key),small?96:256,small?10:6))
  }
- for(let j=0;j<3;j++)await replace(KIMG,'wpDischarge'+j);
- for(const q of bank)for(const k of ['v','glow','wake'])await replace(q,k);
- for(let j=0;j<stones.length;j++)await replace(stones,j);
- try{spark=await createImageBitmap(spark)}catch(_){}
+ for(let v=0;v<3;v++){
+   plates.push([.25,.5,.75,1].map(f=>bakeBlade(v,f)));
+   storm.push(trim(KIMG['wpDischarge'+v],532,5,true))
+ }
+ for(const v of zBake2(P))arcs.push(trim(v,1024,4));
+ for(const q of bank){
+   // Preserve the lead pose. Bake its constant .036 gold edge once.
+   const g=q.v.getContext('2d');g.globalCompositeOperation='lighter';
+   g.globalAlpha=.036;g.drawImage(q.glow,0,0);
+   for(const key of ['v','wake','glow'])q[key]=trim(q[key],168,3)
+ }
+ if(typeof createImageBitmap==='function'){
+   for(const tile of samples)try{tile.img=await createImageBitmap(tile.img)}catch(_){}
+   for(let j=0;j<stones.length;j++)try{stones[j]=await createImageBitmap(stones[j])}catch(_){}
+   try{spark=await createImageBitmap(spark)}catch(_){}
+ }
+ // Only these private FX sources are superseded by our crops.
+ for(let j=0;j<3;j++)delete KIMG['wpDischarge'+j];
+ for(const key of paints)KTINT.delete(key);
+ ZB2.delete(P.col+P.mid)
+}
+function imprint(c,s,x,y,w,h){
+ c.drawImage(s.img,x+w*s.l,y+h*s.t,w*s.w,h*s.h)
+}
+let left,topEdge,right,bottom;
+function outside(x,y,pad){
+ return x+pad<left||y+pad<topEdge||x-pad>right||y-pad>bottom
+}
+function brush(c,o,u,t){
+ const s=o.tile,alpha=o.a*min(1,t/o.fin)*min(1,(o.dur-t)/o.fout);
+ if(alpha*s.peak<.027)return;
+ const x=o.x+(o.vx||0)*t,y=o.y+(o.vy||0)*t;
+ const d=o.s0===undefined?o.s:o.s+(o.s0-o.s)*Math.pow(1-u,2.2);
+ const w=d*(o.sx||1),h=d*(o.sy||1);
+ if(outside(x,y,(w+h)*.51))return;
+ c.save();c.translate(x,y);c.rotate((o.ang||0)+(o.spin||0)*t);
+ c.globalAlpha=alpha;c.globalCompositeOperation=o.blend||'lighter';
+ imprint(c,s,-w/2,-h/2,w,h);c.restore()
+}
+function drawArc(c,o,u,t){
+ const f=min(1,t/.02)*min(1,(o.dur-t)/o.fo);
+ if(f<.034)return;
+ const dx=o.x1-o.x0,dy=o.y1-o.y0,d=hypot(dx,dy);
+ if(d<4||outside(o.x0+dx*.5,o.y0+dy*.5,d*.66))return;
+ const fl=floor(t/o.fl),s=arcs[(o.seed+fl*3)%arcs.length],k=d/(ZW2-28),h=ZH2*k*o.wk;
+ c.save();c.translate(o.x0,o.y0);c.rotate(atan2(dy,dx));c.globalCompositeOperation='lighter';
+ c.globalAlpha=f*(.75+.25*(((o.seed>>3)+fl*7)%5)/4);
+ imprint(c,s,-14*k,-h/2,ZW2*k,h);c.restore()
+}
+function discharge(c,o,u,t){
+ const alpha=o.a*min(1,t/o.fin)*min(1,(o.dur-t)/o.fout);
+ if(alpha<.024||outside(o.x,o.y,o.h*1.1))return;
+ c.save();c.translate(o.x,o.y);c.rotate(o.ang);c.globalAlpha=alpha;c.globalCompositeOperation='lighter';
+ imprint(c,storm[(floor(t*o.fps)+o.f0)%3],-o.w/2,-o.h*o.anc,o.w,o.h);
+ c.restore()
+}
+function reveal(c,s,w,h,end){
+ if(end<=s.l)return;
+ const k=min(1,(end-s.l)/s.w);
+ if(k>=1)imprint(c,s,-w*.5,-h*.5,w,h);
+ else c.drawImage(s.img,0,0,s.img.width*k,s.img.height,w*(s.l-.5),h*(s.t-.5),w*s.w*k,h*s.h)
+}
+function slash(c,o,u,t){
+ const h=min(1,t/o.T),f=min(1,h*3)*min(1,(o.dur-t)/o.fo);
+ if(f<.02||outside(o.x,o.y,o.len*.62))return;
+ const b=plates[o.v][min(3,floor(f*4))],end=1-Math.pow(1-h,2.2);
+ c.save();c.translate(o.x,o.y);c.rotate(o.ang);c.globalAlpha=f/b.opacity;
+ c.globalCompositeOperation='source-over';reveal(c,b.ink,o.len,o.th*3.75,end);
+ c.globalCompositeOperation='lighter';reveal(c,b.light,o.len,o.th*3.75,end);c.restore()
 }
 let prepared=false;
 function warm(){
   if(!prepared){
     if(!KIMG.smoke_03||!KIMG.smoke_07||!KIMG.flare_01||!KIMG.trace_05||!KIMG.refbolt0||!KIMG.refbolt1||!KIMG.refbolt2)return false;
     for(let i=0;i<3;i++)for(const item of L)if(!prime('blade'+i+item[0],item[1]))return false;
+    for(const [tex,cols] of [['smoke_07',[B,D,S,A]],['smoke_03',[D,A]],['smoke_08',[A,B]],['scorch_02',[B]],['scorch_03',[A,G]],['scorch_01',[H]],['trace_05',[A,G]],['trace_01',[G,H]],['flare_01',[G,H,A]],['bolt1',[G]],['dirt_03',[A]]]){
+      for(const col of cols)if(!prime(tex,col))return false
+    }
     for(let i=0;i<3;i++)stormFilm(i);
     zBake2(P);prepareSparks();
-    for(const [tex,cols] of [['smoke_07',[B,D,S,A]],['smoke_03',[D,A]],['smoke_08',[A,B]],['scorch_02',[B]],['scorch_03',[A,G]],['scorch_01',[H]],['trace_05',[A,G]],['trace_01',[G,H]],['flare_01',[G,H,A]],['bolt1',[G]],['dirt_03',[A]]]){
-      for(const col of cols)prime(tex,col)
-    }
     prepared=true
   }
   while(bank.length<16)if(!pose(bank.length))return false;
@@ -117,19 +218,20 @@ function ghost(c,o,t){
     const X=mix1(o.a.x,o.b.x,d),Y=mix1(o.a.y,o.b.y,d)-rise;
     const k=o.scale*(.77+.23*smooth(x/.26)),q=bank[(o.frame+floor(d*16+x*8))%bank.length];
     const a=v*(i?(.57-i*.124)*(.29+.71*rush):.99);
-    if(a<.03)continue;
+    if(a<(i?.09:.022)||outside(X,Y,64*k))continue;
     c.save();c.translate(X,Y);c.scale(k*f,k);c.rotate(o.tilt*(.29+.71*rush));
     c.transform(1+(i?.15*i*rush:0),0,-.14-.41*rush,.98-.07*rush,0,0);
     c.globalCompositeOperation='source-over';c.globalAlpha=a;
-    c.drawImage(i?q.wake:q.v,-42,-41,84,74);
+    imprint(c,i?q.wake:q.v,-42,-41,84,74);
     if(i){c.restore();continue}
-    c.globalCompositeOperation='lighter';c.globalAlpha=a*(.036+.28*powTail(x));
-    c.drawImage(q.glow,-42,-41,84,74);c.restore();
+    const fade=a*.28*powTail(x);
+    if(fade>.018){c.globalCompositeOperation='lighter';c.globalAlpha=fade;imprint(c,q.glow,-42,-41,84,74)}
+    c.restore();
     // Arc from the moving sword to the next point, stretching as the wrist accelerates.
     const bolt=o.arc,dx=(16+7*rush)*f*k;
     bolt.x0=X+dx;bolt.y0=Y-6*k;
     bolt.x1=X+(o.b.x-X)*.67-dx*.64;bolt.y1=Y+(o.b.y-Y)*.67+15*k;
-    R.lzap2(c,bolt,u,t)
+    drawArc(c,bolt,u,t)
   }
 }
 const powTail=x=>smooth((x-.7)*3.33);
@@ -152,9 +254,10 @@ function debris(c,o,q,t){
  c.save();c.globalCompositeOperation=rock?'source-over':'lighter';
  for(let j=0;j<o.ps.length;j++){
    const s=o.ps[j],a=t-s.d;
-   if(a<0||a>s.T)continue;
+   if(a<0||a>(rock?s.T:s.T*.74))continue;
    const vf=rock?1:Math.exp(-s.dr*a),mv=rock?a:(1-vf)/s.dr;
    let x=s.x+s.vx*mv,y=s.y+s.vy*mv+s.g*a*a*.5;
+   if(!rock&&outside(x,y,14))continue;
    c.save();
    if(rock){
      const end=s.y0+s.z;
@@ -184,7 +287,14 @@ function paintBatch(score,fn){
    }
    const t=q.delay||0;
    const layer=q.k==='kSg'?0:q.k==='lzap2'?2:q.k==='slLine'?4:q.k==='wpRunner'?3:q.k==='kRock'||q.k==='kStreak'?6:q.front?5:1;
-   const render=layer===6?debris:q.k==='kSg'?R.kS:R[q.k];
+   let render;
+   if(layer===6)render=debris;
+   else if(q.k==='kSg'||q.k==='kS'){
+     render=brush;q.tile=inks.get(q.tex+q.col);
+     if(!q.tile)throw Error('Missing brush '+q.tex+q.col)
+   }else if(q.k==='lzap2')render=drawArc;
+   else if(q.k==='slLine')render=slash;
+   else if(q.k==='kImg')render=discharge;
    if(!render&&q.k!=='wpRunner')throw Error('Unknown material '+q.k);
    score.layers[layer].push({q,t,end:t+q.dur,render})
  }
@@ -500,7 +610,13 @@ function compile(id){
    });break
  }
  }
- o.contacts=contacts;
+ // One ordered event cursor per real cast. The visual warm-up never runs it.
+ o.beats=[];
+ for(const {a,b,t,r} of contacts){
+   o.beats.push({slot:a.slot,t,x:a.x-cos(r)*20,y:a.y-sin(r)*20,power:16*FP});
+   o.beats.push({slot:b.slot,t:t+.07,x:a.x,y:a.y,power:7*FP})
+ }
+ o.beats.sort((a,b)=>a.t-b.t);
  return o
 }
 function cast(id){
@@ -509,19 +625,25 @@ function cast(id){
  if(!plan)return;
  const enemiesBySlot=[];
  for(const e of live())if(e.dummy>0&&e.dummy<=8)enemiesBySlot[e.dummy-1]=e;
- const inside=e=>e.hp>0&&enemies.includes(e)&&(e.x-x)**2+(e.y-y)**2<=(150+(e.r||0))**2;
- // Fresh clock, damage events and target references, reusable geometry.
- add({...plan,x,y});
- for(const {a,b,t,r} of plan.contacts){
-   const first=enemiesBySlot[a.slot],next=enemiesBySlot[b.slot];
-   if(first)at(t,()=>{if(inside(first))kHitD(first,x+a.x-cos(r)*20,y+a.y-sin(r)*20,0,0,16*FP,G)});
-   if(next&&first!==next)at(t+.07,()=>{if(inside(next))kHitD(next,x+a.x,y+a.y,0,0,7*FP,G)})
- }
- fdHit(x,y,150,plan.peak,9*FP,G);
- at(plan.peak,()=>{fuShake(1.5);hitStopFx(27)});
+ add({...plan,x,y,enemiesBySlot,cursor:0,finished:false});
  stats.active=id;M.casts++;M.maxBuildMs=max(M.maxBuildMs,performance.now()-start)
 }
+function playHits(o,t){
+ while(o.cursor<o.beats.length&&o.beats[o.cursor].t<=t){
+   const b=o.beats[o.cursor++],e=o.enemiesBySlot[b.slot];
+   if(e&&e.hp>0&&enemies.includes(e)&&(e.x-o.x)**2+(e.y-o.y)**2<=(150+(e.r||0))**2){
+     kHitD(e,o.x+b.x,o.y+b.y,0,0,b.power,G)
+   }
+ }
+ if(!o.finished&&t>=o.peak){
+   o.finished=true;fdHit(o.x,o.y,150,0,9*FP,G);
+   fuShake(1.5);hitStopFx(27)
+ }
+}
 function drawScore(c,o,t){
+ const m=c.getTransform();
+ left=-m.e/m.a;right=(c.canvas.width-m.e)/m.a;
+ topEdge=-m.f/m.d;bottom=(c.canvas.height-m.f)/m.d;
  let n=0;
  for(let h=0;h<o.layers.length;h++){
    const row=o.layers[h];
@@ -535,6 +657,7 @@ function drawScore(c,o,t){
 }
 R.wpGPT=(c,o,q,t)=>{
  const start=performance.now(),m=stats.variants[o.id-1];
+ playHits(o,t);
  c.save();c.translate(o.x,o.y);
  const n=drawScore(c,o,t);
  c.restore();

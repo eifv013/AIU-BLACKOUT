@@ -14,12 +14,63 @@ button{border:1px solid #ac843c;border-radius:8px;color:#f5da9f;background:#241b
 <script>
 /* Replace only the skill and controller inside the established isolated lab.
    No TEST index.html, old lab or unrelated skills edited. */
+/* The fixed lab sees the same terrain repeatedly. Keep only visible chunks
+   hot, and reuse their exact device-pixel composite while the camera rests.
+   Weather, actors, hit reactions and all transient FX still run every frame. */
+function wpFloor(){
+ const w=ctx.canvas.width,h=ctx.canvas.height;
+ const old=ground.wpStatic;
+ const same=old&&old.si===si&&old.w===w&&old.h===h&&old.bs===bs&&
+   old.x===p.x&&old.y===p.y&&old.scale===zs;
+ if(same&&old.e===tr.e&&old.f===tr.f){
+   ctx.save();ctx.resetTransform();ctx.drawImage(old.image,0,0);ctx.restore();return
+ }
+ // Rebuild only after the camera has settled, never once per moving frame.
+ const bakeView=!same&&ground.wpX===p.x&&ground.wpY===p.y&&ground.wpScale===zs&&
+   w*h<=3500000&&w>0&&h>0;
+ ground.wpX=p.x;ground.wpY=p.y;ground.wpScale=zs;
+ let dst=ctx,image;
+ if(bakeView){
+   image=document.createElement('canvas');image.width=w;image.height=h;
+   dst=image.getContext('2d',{alpha:false});dst.setTransform(tr)
+ }
+ let complete=true;
+ dst.save();dst.globalAlpha=1;dst.fillStyle='#0b0d14';
+ for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){
+   const k=cx+','+cy;
+   let c=chunks.get(k);
+   if(c){chunks.delete(k);chunks.set(k,c)}
+   else if(made<2){
+     made++;c=bake(si,cx,cy,CP);chunks.set(k,c);
+     if(chunks.size>60)chunks.delete(chunks.keys().next().value)
+   }
+   if(c)dst.drawImage(c,cx*CH,cy*CH,CH+.5,CH+.5);
+   else{complete=false;dst.fillRect(cx*CH,cy*CH,CH+.5,CH+.5)}
+ }
+ dst.restore();
+ if(bakeView){
+   ctx.save();ctx.resetTransform();ctx.drawImage(image,0,0);ctx.restore();
+   if(complete)ground.wpStatic={image,si,w,h,bs,x:p.x,y:p.y,scale:zs,e:tr.e,f:tr.f}
+ }
+}
+function wpLabScene(html){
+ const start=html.indexOf("ctx.save();ctx.globalAlpha=1;ctx.fillStyle='#0b0d14';",html.indexOf('const CP=Math.round(CH*bs)'));
+ const end=html.indexOf('try{drawAmbientSurface(sectorScenery[si][2]',start);
+ if(start>=0&&end>start&&end-start<1000&&html.slice(start,end).includes('bake(si,cx,cy,CP)')){
+   html=html.slice(0,start)+'('+wpFloor.toString()+')();\n'+html.slice(end)
+ }
+ // A clean, unused full-screen overlay does not need another full clear.
+ return html.replace('function drawOverlay(){',
+   'function drawOverlay(){if(!FX.overlay.length&&!drawOverlay.wpDirty)return;drawOverlay.wpDirty=FX.overlay.length>0;')
+}
+
 function wpControls(){
   if(!window.__wpGPT){setTimeout(wpControls,100);return}
   const names=window.__wpGPT.names;
   const params=new URLSearchParams(location.search),perf=params.get('perf')==='1';
   let cycle=perf&&params.get('cycle')==='1';
   const id='nf32';let selected=1,started=false,booted=false,armedPlayer=null,lastCast=-Infinity;
+  if(perf&&/^[1-9]$/.test(params.get('case')))selected=Number(params.get('case'));
   const style=document.createElement('style');
   style.textContent=`
   #fl{position:fixed;z-index:9600;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,510px);box-sizing:border-box;padding:12px 8px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(11,10,16,.94) 16%);color:#eddb98;font:600 12px system-ui,sans-serif}
@@ -95,6 +146,22 @@ function wpControls(){
       p.hp=p.maxHp;dummies()}catch(e){console.warn('[wp-lab dummies]',e)}
   },100);
   if(perf){
+    // Opt-in, whole-frame 9 s run for a single selected variant. Record
+    // actual canvas widths even if the adaptive resolution recovers later.
+    let last,begin,runId,frames=0,slow=0,peak=0,lo=Infinity;
+    function sample(t){
+      const z=window.__wpGPT;
+      if(begin!==undefined&&z.active!==runId)return;
+      if(!z.variants[selected-1].casts)return requestAnimationFrame(sample);
+      if(begin===undefined){begin=t;runId=selected}
+      if(last!==undefined){frames++;if(t-last>21)slow++}
+      last=t;
+      const width=ctx.canvas.width;
+      lo=Math.min(lo,width);peak=Math.max(peak,window.AIU_SKILL_FX.list.length);
+      if(t-begin<9000)return requestAnimationFrame(sample);
+      z.full={id:runId,fps:1000*frames/(t-begin),slow,frames,peak,width,minWidth:lo}
+    }
+    if(!cycle)requestAnimationFrame(sample);
     const d=document.createElement('div');d.id='wpPerf';d.style.cssText='position:fixed;left:8px;top:4px;z-index:9999;pointer-events:none;background:#151016dd;color:#e9d570;font:10px/1.25 monospace;padding:6px 8px;border-radius:5px;white-space:pre';document.body.append(d);
     const update=()=>{
       const z=window.__wpGPT;if(!z)return;
@@ -105,7 +172,9 @@ function wpControls(){
         +'\nAll '+(total/Math.max(1,frames)).toFixed(3)+' / '+peak.toFixed(3)+' · '+frames+'f · >8ms '+long
         +'\nBuild max '+Math.max(...v.map(m=>m.maxBuildMs)).toFixed(3)+' ms'
         +'\nPoses '+z.poses+(z.ready?' OK':' loading')+' · dummies '+(z.dummies||0)+' · boots '+(z.boots||0)
-        +'\nMin cast gap '+(z.minCastGapMs?.toFixed(0)||'—')+' ms';
+        +'\nMin cast gap '+(z.minCastGapMs?.toFixed(0)||'—')+' ms'
+        +(z.full?'\n9s · '+z.full.id+' · '+z.full.fps.toFixed(1)+'fps · >21ms '+z.full.slow+
+          '\nCanvas min/end '+z.full.minWidth+'/'+z.full.width+' · SK peak '+z.full.peak:'');
     };
     update();setInterval(update,1000);
   }
@@ -114,12 +183,12 @@ function wpControls(){
  const status=document.getElementById('status'),retry=document.getElementById('retry');retry.onclick=()=>location.reload();
  try{
    const read=async path=>{const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.text()};
-   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=12.0')]);
+   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=13.0')]);
    const marker='window.__fd3=FD;',labMarker='/* 이온 랜스 시안 8(호위 창)만.';
    const i=base.lastIndexOf(labMarker),j=base.indexOf('<'+'/script>',i);
-   if(base.split(marker).length!==2||i<0||j<0||!fx.includes('R.wpGPT=')||!fx.includes('version:12')||!base.includes('허수아비'))throw Error('실험실 호환성 검사 실패');
+   if(base.split(marker).length!==2||i<0||j<0||!fx.includes('R.wpGPT=')||!fx.includes('version:13')||!base.includes('허수아비'))throw Error('실험실 호환성 검사 실패');
    if(/<\/script/i.test(fx))throw Error('잘못된 연출 소스');
-   const next=(base.slice(0,i)+'('+wpControls.toString()+')();\n'+base.slice(j))
+   const next=wpLabScene(base.slice(0,i)+'('+wpControls.toString()+')();\n'+base.slice(j))
      .replace(marker,()=>fx+'\n'+marker)
      .replace(/<title>[\s\S]*?<\/title>/i,'<title>AIU : BLACKOUT | 울프 팩 · 전도와 잔영 1~9</title>');
    document.open();document.write(next);document.close();
