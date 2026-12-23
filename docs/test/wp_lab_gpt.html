@@ -17,22 +17,6 @@ button{border:1px solid #ac843c;border-radius:8px;color:#f5da9f;background:#241b
 function wpControls(){
   if(!window.__wpGPT){setTimeout(wpControls,100);return}
   const names=window.__wpGPT.names;
-  // These four packs stay in place. Keep their faces above large tanks.
-  // Defer the original draw once, with the engine's elapsed time, so there
-  // is still just one effect draw and one timing sample per frame.
-  if(typeof drawFieldActors==='function'&&typeof ctx!=='undefined'&&window.__fdR){
-    const before=drawFieldActors,registry=window.__fdR,draw=registry.wpGPT;
-    let pending=null,age=0,ratio=0;
-    registry.wpGPT=(context,o,q,t)=>{
-      if(o.id!==2&&o.id!==4&&o.id!==6&&o.id!==8)return draw(context,o,q,t);
-      pending=o;age=t;ratio=q
-    };
-    drawFieldActors=function(){
-      const result=before.apply(this,arguments);
-      if(pending){const o=pending;pending=null;draw(ctx,o,ratio,age)}
-      return result
-    }
-  }
   const params=new URLSearchParams(location.search),perf=params.get('perf')==='1';
   let cycle=perf&&params.get('cycle')==='1';
   const id='nf32';let selected=1,started=false,booted=false,armedPlayer=null,lastCast=-Infinity;
@@ -47,6 +31,7 @@ function wpControls(){
   #fl button.on{background:#e9d570;color:#17130d;border-color:#fff0b6}
   #fl button:focus-visible{outline:2px solid #fff;outline-offset:1px}
   @media(max-width:369px){#fl button{font-size:11px;gap:3px}#fl button b{font-size:9px}}
+  @media(max-height:695px){#fl button{min-height:31px}#fl .wphead{font-size:12px;margin-bottom:4px}}
   @media(max-height:540px) and (min-aspect-ratio:3/2){#fl{width:310px;left:auto;right:2px;transform:none}#fl button{min-height:30px;gap:3px;font-size:10px}}
   `;
   document.head.append(style);const el=document.createElement('div');el.id='fl';document.body.append(el);
@@ -75,7 +60,7 @@ function wpControls(){
     }
     lastCast=now;window.__sgPow=power/1.9;window.__fd3['wp'+selected]();return true;
   };
-  const SPOTS=[...Array(8)].map((_,i)=>[i/8*Math.PI*2,150]).concat([...Array(4)].map((_,i)=>[-Math.PI/2+(i-1.5)*.45,270]));
+  const SPOTS=[...Array(8)].map((_,i)=>[i/8*Math.PI*2,[121,146,125,139,116,141,132,147][i]]).concat([...Array(4)].map((_,i)=>[-Math.PI/2+(i-1.5)*.45,270]));
   function dummies(){
     for(let i=enemies.length-1;i>=0;i--)if(!enemies[i].dummy)enemies.splice(i,1);
     try{if(Array.isArray(hazards))hazards.length=0}catch(_){}try{AIU_HZ.state.list.length=0;AIU_HZ.state.next=1e9}catch(_){}try{boss=null}catch(_){}
@@ -98,7 +83,7 @@ function wpControls(){
       return;
     }
     if(typeof p==='undefined'||!p||mode!=='play'||!Array.isArray(enemies))return;
-    arm();dummies();booted=true;window.__wpGPT.boots=(window.__wpGPT.boots||0)+1;clearInterval(boot);
+    arm();dummies();window.__wpGPT.initLayer();booted=true;window.__wpGPT.boots=(window.__wpGPT.boots||0)+1;clearInterval(boot);
   }catch(e){console.error('[wp-lab boot]',e.stack||e)}},100);
   setInterval(()=>{if(!booted||typeof p==='undefined'||!p||mode!=='play')return;
     try{if(p!==armedPlayer)arm();p.hp=p.maxHp;dummies()}catch(e){console.warn('[wp-lab dummies]',e)}
@@ -113,14 +98,14 @@ function wpControls(){
  const status=document.getElementById('status'),retry=document.getElementById('retry');retry.onclick=()=>location.reload();
  try{
    const read=async path=>{const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.text()};
-   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=9.2')]);
+   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=10.1')]);
    const marker='window.__fd3=FD;',labMarker='/* 이온 랜스 시안 8(호위 창)만.';
    const i=base.lastIndexOf(labMarker),j=base.indexOf('<'+'/script>',i);
-   if(base.split(marker).length!==2||i<0||j<0||!fx.includes('R.wpGPT=')||!fx.includes('version:9')||!base.includes('허수아비'))throw Error('실험실 호환성 검사 실패');
+   if(base.split(marker).length!==2||i<0||j<0||!fx.includes('R.wpGPT=')||!fx.includes('version:10')||!base.includes('허수아비'))throw Error('실험실 호환성 검사 실패');
    if(/<\/script/i.test(fx))throw Error('잘못된 연출 소스');
    const next=(base.slice(0,i)+'('+wpControls.toString()+')();\n'+base.slice(j))
      .replace(marker,()=>fx+'\n'+marker)
-     .replace(/<title>[\s\S]*?<\/title>/i,'<title>AIU : BLACKOUT | 울프 팩 · GPT 시안 1~9</title>');
+     .replace(/<title>[\s\S]*?<\/title>/i,'<title>AIU : BLACKOUT | 울프 팩 · 잔영 협공 1~9</title>');
    document.open();document.write(next);document.close();
  }catch(e){console.error('[wp-lab]',e);status.textContent='실험실 로딩 실패: '+e.message;retry.hidden=false}
 })();

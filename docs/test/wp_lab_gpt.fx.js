@@ -1,512 +1,463 @@
-/* nf32 — Nine original Wolf Pack studies. Installed inside the FU3 lab.
-   World positions below are relative to the caster's chest. Time in seconds.
-   The silhouettes are articulated ink paths, never textures or frame images. */
+/* nf32 / TEST lab. Ghost Legion x Conduct. One cue clock for both damage and ink.
+   Axes are relative to the caster. All rig coordinates and paths are original. */
 (()=>{
 'use strict';
-const names=['천둥 합창','송곳니 덫','검은 쇄도','거신의 발톱','지하 사냥','밤의 눈','벼락 도약','뇌전의 올가미','폭풍의 숨결'];
-const RADIUS=150, GOLD='#e9d570', DURATION=2.32;
-const report=window.__wpGPT={version:9,revision:2,names,gradientsCreated:0,active:1,
-  variants:names.map((name,i)=>({name,id:i+1,casts:0,frames:0,avgDrawMs:0,maxDrawMs:0,totalDrawMs:0,maxBolts:0,maxPoints:0,dropped:0}))};
-const {sin,cos,abs,min,max,sqrt,floor,PI}=Math;
-const clamp=x=>min(1,max(0,x)),ease=x=>(x=clamp(x),x*x*(3-2*x)),rise=(t,a,b)=>ease((t-a)/(b-a));
-const gate=(t,a,b,up=.18,down=.27)=>rise(t,a,a+up)*(1-rise(t,b-down,b));
-const noise=new Float32Array(8192);let state=0x518abd;
-for(let k=0;k<noise.length;k++){state^=state<<13;state^=state>>>17;state^=state<<5;noise[k]=(state>>>0)/4294967296}
-const hash=k=>noise[(k*173|0)&8191];
-function vary(k,t){const u=floor(t),a=hash(k+u*13);return a+(hash(k+(u+1)*13)-a)*ease(t-u)}
-const ink='#0c0b12',shade='#29222a',bronze='#85552a',honey='#db9d46',pale='#ffeeab';
-// Keep subpaths disjoint even on renderers that connect addPath endpoints.
-const firstPoints=new WeakMap();
-function path(s){
-  const q=new Path2D(s),m=/^M(-?[0-9.]+) (-?[0-9.]+)/.exec(s);
-  firstPoints.set(q,[+m[1],+m[2]]);return q
+const names=['뇌광 인계','양익 협공','낙뢰 침투','시차 발도','전격 도탄','그림자 역습','쐐기 돌파','틈새 교대','최후 집행'];
+const GOLD='#e9d570',RAD=150,DUR=2.42,INK='#090910',BRASS='#ab6b29',EDGE='#f4c25e',HOT='#fff0ad';
+const stats=window.__wpGPT={version:10,names,active:1,gradientsCreated:0,variants:names.map((name,i)=>({
+  id:i+1,name,casts:0,frames:0,totalDrawMs:0,avgDrawMs:0,maxDrawMs:0,over8:0,maxBuildMs:0
+}))};
+const {min,max,abs,cos,sin,sqrt,atan2,PI}=Math;
+const clamp=v=>v<=0?0:v>=1?1:v,lerp=(a,b,v)=>a+(b-a)*v;
+function ease(x){x=clamp(x);return x*x*(3-2*x)}
+function gate(u,len,attack,tail){return ease(u/attack)*ease((len-u)/tail)}
+const noise=new Float32Array(2048);
+let seed=93413;
+for(let j=0;j<noise.length;j++){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;noise[j]=(seed>>>0)/4294967296}
+const rnd=n=>noise[n*113&2047];
+let c,clock,flick,light,lit;
+const make=d=>new Path2D(d);
+function paint(p,col){c.fillStyle=col;c.fill(p)}
+// A backlit hood, half mask, high collar, scabbard and split coat. Hip at (0,0).
+// The sword hand drives the elbow. Weight shifts between two planted feet.
+const body=make('M-39 6L-21 -7 -14 -15 -16 -22 -8 -28 -7 -36 0 -43 9 -45 15 -41 20 -33 17 -32 18 -26 15 -25 14 -21 8 -20 13 -17 10 -7 5 -2 10 8 0 13 -10 8 -25 14 -20 8 -40 15 -28 6 -48 10Z M-10 2L-52 21 -46 21 3 5 11 -1Z M-8 -24L-24 -18 -32 -8 -23 -12 -27 -5 -13 -15 -3 -13Z');
+const planes=make('M-8 -28L-3 -38 5 -42 12 -41 16 -34 11 -37 4 -36 0 -29 -4 -27 4 -23 -7 -23 -17 -17 -13 -23Z M-14 -14L-5 -19 7 -18 2 -15 -6 -12 -1 -13 -11 1 -26 5 -19 0 -37 4Z M-9 4L6 0 10 6 0 8Z M4 -28L15 -30 11 -26 13 -22 8 -22Z');
+const trims=make('M-49 9L-22 -4 -14 -14 -16 -10 -4 -18 -11 -10 -18 -6 -13 -8 -22 -1Z M-25 1L-36 4 -17 -6Z M-32 -9L-23 -20 -15 -23 -20 -18Z M-17 -22L-7 -30 -7 -36 0 -43 10 -45 16 -40 20 -33 14 -37 10 -42 2 -41 -4 -34 -4 -30Z M-4 -26L3 -35 14 -37 19 -33 9 -34 4 -33Z M-15 -21L-3 -26 -6 -22 9 -20 -5 -19 2 -21Z M8 -20L14 -22 9 -13 8 -7 6 -12Z M-11 1L5 -4 5 -1 -13 4Z M-48 19L-11 4 -18 9Z M-35 14L-10 4 -17 10 -14 8Z M1 -17L-10 -7 -6 -15Z');
+const glints=make('M5 -31L17 -33 13 -30 8 -29Z M9 -45L15 -41 19 -34 11 -42 -1 -42Z M-12 1L-3 -2 -7 1Z M4 -3L8 -4 6 1 2 0Z M-13 -23L-4 -27 -7 -24 3 -22Z');
+const steel=make('M-18 -2L4 -2 4 -7 7 -8 8 -3 49 -2 67 0 47 3 8 3 6 8 4 7 4 2 -18 2Z');
+const bevel=make('M-17 -2L5 -2 5 -7 7 -7 7 -2 53 -2 68 0 14 0 7 2 6 7 5 7 5 1 -17 0Z');
+const edge=make('M7 1L69 0 47 2 7 3Z M4 -6L6 -8 6 5Z');
+// Faint, displaced contour behind a runner. Its sword still pivots with the wrist.
+const wake=make('M-10 3L-35 25 -29 25 -3 12 12 14 17 28 21 29 17 10 6 2Z M-18 -24L-54 -24 -23 -19Z M-30 -3L-72 5 -16 2Z M0 -20L18 -13 4 -10Z');
+const ribbons=[];
+for(let i=0;i<12;i++){
+  const f=sin(i*PI/6)*6,g=cos(i*PI/6)*4;
+  ribbons.push(make('M-6 -24Q-22 '+(-32+f)+' -38 '+(-23+g)+'L-66 '+(-18-f)+' -42 '+(-20+g)+' -52 '+(-14+g)+'Q-26 '+(-28+f)+' -12 -20Z'))
 }
-function append(q,shape,M){
-  const [x,y]=firstPoints.get(shape);
-  q.moveTo(M.a*x+M.c*y+M.e,M.b*x+M.d*y+M.f);
-  q.addPath(shape,M)
+// Bend a two-bone limb by placing its joint between hip/shoulder and foot/wrist.
+function limb(x,y,k,h,u,v,w){
+  c.moveTo(x-w,y);c.lineTo(k-w*.83,h);c.lineTo(u-2,v);c.lineTo(u+2,v);
+  c.lineTo(k+w*.85,h+1);c.lineTo(x+w,y);c.closePath()
 }
-// Long skull, sloping stop, black nose, split lips. Each lower jaw pivots
-// independently of the ear, cranium and nape. Local hinge at (0,0).
-const muzzle=path('M-45 34 Q-42 17 -53 18 L-43 8 -58 13 -43 -6 -55 -4 Q-48 -13 -34 -21 L-44 -19 -24 -36 -29 -35 -26 -43 Q-28 -58 -23 -69 L-1 -45 9 -41 Q25 -38 31 -24 L47 -20 63 -19 70 -15 69 -7 63 -2 43 1 22 -3 6 4 -4 18 -17 34 -17 26 -34 43 -30 30Z');
-const crown=path('M-22 -43 L7 -66 12 -43 21 -37 4 -35Z M-51 17 L-30 -13 -40 -11 -17 -35 -21 -23 -7 -29 -19 -7 6 -17 -2 -4 -31 21 -26 8Z M-21 -62 L-4 -41 -18 -34Z M0 -34 Q19 -39 29 -23 L14 -25 3 -17 8 -28Z M20 -12 L33 -19 55 -16 57 -11 38 -9 27 -5Z');
-const ruff=path('M-52 12 Q-38 -1 -27 -21 L-35 -16 -17 -32 -21 -23 -5 -31 -20 -10 -15 -13 -35 5 -28 -5Z M-37 33 L-22 12 -25 22 4 -5 -1 6 -15 22 -10 13Z M-18 -56 L-6 -42 -14 -45 -15 -38Z M6 -9 Q17 -21 26 -18 L41 -17 31 -13 23 -14 16 -7 9 -4 13 -10Z M30 -6 Q49 -9 55 -13 L62 -5 45 -2Z');
-const rim=path('M-51 -7 L-32 -23 -39 -21 -23 -36 -24 -45 -14 -35 -24 -32 -23 -29Z M-26 -47 Q-27 -61 -23 -69 L-3 -47 -21 -61Z M-5 -42 L7 -66 11 -43 7 -56Z M-1 -44 Q22 -43 31 -24 L23 -29 27 -23 17 -32 6 -34 11 -36Z M27 -24 L47 -20 63 -19 69 -15 55 -16 52 -13 45 -17 32 -18Z M-37 27 L-9 1 -17 14 -14 12 -31 32 -21 17Z M22 -4 L47 -3 63 -6 60 -2 43 1Z M-50 15 L-23 -8 -28 2 -24 1 -44 18 -37 8Z');
-const teeth=path('M55 -3 Q55 7 49 11 L49 -3 M44 -2 L41 5 39 -3 M35 -3 L32 2 30 -4 M25 -4 L22 0 20 -4 M14 -22 L27 -23 20 -18 15 -19Z M29 -21 L54 -18 40 -17Z M-23 -67 L-10 -53 -21 -60Z');
-const black=path('M57 -17 L69 -17 71 -12 67 -6 60 -8Z M7 -27 L29 -22 16 -15 11 -19 -1 -19Z M-14 -33 L-20 -53 -8 -41Z M24 -12 L31 -10 28 -8Z');
-const mandible=path('M-17 4 Q1 -4 24 0 L47 3 60 1 57 9 Q49 15 30 15 L7 20 -14 31 -9 21 -25 30Z');
-const lip=path('M-12 22 L8 14 21 10 54 7 60 2 58 10 Q43 16 26 15 L12 19 17 14Z M19 5 L23 0 25 5 32 6 35 -1 37 5 44 5 49 -5 51 6Z');
-const throat=path('M-5 -6 L46 0 35 5 16 6 2 18 -7 20Z');
-// Face seen head on. The dark stripe down the bridge and pale tear tracks
-// separate the fierce, recessed eyes from the flared cheeks at small scales.
-const fSkull=path('M0 -50 L15 -48 26 -44 Q38 -61 49 -66 L47 -35 43 -22 54 -10 47 -13 63 8 52 4 66 25 49 17 54 29 35 25 32 37 22 43 17 54 0 65Z');
-const fPlane=path('M0 -42 L20 -41 33 -31 36 -42 45 -57 41 -25 32 -20 49 -8 43 -6 56 11 34 -2 33 7 46 21 25 12 18 26 8 22 5 3 10 -11 6 -30Z M0 32 L17 26 14 43 0 48Z');
-const fFur=path('M10 -21 L25 -32 21 -22 37 -25 26 -17 33 -18 19 -10 12 -10Z M29 -4 L41 -8 37 -3 56 14 34 4 37 12 29 7 24 15 17 11Z M5 6 L14 0 12 7 20 6 25 19 13 25 0 21 0 13Z M47 -61 L44 -39 38 -27 39 -45Z M4 -40 L12 -33 7 -35 10 -18Z');
-const fLight=path('M0 -50 L14 -50 27 -44 34 -54 49 -67 46 -42 44 -58 37 -50 29 -33 27 -40 13 -44 17 -41 0 -47Z M43 -26 L56 -9 47 -14 63 8 47 -5 51 2 38 -13 45 -12Z M27 6 L42 14 38 9 59 22 43 18 48 23 33 19 33 28 28 24 21 40Z M8 -13 L20 -22 18 -17 35 -21 26 -14 18 -13Z M2 6 L7 -4 6 7 15 14 8 13 4 11Z M0 28 L7 21 16 19 19 16 18 25 9 27 4 26Z');
-const fShadow=path('M4 -14 L18 -11 34 -15 24 -4 10 -1Z M0 14 L10 14 13 17 7 23 0 25Z M0 28 L11 29 21 24 14 45 0 53Z');
-const fBright=path('M10 -10 L26 -12 19 -6 14 -6Z M11 28 L19 26 14 39Z M3 30 L8 30 6 35Z M0 14 L10 14 4 16 0 16Z M35 -50 L49 -67 43 -55Z');
-const fChin=path('M-16 44 L-13 35 -10 44 -4 45 -2 41 0 45 9 45 14 35 15 44 9 50 0 51 -10 49Z');
-// The haunch, chest, abdominal tuck and brush tail move on separate axes.
-const torso=path('M-71 -12 Q-56 -30 -30 -23 Q-7 -19 17 -30 L10 -31 37 -40 30 -41 59 -52 54 -40 74 -41 64 -23 60 2 Q54 30 28 25 L15 18 Q-5 5 -28 9 L-54 22 -70 12Z');
-const muscle=path('M-67 -10 Q-54 -25 -34 -20 L-20 -14 -43 -12 -57 4 -50 0 -62 13Z M-37 4 Q-17 -6 10 4 L21 13 10 10 19 18 1 9Z M-3 -16 L27 -30 19 -23 49 -41 37 -25 64 -36 37 -9 22 -7 34 -23Z M26 -3 L50 -14 39 7 52 -3 39 17 32 20Z');
-const back=path('M-70 -11 Q-58 -30 -31 -24 L-9 -24 18 -32 12 -34 36 -40 30 -43 61 -54 49 -42 29 -33 35 -34 8 -22 15 -26 -8 -19 -29 -20 -24 -16 -45 -20 -37 -17 -56 -17Z M-32 10 Q-10 3 4 9 L28 24 42 22 34 27 23 24 1 12 6 16 -12 9Z M34 9 L60 -16 53 2 56 1 45 17 47 9 34 22Z');
-const tail=path('M-52 -18 Q-73 -21 -94 -5 L-91 -11 Q-119 4 -151 -2 L-136 6 -149 7 Q-119 22 -94 14 L-100 20 Q-71 13 -54 -3Z');
-const plume=path('M-57 -17 Q-76 -22 -94 -6 L-92 -12 Q-118 4 -152 -3 L-137 4 -115 5 -123 8 -93 4 -101 9 -79 0 -85 6 -62 -9 -81 -6Z M-99 17 L-71 3 -84 13Z');
-const limb=path('M-10 -5 Q-15 13 -5 26 L-4 35 5 35 Q12 10 10 -2Z');
-const shin=path('M-5 -3 L-5 30 -8 35 -7 40 9 40 10 37 4 31 5 -2Z');
-const shinRim=path('M4 3 L5 30 11 37 9 39 2 36 1 32Z M-8 37 L-5 33 -4 38Z');
-const talon=path('M-20 -53 L-5 -37 12 -51 18 -27 26 -13 29 4 23 26 13 37 14 19 6 45 -2 31 -5 42 -16 31 -20 16 -26 25 -29 0 -22 -14Z');
-const talonGold=path('M-21 -51 L-10 -29 -19 -34 -13 -9 -21 4 -24 23 -30 0 -21 -23Z M8 -38 L21 -28 18 -23 28 -8 30 5 24 26 22 3 15 -7 20 -6Z M-19 3 L-12 0 -14 20 -5 32 -5 43 -18 31Z M-6 6 L4 -1 10 10 8 32 5 46 -1 28 2 11Z M15 1 L21 12 15 38 11 28Z');
-const nails=path('M-23 14 Q-27 38 -15 53 L-18 28Z M-11 23 Q-8 56 -2 65 L-5 33Z M6 28 L11 63 13 33Z M23 14 Q24 39 19 51 L29 25Z');
-// Fine dry-brush scratches in clumps, all generated once in local coordinates.
-function comb(x,y,dx,dy,len,count,seed){
-  const q=new Path2D();
-  for(let i=0;i<count;i++){
-    const u=hash(seed+i),X=x+dx*u,Y=y+dy*u+hash(seed+61+i)*6,L=len*(.3+.75*hash(seed+i+32)),v=L*(.13+.31*hash(i+81));
-    q.moveTo(X,Y);q.quadraticCurveTo(X-L*.46,Y+v*.65,X-L,Y+v);q.lineTo(X-L*.16,Y+1.1);q.closePath();
-  }return q
-}
-const hairs=comb(-12,-29,8,44,43,19,12),flank=comb(38,-27,-46,28,64,22,804);
-// Vary the grain direction along the animal's actual fur tracts. Both the
-// strokes and their broken highlights are made at load, not per draw call.
-function pelt(spec,seed){
-  const q=new Path2D();
-  for(const [x,y,w,h,dx,dy,n] of spec){
-    for(let i=0;i<n;i++){
-      const k=seed++*11,u=hash(k),X=x+w*u,Y=y+h*u+6*(hash(k+1)-.5);
-      const l=.37+.96*hash(k+2),ex=X+dx*l,ey=Y+dy*l+(hash(k+3)-.5)*7;
-      const mx=(X+ex)*.5,my=(Y+ey)*.5+hash(k+4)*3;
-      if(!firstPoints.has(q))firstPoints.set(q,[X,Y]);
-      q.moveTo(X,Y);q.quadraticCurveTo(mx,my,ex,ey);q.quadraticCurveTo(mx,my-.35-hash(k+5)*1.35,X,Y);
-    }
-  }return q
-}
-const cheek=pelt([[19,-18,14,4,11,-5,7],[27,-9,7,18,21,10,16],[9,5,8,7,8,11,6],[13,-41,10,4,8,-6,4],[26,11,8,12,5,18,7]],425);
-const maskShade=pelt([[4,-46,18,5,7,15,9],[14,-14,20,-8,-9,7,7],[26,-6,9,19,18,9,14],[14,20,9,-5,-8,9,7]],84);
-const neckLine=pelt([[-15,-31,-14,29,-28,17,18],[-10,-9,5,23,-25,25,13],[-8,-42,22,7,-11,6,8],[13,-15,23,1,-9,8,7]],911);
-const neckShade=pelt([[-15,-31,-15,35,-18,12,15],[-13,-19,11,32,-23,23,11],[16,-24,11,3,-16,-6,6]],97);
-const cheekWhites=path('M13 -3 Q18 -2 26 -6 L19 0 22 1 14 8 16 2Z M5 16 L11 14 14 12 15 17 22 12 18 21 12 21 15 17 9 22Z M13 -12 L24 -14 17 -11Z M30 -28 L39 -42 35 -29Z M2 -33 L7 -24 7 -12 4 -24Z');
-const palate=path('M-2 0 L29 -3 43 1 36 8 48 2 37 15 35 12 26 20 29 26 20 29 10 25 -3 15Z');
-const gum=path('M2 7 Q13 3 32 12 L21 12 30 16 24 18 12 13 16 16Z');
-const nose=path('M57 -16 L67 -16 64 -14 61 -14 62 -10Z M55 -12 L45 -10 48 -13Z M-19 -45 L-21 -56 -12 -42Z M31 -4 L38 -5 33 -2Z');
-const frontGum=path('M-13 39 Q-3 32 12 38 L8 44 5 42 4 46 -6 46 -9 42Z');
-const thigh=path('M-15 -12 Q-20 0 -5 24 L0 31 9 29 Q18 13 13 -3 L12 -12Z');
-const legGold=path('M-15 -9 Q-17 7 -4 24 L-8 12 -5 13 -12 -3Z M12 -8 L12 6 5 17 8 2 4 7Z');
-
-// Assemble the two halves per pigment once. One fill per layer for both
-// eyes/cheeks; keep the animated jaw, pelt and eye glints independent.
-function twins(source){
-  const q=new Path2D(source);
-  append(q,source,{a:-1,b:0,c:0,d:1,e:0,f:0});return q
-}
-const maskBase=twins(fSkull),maskPlane=twins(fPlane),maskOchre=twins(fFur),
-  maskRim=twins(fLight),maskHatch=twins(maskShade),maskBlack=twins(fShadow),
-  maskIvory=twins(cheekWhites),maskShine=twins(fBright),maskTufts=twins(cheek);
-let c,time,frame,haze,hot;
-const paints=new WeakMap();
-function prepare(ctx){
-  let g=paints.get(ctx);if(!g){
-    const a=ctx.createRadialGradient(0,0,0,0,0,1);a.addColorStop(0,'#cf8d2bb0');a.addColorStop(.38,'#b36c1f55');a.addColorStop(1,'#7f3a0000');
-    const b=ctx.createRadialGradient(0,0,0,0,0,1);b.addColorStop(0,'#ffeda9f0');b.addColorStop(.19,'#f4bf55a0');b.addColorStop(1,'#d6780a00');
-    g={a,b};paints.set(ctx,g);report.gradientsCreated+=2;
-  }haze=g.a;hot=g.b
-}
-function pool(x,y,w,h,opacity,lit=false,angle=0){
-  if(opacity<.015)return;
-  c.save();c.translate(x,y);if(angle)c.rotate(angle);c.scale(w,h);
-  if(lit)c.globalCompositeOperation='lighter';
-  c.globalAlpha=clamp(opacity);c.fillStyle=lit?hot:haze;c.fillRect(-1,-1,2,2);c.restore();
-}
-function fill(q,color){c.fillStyle=color;c.fill(q)}
-function sideHead(x,y,s,dir,rot,jaw,alpha){
-  if(alpha<.01)return;
-  c.save();c.translate(x,y);c.scale(dir*s,s);c.rotate(rot);c.globalAlpha=alpha;
-  fill(throat,'#431f18');
-  if(jaw>.15){
-    c.save();c.scale(1,jaw*1.17);fill(palate,'#251319');fill(gum,'#8a421d');c.restore()
+function hunter(x,y,dir,size,lean,sweep,angle,phase,alpha,ghost,sign){
+  if(alpha<.059)return;
+  const a=alpha,lung=ease(sweep),reach=sin(PI*lung),z=sin(phase),bend=4*reach;
+  const fx=16+9*reach+z*5,fy=28-bend-6*max(0,z),bx=-27-12*reach+z*6,by=24-bend+5*z;
+  const k=15+reach*5+z*4,j=-14-reach*7;
+  c.save();c.translate(x,y);c.scale(dir*size,size);c.globalAlpha=a;
+  const tilt=lean+.19*reach-.1*lung;
+  if(ghost){
+    paint(wake,BRASS);c.rotate(tilt);paint(body,INK);paint(trims,EDGE);
+    c.translate(12,-16);c.rotate((dir>0?angle:atan2(sin(angle),-cos(angle)))-tilt+(-1.85+3.5*lung)*sign);
+    paint(bevel,EDGE);c.restore();return
   }
-  c.save();c.rotate(jaw);fill(mandible,ink);fill(lip,GOLD);c.restore();
-  fill(muzzle,ink);fill(crown,shade);fill(ruff,bronze);fill(rim,honey);fill(hairs,'#bf833d');fill(neckShade,'#332026');fill(black,ink);fill(nose,'#ae773d');fill(teeth,pale);
-  c.save();c.rotate(.032*sin(time*24+x*.24));c.globalAlpha=.65*alpha;fill(neckLine,'#e6b759');c.restore();
-  pool(20,-21,15,6,alpha*.86,true,-.17);c.restore();
+  c.beginPath();limb(-6,1,j,15,bx,by,6);limb(1,2,k,12,fx,fy,6.8);
+  c.moveTo(fx-3,fy-3);c.lineTo(fx+10,fy+2);c.lineTo(fx-3,fy+2);
+  c.moveTo(bx-2,by-3);c.lineTo(bx+7,by+1);c.lineTo(bx-4,by+2);
+  c.fillStyle=INK;c.fill();
+  c.beginPath();c.moveTo(3,4);c.lineTo(k+5,11);c.lineTo(fx+2,fy);c.lineTo(k+1,14);
+  c.moveTo(-10,7);c.lineTo(j-3,12);c.lineTo(bx-2,by);c.lineTo(j+1,15);c.fillStyle=EDGE;c.fill();
+  c.rotate(tilt);
+  paint(ribbons[(clock*28+phase*7|0)%12],'#944226');
+  paint(body,INK);
+  paint(planes,'#42303a');paint(trims,EDGE);paint(glints,HOT);
+  // Rotate through the strike direction, with distinct backswing and recovery.
+  const w=dir>0?angle:atan2(sin(angle),-cos(angle)),pivot=w-tilt;
+  const r=pivot+(-1.85+3.5*lung)*sign;
+  const hx=7+cos(r)*16+reach*8,hy=-15+sin(r)*15;
+  c.beginPath();limb(-3,-19,2+hx*.42,hy*.47-2,hx,hy,5.8);
+  c.fillStyle=INK;c.fill();c.beginPath();c.moveTo(-9,-17);c.lineTo(-4,-21);c.lineTo(3,-19);c.lineTo(-4,-18);
+  c.moveTo(hx,hy);c.lineTo(hx*.43,hy*.48);c.lineTo(4+hx*.42,hy*.46-5);c.fillStyle=EDGE;c.fill();
+  c.translate(hx,hy);c.rotate(r);paint(steel,INK);paint(bevel,EDGE);
+  paint(edge,HOT);
+  bolt(-3,3,69,-2,.79*alpha,((phase*3)|0)+81,.78);
+  c.restore()
 }
-function front(x,y,s,jaw,alpha,tilt=0,eyes=0){
-  if(alpha<.008)return;
-  if(eyes<1)pool(x,y-3*s,98*s,79*s,alpha*.56);
-  c.save();c.translate(x,y);c.rotate(tilt);c.scale(s,s);c.globalAlpha=alpha;
-
-  fill(maskBase,ink);fill(maskPlane,shade);fill(maskOchre,bronze);
-  fill(maskRim,honey);fill(maskHatch,'#361f1b');fill(maskBlack,ink);
-  fill(maskIvory,'#cf9556');fill(maskShine,pale);
-  c.save();c.scale(1+.028*cos(x+time*22),1);c.globalAlpha=alpha*.69;
-  fill(maskTufts,'#e8ae54');c.restore();
-  if(eyes<1){
-    pool(18,-9,18+eyes*19,7+eyes*4,alpha*(.65+.33*eyes),true,-.28);
-    pool(-18,-9,18+eyes*19,7+eyes*4,alpha*(.65+.33*eyes),true,.28)
+// Generate irregular, pointed conductors once. A varying fork pattern, depth and
+// interpolation along a LIVE pair of endpoints give each hop its own flicker.
+const wire=[];
+function thread(path,x,y,w){
+  const n=x.length;
+  for(let k=0;k<n;k++){
+    const d=sin(PI*k/(n-1))*w*(k%3===1?.68:1);
+    if(!k)path.moveTo(x[k],y[k]);else path.lineTo(x[k],y[k]-d)
   }
-  c.save();c.translate(0,4*jaw);c.scale(1,.83+jaw*.24);
-  fill(frontGum,'#7d3b20');fill(fChin,GOLD);c.restore();c.restore()
+  for(let k=n-2;k>0;k--)path.lineTo(x[k],y[k]+w*.67*sin(PI*k/(n-1)));
+  path.closePath()
 }
-function paw(x,y,s,a,v){
-  if(v<.01)return;c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);c.globalAlpha=v;
-  fill(talon,ink);fill(talonGold,honey);fill(nails,pale);c.restore()
-}
-// Four articulated legs, stored in three paint layers per phase so rAF does
-// not have to rebuild the joints or save/restore all eight bone transforms.
-function legsAt(k,l){
-  const far=new Path2D(),near=new Path2D(),edge=new Path2D();
-  function leg(x,y,a,b,hind,q){
-    const A={a:cos(a),b:sin(a),c:-sin(a),d:cos(a),e:x,f:y},sy=hind?.91:1;
-    const B={a:cos(b),b:sin(b),c:-sin(b)*sy,d:cos(b)*sy,e:x-30*sin(a),f:y+30*cos(a)};
-    append(q,hind?thigh:limb,A);append(q,shin,B);
-    if(q===near){append(edge,shinRim,B);append(edge,legGold,A)}
+for(let s=0;s<44;s++){
+  const x=[0],y=[0],key=s*61;
+  for(let k=1;k<12;k++){
+    x.push((k+(rnd(key+k)-.5)*.78)*10);
+    y.push((rnd(key+k+12)-.5)*15+sin(k*1.33+s)*3.2)
   }
-  leg(-48,0,-.1-.66*l,.38+.78*k,true,far);
-  leg(39,1,.19+.89*l,-.24-1.06*k,false,far);
-  leg(-52,-3,-.32-.87*k,.70+.81*l,true,near);
-  leg(31,1,-.28+.98*k,.12+1.23*l,false,near);
-  return {far,near,edge}
+  x.push(120);y.push(0);
+  const main=new Path2D(),rim=new Path2D(),fork=new Path2D();
+  thread(main,x,y,1.49);thread(rim,x,y,4.23);
+  for(let k=0;k<3;k++){
+    const p=2+k*3+(rnd(key+k)*2|0),f=(k%2?-1:1)*(s%2?1:-1),X=x[p],Y=y[p],d=12+rnd(key+k+26)*16;
+    thread(fork,[X,X+7,X+11,X+22,X+d+13],[Y,Y+f*8,Y+f*6,Y+f*d*.7,Y+f*d],1.06);
+    if(k===1)thread(fork,[X+11,X+16,X+23,X+24],[Y+f*6,Y+f*17,Y+f*15,Y+f*26],.77)
+  }
+  // Low-power parallel filaments split off and rejoin the main conductor.
+  thread(fork,[x[1],x[3],x[5],x[6],x[7],x[8],x[9],x[11]],
+    [y[1],y[3]-5,y[5]-7,y[6]-11,y[7]-5,y[8]-8,y[9]-4,y[11]],.89);
+  wire.push({main,rim,fork})
 }
-const stance=legsAt(0,0),stride=Array.from({length:28},(_,j)=>legsAt(sin(j*PI/14),cos(j*PI/14)));
-function beast(x,y,s,d,tilt,neck,jaw,cycle,run,v){
-  if(v<.01)return;
-  pool(x,y,124*s,62*s,v*.59,false,tilt*d);
-  c.save();c.translate(x,y);c.scale(d*s,s);c.rotate(tilt);c.globalAlpha=v;
-  const legs=run?stride[floor(cycle*14/PI)%28]:stance,l=cos(cycle)*run;
-  c.save();c.translate(-54,-12);c.rotate(-.18+.29*l-.42*(1-run));c.translate(54,12);fill(tail,ink);fill(plume,honey);c.restore();
-  fill(legs.far,'#332329');
-  fill(torso,ink);fill(muscle,shade);fill(back,honey);fill(flank,'#84542c');
-  fill(legs.near,ink);fill(legs.edge,honey);
-  sideHead(56,-32-7*sin(-neck),.91,1,neck,jaw,v);c.restore()
+const tear=make('M-3 0L26 -2 21 -4 70 -2 66 -4 121 0 92 1 96 3 50 2 29 4 41 2Z M3 4L58 2 31 5Z M8 -4L65 -6 41 -4Z M78 4L112 2 93 4Z');
+const spine=make('M0 0L46 -1.65 78 -1 120 0 57 1.65Z M23 3L78 1 34 3Z M4 -2L43 -3 29 -2Z');
+const filament=make('M4 0L37 -.75 121 0 60 .92Z');
+function heat(x,y,w,h,v,r=0){
+  if(v<.085)return;
+  c.save();c.translate(x,y);if(r)c.rotate(r);c.scale(w,h);c.globalAlpha=clamp(v);c.fillStyle=light;c.fillRect(-1,-1,2,2);c.restore()
 }
-
-// Fixed line buffers. One path per luminance level, not one per branch.
-// The solid slash silhouette, glints and filaments have independent lifetimes.
-const channels=Array.from({length:4},()=>new Float32Array(4096)),sizes=new Uint16Array(4);
-const width=[.67,1.14,1.92,2.82],col=['#cc873e','#efb958','#ffe094','#fff1bd'],strength=[.48,.68,.78,.83];
-const flecks=new Float32Array(2048),slits=new Float32Array(512);
-let arcs,points,fl,sl,lost;
-function wire(k,x,y,X,Y){
-  const q=channels[k],i=sizes[k];if(i>=q.length){lost++;return}
-  q[i]=x;q[i+1]=y;q[i+2]=X;q[i+3]=Y;sizes[k]+=4;points+=2
-}
-function brush(q,i,x,y,X,Y,w){
-  if(i+8>q.length){lost++;return i}
-  const dx=X-x,dy=Y-y,r=w/(sqrt(dx*dx+dy*dy)||1),a=dy*r,b=-dx*r;
-  q[i]=x;q[i+1]=y;q[i+2]=x+dx*.38+a;q[i+3]=y+dy*.38+b;
-  q[i+4]=X;q[i+5]=Y;q[i+6]=x+dx*.69-a*.7;q[i+7]=y+dy*.69-b*.7;
-  return i+8
-}
-function arc(x,y,X,Y,pwr,seed,forks=2){
-  if(pwr<.10)return;
+function bolt(x,y,X,Y,v,key,power=1){
   const dx=X-x,dy=Y-y,len=sqrt(dx*dx+dy*dy);
-  if(len<3)return;
-  const n=min(19,3+floor(len/12)),nx=-dy/len,ny=dx/len,h=min(15,len*.162),tick=time*21+hash(seed);
-  arcs++;
-  let px=x,py=y;
-  for(let i=1;i<=n;i++){
-    const z=i/n,amp=min(1,z*4,(1-z)*4)*h,id=seed+i*23;
-    const a=amp*((vary(id,tick)-.5)*1.55+(hash(id+frame)-.5)*.57),b=(hash(id+401)-.5)*.52/n;
-    const u=i===n?1:z+b,xx=x+dx*u+nx*a,yy=y+dy*u+ny*a;
-    const f=pwr*(.72+.55*hash(frame+id+9))*(1-.36*z*z);
-    const k=f>1.14?3:f>.71?2:f>.38?1:0;
-    if(f>.18||hash(id)<f*5)wire(k,px,py,xx,yy);
-    if(forks&&i<n-1&&(i===floor(n*.32)||(forks>1&&i===floor(n*.65))||(forks>2&&i===floor(n*.82)))){
-      const h0=(hash(id+floor(frame*.5))>.5?1:-1)*min(30,len*.32)*(.44+.82*hash(id+16));
-      const a1=xx+dx*.08+nx*h0*.49,b1=yy+dy*.08+ny*h0*.49;
-      const a2=xx+dx*.135+nx*h0*.4,b2=yy+dy*.135+ny*h0*.4;
-      wire(k>1?1:0,xx,yy,a1,b1);wire(0,a1,b1,a2,b2);wire(0,a2,b2,xx+dx*.18+nx*h0,yy+dy*.18+ny*h0);
-    }
-    px=xx;py=yy
+  if(len<4||v<.065)return;
+  const m=wire[(key*13+flick)%44],w=min(1,len/80+.21)*power;
+  c.save();c.translate(x,y);c.rotate(atan2(dy,dx));c.scale(len/120,w);
+  if(power>.81){c.globalAlpha=clamp(v*.52);paint(m.rim,'#be6e24')}
+  c.globalAlpha=clamp(v*(.72+.25*rnd(key+flick)));paint(m.fork,EDGE);
+  c.globalAlpha=clamp(v);paint(m.main,power>.82?HOT:GOLD);c.restore()
+}
+function rip(x,y,X,Y,v,w,key){
+  if(v<.046)return;
+  const dx=X-x,dy=Y-y,L=sqrt(dx*dx+dy*dy),r=atan2(dy,dx);
+  if(L<6)return;
+  heat((x+X)*.5,(y+Y)*.5,L*.62,11*w,v*.8,r);
+  c.save();c.translate(x,y);c.rotate(r);c.scale(L/120,w);
+  c.globalAlpha=clamp(.94*v);paint(tear,INK);paint(spine,EDGE);paint(filament,HOT);c.restore();
+  bolt(x,y,X,Y,v*.94,key,1.02+w*.16)
+}
+function grit(x,y,a,u,key,power){
+  if(u<0||u>.42)return;
+  const t=u/.42;
+  c.save();c.translate(x,y+18*t*t);c.rotate(a);
+  c.beginPath();
+  for(let i=0;i<15;i++){
+    const k=i*11+key,d=(12+68*rnd(k))*t*(i%4===1?-.64:1)*power,h=(rnd(k+2)-.5)*60*t*power;
+    c.moveTo(d,h);c.lineTo(d*(1.42-t*.38),h*1.23-.8);c.lineTo(d-1,h+1.1)
   }
+  c.globalAlpha=1-t*t;c.fillStyle=EDGE;c.fill();c.restore()
 }
-function current(x,y,X,Y,amp,seed){
-  if(amp<.09)return;
-  arc(x,y,X,Y,amp*1.22,seed,3);
-  const m=.45+.2*vary(seed+107,time*13),mx=x+(X-x)*m+8*sin(time*23+seed),my=y+(Y-y)*m+8*cos(seed+time*18);
-  arc(x,y,mx,my,amp*.57,seed+31,1);arc(mx,my,X,Y,amp*.7,seed+73,1)
-}
-function staticFur(x,y,r,v,id,n=5){
-  if(v<.05)return;
-  const a=frame*.34;
-  for(let i=0;i<n;i++){
-    const m=id+i*7,sign=i%2?1:-1,u=(hash(m)+time*(.45+.43*hash(m+1)))%1;
-    const px=x+r*(u*2-1),py=y+sign*r*(.25+.3*vary(m,a));
-    arc(px,py,px-r*(.21+.5*hash(m+2)),py+sign*(vary(m+9,time*19)-.45)*r*.52,v*(.41+.6*hash(m+frame)),m,1);
-    if(v>.28)fl=brush(flecks,fl,px,py,px-r*.32,py+r*.08,.55+hash(m)*.5);
+// A cast is a short score. Only live endpoints inside the slash may receive
+// damage. Search the small local set once; never re-sort it while drawing.
+const pt=(x,y)=>({x,y}),origin=pt(0,-4);
+const offset=(p,a,d)=>pt(p.x+cos(a)*d,p.y+sin(a)*d);
+const bearing=(p,q)=>atan2(q.y-p.y,q.x-p.x);
+const side=i=>(i&1)?-1:1;
+function build(id){
+  const start=performance.now(),x=p.x,y=p.y-13,foes=[],power=FP*(window.__sgPow||1);
+  for(const e of live()){
+    const dx=e.x-x,dy=e.y-p.y;
+    if(e.hp>0&&dx*dx+dy*dy<=(RAD+(e.r||0))**2)foes.push({x:dx,y:dy,e})
   }
-}
-function scatter(x,y,angle,v,seed,reach=86){
-  if(v<=0||v>=1)return;
-  const p=1-(1-v)*(1-v);
-  for(let j=0;j<19;j++){
-    const id=seed+j*31,a=angle+(hash(id)-.5)*1.49,dx=cos(a),dy=sin(a),q=reach*(.29+.83*hash(id+9)),len=(1-v)*(4+22*hash(id+45));
-    const xx=x+dx*q*p,yy=y+dy*q*p+v*v*15;
-    if(v<.42+.56*hash(id+14))fl=brush(flecks,fl,xx,yy,xx-dx*len,yy-dy*len,(1-v)*(.48+1.2*hash(id+18)));
+  const actors=[],lines=[],slashes=[],bursts=[],score={k:'wpGPT',id,x,y,actors,lines,slashes,bursts,t:3,dur:DUR};
+  const zap=(a,b,t,len=.39,w=1,speed=.085)=>lines.push({a,b,t,len,w,speed,key:lines.length*37+id});
+  const cut=(a,b,t,len,w,speed=.082)=>slashes.push({a,b,t,len,w,speed,key:slashes.length*41+id});
+  const pop=(p,t,a,w)=>bursts.push({p,t,a,w,key:bursts.length*53+id});
+  // A runner can wait in guard, change elevation, lunge and carry through.
+  function unit(a,b,d,birth,run,impact,death,angle,size=1,lift=0,lean=.2,trace=1){
+    actors.push({a,b,d,birth,run,impact,death,angle,size,lift,lean,trace,key:actors.length*7+id})
   }
-}
-// An edge opens from the hilt, leaving a torn, dark trough under the gold.
-// Three uneven, oblique cuts are used only where the animation calls for claws.
-function cut(x,y,X,Y,t,life,w,id,teeth=1){
-  if(t<0||t>life)return;
-  const k=t/life,v=1-rise(k,.21,1),dx=X-x,dy=Y-y,l=sqrt(dx*dx+dy*dy)||1,nx=-dy/l,ny=dx/l,z=1-Math.pow(1-clamp(k*3.8),3),u=rise(k,.52,1)*.86;
-  for(let j=0;j<teeth;j++){
-    const o=(j-(teeth-1)/2)*w*1.62,xx=x+dx*u+nx*o,yy=y+dy*u+ny*o;
-    const ex=x+dx*z*(1-j*.057)+nx*o*1.54,ey=y+dy*z*(1-j*.057)+ny*o*1.54;
-    sl=brush(slits,sl,xx,yy,ex,ey,w*v);
-    fl=brush(flecks,fl,xx+nx*w*.28,yy+ny*w*.28,ex,ey,w*v*.28);
-    arc(xx,yy,ex,ey,v*(j===0?1.15:.73),id+j*39,2);
-    if(!j){pool((xx+ex)*.5,(yy+ey)*.5,l*.68*z,18*v,v*.68,true,Math.atan2(dy,dx));scatter(ex,ey,Math.atan2(dy,dx),k,id,w*6)}
+  function charge(a,b,t,d,w){
+    zap(a,b,t,d,w,d*.54);
+    zap(origin,b,t+.043,d*.94,w*.83,d*.39);
+    zap(offset(a,.7,7),offset(b,-1,10),t+.05,d*.81,w*.63,d*.48)
   }
-}
-function paintStrips(q,n,color,alpha){
-  if(!n)return;c.beginPath();for(let i=0;i<n;i+=8){
-    c.moveTo(q[i],q[i+1]);c.lineTo(q[i+2],q[i+3]);c.lineTo(q[i+4],q[i+5]);c.lineTo(q[i+6],q[i+7]);c.closePath()
-  }c.globalAlpha=alpha;c.fillStyle=color;c.fill()
-}
-function renderLines(){
-  c.globalCompositeOperation='source-over';paintStrips(slits,sl,'#110e17',.95);
-  c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
-  for(let k=0;k<4;k++){
-    const q=channels[k],n=sizes[k];if(!n)continue;
-    c.beginPath();for(let i=0;i<n;i+=4){if(!i||q[i]!==q[i-2]||q[i+1]!==q[i-1])c.moveTo(q[i],q[i+1]);c.lineTo(q[i+2],q[i+3])}
-    if(k>0){c.strokeStyle='#dd881d';c.globalAlpha=.16;c.lineWidth=width[k]*3.5;c.stroke()}
-    c.strokeStyle=col[k];c.globalAlpha=strength[k];c.lineWidth=width[k];c.stroke()
+  function split(b,r,t,w,dist,len=.35){
+    cut(offset(b,r,-dist*.52),offset(b,r,dist*.48),t-.042,len,w);
+    pop(b,t,r,w)
   }
-  paintStrips(flecks,fl,'#ffdb7c',.82)
-}
+  function hit(q,t,n){
+    if(!q.e)return;
+    at(t,()=>{
+      const e=q.e;
+      if(e.hp>0&&enemies.includes(e)&&(e.x-x)**2+(e.y-y-13)**2<=(RAD+(e.r||0))**2)damage(e,n*power,GOLD)
+    })
+  }
+  // Different search orders express pursuit, two fronts, a sweep, etc.
+  // Clockwise slots start east. A missing enemy is skipped, never hit at a fake slot.
+  const orders=[
+    [6,7,0,2,1,3,4,5],[5,7,3,1,4,0,6,2],[6,4,7,3,0,5,1,2],
+    [0,7,5,4,3,1,2,6],[4,7,2,5,0,3,6,1],[2,3,1,0,4,5,7,6],
+    [3,4,2,5,1,6,0,7],[4,0,7,3,5,1,2,6],[5,1,3,7,4,6,2,0]
+  ];
+  const slots=orders[id-1],rank=q=>slots.indexOf((Math.round(atan2(q.y,q.x)*4/PI)+8)%8);
+  foes.sort((a,b)=>rank(a)-rank(b));
+  const route=foes.length?foes.slice(0,8):slots.map(i=>pt(cos(i*PI/4)*108,sin(i*PI/4)*94));
+  const count=route.length,N=8,Q=i=>route[i%count],last=Q(7);
+  // Repeated visual beats at low target count do not multiply base damage.
 
-// Nine different compositions. A common physical size keeps attack anchors
-// within the 150-unit arena. No dark screen pass, camera move or time stop.
-function chorus(t){
-  const a=gate(t,.01,1.68,.57,.45);
-  for(let i=0;i<3;i++){
-    const d=i===0?-1:1,x=(i-1)*104,y=i===1?-61:30,u=t-(i===1?.16:i*.04);
-    const v=gate(u,0,1.5,.4,.39),howl=rise(u,.26,.78),s=(i===1?.85:.57)*(.64+.36*rise(u,.02,.46));
-    const h=y+26*(1-v)-13*howl;
-    beast(x-d*14,h,s,d,-.08,-.11-howl*1.02,.07+.5*howl,0,0,v);
-    staticFur(x,h-6,43*s,v*(1-.76*howl),97+i*41);
-    const X=x-d*14+d*s*(56+58*cos(-.11-howl*1.02)),Y=h+s*(-49-56*howl);
-    if(i===1)current(X,Y,11,-174,v*howl,311+i*13);
-    else arc(X,Y,11+56*(i-1),-187,v*howl*1.22,311+i*13,3);
-    cut(x-d*72,y+45,x+d*60,y+34,u-.16,.76,7,88+i)
+  function contact(i,t,r,weight=1,delay=.07){
+    const q=Q(i),next=Q(i+1);
+    if(i<count)hit(q,t,16);
+    split(q,r,t,weight,74+weight*33);
+    if(count>1){
+      zap(q,next,t,.401,weight*1.16,delay);
+      zap(offset(q,r,14),next,t+.049,.31,weight*.73,delay*1.48);
+      if(i<count)hit(next,t+delay,7)
+    }else zap(q,offset(q,r,65),t,.32,.95,.065);
   }
-  current(-105,-181,110,-197,a,115);
-  for(let j=0;j<4;j++){
-    const x=(j-1.5)*76,u=t-1.02-j*.15,v=gate(u,0,.62,.056,.34);
-    current(x*.62,-185,x,82+j*9,v*(.87+j*.14),45+j*28);
-    cut(x+19,-121,x-25,121,u-.065,.66,7+j*1.6,801+j,2);
+  // One marked target takes the finale. Extra enemies still receive the area cut.
+  function seal(q,t,r,w=1.8){
+    pop(q,t,r,w);hit(q,t,9);
+    for(let j=8;j<foes.length;j++)hit(foes[j],t,16);
+    for(let k=0;k<3;k++){
+      const b=offset(q,r+side(k)*(.24+.22*k),50+19*k);
+      zap(q,b,t+.034*k,.42-k*.025,w*(.71-.11*k),.088)
+    }
   }
-}
-function jaws(t){
-  for(let i=0;i<2;i++){
-    const d=i?-1:1,u=t-i*.14,v=gate(u,.015,1.98,.42,.42);
-    const open=rise(u,.22,.73),snap=rise(u,.89,1.06),release=rise(u,1.24,1.8);
-    const x=d*(-106+14*open+37*snap-29*release),y=i?43:-55,s=(1.02+.37*open)*(.67+.33*v);
-    pool(x,y,104,87,v*.8);
-    sideHead(x,y,s,d,-.12-.34*open+.37*snap,.15+.73*open-.82*snap+.11*release,v);
-    staticFur(x,y,65,v,172+i*51);
+  switch(id){
+  case 1:{ // Hand-off. Each outgoing sword leaves the next wielder in its wake.
+    const h=pt(-37,-18);charge(origin,h,0,.33,.84);
+    for(let i=0;i<N;i++){
+      const a=i?Q(i-1):h,b=Q(i),r=bearing(a,b),t=.38+i*.169;
+      const c=offset(b,r,-22),d=offset(b,r,22);
+      unit(a,c,d,t-.32,t-.185,t,t+.31,r,.79+i*.044,16*side(i),.28,2);
+      zap(a,b,t-.16,.32,.74,.17);contact(i,t,r,.83+i*.065)
+    }
+    for(let k=0;k<4;k++)zap(Q(6-k),last,1.54+k*.054,.38,1.05,.22-k*.04);
+    const f=pt(118,95),r=bearing(f,last);
+    unit(f,offset(last,r,-24),last,1.48,1.61,1.85,2.28,r,1.29,0,.42,2);
+    cut(f,offset(last,r,50),1.693,.57,2.8,.19);seal(last,1.85,r);break
+  }
+  case 2:{ // Alternating pickets close from two sides, then shear past one another.
+    for(let k=0;k<2;k++){
+      const s=side(k),u=pt(-144*s,0);charge(origin,u,k*.08,.48,.88);
+      for(let j=0;j<4;j++){
+        const i=2*j+k,b=Q(i),t=.46+j*.301+k*.121,r=(s>0?0:PI)+.22*side(j);
+        const a=pt(-149*s,b.y-23*side(j)),d=pt(b.x*.42+31*s,b.y*.78);
+        unit(a,offset(b,r,-25),d,.08+j*.22+k*.076,t-.165,t,t+.3,r,.96,0,.09,1);
+        zap(a,b,t-.27,.36,.79,.22);contact(i,t,r,1.04)
+      }
+      const h=pt(-142*s,76+s*29),r=bearing(h,last),t=1.73+k*.125;
+      unit(h,offset(last,r,-26),pt(125*s,111),1.31,1.5+k*.11,t,t+.4,r,1.1,0,.44,2);
+      cut(h,pt(155*s,last.y+s*22),t-.083,.43,2.3,.146);
+      zap(Q(4+k),last,1.39+k*.14,.48,1.24,.31)
+    }
+    seal(last,1.855,.12);break
+  }
+  case 3:{ // The current climbs first. Falling silhouettes follow separate leaders.
+    const sky=pt(-17,-174);charge(origin,sky,0,.49,.97);
+    for(let i=0;i<N;i++){
+      const b=Q(i),a=pt(b.x*.69+side(i)*29,-164-(i%3)*15),r=bearing(a,b),t=.48+i*.146;
+      zap(i?Q(i-1):sky,a,t-.405,.335,.89,.179);
+      unit(a,offset(b,r,-19),offset(b,r,11),t-.344,t-.216,t,t+.265,r,.86+i*.025,15,.47,1);
+      cut(a,offset(b,r,36),t-.105,.28,1.27,.13);contact(i,t,r,1.01)
+    }
+    for(let k=-2;k<=2;k++){
+      const a=pt(k*62,-174+abs(k)*24),b=pt(k*19,last.y+19-abs(k)*13);
+      zap(a,b,1.53+.055*(2-abs(k)),.48,1.49,.15);
+      cut(a,b,1.61+.075*(2-abs(k)),.44,2.4-abs(k)*.49,.121)
+    }
+    unit(sky,pt(last.x,last.y-24),last,1.41,1.62,1.86,2.29,1.47,1.34,0,.46,2);
+    seal(last,1.86,1.55);break
+  }
+  case 4:{ // Delayed draw. The scabbards pass silently, stored scores open backwards.
+    let a=pt(-41,15);charge(origin,a,0,.37,.92);
+    for(let j=0;j<8;j++){
+      const i=7-j,b=Q(i),r=side(j)*.66,t=.31+.104*j;
+      const h=offset(b,r,-43),d=offset(b,r,22);
+      unit(a,h,d,t-.246,t-.173,t,t+.35,r,.88,7,.34,1);
+      zap(a,b,t-.12,.36,.78,.12);
+      cut(offset(b,r,-32),offset(b,r,35),t,1.24+.078*i-t,.4,.095);
+      a=d
+    }
+    for(let i=0;i<8;i++)contact(i,1.166+i*.084,side(7-i)*.66,1+i*.112,.063);
+    const h=pt(-127,-83),r=bearing(h,last);
+    unit(h,offset(last,r,-34),offset(last,r,30),1.31,1.62,1.91,2.33,r,1.21,23,.25,2);
+    for(let k=0;k<3;k++)zap(Q(k*2),last,1.61+k*.065,.41,1.22,.236-k*.05);
+    // Break the held cuts in three quick bands, drawing the last blade across them.
     for(let j=0;j<3;j++){
-      const xx=x+d*s*(29+11*j),h=(9+j*4)*(1+1.15*open)*(1-snap);
-      arc(xx,y-h,xx+3*d,y+h+5,v*(.55+.23*j),161+j+71*i,1)
+      const b=Q(5+j),a=side(7-(5+j))*.66;
+      split(b,a,1.76+j*.086,1.67+j*.47,167+j*36,.4);
+      zap(b,last,1.72+j*.065,.413,1.33,.15)
     }
-    cut(-157*d,y-26,158*d,y+20,u-.94,.81,15,120+i,2);
-    scatter(x+d*78,y,d>0?0:PI,(u-1.03)/.62,439+i,102);
+    seal(last,1.932,.66);break
   }
-  const v=gate(t,.36,1.81,.31,.32);
-  for(let j=0;j<4;j++){const x=(j-1.5)*(14+21*rise(t,1.08,1.61));arc(x-24,-65,x+26,57,v,809+j*41,2)}
-  cut(130,-55,-132,59,t-1.42,.73,16,908)
-}
-function stampede(t){
-  for(let j=0;j<4;j++){
-    const u=t-.19*j,v=gate(u,0,1.08,.22,.21),z=clamp(u/1.08),x=-238+501*z,y=-108+j*61,s=.54+.061*j,ph=u*17+j*2.1;
-    if(v>.01){
-      beast(x,y+sin(ph*2)*4,s,1,-.07+.05*sin(ph),.045+.09*cos(ph),.16+.11*sin(ph),ph,1,v);
-      staticFur(x-11,y-7,s*68,v,539+j*121);
-      current(max(-179,x-153),y+13,x-18,y-15,v*.79,122+j*43);
-      arc(x-28,y+35,x+28,y+31,v*.81,j*151,2)
+  case 5:{ // Parry. Three stationary guards take turns redirecting a charged edge.
+    const ports=[pt(-118,-68),pt(109,-74),pt(-9,107)];
+    for(let j=0;j<3;j++)charge(origin,ports[j],.066*j,.47,.79);
+    for(let i=0;i<8;i++){
+      const a=ports[i%3],b=Q(i),d=ports[(i+1)%3],r=bearing(a,b),t=.43+.17*i;
+      unit(a,offset(a,r,12),a,t-.346,t-.247,t-.107,t+.165,r,1.02,0,.11,0);
+      cut(a,b,t-.151,.32,1.32,.15);contact(i,t,r,1.08);
+      zap(b,d,t,.243,1.04,.087)
     }
-    cut(-165,y+28,164,y+11,u-.39,.96,8+j,671+j);
-    const back=gate(u,1.06,1.64,.12,.29);
-    current(158,y+18,158-301*rise(u,1.04,1.45),y+27,back,1102+j*27);
-  }
-}
-function colossus(t){
-  for(let j=-1;j<=1;j+=2){
-    const v=gate(t,.02+(j+1)*.095,1.55,.39,.46),x=j*(88+21*rise(t,.3,.88)),y=-61+14*(1-v);
-    front(x,y,.73*v,.49,v,-j*.21,.57);staticFur(x,y,49,v,j+292);
-    current(x,y+33,0,-76,v*.68,180+j*4)
-  }
-  const v=gate(t,.27,1.99,.53,.53),jaw=gate(t,.61,1.72,.34,.16);
-  front(0,-75-29*v+29*rise(t,1.27,1.49),1.29*v,jaw,v,0,jaw);
-  for(let j=0;j<2;j++){
-    const d=j?1:-1,u=t-.45-j*.28,v=gate(u,0,.98,.25,.3),z=rise(u,.34,.56);
-    const x=d*(128-82*z),y=-83+143*z-22*sin(z*PI);
-    paw(x,y,.97*v,d*.46,v);current(d*41,-91,x,y,v*.76,418+j*113);
-    cut(d*128,-68,d*11,149,u-.362,.83,10.5,815+j*33,3)
-  }
-  const b=gate(t,1.22,2.14,.23,.43);
-  current(0,-74,-15,116,b*1.41,921);cut(21,-94,-31,145,t-1.43,.79,18,93,2)
-}
-function burrow(t){
-  for(let i=0;i<3;i++){
-    const u=t-.28*i,v=gate(u,.22,1.31,.22,.34),x=pitX[i],y=pitY[i],
-      z=rise(u,.22,.54)*(1-rise(u,.86,1.27)),s=(.68+i*.125)*(.66+.34*z),dir=i===1?-1:1;
-    cut(x-77,y+15,x+78,y-11,u,1.52,16,65+i*433);
-    const g=gate(u,.02,1.43,.12,.39);
-    current(x-62,y+5,x+63,y-9,g,754+i*113);
-    if(v>.01){
-      c.save();c.beginPath();c.moveTo(x-135,y+24);c.lineTo(x+135,y-21);c.lineTo(x+138,y-212);c.lineTo(x-136,y-214);c.closePath();c.clip();
-      sideHead(x,y+34-z*81,s*1.3,dir,-1.23+.22*z,.65-.59*rise(u,.6,.71),v);c.restore();
-      staticFur(x,y-21,62,v,77+i*88);
-      arc(x+dir*25,y-z*90,x-dir*15,y+7,v*1.2,107+i*45,2)
+    for(let k=0;k<3;k++){
+      const h=ports[k],r=bearing(h,last),t=1.77+.068*k;
+      unit(h,offset(h,r,26),h,1.57+k*.045,t-.09,t,t+.31,r,1.16,0,.36,0);
+      zap(h,last,t-.12,.41,1.33,.15)
     }
-    scatter(x,y,-1.42,(u-.25)/.69,i*87+63,101);
+    split(last,-.36,1.934,2.72,244,.45);seal(last,1.934,-.36);break
   }
-  cut(-165,122,137,-121,t-1.44,.82,15,321,2);
-  current(-137,104,118,-118,gate(t,1.48,2.21,.14,.34)*1.43,664)
-}
-function gaze(t,o){
-  // Darkness is local to the animals. Pairs of eyes predate the muzzles.
-  for(let j=0;j<5;j++){
-    const x=(j-2)*65,y=-63-(j%2)*73-7*sin(t*5+j*.64),u=t-.052*j,v=gate(u,.03,1.47,.15,.32),
-      reveal=gate(u,.29,1.36,.41,.34),s=.49+reveal*.22;
-    front(x,y,s,.1,reveal*.92,0,1);staticFur(x,y-8,30,v*.7,180+j*35,3);
-    for(let n=-1;n<=1;n+=2){
-      const px=x+18*s*n,py=y-9*s;
-      pool(px,py,23*max(v,.01),5,v,true,-n*.28);
-      if(v>.16)fl=brush(flecks,fl,px-n*8,py+1,px+n*8,py-2,2.3*v)
+  case 6:{ // Ambush. Enemies' ground shadows split and throw swordsmen upwards.
+    for(let i=0;i<N;i++){
+      const b=Q(i),s=side(i),t=.4+i*.17,a=pt(b.x-s*27,b.y+42),r=-PI/2+s*.55;
+      const h=pt(b.x-39,b.y+18),l=pt(b.x+40,b.y+12);
+      zap(i?Q(i-1):origin,a,t-.4,.39,.77,.21);cut(h,l,t-.276,.47,.79,.131);
+      unit(a,offset(b,r,-15),offset(b,r,69),t-.214,t-.158,t,t+.431,r,1,8,-.18,1);
+      contact(i,t,r,1.17);zap(a,offset(b,r,84),t-.035,.398,1.08,.164)
     }
-    const dst=o.focus[j],beam=gate(u,.47,1.35,.18,.21),z=rise(u,.47,.8);
-    arc(x,y-4,x+(dst.x-x)*z,y-4+(dst.y-y+4)*z,beam*1.1,j*67+201,3);
-    if(j%2===0)arc(x+5,y,x+(dst.x-x)*z,y+(dst.y-y)*z,beam*.42,j*67+235,1);
-    const q=u-1.01-j*.071;
-    cut(dst.x-55,dst.y+63,dst.x+50,dst.y-49,q,.66,9,910+j*3,2);
-    scatter(dst.x,dst.y,-.66,q/.5,j*43,76)
+    const low=pt(37,146),r=bearing(low,last);
+    for(let k=0;k<4;k++)zap(Q(k),low,1.43+k*.054,.36,.96,.17);
+    unit(low,offset(last,r,-21),offset(last,r,46),1.5,1.647,1.931,2.31,r,1.39,14,-.18,2);
+    cut(low,offset(last,r,52),1.643,.674,2.77,.31);
+    for(let k=0;k<2;k++)cut(pt(73*side(k),111),pt(22*side(k),-144),1.795+.09*k,.41,1.46,.143);
+    seal(last,1.931,r);break
   }
-  const b=gate(t,1.44,2.14,.13,.34);
-  current(-145,67,138,48,b,890);cut(-157,89,157,16,t-1.6,.68,13,611)
-}
-function vault(t){
-  for(let i=0;i<3;i++){
-    const u=t-i*.26,d=i===1?-1:1,v=gate(u,0,1.12,.24,.23),z=rise(u,.22,.94);
-    const x=d*(-109+202*z),h=112+i*18,y=69-i*46-4*z*(1-z)*h;
-    const s=.56+.16*sin(PI*z),lean=(z-.5)*1.19;
-    beast(x,y,s,d,lean,.03-lean*.35,.3,3.2+5.35*z,.95,v);
-    staticFur(x,y-6,52,v,72+i*53);
-    const land=gate(u,.82,1.67,.12,.35);
-    const px=d*113,py=103-i*46;
-    current(x-d*35,y,px,py,v*sin(PI*z)*.7,190+i*29);
-    cut(px-d*33,py-107,px+d*26,py+16,u-.75,.59,9,135+i*19,3);
-    scatter(px,py,-1.5,(u-.9)/.53,120+i*97,84);
-    current(px,py,px*(1-rise(u,.97,1.31)),py-74*rise(u,.97,1.31),land*1.1,613+i*39);
-  }
-  for(let i=-1;i<=1;i++){
-    const u=t-1.55-.065*i;
-    cut(46*i,92,i*113,-154,u,.62,10,821+i*43);
-    const a=gate(u,0,.62,.14,.27);
-    current(46*i,92,i*113,-154+210*(1-rise(u,0,.22)),a,1490+i*43)
-  }
-}
-function loom(t){
-  const v=gate(t,.01,1.96,.47,.43),tight=rise(t,1.02,1.47);
-  for(let j=0;j<4;j++){
-    const d=j%2?-1:1,k=j<2?-1:1,u=t-.066*j,
-      a=gate(u,0,1.78,.26,.31),x=-d*(140-14*rise(u,.1,.63)),y=k*(68-24*tight);
-    sideHead(x,y,.72*a,d,-k*.23,.12+.44*(1-tight),a);
-    staticFur(x,y,39,a,493+j*41,3);
-    const endX=x+42*d, endY=y-k*3;
-    const lane=(j-1.5)*(43-34*tight),l=rise(u,.33,.76),z=gate(u,.33,1.65,.18,.29);
-    arc(endX,endY,endX+(d*94-endX)*l,endY+(lane-endY)*l,z*1.35,591+j*93,3);
-    arc(d*94,lane,d*127,k*68,z*.7,293+j*49);
-  }
-  for(let i=0;i<3;i++){
-    const x=(i-1)*(70-47*tight),u=t-.56-.106*i;
-    arc(x,-64,x,64,gate(u,.01,1,.19,.28)*v,898+i*51,3);
-  }
-  // The threads snap perpendicular to the weave and recoil out of frame.
-  cut(-154,-5,155,5,t-1.29,.7,15,356,3);
-  for(let i=-1;i<=1;i+=2){cut(4,0,i*104,i*137,t-1.53,.68,12,452+i*7,2);scatter(3,0,i>0?.9:-2.24,(t-1.52)/.64,931+i,149)}
-}
-function breath(t){
-  const pivot=rise(t,.75,1.61),tx=141-29*pivot,ty=-114+222*pivot,base=-51,y=-28;
-  for(let j=0;j<3;j++){
-    const u=t-j*.108,v=gate(u,0,1.64,.39,.4),x=-124+16*(j%2),h=-114+j*82;
-    const a=Math.atan2(y-h,base-x)*.73-.32+.26*pivot+.04*sin(19*u);
-    sideHead(x,h,.84*v,1,a,gate(u,.27,1.53,.29,.31)*.61,v);
-    staticFur(x,h,45,v,721+j*43);
-    current(x+42*cos(a+.23),h+42*sin(a+.23),base,y,v*rise(u,.19,.54),774+j*67);
-  }
-  const g=gate(t,.57,1.91,.31,.29),z=rise(t,.58,.83);
-  const x=base+(tx-base)*z,h=y+(ty-y)*z;
-  pool(base,y,38,31,g*.9,true);
-  current(base,y,x,h,g*1.39,187);
-  for(let i=-1;i<=1;i+=2)arc(base,y+i*9,x-8,h+i*19,g*.84,265+i*57,3);
-  if(g>.1){
-    sl=brush(slits,sl,base,y,x,h,18*g);fl=brush(flecks,fl,base,y,x,h,4*g);
-    scatter(x,h,Math.atan2(h-y,x-base),.19+.61*((t*3)%1),312,59)
-  }
-  for(let j=0;j<4;j++){
-    const Y=-109+68*j;cut(139,Y,-128,Y+20,t-1.08-j*.173,.61,9+j,911+j*63)
-  }
-}
-const pitX=[-99,98,-7],pitY=[-49,38,85];
-const shows=[chorus,jaws,stampede,colossus,burrow,gaze,vault,loom,breath];
-// Score the actual slash hits in the same order as their visual contacts.
-// The first cut chooses a nearby victim and later pulses follow living enemies.
-// Only the battle engine handles cooldowns. Progress and damage use game time.
-const beats=[
- [1.13,1.28,1.43,1.58],[1.01,1.17,1.55],[.52,.71,.9,1.09],
- [.93,1.21,1.57],[.52,.8,1.08,1.59],[1.07,1.19,1.31,1.43,1.55],
- [.89,1.15,1.41,1.71],[1.35,1.49,1.68],[1.03,1.22,1.41,1.60]
-];
-function create(id){
-  const x=p.x,y=p.y-13,all=live(),targets=[];
-  for(const e of all){
-    if(e.hp<=0)continue;const dx=e.x-x,dy=e.y-13-y;
-    if(dx*dx+dy*dy<=(RADIUS+(e.r||0))**2)targets.push({e,x:dx,y:dy})
-  }
-  const order=id===1||id===8||id===4?((a,b)=>a.x-b.x):id===7?((a,b)=>b.y-a.y):
-    id===2?((a,b)=>abs(a.x)-abs(b.x)):id===6?((a,b)=>b.x-a.x):((a,b)=>a.y-b.y);
-  targets.sort(order);
-  const focus=[],chain=[],count=targets.length,score=beats[id-1],power=(window.__sgPow||1)*FP;
-  for(let j=0;j<5;j++)focus.push(targets[j%count]||{x:(2-j)*57,y:63-27*(j%2)});
-  const o={k:'wpGPT',x,y,id,dur:DURATION,t:3,chain,focus};
-  add(o);
-  function hit(target,amount){
-    const e=target.e;
-    if(e.hp>0&&live().includes(e)&&Math.hypot(e.x-x,e.y-13-y)<=RADIUS+(e.r||0))damage(e,amount*power,GOLD)
-  }
-  for(let j=0;j<count;j++){
-    const a=targets[j],n=floor(j*score.length/count),start=id===6?score[j%score.length]:score[n];
-    at(start,()=>hit(a,16));
-    if(count<2)continue;
-    let b=null,best=Infinity;
-    for(let i=0;i<count;i++){
-      if(i===j)continue;const other=targets[i],dist=(a.x-other.x)**2+(a.y-other.y)**2;
-      const value=dist*(i<j?.97:1);
-      if(value<best){best=value;b=other}
+  case 7:{ // Wedge. One lead separates into two trailing files, then the files peel away.
+    const tail=pt(-126,126);charge(origin,tail,0,.43,.94);
+    const lead=pt(86,-86);
+    unit(tail,origin,lead,.051,.16,.67,1.31,-.79,1.14,18,.38,1);
+    for(let i=0;i<N;i++){
+      const b=Q(i),s=side(i),j=i>>1,t=.46+j*.291+.115*(i%2);
+      const h=pt(-128+49*j+36*s,128-49*j+36*s),d=pt(b.x+40,b.y-33);
+      const r=bearing(h,b);
+      zap(pt(h.x-32*s,h.y-32*s),h,t-.374,.31,.89,.09);
+      unit(h,offset(b,r,-16),d,t-.32,t-.235,t,t+.33,r,.88+.05*j,18,.45,1);
+      contact(i,t,r,.94+.097*j);zap(b,lead,t,.35,.78,.18)
     }
-    const delay=start+.035+.037*(j%2);
-    chain.push({a,b,delay});at(delay+.093,()=>hit(b,7));
+    cut(tail,lead,1.381,.55,1.94,.3);
+    for(let k=0;k<2;k++){
+      const s=side(k),d=pt(16+147*s,-34+154*s),r=bearing(last,d);
+      unit(lead,last,d,1.53,1.64,1.773,2.23,r,1.06,7,.23,2);
+      cut(last,d,1.668,.62,2.47,.23);zap(d,Q(1+k),1.88,.42,1.53,.16)
+    }
+    seal(last,1.773,-.81);break
   }
-  report.active=id;report.variants[id-1].casts++
+  case 8:{ // Exchange. Two narrow cuts trade a swordsman at alternating depths.
+    for(let k=0;k<2;k++){
+      const s=side(k),a=pt(s*119,-114),d=pt(s*98,122);
+      charge(origin,pt(109*s,0),k*.088,.54,.86);
+      cut(a,d,.124+.079*k,1.56,1.1,.38)
+    }
+    for(let i=0;i<N;i++){
+      const s=side(i),t=.48+.158*i,b=Q(i),a=pt(108*s,b.y*.56),r=bearing(a,b),d=pt(-107*s,-a.y);
+      unit(a,offset(b,r,-18),d,t-.276,t-.172,t,t+.282,r,1.02,21*side(i>>1),.31,1);
+      zap(a,b,t-.17,.282,1.1,.163);contact(i,t,r,1.13);zap(b,d,t,.295,.82,.18)
+    }
+    for(let k=0;k<2;k++){
+      const s=side(k),a=pt(115*s,5),r=bearing(a,last);
+      unit(a,offset(last,r,-18),pt(-42*s,-104),1.43,1.597,1.878,2.28,r,1.22,28,.37,2);
+      zap(a,last,1.53,.56,1.22,.29)
+    }
+    seal(last,1.878,-1.54);break
+  }
+  case 9:{ // Execution. Each runner feeds the raised sword of a single, larger echo.
+    const crown=pt(-70,-156),h=pt(-41,-8),r=bearing(h,last);
+    charge(origin,h,0,.472,.93);
+    unit(h,offset(last,r,-17),offset(last,r,27),.12,1.61,1.896,2.36,r,1.74,28,.03,1);actors[0].key=10;
+    for(let i=0;i<8;i++){
+      const b=Q(i),t=.41+i*.168,a=pt(-b.x*.48,-b.y*.51),ang=bearing(a,b);
+      unit(a,offset(b,ang,-24),b,t-.29,t-.211,t,t+.266,ang,.86,12,.41,1);
+      contact(i,t,ang,1.01);zap(b,crown,t,.45,.81+.06*i,.223);
+      zap(crown,h,t+.192,.32,.75,.12)
+    }
+    const a=pt(-106,-143),f=pt(153,24);
+    zap(crown,last,1.67,.467,1.79,.202);cut(a,f,1.738,.63,3.73,.187);
+    for(let k=0;k<4;k++)zap(Q(k+1),last,1.759+k*.044,.43,1.12,.166-k*.032);
+    for(let i=0;i<3;i++){
+      const sink=Q(2*i+1);zap(last,sink,1.911+i*.058,.378,1.34,.129)
+    }
+    seal(last,1.896,.55,2.3);break
+  }
+  }
+  add(score);
+  const m=stats.variants[id-1];stats.active=id;m.casts++;m.maxBuildMs=max(m.maxBuildMs,performance.now()-start)
 }
-R.wpGPT=(ctx,o,q,t)=>{
-  const start=performance.now(),m=report.variants[o.id-1];
-  c=ctx;time=t;frame=floor(t*24);arcs=points=fl=sl=lost=0;sizes.fill(0);prepare(c);
-  c.save();c.translate(o.x,o.y);c.globalAlpha=1;c.globalCompositeOperation='source-over';
-  shows[o.id-1](t,o);
-  for(let i=0;i<o.chain.length;i++){
-    const e=o.chain[i],u=t-e.delay;if(u<0||u>.43)continue;
-    const z=rise(u,0,.093),amp=gate(u,0,.43,.046,.27),a=e.a,b=e.b;
-    arc(a.x,a.y,a.x+(b.x-a.x)*z,a.y+(b.y-a.y)*z,amp*1.15,1719+i*37,3);
-    pool(b.x,b.y,24,12,amp*z*.69,true,.4);
+function actor(o,t){
+  if(t<o.birth||t>o.death)return;
+  const v=gate(t-o.birth,o.death-o.birth,.13,.194),r=o.angle,dir=cos(r)<0?-1:1;
+  const u=ease((t-o.run)/(o.impact-o.run)),p=ease((t-o.impact)/(o.death-o.impact));
+  const x=lerp(lerp(o.a.x,o.b.x,u),o.d.x,p),y=lerp(lerp(o.a.y,o.b.y,u),o.d.y,p)-4*u*(1-u)*o.lift;
+  const phase=o.key+u*2.65+p*1.2,sweep=(t-o.impact+.115)/.23;
+  const k=o.size*(.68+.32*ease((t-o.birth)/.177))*(1-.14*p),a=o.lean+.07*sin(phase);
+  const dx=(o.b.x-o.a.x)*u*(1-u),dy=(o.b.y-o.a.y)*u*(1-u);
+  heat(x,y-9,43*k,46*k,.58*v);
+  if(o.trace&&dx*dx+dy*dy>180){
+    if(o.trace===2)hunter(x-dx*1.38,y-dy*1.38,dir,k*.87,a,sweep-.28,r,phase-.65,.23*v,true,side(o.key));
+    hunter(x-dx*.71,y-dy*.71,dir,k*.95,a,sweep-.12,r,phase-.32,.41*v,true,side(o.key))
   }
-  renderLines();c.restore();c=null;
-  const ms=performance.now()-start;
-  m.frames++;m.totalDrawMs+=ms;m.avgDrawMs=m.totalDrawMs/m.frames;m.maxDrawMs=max(m.maxDrawMs,ms);
-  m.maxBolts=max(m.maxBolts,arcs);m.maxPoints=max(m.maxPoints,points);m.dropped+=lost
+  hunter(x,y,dir,k,a,sweep,r,phase,v,false,side(o.key));
+  bolt(x-37*dir*k,y-12*k,x+12*dir*k,y-25*k,.74*v,o.key,.65)
+}
+function perform(o,t){
+  clock=t;flick=t*21|0;
+  for(let i=0;i<o.lines.length;i++){
+    const l=o.lines[i],u=t-l.t;if(u<=0||u>=l.len)continue;
+    const v=gate(u,l.len,.045,l.len*.66),z=ease(u/l.speed);
+    const X=lerp(l.a.x,l.b.x,z),Y=lerp(l.a.y,l.b.y,z);
+    bolt(l.a.x,l.a.y,X,Y,v,l.key,l.w);
+    if(l.w>.82&&z<1)heat(X,Y,19*l.w,14*l.w,.84*v)
+  }
+  for(let i=0;i<o.actors.length;i++)actor(o.actors[i],t);
+  for(let i=0;i<o.slashes.length;i++){
+    const s=o.slashes[i],u=t-s.t;if(u<=0||u>=s.len)continue;
+    const v=gate(u,s.len,.031,min(.36,s.len*.79)),z=ease(u/s.speed),w=s.w*(.4+.6*v);
+    rip(s.a.x,s.a.y,lerp(s.a.x,s.b.x,z),lerp(s.a.y,s.b.y,z),v,w,s.key)
+  }
+  if(o.id===8&&t>1.51){
+    const z=ease((t-1.51)/.4),v=gate(t-1.51,.74,.11,.33);
+    for(let i=0;i<2;i++){
+      const x=side(i)*(109-105*z);
+      rip(x+10,-134,x-10,136,v,1+z*1.4,52+i);
+      if(z<.94)bolt(-x,77*side(i),x,49*side(i),.83*v,i+9,1.2)
+    }
+  }
+  for(let i=0;i<o.bursts.length;i++){
+    const b=o.bursts[i],u=t-b.t;if(u<0||u>.425)continue;
+    const x=b.p.x,y=b.p.y,v=gate(u,.36,.032,.289);
+    heat(x,y,38*b.w,21*b.w,v*.89,b.a);
+    grit(x,y,b.a,u,b.key,b.w)
+  }
+}
+// Isolate the small transparent drawing surface from the stage's image-heavy
+// command queue. No copy/readback, image scaling or re-rasterized sprite sheet.
+let layer,pen,dirty=false,sx=1,sy=1;
+function initLayer(){
+  const host=document.getElementById('game');if(!host)return;
+  layer=document.createElement('canvas');layer.id='wpInk';
+  layer.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100dvh;pointer-events:none;background:transparent';
+  host.after(layer);pen=layer.getContext('2d');
+  const fit=()=>{
+    const d=min(2,window.devicePixelRatio||1);
+    layer.width=Math.round(host.clientWidth*d);layer.height=Math.round(host.clientHeight*d)
+  };
+  fit();window.addEventListener('resize',fit);
+  if(typeof ResizeObserver==='function')new ResizeObserver(fit).observe(host);
+  const prior=drawFieldActors;
+  let stamp=0;
+  const draw=R.wpGPT;
+  R.wpGPT=(ctx,o,q,t)=>{stamp++;draw(ctx,o,q,t)};
+  drawFieldActors=function(){
+    const f=stamp,res=prior.apply(this,arguments);
+    if(f===stamp&&dirty){pen.clearRect(0,0,layer.width,layer.height);dirty=false}
+    return res
+  }
+}
+function prepare(ctx){
+  if(ctx===lit)return;
+  light=ctx.createRadialGradient(0,0,0,0,0,1);
+  light.addColorStop(0,'#ffdf82bb');light.addColorStop(.22,'#ffa7286a');
+  light.addColorStop(.54,'#d47b202c');light.addColorStop(1,'#df731300');
+  stats.gradientsCreated++;lit=ctx
+}
+R.wpGPT=(context,o,q,t)=>{
+  const begin=performance.now(),m=stats.variants[o.id-1];
+  c=pen||context;
+  if(pen){
+    const a=context.getTransform();
+    sx=layer.width/context.canvas.width;sy=layer.height/context.canvas.height;
+    c.clearRect(0,0,layer.width,layer.height);dirty=true;
+    c.save();c.setTransform(a.a*sx,a.b*sy,a.c*sx,a.d*sy,a.e*sx,a.f*sy)
+  }else c.save();
+  c.globalAlpha=1;c.globalCompositeOperation='source-over';c.translate(o.x,o.y);
+  prepare(c);perform(o,t);c.restore();
+  const ms=performance.now()-begin;
+  m.totalDrawMs+=ms;m.avgDrawMs=m.totalDrawMs/++m.frames;m.maxDrawMs=max(m.maxDrawMs,ms);if(ms>8)m.over8++
 };
-for(let id=1;id<=9;id++)FD['wp'+id]=()=>create(id);
+stats.initLayer=initLayer;
+for(let j=1;j<=9;j++)FD['wp'+j]=()=>build(j);
 })();
