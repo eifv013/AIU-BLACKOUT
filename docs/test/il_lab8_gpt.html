@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AIU : BLACKOUT | 이온 랜스 · 시안 8 (GPT)</title>
+<style>
+html,body{margin:0;min-height:100%;background:#0a0910;color:#eee4d2;font:15px system-ui,sans-serif}
+main{min-height:100dvh;display:grid;place-content:center;text-align:center;padding:16px;box-sizing:border-box}
+h1{font-size:20px;color:#efc176;margin:0 0 10px}p{color:#a8a1b0;margin:0 0 20px}
+button{border:1px solid #ac843c;border-radius:8px;color:#f5da9f;background:#241b11;padding:12px 22px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<main><h1>이온 랜스 · 시안 8</h1><p id="status" role="status">실제 TEST 전투 실험실을 불러오는 중입니다.</p><button id="retry" hidden>다시 불러오기</button></main>
+<script>
+/* Keep the real AIU battle engine, actors, dummy setup and automatic start
+   from the established lab. Replace only FD.il8 before its first cast.
+   No changes to TEST index.html or existing Claude lab. */
+(async()=>{
+  const status=document.getElementById('status'),retry=document.getElementById('retry');
+  retry.onclick=()=>location.reload();
+  try{
+    const read=async(path)=>{const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.text()};
+    const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./il_lab8_gpt.fx.js')]);
+    const marker='window.__fd3=FD;';
+    if(base.split(marker).length!==2||!base.includes('FD.il8=')||!base.includes('허수아비')||!fx.includes('R.il8GPT='))throw Error('실험실 호환성 검사 실패');
+    if(/<\/script/i.test(fx))throw Error('잘못된 연출 소스');
+    const next=base.replace(marker,()=>fx+'\n'+marker)
+      .replace(/<title>[\s\S]*?<\/title>/i,'<title>AIU : BLACKOUT | 이온 랜스 시안 8 · GPT</title>')
+      .replace("+' 시안 '+cur[1]","+' 시안 '+cur[1]+' · GPT'");
+    document.open();document.write(next);document.close();
+  }catch(e){console.error('[il8-gpt]',e);status.textContent='실험실을 불러오지 못했습니다. '+e.message;retry.hidden=false}
+})();
+</script>
+</body>
+</html>
