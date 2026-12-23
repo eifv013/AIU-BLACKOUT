@@ -50,7 +50,7 @@ function wpControls(){
      Ignore same-tick duplicates even if two dispatch routes reach this wrapper. */
   extendedFusionAttack=function(skill,f,m,target,power){
     if(skill!==id)return true;
-    if(!booted||!p||armedPlayer!==p)return true;
+    if(!booted||!p||armedPlayer!==p||!window.__wpGPT.ready)return true;
     const now=performance.now();if(now-lastCast<900)return true;
     if(!window.__fd3||typeof window.__fd3['wp'+selected]!=='function')return true;
     const metrics=window.__wpGPT;
@@ -86,7 +86,12 @@ function wpControls(){
     arm();dummies();window.__wpGPT.initLayer();booted=true;window.__wpGPT.boots=(window.__wpGPT.boots||0)+1;clearInterval(boot);
   }catch(e){console.error('[wp-lab boot]',e.stack||e)}},100);
   setInterval(()=>{if(!booted||typeof p==='undefined'||!p||mode!=='play')return;
-    try{if(p!==armedPlayer)arm();p.hp=p.maxHp;dummies()}catch(e){console.warn('[wp-lab dummies]',e)}
+    try{if(p!==armedPlayer)arm();
+      if(!window.__wpGPT.ready){
+        p.cooldowns[id]=.90;
+        if(window.__wpGPT.error)header.textContent='연출 준비 실패 · '+window.__wpGPT.error;
+      }
+      p.hp=p.maxHp;dummies()}catch(e){console.warn('[wp-lab dummies]',e)}
   },100);
   if(perf){
     const d=document.createElement('div');d.id='wpPerf';d.style.cssText='position:fixed;left:8px;top:4px;z-index:9999;pointer-events:none;background:#151016dd;color:#e9d570;font:10px/1.25 monospace;padding:6px 8px;border-radius:5px;white-space:pre';document.body.append(d);
@@ -97,7 +102,8 @@ function wpControls(){
       const peak=Math.max(...v.map(m=>m.maxDrawMs)),long=v.reduce((n,m)=>n+m.over8,0);
       d.textContent='WP draw CPU · avg / max ms\n'+v.map(m=>m.id+' '+m.avgDrawMs.toFixed(3)+' / '+m.maxDrawMs.toFixed(3)+' · '+m.casts+' casts / '+m.frames+'f').join('\n')
         +'\nAll '+(total/Math.max(1,frames)).toFixed(3)+' / '+peak.toFixed(3)+' · '+frames+'f · >8ms '+long
-        +'\nGradients '+z.gradientsCreated+' · dummies '+(z.dummies||0)+' · boots '+(z.boots||0)
+        +'\nBuild max '+Math.max(...v.map(m=>m.maxBuildMs)).toFixed(3)+' ms'
+        +'\nPoses '+z.poses+(z.ready?' OK':' loading')+' · dummies '+(z.dummies||0)+' · boots '+(z.boots||0)
         +'\nMin cast gap '+(z.minCastGapMs?.toFixed(0)||'—')+' ms';
     };
     update();setInterval(update,1000);
@@ -107,14 +113,14 @@ function wpControls(){
  const status=document.getElementById('status'),retry=document.getElementById('retry');retry.onclick=()=>location.reload();
  try{
    const read=async path=>{const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.text()};
-   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=10.2')]);
+   const [base,fx]=await Promise.all([read('./il_lab8.html'),read('./wp_lab_gpt.fx.js?v=11.0')]);
    const marker='window.__fd3=FD;',labMarker='/* 이온 랜스 시안 8(호위 창)만.';
    const i=base.lastIndexOf(labMarker),j=base.indexOf('<'+'/script>',i);
-   if(base.split(marker).length!==2||i<0||j<0||!fx.includes('R.wpGPT=')||!fx.includes('version:10')||!base.includes('허수아비'))throw Error('실험실 호환성 검사 실패');
+   if(base.split(marker).length!==2||i<0||j<0||!fx.includes('R.wpGPT=')||!fx.includes('version:11')||!base.includes('허수아비'))throw Error('실험실 호환성 검사 실패');
    if(/<\/script/i.test(fx))throw Error('잘못된 연출 소스');
    const next=(base.slice(0,i)+'('+wpControls.toString()+')();\n'+base.slice(j))
      .replace(marker,()=>fx+'\n'+marker)
-     .replace(/<title>[\s\S]*?<\/title>/i,'<title>AIU : BLACKOUT | 울프 팩 · 잔영 협공 1~9</title>');
+     .replace(/<title>[\s\S]*?<\/title>/i,'<title>AIU : BLACKOUT | 울프 팩 · 전도와 잔영 1~9</title>');
    document.open();document.write(next);document.close();
  }catch(e){console.error('[wp-lab]',e);status.textContent='실험실 로딩 실패: '+e.message;retry.hidden=false}
 })();
