@@ -58,6 +58,7 @@ def dleg(cv,up,lo,hip,F,side,dark=1,k=1,lofirst=True):
     K,a1,a2=leg(cv,up,lo,hip,F,side,dark,k)
     if lofirst:cv.put(lo,K,a2,dark,k=k);cv.put(up,hip,a1,dark,k=k)
     else:cv.put(up,hip,a1,dark,k=k);cv.put(lo,K,a2,dark,k=k)
+BR=0   # 부위 파괴: 1=뼈 칼날 없음, 2=고리 없음, 3=둘 다(심판자)
 FD=.5;MODE='w';CT=0;K=WU=ST=0.   # K: 공격 힘(-1 뒤로 젖힘 ~ +1 내리침), WU 준비, ST 타격
 s_=lambda t,o=0:math.sin(TAU*(t+o))*(1 if MODE=='w' else .42)
 KF=[-.35,-.8,-1,-.95,.75,1,.7,.25]
@@ -154,8 +155,8 @@ def beast(P):
 def judge(P):
     sh=key(9);T=P(sh,(515,195,674,407),(600,300));Ho=P(sh,(558,18,730,185),(642,168));Hl=P(sh,(787,10,970,196),(875,103));Ro=P(sh,(502,415,667,680),(612,428),(585,670),1.32);ua,fa=P(sh,(735,227,799,367),(757,248),(776,345)),P(sh,(862,222,982,414),(880,238),(960,400));Bl=P(sh,(713,458,992,606),(730,475),(985,602),.86,True)
     def f(t):
-        c=Cv();b=np.array([600.+30*K,300+11*s_(t)-30*WU]);a=1.6*s_(t,.2)-6*WU+9*ST;w=lambda q:hang(T,b,a,q);c.put(Hl,w((590,150)),360*0+10*s_(t,.1),.95)
-        for i,an in enumerate([218,198,178,157,139,122]):c.put(Bl,w((540,236+i*9)),an-Bl.a0+(5+i*.6)*s_(t,-.07*i)+(2.5-i)*(9*WU-5*ST)+24*ST,.95-.0*i)
+        c=Cv();b=np.array([600.+30*K,300+11*s_(t)-30*WU]);a=1.6*s_(t,.2)-6*WU+9*ST;w=lambda q:hang(T,b,a,q);BR&2 or c.put(Hl,w((590,150)),10*s_(t,.1),.95)
+        for i,an in enumerate([] if BR&1 else [218,198,178,157,139,122]):c.put(Bl,w((540,236+i*9)),an-Bl.a0+(5+i*.6)*s_(t,-.07*i)+(2.5-i)*(9*WU-5*ST)+24*ST,.95-.0*i)
         def arm(at,o,b1,b2,d):a1=b1+6*s_(t,o)-105*WU-62*ST;c.put(ua,at,a1,d);c.put(fa,hang(ua,at,a1,(776,345)),a1+b2+8*s_(t,o-.15),d)
         arm(w((646,262)),.4,-22,-30,FD);c.put(Ro,w((610,372)),a+2*s_(t,.3),1,(11,TAU*t,.8));c.put(T,b,a);c.put(Ho,w((612,238)),a+2.5*s_(t,.3),1);arm(w((584,264)),0,4,-4,1);return c.c
     return f
@@ -176,23 +177,26 @@ def sun(P):
         arm(w((552,118)),.45,-16,-10,FD);c.put(Lo,w((515,250)),a+3*s_(t,.3),1,(12,TAU*t,.8));c.put(T,b,a);arm(w((488,104)),0,4,-6,1);c.put(D,w((556,40)),3*s_(t,.4),1,k=1+.025*s_(2*t)+.16*WU+.06*ST);return c.c
     return f
 FLOAT={3,5,9,11}
-def bake(n):
+def bake(n,br=0):
     """8칸 x 4줄: 0~15 걷기, 16~23 대기, 24~31 공격(24~27 준비, 28~31 타격)"""
-    global MODE,CT,K,WU,ST
-    f=RIG[n](Part);F=[]
+    global MODE,CT,K,WU,ST,BR
+    f=RIG[n](Part);F=[];G=[]
     for i in range(32):
         MODE,CT,K='w',i/NF,0.
         if i>=24:MODE,CT,K='a',(i-24)/8*.4,KF[i-24]
         elif i>=16:MODE,CT='i',(i-16)/8
-        WU,ST=max(-K,0),max(K,0);F.append(f(CT))
+        WU,ST=max(-K,0),max(K,0);BR=0;F.append(f(CT))
+        if br:BR=br;G.append(f(CT))
     am=[x[...,3]>12 for x in F];al=np.any(am,0);ys,xs=np.where(al);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
     wy,wx=np.where(np.any(am[:16],0));cx=float(np.where(am[0])[1].mean());fl=wy.max()+1
     cell=256 if n<6 else 384;m=4;k=min((cell-2*m)/(x1-x0),(cell-2*m)/(y1-y0));out=np.zeros((cell*4,cell*8,4),np.float32)
     W,Hh=int((x1-x0)*k),int((y1-y0)*k);ox,oy=(cell-W)//2,cell-m-Hh
+    if br:F=G
     for i,x in enumerate(F):out[i//8*cell+oy:i//8*cell+oy+Hh,i%8*cell+ox:i%8*cell+ox+W]=cv2.resize(x[y0:y1,x0:x1],(W,Hh),interpolation=cv2.INTER_AREA)
     a=out[...,3:4];rgb=np.where(a>0,out[...,:3]*255/np.maximum(a,1),0);rgb=np.clip(rgb*1.12+4,0,255)
-    r=np.dstack([rgb,a]).clip(0,255).astype(np.uint8);d=H/'out';d.mkdir(exist_ok=True);cv2.imwrite(str(d/f'{n}.png'),r)
-    from PIL import Image;im=Image.open(d/f'{n}.png');im.save(d/f'z{n:02d}.webp',quality=84,method=5)
+    n=f'{n}_{br}' if br else n;r=np.dstack([rgb,a]).clip(0,255).astype(np.uint8);d=H/'out';d.mkdir(exist_ok=True);cv2.imwrite(str(d/f'{n}.png'),r)
+    from PIL import Image;im=Image.open(d/f'{n}.png');im.save(d/(f'z{n}.webp' if br else f'z{n:02d}.webp'),quality=84,method=5)
+    if br:return
     # 화면용 한 장(대기 자세)
     q=im.crop((0,2*cell,cell,3*cell));q.crop(q.getbbox()).save(d/f'g{n:02d}.webp',quality=90)
     M=dict(n=n,cell=cell,h=round((wy.max()+1-wy.min())*k/cell,4),w=round((wx.max()+1-wx.min())*k/cell,4),f=round((oy+(fl-y0)*k)/cell,4),cx=round((ox+(cx-x0)*k)/cell,4),k=round(k/cell,6))

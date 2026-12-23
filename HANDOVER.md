@@ -5230,3 +5230,7 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 0 사냥개 1 추적자 2 거미 3 망령 4 거구 5 비행체 6 정예 기사 7 정예 지네 8~11 챕터별 근원체. 게임 연결은 deep.js의 zbody, zframe, zkind (drawCreatureBody 재정의)
 - rig.py를 다시 구우면 치수(ZM)를 deep.js에 새로 옮겨야 함
 - 정예가 멀어지면 따라붙음, 정예 체력 배율 0.75
+
+## 2026-12-24 제로 섹터 재미 요소 시안 5가지 (docs/test/fun_lab.html, TEST 게임 미반영)
+- tools/ui/deeplab1223/fun.js, fun.css를 build.py가 deep.js에 끼워 만듦. 침식 계약, 극한 회피, 부위 파괴, 일식 폭주, 숙적
+- 부위 파괴 그림은 tools/ui/zero1224/broken.py (z9_1 칼날 없음, z9_2 고리 없음, z9_3 둘 다)

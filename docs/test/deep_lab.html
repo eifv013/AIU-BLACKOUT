@@ -18825,6 +18825,7 @@ body.dpPv #game{height:47vh!important}
 
 /* 근원체 그림은 자르지 않고 전체가 보이게 */
 .md .bs{height:94%;top:3%;right:40px}.bx .bs{height:auto;max-height:94%;max-width:78%;width:auto;top:50%;bottom:auto;right:10px;transform:translateY(-50%);object-fit:contain}
+#dpHud .fu b{white-space:nowrap}@media(max-width:380px){#dpHud .fu b{font-size:12.5px;letter-spacing:-.8px}}
 </style>
 <script>
 /* 새 콘텐츠 '제로 섹터' 시안(심층 돌입, 침식 전선, 근원체 요격). 녹화 영상 없이 실제 전투 엔진으로 진행.
@@ -18895,11 +18896,12 @@ function pvStage(on){document.body.classList.toggle('dpPv',on);PV=on;try{resize(
    걷기 프레임은 실제로 움직인 거리로 넘긴다. ZM=[칸 크기, 키, 바닥, 중심, 원본 1px의 칸 비율], ZH=키(반지름의 배수), ZS=한 걸음 주기 거리(0이면 떠다님) */
 const ZM=[[256,0.6547,0.9554,0.5307,0.001653],[256,0.6767,0.9844,0.3906,0.000987],[256,0.607,0.9866,0.4407,0.001386],[256,0.8179,0.9844,0.4239,0.0013],[256,0.9505,0.9883,0.4194,0.002031],[256,0.6829,0.9475,0.548,0.000976],[384,0.766,0.9885,0.4787,0.001128],[384,0.4821,0.9921,0.5198,0.000881],[384,0.7673,0.9886,0.5258,0.001605],[384,0.8831,0.9896,0.469,0.001334],[384,0.5833,0.991,0.5403,0.001109],[384,0.7449,0.9896,0.386,0.000933]];
 const ZH=[4.9,5.5,3.7,5,3.2,6,4.8,3.1,4,3.9,3.2,4],ZS=[227,293,135,0,210,0,250,180,144,0,234,0],ZL=[0,0,0,5,0,20,0,0,0,10,0,10];
-const zI=[],zimg=k=>zI[k]||(zI[k]=Object.assign(new Image(),{src:'fx/zero/z'+String(k).padStart(2,'0')+'.webp'})),zS=new WeakMap();
+let ZV=k=>k;/* 부위 파괴 등으로 그림을 바꿀 때 */
+const zI={},zimg=k=>zI[k]||(zI[k]=Object.assign(new Image(),{src:'fx/zero/z'+String(k).padStart(2,'0')+'.webp'})),zS=new WeakMap();
 /* 종류: 질주형 사냥개, 중장형 거구, 방호형 망령, 기습형 비행체, 일반형 추적자와 거미(섹터마다 비율이 바뀜), 정예 기사와 지네, 챕터별 근원체 */
 const zkind=e=>{const n=Math.max(0,sectorPacks[stageIndex].indexOf(e.species)),o=stageIndex%2;return e.type==='boss'||e.type==='final'?8+(stageIndex/5|0):e.type==='elite'?(n===1?7:6):e.type==='tank'?4:e.type==='runner'?0:e.type==='ward'?3:e.type==='shade'?5:n===0?1+o:n===1?2-o:3};
 function zload(){const l=[0,1,2,3,4,5,6,7,8+(stageIndex/5|0)];return Promise.all(l.map(k=>zimg(k).decode().catch(()=>{})))}
-function zpaint(c,k,f,r,lift=0){const im=zimg(k);if(!im.complete||!im.naturalWidth)return false;const[q,h,fl,cx]=ZM[k],d=r*ZH[k]/h;c.imageSmoothingEnabled=true;c.imageSmoothingQuality=k>7?'high':'medium';c.drawImage(im,f%8*q,(f>>3)*q,q,q,-cx*d,-fl*d-lift,d,d);return true}
+function zpaint(c,k,f,r,lift=0){let im=zimg(ZV(k));if(!im.naturalWidth)im=zimg(k);if(!im.complete||!im.naturalWidth)return false;const[q,h,fl,cx]=ZM[k],d=r*ZH[k]/h;c.imageSmoothingEnabled=true;c.imageSmoothingQuality=k>7?'high':'medium';c.drawImage(im,f%8*q,(f>>3)*q,q,q,-cx*d,-fl*d-lift,d,d);return true}
 function zframe(e,k,z){
  const b=e.type==='boss';let near=1e9;for(const m of SQ){const o=m.o||p;near=Math.min(near,Math.hypot(o.x-e.x,o.y-e.y))}
  if(b){if((e.castUntil||0)>time&&z.ce!==e.castUntil){z.ce=e.castUntil;z.cs=time}

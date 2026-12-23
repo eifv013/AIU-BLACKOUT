@@ -99,3 +99,4 @@ body.dpPv #game{height:47vh!important}
 
 /* 근원체 그림은 자르지 않고 전체가 보이게 */
 .md .bs{height:94%;top:3%;right:40px}.bx .bs{height:auto;max-height:94%;max-width:78%;width:auto;top:50%;bottom:auto;right:10px;transform:translateY(-50%);object-fit:contain}
+#dpHud .fu b{white-space:nowrap}@media(max-width:380px){#dpHud .fu b{font-size:12.5px;letter-spacing:-.8px}}

@@ -9,3 +9,8 @@ s=s.replace('https://eifv013.github.io/AIU-BLACKOUT/test/audio/','audio/')
 s+='\n<style>'+(H/'deep.css').read_text()+'</style>\n<script>\n'+(H/'deep.js').read_text()+'\n</script>\n'
 import shutil;shutil.copytree(H/'A',R/'docs/test/deep',dirs_exist_ok=True)
 (R/'docs/test/deep_lab.html').write_text(s);print(len(s))
+
+# 재미 요소 시안(fun_lab.html): 같은 엔진에 fun.js, fun.css를 끼움
+j=(H/'deep.js').read_text();m='const boot=setInterval';assert j.count(m)==1
+s=s.replace(j,j.replace(m,(H/'fun.js').read_text()+'\n'+m)).replace('</style>\n<script>\n/* 새 콘텐츠',(H/'fun.css').read_text()+'</style>\n<script>\n/* 새 콘텐츠')
+assert 'funHome' in s and '#fnB' in s;(R/'docs/test/fun_lab.html').write_text(s)
