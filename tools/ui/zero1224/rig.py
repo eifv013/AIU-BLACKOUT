@@ -58,11 +58,16 @@ def dleg(cv,up,lo,hip,F,side,dark=1,k=1,lofirst=True):
     K,a1,a2=leg(cv,up,lo,hip,F,side,dark,k)
     if lofirst:cv.put(lo,K,a2,dark,k=k);cv.put(up,hip,a1,dark,k=k)
     else:cv.put(up,hip,a1,dark,k=k);cv.put(lo,K,a2,dark,k=k)
-BR=0   # 부위 파괴: 1=뼈 칼날 없음, 2=고리 없음, 3=둘 다(심판자)
+BR=0   # 부위 파괴: 1=뼈 칼날 없음, 2=고리 없음, 3=둘 다
 FD=.5;MODE='w';CT=0;K=WU=ST=0.   # K: 공격 힘(-1 뒤로 젖힘 ~ +1 내리침), WU 준비, ST 타격
 s_=lambda t,o=0:math.sin(TAU*(t+o))*(1 if MODE=='w' else .42)
 KF=[-.35,-.8,-1,-.95,.75,1,.7,.25]
 def hang(par,at,ang,q):return np.array(at,float)+R(ang)@par.loc(q)   # 부모 위의 점
+def snap(sh,box,line):
+    """부러진 부위: box 안에서 꺾은선(line) 위쪽을 들쭉날쭉하게 잘라 낸 그림과 떨어진 조각"""
+    x=np.arange(sh.shape[1]);y=np.interp(x,*zip(*line))+5*np.sin(x*.55)+4*np.sin(x*1.31+1);Y=np.arange(sh.shape[0])[:,None];m=(Y<y)&(x>=box[0])&(x<=box[2])&(Y>=box[1])&(Y<=box[3])
+    a=sh.copy();a[m]=0;b=np.zeros_like(sh);b[m]=sh[m];return a,b
+SNAP={8:((785,30,995,262),[(780,190),(868,178),(890,160),(925,160),(950,178),(1000,205)]),10:((540,20,805,300),[(540,150),(600,132),(660,112),(720,104),(805,122)])}
 RIG={}
 def rig(n):
     def d(f):RIG[n]=f;return f
@@ -145,11 +150,11 @@ def centipede(P):
     return f
 @rig(8)
 def beast(P):
-    sh=key(8);T=P(sh,(520,73,784,274),(640,180));H_=P(sh,(785,35,992,264),(885,190));Ta=P(sh,(510,308,685,463),(670,333),(560,450));fu,fl=P(sh,(707,300,822,444),(783,335),(742,424)),P(sh,(598,486,712,650),(640,506),(668,638));hu,hl=P(sh,(865,295,992,453),(897,328),(912,434)),P(sh,(788,486,914,650),(852,506),(868,638))
+    sh=key(8);T=P(sh,(520,73,784,274),(640,180));H_=P(sh,(785,35,992,264),(885,190));H2=P(snap(sh,*SNAP[8])[0],(865,150,992,264),(885,190));Ta=P(sh,(510,308,685,463),(670,333),(560,450));fu,fl=P(sh,(707,300,822,444),(783,335),(742,424)),P(sh,(598,486,712,650),(640,506),(668,638));hu,hl=P(sh,(865,295,992,453),(897,328),(912,434)),P(sh,(788,486,914,650),(852,506),(868,638))
     def f(t):
         c=Cv();a=2.2*s_(2*t,.1)-8*WU+7*ST;b=np.array([640.+50*K,180+6*s_(2*t)+8*WU]);g=386;w=lambda q:hang(T,b,a,q);st,li=92,34
         dleg(c,fu,fl,w((738,178)),foot(t+.5,772,g-8,st,li,.64),1,FD);dleg(c,hu,hl,w((590,160)),foot(t+.2,604,g-8,st,li,.64),-1,FD)
-        c.put(Ta,w((540,160)),6*s_(t),1,(18,TAU*t,.6));dleg(c,hu,hl,w((562,162)),foot(t+.7,562,g,st,li,.64),-1);c.put(T,b,a);dleg(c,fu,fl,w((708,186)),foot(t,722,g,st,li,.64),1);c.put(H_,w((742,92)),a*.3+4*s_(2*t,.3)-16*WU+30*ST);return c.c
+        BR&2 or c.put(Ta,w((540,160)),6*s_(t),1,(18,TAU*t,.6));dleg(c,hu,hl,w((562,162)),foot(t+.7,562,g,st,li,.64),-1);c.put(T,b,a);dleg(c,fu,fl,w((708,186)),foot(t,722,g,st,li,.64),1);c.put(H2 if BR&1 else H_,w((742,92)),a*.3+4*s_(2*t,.3)-16*WU+30*ST);return c.c
     return f
 @rig(9)
 def judge(P):
@@ -162,19 +167,19 @@ def judge(P):
     return f
 @rig(10)
 def titan(P):
-    sh=key(10);T=P(sh,(545,28,802,292),(660,190));S=P(sh,(840,90,990,205),(858,150),None,1.1);J=P(sh,(845,213,970,287),(862,230),None,1.1);k=1.12;ua,fa=P(sh,(540,300,648,490),(588,330),(615,465),k),P(sh,(697,342,1000,488),(720,366),(905,440),k);Ta=P(sh,(550,500,962,660),(938,526),(580,620))
+    sh=key(10);T=P(sh,(545,28,802,292),(660,190));T2=P(snap(sh,*SNAP[10])[0],(545,95,802,292),(660,190));S=P(sh,(840,90,990,205),(858,150),None,1.1);J=P(sh,(845,213,970,287),(862,230),None,1.1);k=1.12;ua,fa=P(sh,(540,300,648,490),(588,330),(615,465),k),P(sh,(697,342,1000,488),(720,366),(905,440),k);Ta=P(sh,(550,500,962,660),(938,526),(580,620))
     def f(t):
         c=Cv();a=3.5*s_(t,.1)-2-12*WU+6*ST;b=np.array([660.+24*K,190+9*s_(2*t)-18*WU+14*ST]);g=478;w=lambda q:hang(T,b,a,q)
-        dleg(c,ua,fa,w((735,190)),foot(t+.5,838,g-10,150,58,.64),1,FD);c.put(Ta,w((585,215)),a-4+4*s_(t),.92,(18,TAU*t,.6));c.put(T,b,a)
+        dleg(c,ua,fa,w((735,190)),foot(t+.5,838,g-10,150,58,.64),1,FD);BR&2 or c.put(Ta,w((585,215)),a-4+4*s_(t),.92,(18,TAU*t,.6));c.put(T2 if BR&1 else T,b,a)
         h=w((772,160));ha=3+4*s_(t,.35);c.put(J,hang(S,h,ha,(878,186)),ha+4+9*(.5+.5*s_(t,.2))+16*ST,.9);c.put(S,h,ha);dleg(c,ua,fa,w((630,186)),foot(t,690,g,150,58,.64)+[210*WU+110*ST,-250*WU],1);return c.c
     return f
 @rig(11)
 def sun(P):
     sh=key(11);T=P(sh,(463,65,574,272),(520,180));D=P(sh,(600,55,794,264),(716,175),None,1.12);Lo=P(sh,(355,315,582,664),(548,330),(420,640),1.28);ua,fa=P(sh,(868,70,934,245),(897,98),(885,225),1.15),P(sh,(667,325,750,624),(687,343),(715,610),1.12);Ha=P(sh,(773,328,1010,594),(860,455))
     def f(t):
-        c=Cv();b=np.array([520.+26*K,180+12*s_(t)-26*WU]);a=2*s_(t,.2)-5*WU+8*ST;w=lambda q:hang(T,b,a,q);c.put(Ha,w((424,62)),6*s_(t,.1),.95)
+        c=Cv();b=np.array([520.+26*K,180+12*s_(t)-26*WU]);a=2*s_(t,.2)-5*WU+8*ST;w=lambda q:hang(T,b,a,q);BR&2 or c.put(Ha,w((424,62)),6*s_(t,.1),.95)
         def arm(at,o,b1,b2,d):a1=b1+7*s_(t,o)-140*WU-58*ST;c.put(fa,hang(ua,at,a1,(885,225)),a1+b2+8*s_(t,o-.15),d);c.put(ua,at,a1,d)
-        arm(w((552,118)),.45,-16,-10,FD);c.put(Lo,w((515,250)),a+3*s_(t,.3),1,(12,TAU*t,.8));c.put(T,b,a);arm(w((488,104)),0,4,-6,1);c.put(D,w((556,40)),3*s_(t,.4),1,k=1+.025*s_(2*t)+.16*WU+.06*ST);return c.c
+        arm(w((552,118)),.45,-16,-10,FD);c.put(Lo,w((515,250)),a+3*s_(t,.3),1,(12,TAU*t,.8));c.put(T,b,a);BR&1 or arm(w((488,104)),0,4,-6,1);c.put(D,w((556,40)),3*s_(t,.4),1,k=1+.025*s_(2*t)+.16*WU+.06*ST);return c.c
     return f
 FLOAT={3,5,9,11}
 def bake(n,br=0):

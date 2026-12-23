@@ -11,7 +11,8 @@ def au(u):
   if not os.path.exists(o):subprocess.run(['ffmpeg','-v','error','-y','-i',str(R/u),'-ac','2' if 'chapter' in u else '1','-b:a','64k','-ar','44100',o],check=True)
   return u,'data:audio/mpeg;base64,'+base64.b64encode(open(o,'rb').read()).decode()
 with cf.ThreadPoolExecutor(3) as x:S=dict(x.map(au,[u for u in U if u.startswith('audio/')]))
-I={u:'data:image/webp;base64,'+base64.b64encode((R/u).read_bytes()).decode() for u in U if u.startswith(('map/','fx/r126'))}
+I={u:'data:image/webp;base64,'+base64.b64encode((R/u).read_bytes()).decode() for u in U if u.startswith(('map/fx','map/mission','fx/r126'))}
+I.update({'map/z/'+f.name:'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (R/'map/z').iterdir()})
 open('art/m.js','w').write('window.__PK='+json.dumps(I)+';\n'+r'''(()=>{const k=u=>String(u).split('?')[0].replace(/^.*?(?=(map|audio|fx)\/)/,'');
 const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{...d,set(v){const u=typeof v==='string'&&v.length<200?__PK[k(v)]:0;d.set.call(this,u||v)}})})();''')
 open('art/s.js','w').write('window.__PS='+json.dumps(S)+';\n'+r'''(()=>{const k=u=>'audio/'+String(u).split('?')[0].split('/audio/').pop().replace(/^audio\//,'');const bin=s=>{const b=atob(s.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
@@ -20,7 +21,7 @@ const d=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');Object
 h=open('art/index.html').read();i=h.index('<script');h=h[:i]+'<script src="m.js"></script><script src="s.js"></script>'+h[i:];h='<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>특수 작전 시안</title></head><body>\n'+h;open('art/index.html','w').write(h)
 import shutil
 for u in U:
-  if u.startswith(('fx/r122/a','fx/r125','fx/r123')):
+  if u.startswith(('fx/r122/a','fx/r123')):
     os.makedirs('art/'+os.path.dirname(u),exist_ok=True);shutil.copy(R/u,'art/'+u)
 print({f:os.path.getsize('art/'+f)//1e6 for f in('index.html','m.js','s.js')},len(S),len(I))
 shutil.copytree(R/'fx/zero','art/fx/zero',dirs_exist_ok=True)

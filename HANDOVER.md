@@ -5250,3 +5250,11 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 ## 2026-12-24 제로 섹터 재미 요소 시안 5가지 (docs/test/fun_lab.html, TEST 게임 미반영)
 - tools/ui/deeplab1223/fun.js, fun.css를 build.py가 deep.js에 끼워 만듦. 침식 계약, 극한 회피, 부위 파괴, 일식 폭주, 숙적
 - 부위 파괴 그림은 tools/ui/zero1224/broken.py (z9_1 칼날 없음, z9_2 고리 없음, z9_3 둘 다)
+
+## 2026-12-24 제로 섹터: 침식 계약, 부위 파괴, 숙적 합침 + 전용 맵 4종 (시안 deep_lab.html만, TEST 게임 미반영)
+- 맵: tools/ui/zero1224/map/(ChatGPT 원본) -> zmap.py -> docs/test/map/z/ (m 바닥, g 결, p 장식과 부수는 물건, x 잔해, o0~7 작동 물건), 좌표 out/zmap.json. build.py가 시안에서만 AIU_MAPX의 맵을 챕터별 4종으로 바꿈
+- 섹터 배경 그림 A/s0~19.jpg는 sec.py로 새 맵을 찍은 것
+- 부위 파괴: broken.py -> fx/zero/z(8~11)_(1~3).webp, 조각 A/d_챕터_0/1.webp. 0 공격 부위(장판 절반), 1 보상 부위(보상 1.5배)
+- 침식 계약은 심층 돌입 2~6층, 층마다 1번. 숙적은 심층 돌입 한 판에 1번, 침식 전선 출격 45%(LV 2부터 항상). 숙적 상태는 localStorage dp-nem
+- 고친 버그: 화면 몬스터 수 제한이 안 먹혀 188마리까지 늘던 것
+- 재미 요소 시안 fun_lab.html은 합쳐졌으므로 삭제
