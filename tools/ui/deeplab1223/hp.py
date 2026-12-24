@@ -8,8 +8,7 @@ async def m():
       c=await b.new_context(viewport={'width':W,'height':H},device_scale_factor=1.6,has_touch=True,is_mobile=True);g=await c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)[:300]));w=g.wait_for_timeout
       ov=lambda:g.evaluate("(document.documentElement.scrollWidth-innerWidth)+'/'+(document.querySelector('#dp').scrollHeight-document.querySelector('#dp').clientHeight)")
       await g.goto('http://localhost:8765/test/deep_lab.html');await g.wait_for_selector('.md',timeout=30000);await w(700);R=['홈']
-      for k in'BA':
-        await g.click(f'[data-ns={k}]');await w(250);R.append(await ov());await g.screenshot(path=f'k{W}_n{k}.png');await g.click('.hi');await w(200);R.append(await g.evaluate("[...document.querySelectorAll('.hts b,.hro h2')].filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+3).map(e=>e.textContent).join()+'|'+(document.querySelector('.nsw').getBoundingClientRect().left-document.querySelector('.hi').getBoundingClientRect().right|0)"));await g.click('.hx')
+      R.append(await g.evaluate("[...document.querySelectorAll('.md .t b')].map(e=>e.textContent).join()"));R.append(await ov());await g.screenshot(path=f'k{W}_home.png')
       R.append(await g.evaluate("[...document.querySelectorAll('.md b,.md small')].filter(e=>e.scrollWidth>e.clientWidth+1).length"))
       await g.click('.hi');Q=[]
       for i in range(4):
@@ -19,7 +18,7 @@ async def m():
       await g.click('.hx');await g.click('[data-go=nem]');await w(1100);await g.screenshot(path=f'k{W}_nem.png');R+=['숙적',await ov()]
       print(W,R,Q,er)
     # 추적 전투 끝까지
-    await g.evaluate(re.search(r"BOT='''(.*?)'''",open('bot.py').read(),re.S).group(1).replace('i<3','i<2'))
+    await g.evaluate(re.search(r"BOT='''(.*?)'''",open('g.py').read(),re.S).group(1),2)
     LV=0;last=''
     for want in('run','win','win','win','lose'):
       LV={'run':2,'lose':2}.get(want) or (1 if want!=last else LV+2);last=want;await g.evaluate("__dp.go('(N.lv="+str(LV)+",N.wd=1,nemHunt())')");await w(2600);

@@ -5,9 +5,11 @@ BOT='''()=>{const u=update;update=function(dt){for(let i=0;i<3;i++)if(mode==='pl
  setInterval(()=>{try{if(mode!=='play'||!p||document.body.classList.contains('dpPv')){touch=null;return}let x=0,y=0;for(const e of enemies){if(e.hp<=0)continue;const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;if(d<190){const w=(190-d)/190*(e.type==='boss'?3:1);x+=dx/d*w;y+=dy/d*w}}
  for(const h of hazards){const dx=p.x-h.x,dy=p.y-h.y,d=Math.hypot(dx,dy)||1;if(d<h.r+30){x+=dx/d*3;y+=dy/d*3}}
  if(boss&&boss.hp>0){const dx=boss.x-p.x,dy=boss.y-p.y,d=Math.hypot(dx,dy)||1;if(d>210){x+=dx/d*1.2;y+=dy/d*1.2}}const a=(time*.5)%6.28;x+=Math.cos(a)*.35;y+=Math.sin(a)*.35;const n=Math.hypot(x,y);touch=n>.12?{id:-1,x:0,y:0,dx:x/n*35,dy:y/n*35}:null;if(!window.__bx||performance.now()-window.__bx>500){window.__bx=performance.now();const f=document.querySelector('#dpHud .fu.rdy');if(f)f.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));else{const t=document.querySelector('#dpHud .tg.lk');t&&t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}}}catch(e){}},16)}'''
+import re as _r
+GB=_r.search(r"BOT='''(.*?)'''",open('g.py').read(),_r.S).group(1)
 async def deep(b,r,smart):
     c=await b.new_context(viewport={'width':412,'height':892},device_scale_factor=1,has_touch=True,is_mobile=True);g=await c.new_page();er=[]
-    g.on('pageerror',lambda e:er.append(str(e)[:300]));await g.goto('http://localhost:8765/test/deep_lab.html');await g.wait_for_selector('.md',timeout=40000);await g.evaluate(BOT)
+    g.on('pageerror',lambda e:er.append(str(e)[:300]));await g.goto('http://localhost:8765/test/deep_lab.html');await g.wait_for_selector('.md',timeout=40000);await g.evaluate(GB,3);await g.evaluate("__dp.go(`window.__lg=[];setInterval(()=>{if(view==='fight'&&mode==='play'&&p){const o=window.__lg,l=o[o.length-1],x={f:R&&R.n+1,g:R&&TK.obs?'봉인':TK.zn?'점거':TK.boss?'보스':'기타',t:+(time-TK.t0).toFixed(1),hp:Math.round(p.hp/p.maxHp*100),c:TK.count?.(),tr:(l&&l.f===(R&&R.n+1)&&l.tr||[]),en:enemies.length,el:enemies.filter(e=>e.elite&&!e.obk).map(e=>Math.round(Math.hypot(e.x-p.x,e.y-p.y))+':'+Math.round(e.hp/e.maxHp*100)+(e.nem?'n':'')).join(),ob:TK.obs&&TK.obs.map(e=>Math.round(e.hp/e.maxHp*100)).join()};if(time-TK.t0>45&&(x.tr.length*12+45)<time-TK.t0)x.tr.push([TK.count(),enemies.length,enemies.filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<220).length,Math.round(Math.hypot(touch?.dx||0,touch?.dy||0)),Object.keys(p.fusions).length,x.el].join(' '));if(l&&l.f===x.f)Object.assign(l,x);else o.push(x)}},100)`)")
     ev=lambda s:g.evaluate(s);out=[]
     if MODE=='raid':
         await ev(f"__dp.go('rd={r%3};raidStart()')");t=0
@@ -23,9 +25,9 @@ async def deep(b,r,smart):
         if v=='doors' and s['mode']!='play':
             d=s['R']['d'];key=(s['R']['n'])
             pr=['boss','heal' if s['hp']<s['max']*.45 else 'x','train','elite','relic','shop','supply','heal'];i=min(range(len(d)),key=lambda q:pr.index(d[q]) if d[q] in pr else 99) if smart else __import__('random').randrange(len(d))
-            out.append(f"{key}:{d[i]}:{int(s['hp'])}@{int(t)}s/{s['lv']}/r{s['rel']}")
+            out.append(f"{key}:{d[i]}{s['R']['t'][i]}:{int(s['hp'])}@{int(t)}s/{s['lv']}/r{s['rel']}")
             if SHOT:await g.screenshot(path=f'r_{k:02d}d.png');k+=1
-            print(out[-1],flush=True)
+            pass
             try:
                 await ev(f"document.querySelector('[data-door=\"{i}\"]').click()");await g.wait_for_timeout(900)
             except Exception as e:
@@ -44,7 +46,8 @@ async def deep(b,r,smart):
         elif v=='fuse' and SHOT:await g.screenshot(path=f'r_{k:02d}u.png');k+=1
         elif v=='result':break
     if t>=520:print("시간초과",s)
-    print('성공' if '성공' in (await ev("document.querySelector('#dp h1')?.textContent")) else '실패',int(t),'초',out,'끝 hp',s['hp'] and int(s['hp']),er)
+    print('성공' if '성공' in (await ev("document.querySelector('#dp h1')?.textContent")) else '실패',int(t),'초','끝 hp',s['hp'] and int(s['hp']),er)
+    print(await ev('JSON.stringify(__lg)'))
     if SHOT:await g.wait_for_timeout(500);await g.screenshot(path=f'r_{k:02d}z.png')
     await c.close()
 async def m():
