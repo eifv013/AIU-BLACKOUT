@@ -8,8 +8,8 @@ BOT='''()=>{const u=update;update=function(dt){for(let i=0;i<3;i++)if(mode==='pl
 import re as _r
 GB=_r.search(r"BOT='''(.*?)'''",open('g.py').read(),_r.S).group(1)
 async def deep(b,r,smart):
-    c=await b.new_context(viewport={'width':412,'height':892},device_scale_factor=1,has_touch=True,is_mobile=True);g=await c.new_page();er=[]
-    g.on('pageerror',lambda e:er.append(str(e)[:300]));await g.goto('http://localhost:8765/test/deep_lab.html');await g.wait_for_selector('.md',timeout=40000);await g.evaluate(GB,3);await g.evaluate("__dp.go(`window.__lg=[];setInterval(()=>{if(view==='fight'&&mode==='play'&&p){const o=window.__lg,l=o[o.length-1],x={f:R&&R.n+1,g:R&&TK.obs?'봉인':TK.zn?'점거':TK.boss?'보스':'기타',t:+(time-TK.t0).toFixed(1),hp:Math.round(p.hp/p.maxHp*100),c:TK.count?.(),tr:(l&&l.f===(R&&R.n+1)&&l.tr||[]),en:enemies.length,el:enemies.filter(e=>e.elite&&!e.obk).map(e=>Math.round(Math.hypot(e.x-p.x,e.y-p.y))+':'+Math.round(e.hp/e.maxHp*100)+(e.nem?'n':'')).join(),ob:TK.obs&&TK.obs.map(e=>Math.round(e.hp/e.maxHp*100)).join()};if(time-TK.t0>45&&(x.tr.length*12+45)<time-TK.t0)x.tr.push([TK.count(),enemies.length,enemies.filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<220).length,Math.round(Math.hypot(touch?.dx||0,touch?.dy||0)),Object.keys(p.fusions).length,x.el].join(' '));if(l&&l.f===x.f)Object.assign(l,x);else o.push(x)}},100)`)")
+    c=await b.new_context(viewport={'width':360,'height':640},device_scale_factor=1,has_touch=True,is_mobile=True);g=await c.new_page();er=[]
+    g.on('pageerror',lambda e:er.append(str(e)[:300]));await g.goto('http://localhost:8765/test/deep_lab.html');await g.wait_for_selector('.md',timeout=40000);await g.evaluate(GB,int(__import__('os').environ.get('SP','3')));await g.evaluate("__dp.go(`window.__lg=[];setInterval(()=>{if(view==='fight'&&mode==='play'&&p){const o=window.__lg,l=o[o.length-1],x={f:R&&R.n+1,g:R&&TK.obs?'봉인':TK.zn?'점거':TK.boss?'보스':'기타',t:+(time-TK.t0).toFixed(1),hp:Math.round(p.hp/p.maxHp*100),c:TK.count?.(),tr:(l&&l.f===(R&&R.n+1)&&l.tr||[]),en:enemies.length,el:enemies.filter(e=>e.elite&&!e.obk).map(e=>Math.round(Math.hypot(e.x-p.x,e.y-p.y))+':'+Math.round(e.hp/e.maxHp*100)+(e.nem?'n':'')).join(),ob:TK.obs&&TK.obs.map(e=>Math.round(e.hp/e.maxHp*100)).join()};if(time-TK.t0>45&&(x.tr.length*12+45)<time-TK.t0)x.tr.push([TK.count(),enemies.length,enemies.filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<220).length,Math.round(Math.hypot(touch?.dx||0,touch?.dy||0)),Object.keys(p.fusions).length,x.el].join(' '));if(l&&l.f===x.f)Object.assign(l,x);else o.push(x)}},100)`)")
     ev=lambda s:g.evaluate(s);out=[]
     if MODE=='raid':
         await ev(f"__dp.go('rd={r%3};raidStart()')");t=0
@@ -53,6 +53,6 @@ async def deep(b,r,smart):
 async def m():
   async with P() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
-    for i in range(N):await deep(b,i,i%2==0)
+    for i in range(N):await deep(b,i,True)
     await b.close()
 asyncio.run(m())

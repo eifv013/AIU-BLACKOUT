@@ -5281,3 +5281,15 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 추격: 처형자가 두 번 달아남(chaseTick). 11.5초 안에 못 붙잡으면 놓침, 세 번째 자리에서 최후의 저항
 - 고친 버그: 훈련 카드를 빠르게 두 번 누르면 두 번 강화되고 층을 건너뜀, 몬스터 떼가 뒤로 처져 방이 끝나지 않음, 저절로 나온 정예가 10마리 넘게 쌓임
 - 검사: g.py(목표별), bot.py deep(하강 통째로), pl.py(화면), ca.py(카드 환경), hp.py
+
+## 2026-12-24 제로 섹터 TEST 게임 반영 (LIVE 미반영)
+- 구조: 본부 '작전 시작' 옆 입구(tools/ui/zero_test1224/host.js, host.css). 누르면 iframe에 본 게임 html을 전투 전용으로 한 번 더 열고(글자 치환 뒤 Blob 주소) 그 안에서 tools/ui/deeplab1223/deep.js가 돎. 본 게임 전투 함수는 바꾸지 않음. iframe 안은 로그인, 저장소, 서버 접근 없음(AIU_ZERO=1)
+- 적용: python3 tools/ui/zero_1224.py(멱등, build_all.sh 마지막). 본 게임에서 host.js의 once()가 찾는 문구(bootCloud 호출, AIU_MAPX 그림 주소)가 바뀌면 창이 안 열리므로 zero_check.py로 확인할 것
+- 서버(TEST DB만): supabase/TEST_ZERO_SECTOR_20261224.sql. 표 aiu_zero_state, aiu_zero_runs, 함수 aiu_zero_status/assign/begin/finish/tier. LIVE에 넣을 때 이 파일도 함께 적용해야 함
+- 하루 횟수: 하강 3, 봉쇄 5, 격전 2, 추격 3(보상을 받은 판만 셈). 침식은 월요일 0시(한국) 초기화. 요원 3명부터 입장. 챕터는 본 게임 해금까지
+- 하강 근원체 프리즘 30 -> 10, 하루 첫 격리 1회만. 프리즘과 뽑기권은 배율 제외
+- 보상표가 서버 SQL과 deep.js(화면 표시) 두 곳에 있음. 바꿀 때 둘 다 고칠 것
+- 끊김: 결과를 aiu-zero-pending:<uid>에 보관했다가 다음 입장 때 다시 보냄(서버는 판 번호로 한 번만 지급)
+- 미구현: 특성 강화 단계(personnel_levels)는 제로 섹터 전투력에 반영되지 않음
+- 고친 것: 로딩 문구 타이머가 창 안에서 헛돌던 오류, 봉쇄 화면이 좁아지던 것, 근원체 등장 띠가 창을 덮던 것
+- 검사: tools/qa/zero_check.py [사진 폴더|-] [폭] [높이] [요원 수], ZAPP=1이면 앱 조건. 하강 난이도는 SP=1 python3 bot.py deep N(3배속은 컴퓨터가 느리면 결과가 나쁘게 나옴)

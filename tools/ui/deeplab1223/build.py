@@ -3,6 +3,7 @@ import pathlib,re,sys
 H=pathlib.Path(__file__).resolve().parent
 R=pathlib.Path('/home/claude/aiu-blackout') if H.name=='deep' else H.parents[2]
 s=(R/'docs/test/index.html').read_text()
+if '<!--ZERO24 BEGIN-->' in s:i=s.index('<!--ZERO24 BEGIN-->');j=s.index('<!--ZERO24 END-->');s=s[:i]+s[j+17:]  # 게임에 들어간 제로 섹터 묶음은 빼고 만듦
 i=s.index('/*ONLINE_ONLY BEGIN*/');j=s.index('/*ONLINE_ONLY END*/');s=s[:i]+s[j:]
 s=s.replace('<title>','<title>작전 시안 / ',1)
 s=s.replace('https://eifv013.github.io/AIU-BLACKOUT/test/audio/','audio/')

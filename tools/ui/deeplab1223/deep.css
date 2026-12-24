@@ -151,3 +151,9 @@ body.dpCor .nmb{top:calc(max(34px,env(safe-area-inset-top) + 8px) + 66px)}
 .dpPl{position:fixed;inset:0;z-index:95;background:#050209;overflow:hidden;pointer-events:none}.dpPl.o{animation:dpOut .32s both}.dpPl .im{position:absolute;height:100vh;width:150vh;top:0;left:calc(50vw - 100vh);background:center/100% 100%;transform-origin:66.7% 64.9%;animation:plI 1.4s cubic-bezier(.6,.02,.9,.5) both}@keyframes plI{from{transform:scale(1.02)}to{transform:scale(7)}}
 .dpPl .fl{position:absolute;left:0;right:0;top:26%;height:92px;overflow:hidden;text-align:center;color:#fff;font-family:"Noto Sans KR",sans-serif}.dpPl .fl b{display:block;height:92px;line-height:92px;font-size:62px;font-weight:900;letter-spacing:-2px;text-shadow:0 0 26px #a04dff,0 3px 0 #000;animation:plN .5s .3s cubic-bezier(.5,0,.1,1) both}@keyframes plN{to{transform:translateY(-92px)}}
 .dr em.v{background:#4b2a86;color:#eadcff}.dr em.z{background:#1f5a4e;color:#d3fff1}
+
+/* 본 게임 연결 */
+.dpSp{position:fixed;inset:0;z-index:120;background:rgba(5,2,9,.45);display:flex;align-items:center;justify-content:center}.dpSp i{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#0a0412 54%,transparent 57%),conic-gradient(from 0deg,transparent,#c79bff);animation:dpSp .8s linear infinite}@keyframes dpSp{to{transform:rotate(1turn)}}
+.btn.off{filter:grayscale(1) brightness(.6)}.chs .lk{opacity:.38}.rt em.z{color:#ff9aa4}.hd.ex{padding-left:62px}.lfc{position:absolute;right:20px;top:max(8px,env(safe-area-inset-top));font-style:normal;font-size:13px;font-weight:800;color:#c9b8ff}
+.hd .lfh{display:inline-block;margin-left:10px;font-style:normal;font-size:14px;font-weight:800;letter-spacing:0;color:#c9b8ff;vertical-align:middle}
+body.dpQt #fxOverlay{visibility:hidden!important}

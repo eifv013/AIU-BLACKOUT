@@ -1,0 +1,19 @@
+/* 2026-12-24 제로 섹터: 본부 입구와 여는 화면 */
+html body #panel#panel .hqRedesign .zsRow{display:flex;gap:8px;align-items:stretch;min-width:0}
+html body #panel#panel .hqRedesign .zsRow>button.hqOperation{flex:1.55 1 0;width:auto!important;min-width:0;margin:0!important;padding-left:14px!important}
+html body #panel#panel .hqRedesign .zsRow>button.hqOperation>b{font-size:clamp(21px,5.7vw,34px)!important;white-space:nowrap}
+html body #panel#panel .hqRedesign .zsB{all:unset;position:relative;flex:1 1 0;min-width:0;box-sizing:border-box;border-radius:14px;overflow:hidden;cursor:pointer;background:#0b0612 66% 62%/auto 230%;box-shadow:inset 0 2px 0 #ffffff24,inset 0 -4px 0 #00000080,0 3px 0 #050308;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+html body #panel#panel .hqRedesign .zsB:active{transform:translateY(2px)}
+html body #panel#panel .hqRedesign .zsB:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b061200 30%,#0b0612e6 92%)}
+html body #panel#panel .hqRedesign .zsB small,html body #panel#panel .hqRedesign .zsB b{position:absolute;left:13px;right:6px;white-space:nowrap;color:#fff;text-shadow:0 1px 4px #000,0 0 12px #000}
+html body #panel#panel .hqRedesign .zsB small{bottom:36px;font-size:10px!important;font-weight:700;letter-spacing:2.4px;color:#dcc6ff}
+html body #panel#panel .hqRedesign .zsB b{bottom:11px;font-size:clamp(17px,4.7vw,24px)!important;font-weight:900;letter-spacing:-.5px}
+html body #panel#panel .hqRedesign .zsB.lk{filter:grayscale(.9) brightness(.62)}
+#zs24{position:fixed;inset:0;z-index:2147480000;background:#050209;overflow:hidden}
+#zs24 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050209}
+#zs24 .cv{position:absolute;inset:0;background:#050209;overflow:hidden;transition:opacity .4s}
+#zs24 .cv.o{opacity:0;pointer-events:none}
+#zs24 .cv .im{position:absolute;height:100vh;width:150vh;top:0;left:calc(50vw - 100vh);background:center/100% 100%;transform-origin:66.7% 64.9%;animation:zsIn 9s cubic-bezier(.2,.5,.3,1) both}
+@keyframes zsIn{from{transform:scale(1.02)}to{transform:scale(1.5)}}
+#zs24 .cv b{position:absolute;left:0;right:0;top:25%;text-align:center;color:#fff;font-size:38px;font-weight:900;letter-spacing:-1px;text-shadow:0 0 26px #a04dff,0 3px 0 #000}
+#zs24 .cv small{position:absolute;left:0;right:0;top:calc(25% - 24px);text-align:center;color:#dcc6ff;font-size:12px;font-weight:700;letter-spacing:5px;text-shadow:0 1px 4px #000}
