@@ -19087,8 +19087,8 @@ function got(l,t='보상 획득'){snd('reward');const d=document.createElement('
 
 /* ───── 처음 화면 ───── */
 /* ───── 콘텐츠 이름 후보(시안에서만 고르는 칸이 보임) ───── */
-const NMS={A:['검은 나선','검은 해일','검은 태양','검은 기사'],B:['제로 폴','제로 라인','제로 코어','제로 체이스'],C:['끝없는 계단','종말의 파도','일식의 옥좌','처형자의 길'],D:['종심 돌파','최후 저지선','수뇌 제거','생사불문'],E:['무저갱','방파제','흑태양','집행인']},NE=['DEEP RAID','CORROSION FRONT','INTERCEPT','NEMESIS'];
-let ns=(()=>{try{const v=localStorage.getItem('dp-name2');return NMS[v]?v:'A'}catch(_){return'A'}})();const nm=i=>NMS[ns][i],KY=[74,40,36,8],kbg=i=>`background-image:url(${A('k'+i+'.webp')});background-position:50% ${KY[i]}%`;
+const NMS={A:['심층 하강','침식 봉쇄','근원체 파쇄','처형자 추격'],B:['지하 7층','섹터 탈환','90초 결전','현상금 추격'],C:['귀환 한계선','도시 방어선','총공세','돌아온 처형자']},NE=['DEEP RAID','CORROSION FRONT','INTERCEPT','NEMESIS'];
+let ns=(()=>{try{const v=localStorage.getItem('dp-name3');return NMS[v]?v:'A'}catch(_){return'A'}})();const nm=i=>NMS[ns][i],KY=[74,40,36,8],kbg=i=>`background-image:url(${A('k'+i+'.webp')});background-position:50% ${KY[i]}%`;
 
 /* ───── 도움말(제로 섹터 이름 옆 i) ─────
    보상 숫자는 실제 지급 함수(loot, bossLoot, sLoot, raidLoot, TIER, BNT)를 그대로 불러 만들어서 값이 바뀌어도 어긋나지 않음 */
@@ -19228,7 +19228,7 @@ function raidResult(w,t=99){view='rres';const s=RB[rb],g=gOf(t),l=w?ls(Object.fr
 /* ───── 입력 ───── */
 el.addEventListener('click',e=>{if(busy)return;const t=e.target.closest('[data-go],[data-ch],[data-p],[data-door],[data-sc],[data-pick],[data-as],[data-sortie],[data-rs],[data-rf],[data-rp],[data-rok],[data-rd],[data-rb],[data-tr],[data-br],[data-out],[data-ti],[data-auto],[data-alt],[data-pc],[data-hlp],[data-ns],.tm .fc');if(!t)return;const d=t.dataset;try{unlockAudio()}catch(_){}
  if(d.hlp){helpBox();return}
- if(d.ns){ns=d.ns;try{localStorage.setItem('dp-name2',ns)}catch(_){}snd('ui');home();return}
+ if(d.ns){ns=d.ns;try{localStorage.setItem('dp-name3',ns)}catch(_){}snd('ui');home();return}
  if(d.go==='nem'){wipe(nemScreen);return}if(d.go==='nemGo'){wipe(nemHunt);return}
  if(d.go){if(d.go==='home')wipe(home);if(d.go==='deep'||d.go==='squad')wipe(()=>squadScreen(true));if(d.go==='deepStart')wipe(deepStart);if(d.go==='hold')wipe(holdScreen);if(d.go==='raid'){rpick=false;wipe(()=>raidScreen(true))}if(d.go==='raidStart')wipe(raidStart);return}
  if(d.ch){chap=+d.ch;squadScreen(true);return}if(d.p){pickAgent(+d.p);return}if(d.door){enter(+d.door);return}
