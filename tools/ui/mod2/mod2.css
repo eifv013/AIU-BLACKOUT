@@ -365,3 +365,7 @@ html body #panel#panel button.m2S19:not(.em):not(.lk){box-shadow:inset 0 -2px 0 
 html body #panel#panel .m2SetC19 button.c{all:unset;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border-radius:999px;background:#17121f!important;cursor:pointer;border:0!important}
 #panel .m2SetC19 .c img{width:22px;height:22px}#panel .m2SetC19 .c b{font-size:13px;color:#a399b6}#panel .m2SetC19 .c em{font-style:normal;font-size:12px;font-weight:800;color:#6f6585}
 #panel .m2SetC19 .c.s2 b,#panel .m2SetC19 .c.s4 b{color:#fff}#panel .m2SetC19 .c.s2 em{color:#c9a3ff}#panel .m2SetC19 .c.s4 em{color:#f3d796}
+
+/* 2026-12-25 각성 단계: 칩 아래 가운데 */.m2Chip .aw{position:absolute;left:0;right:0;bottom:-1px;display:flex;justify-content:center;gap:2px;pointer-events:none}.m2Chip .aw i{width:7px;height:7px;background:#c98cff;transform:rotate(45deg) scale(.75);box-shadow:0 0 5px #a550ff}
+#m2Sheet .m2Subs .awR span{color:#c99bff}#m2Sheet .m2Subs .awR b{color:#fff;font-size:13px;white-space:nowrap}
+#m2Sheet .lk:disabled{opacity:1}

@@ -4,7 +4,10 @@ const PR=window.__R1216P;
 const DEP={'전투 연구':'atk','생존 연구':'sur','성장 및 회수':'grw','이상현상 연구':'spc','시설 연구':'tec','전투공학부':'atk','생체공학부':'sur','변칙연구부':'spc','전술분석부':'tec','군수지원부':'grw','차원연구부':'mob','시설관리부':'tec'};
 const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const rootNow=()=>panel.firstElementChild;
-function tabs(on){const w=$('div','m16Tabs r16Tabs');/* 2026-12-16 위 탭은 연구 / 시설 개발 두 개. 기초, 고급은 아래 '연구 유형'에서 고름 */if(on==='adv')on='res';for(const [k,l,f] of [['res','연구',()=>{researchTier='basic';researchMenu()}],['fac','시설 개발',()=>hqMenu(()=>menu())]]){const b=$('button',k===on?'on':'');b.type='button';b.textContent=l;/* 아래 메뉴 화면 틀의 버튼 스타일보다 앞서게 */b.onclick=ev=>{ev.stopPropagation();if(k!==on)f()};w.append(b)}return w}
+/* 2026-12-25 고급 연구(흑정석): 연구 화면 틀에서 탭 아래를 CSS로 비우고(.awHigh, awaken_1225.py) awaken.js 화면을 붙임 */let hi=false;
+function high(root){head(root,'hi');const t=root.querySelector(':scope>.r16Tabs');if(!t)return;root.classList.add('awHigh');aiuAwaken.mount('r',root,t)}
+const dot=()=>{if(window.aiuAwaken)setTimeout(()=>{aiuAwaken.dots();if(!dot.d){dot.d=1;aiuAwaken.load().then(()=>aiuAwaken.dots())}},0)};
+function tabs(on){const w=$('div','m16Tabs r16Tabs');/* 2026-12-16 위 탭은 연구 / 시설 개발 두 개. 기초, 고급은 아래 '연구 유형'에서 고름 */if(on==='adv')on='res';for(const [k,l,f] of [['res','연구',()=>{hi=false;researchTier='basic';researchMenu()}],['fac','시설 개발',()=>{hi=false;hqMenu(()=>menu())}],...(window.aiuAwaken?[['hi','고급 연구',()=>{hi=true;researchTier='basic';researchMenu()}]]:[])]){const b=$('button',k===on?'on':'');b.type='button';b.textContent=l;if(k==='hi')b.dataset.awt='r';/* 아래 메뉴 화면 틀의 버튼 스타일보다 앞서게 */b.onclick=ev=>{ev.stopPropagation();if(k!==on)f()};w.append(b)}return w}
 function head(root,on,title){root.classList.add('r16Root');root.querySelectorAll('.navTitle small').forEach(e=>e.textContent='AIU / RESEARCH');root.querySelectorAll('.navTitle b').forEach(e=>e.textContent='연구개발');
  const ref=root.querySelector(':scope>.resourceMetrics')||root.querySelector(':scope>.navTop');ref&&ref.after(tabs(on));
  root.querySelectorAll(':scope>.uicard.details').forEach(e=>e.classList.add('m16Hide'));
@@ -47,11 +50,11 @@ function hqSlotUp(root){const strip=root.querySelector('.growthSlotStrip');if(!s
  const b=$('button','','<b>확장</b>');b.type='button';b.disabled=!open||profile.credits<cr||(progression.residualCore||0)<m;b.onclick=async()=>{if(confirm('시설 슬롯 확장 비용을 사용하시겠습니까?')&&await devUnlock('hq'))hqMenu()};c.append(b);strip.after(c)}
 /* 2026-12-17 아래 메뉴 연구개발의 느낌표: 이 버튼으로 가는 연구, 시설만 센다(무기 개조, 특성의 빈 슬롯은 요원 탭 것이라 여기서 빼냄) */
 paintLabDock=function(b){const q=sharedLabStatus(),n=(q.known?q.free+q.ready:0)+devAlert('hq');b.querySelectorAll('.rewardDot').forEach(x=>x.remove());b.classList.remove('rewardPending');rewardMark(b,n);const m=b.querySelector('.rewardDot');if(m){m.title='빈 슬롯 또는 완료 작업 '+n+'개';m.setAttribute('aria-label',m.title)}};
-const _rm=researchMenu;researchMenu=function(){try{researchShowLocked=true}catch(_){}const r=_rm.apply(this,arguments);const root=rootNow();if(root&&mode==='research'){const adv=typeof researchTier!=='undefined'&&researchTier==='advanced';head(root,adv?'adv':'res');cards(root,adv?(typeof advancedCategory!=='undefined'?advancedCategory:''):researchCategory);slim(root);compact(root)}return r};
+const _rm=researchMenu;researchMenu=function(){try{researchShowLocked=true}catch(_){}/* 고급 연구를 보는 중이면 뒤에서 도는 새로 그리기에 화면이 바뀌지 않게 */if(hi&&mode==='research'&&window.aiuAwaken?.on('r'))return;const r=_rm.apply(this,arguments);const root=rootNow();if(root&&mode==='research'&&hi&&window.aiuAwaken){high(root);return r}if(root&&mode==='research'){dot();const adv=typeof researchTier!=='undefined'&&researchTier==='advanced';head(root,adv?'adv':'res');cards(root,adv?(typeof advancedCategory!=='undefined'?advancedCategory:''):researchCategory);slim(root);compact(root)}return r};
 const _am=advancedResearchMenu;advancedResearchMenu=function(cat){try{researchShowLocked=true}catch(_){}const r=_am.apply(this,arguments);const root=rootNow();if(root&&mode==='advancedResearch'){head(root,'adv');cards(root,cat||'전투공학부');slim(root);compact(root)}return r};
 const _hm=hqMenu;hqMenu=function(ret){const r=_hm.call(this,ret||(()=>menu()));const root=rootNow();if(root&&mode==='hqFacilities'){head(root,'fac');root.classList.add('r16Fac');facility(root);hqSlotUp(root)}return r};
 const _ha=hqArt;hqArt=function(id,lv){if(!PR[id])return _ha.apply(this,arguments);const w=$('div','r16Art');const im=$('img');im.alt='';im.src=PR[id];w.append(im);return w};
 /* 아래 메뉴 '연구개발'은 바로 연구 탭으로 (특성, 무기 개조는 요원 탭, 시설은 시설 탭) */
-developmentMenu=function(){researchTier='basic';return researchMenu()};
+developmentMenu=function(){hi=false;researchTier='basic';return researchMenu()};
 })();
 /*RESEARCH1216 END*/
