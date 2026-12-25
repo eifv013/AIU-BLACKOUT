@@ -13,7 +13,9 @@ const server=()=>{try{return !!cloudUser&&currentCombatServerMode()==='server'}c
 const kday=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 function L(){const o=progression.ads1217||{};if(o.day!==kday()){o.day=kday();o.counts={};o.steps=[]}if(!o.since)o.since=Date.now();progression.ads1217=o;return o}
 function lstatus(){const a=L(),unl=Math.max(0,Math.floor(Number(progression.sectorUnlocked)||0)),rate=200+60*unl,sec=Math.min(28800,Math.max(0,Math.floor((Date.now()-a.since)/1000)));
- return {counts:{...a.counts},total:Object.values(a.counts).reduce((x,y)=>x+y,0),steps:[...a.steps],patrol:{sec,cap:28800,rate,credits:Math.floor(sec/3600*rate),cores:Math.floor(sec/3600*.5)}}}
+ return {counts:{...a.counts},total:Object.values(a.counts).reduce((x,y)=>x+y,0),steps:[...a.steps],patrol:{sec,cap:28800,rate,credits:Math.floor(sec/3600*rate),cores:Math.floor(sec/3600*.5),items:pItems(sec,rate),ad:pItems(7200,rate)}}}
+/* 순찰 보상 6종(2026-12-25). 서버 aiu_patrol_items와 같은 식 */
+function pItems(s,rate){const h=Math.floor(s/7200);return{credits:Math.floor(s/3600*rate),cores:h,parts:Math.floor(s/600),alloy:h,tacticalData:h,residualCore:h}}
 function toast(t){document.querySelector('.ad17Toast')?.remove();const o=$('div','ad17Toast');o.textContent=t;document.body.append(o);setTimeout(()=>o.remove(),1800)}
 const ERR={'Already doubled':'이미 2배로 받았어요','Run expired':'받을 수 있는 시간이 지났어요','Run not settled':'정산이 끝난 뒤 다시 눌러 주세요','Unknown run':'이 작전은 2배를 받을 수 없어요','Ad limit reached':'오늘 횟수를 다 썼어요','Save version conflict':'저장 동기화 뒤 다시 눌러 주세요','Step not reached':'아직 받을 수 없어요','Step claimed':'이미 받았어요','Patrol not ready':'10분 뒤부터 받을 수 있어요'};
 const errText=e=>{const m=String(e&&e.message||e||'');for(const k in ERR)if(m.includes(k))return ERR[k];return '잠시 뒤 다시 눌러 주세요'};
@@ -27,13 +29,13 @@ function lsave(){try{saveProfile();saveProgress()}catch(_){}S=lstatus();at=perfo
 /* 광고 한 번 보고 보상 받기 */
 async function claim(kind,arg){if(busy)return false;busy=true;try{const st=await load();if(((st.counts||{})[kind]||0)>=CAP[kind]){toast(ERR['Ad limit reached']);return false}
   await countdown();
-  if(server())return !!(await rpc('aiu_ad_claim_r137',{p_kind:kind,p_arg:arg||''}));
+  if(server()){const r=await rpc('aiu_ad_claim_r137',{p_kind:kind,p_arg:arg||''});return r?r.items||true:false}
   const a=L();a.counts[kind]=(a.counts[kind]||0)+1;
   if(kind==='prism')give('prisms',10);else if(kind==='credit')give('credits',1000);else if(kind==='core')give('cores',5);
-  else if(kind==='topup')give(arg,TOP[arg][1]);else if(kind==='patrol'){give('credits',2*lstatus().patrol.rate);give('cores',1)}
+  else if(kind==='topup')give(arg,TOP[arg][1]);else if(kind==='patrol'){const it=lstatus().patrol.ad;for(const k in it)if(k!=='parts')give(k,it[k]);lsave();return it}
   lsave();return true}catch(e){toast(errText(e));return false}finally{busy=false}}
 async function step(n){if(busy)return false;busy=true;try{if(server())return !!(await rpc('aiu_ad_step_r137',{p_step:n}));const a=L(),st=lstatus();if(st.total<n||a.steps.includes(n))return false;a.steps.push(n);const r=STEP.find(x=>x[0]===n);give(r[1],Number(r[2].replace(/,/g,'')));lsave();return true}finally{busy=false}}
-async function patrolTake(){if(busy)return false;busy=true;try{if(server())return !!(await rpc('aiu_patrol_claim_r137',{}));const st=lstatus();if(st.patrol.sec<600){toast(ERR['Patrol not ready']);return false}give('credits',st.patrol.credits);give('cores',st.patrol.cores);L().since=Date.now();lsave();return true}finally{busy=false}}
+async function patrolTake(){if(busy)return false;busy=true;try{if(server()){const r=await rpc('aiu_patrol_claim_r137',{});return r?r.items||true:false}const st=lstatus();if(st.patrol.sec<600){toast(ERR['Patrol not ready']);return false}const it=st.patrol.items;for(const k in it)if(k!=='parts')give(k,it[k]);L().since=Date.now();lsave();return it}finally{busy=false}}
 
 /* ── 1. 보급 > 일일: 광고 보급 3종 + 광고 누적 보상 ── */
 function shopAds(root){const g=root.querySelector('.svGrid');if(!g||root.querySelector('.ad17Steps'))return;const again=()=>{if(mode==='shop')shopMenu('daily')};
@@ -49,22 +51,7 @@ function shopAds(root){const g=root.querySelector('.svGrid');if(!g||root.querySe
  if(S&&performance.now()-at<20000)draw(S);else load().then(draw).catch(()=>{})}
 const _sm=shopMenu;shopMenu=function(tab){const r=_sm.apply(this,arguments);try{if((tab||'daily')==='daily'&&mode==='shop'){const root=panel.firstElementChild;if(root)shopAds(root)}}catch(_){}return r};
 
-/* ── 2. 본부: 순찰 ── */
-const hms=s=>String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0');
-function patrolPop(){document.getElementById('ad17Pop')?.remove();const ov=$('div');ov.id='ad17Pop';const p=$('div','ad17P');ov.append(p);ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.append(ov);
- const draw=st=>{if(!ov.isConnected)return;const pt=st.patrol,used=(st.counts||{}).patrol||0;p.innerHTML='<div class="t"><b>순찰</b><span></span></div><div class="bar"><i></i></div><div class="rw">'+resourceIcon('credits')+'<b class="c"></b>'+resourceIcon('cores')+'<b class="e"></b></div><div class="bt"></div>';
-  p.querySelector('.t span').textContent=hms(pt.sec)+' / '+hms(pt.cap);p.querySelector('.bar i').style.width=Math.min(100,pt.sec/pt.cap*100)+'%';p.querySelector('.c').textContent=num(pt.credits);p.querySelector('.e').textContent=num(pt.cores);
-  const a=$('button','go','받기');a.type='button';a.disabled=pt.sec<600;a.onclick=async()=>{a.disabled=true;if(await patrolTake()){try{sound('reward')}catch(_){}toast('순찰 보상을 받았어요')}draw(S||st);paintMenu()};
-  const q=$('button','ad',adIc()+'<span>2시간</span><em></em>');q.type='button';q.querySelector('em').textContent=(CAP.patrol-used)+'/'+CAP.patrol;q.disabled=used>=CAP.patrol;q.onclick=async()=>{q.disabled=true;if(await claim('patrol')){try{sound('reward')}catch(_){}toast('크레딧 '+num(2*pt.rate)+', 에테르 1 받았어요')}draw(S||st);paintMenu()};
-  p.querySelector('.bt').append(a,q)};
- p.innerHTML='<div class="t"><b>순찰</b><span></span></div>';load(true).then(draw).catch(()=>{toast('잠시 뒤 다시 눌러 주세요');ov.remove()})}
-function paintMenu(){try{if(mode!=='menu')return;const row=document.querySelector('#panel .hqCards');if(!row)return;let c=row.querySelector('.ad17Card');if(!c){const src=row.children[1];if(!src)return;c=src.cloneNode(true);c.classList.add('ad17Card');c.querySelectorAll('.rewardDot').forEach(e=>e.remove());c.classList.remove('rewardPending');
-   const leaf=[...c.querySelectorAll('*')].filter(e=>!e.children.length&&(e.textContent||'').trim());if(leaf[0])leaf[0].textContent='순찰';if(leaf[1]){leaf[1].textContent='';leaf[1].classList.add('ad17Sub')}leaf.slice(2).forEach(e=>e.textContent='');
-   c.onclick=ev=>{ev.stopPropagation();patrolPop()};row.append(c);row.classList.add('ad17Row')}
-  const sub=c.querySelector('.ad17Sub');const put=st=>{if(sub&&c.isConnected)sub.textContent=hms(st.patrol.sec)+' / '+hms(st.patrol.cap);c.querySelector('.rewardDot')?.remove();if((st.patrol.sec>=st.patrol.cap||((st.counts||{}).patrol||0)<CAP.patrol)&&c.isConnected)try{rewardMark(c,1)}catch(_){}};
-  if(S)put(S);load().then(put).catch(()=>{})}catch(_){}}
-const _mn=menu;menu=function(){const r=_mn.apply(this,arguments);try{requestAnimationFrame(paintMenu)}catch(_){}return r};
-
+/* ── 2. 본부: 순찰은 2026-12-25부터 patrol_test1225(본부 요원 칸) ── */
 /* ── 3. 재화 부족 보충 (특성, 무기 개조 버튼에서 부름) ── */
 /* ── 아래 메뉴 '모듈': 각인할 수 있으면 느낌표 (오늘 광고 각인이 남았거나, 뽑기권 1장 이상, 프리즘 30 이상) ── */
 function canSupply(){try{if(!S)return false;const c=S.counts||{};return SUP.some(([k])=>(c[k]||0)<CAP[k])||STEP.some(([n])=>S.total>=n&&!(S.steps||[]).includes(n))}catch(_){return false}}

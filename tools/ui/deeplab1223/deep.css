@@ -228,3 +228,4 @@ body.dpOn .dpBn{top:calc(var(--t) + 196px)!important}
 /* 저지 창이 부위 칸 밑에 깔리지 않게 */
 body.dpOn #dpG .stg{top:calc(var(--t) + 198px)}body.dpOn.dpSt .dpBn{top:calc(var(--t) + 286px)!important}
 @media (max-height:720px){body.dpOn #dpG .stg{width:170px;margin-left:-112px}}
+body.zHid #game,body.zHid #dp{visibility:hidden}

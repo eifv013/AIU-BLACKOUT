@@ -53,7 +53,7 @@ async def m():
     ck('전투용 창 열림',bool(fr),f'{i*.5}초');await w(900);await shot('z2_home');F=fr.evaluate;ev=lambda s:F("s=>__dp.go(s)",s)
     gt=0
     while gt<8 and await E("!!document.querySelector('#zsG')"):await w(200);gt+=.2
-    ck('격리문이 열리고 사라짐',gt<8,f'{gt:.1f}초 뒤');ck('콘텐츠 그림 4장 원본 크기',await F("(async()=>{const r=[];for(const e of document.querySelectorAll('.md .kb')){const i=new Image();i.src=getComputedStyle(e).backgroundImage.slice(5,-2);await i.decode();r.push(i.naturalWidth)}return r.join()})()")=='1536,1536,1536,1536');ck('본 게임 소리와 그리기 멈춤',await E("mode==='zero'"));ck('보유 요원만',await ev("ownL().length")==OW,await ev("[team,rt].join('|')"))
+    ck('격리문이 열리고 사라짐',gt<8,f'{gt:.1f}초 뒤');ck('콘텐츠 그림 4장 원본 크기',await F("(async()=>{const r=[];for(const e of document.querySelectorAll('.md .kb')){const i=new Image();i.src=getComputedStyle(e).backgroundImage.slice(5,-2);await i.decode();r.push(i.naturalWidth)}return r.join()})()")=='1536,1536,1536,1536');ck('시계와 배터리 하나만',await F("getComputedStyle(document.querySelector('#aiuStatus')).display")=='none' and await E("getComputedStyle(document.querySelector('#aiuStatus')).display!=='none'"));ck('본 게임 소리와 그리기 멈춤',await E("mode==='zero'"));ck('보유 요원만',await ev("ownL().length")==OW,await ev("[team,rt].join('|')"))
     ck('모듈 효과 받음',await ev("JSON.stringify(moduleCombatSnapshot({}))")=='{"fire":0.1,"health":0.1}');ck('저장소 분리',await F("localStorage.getItem('aiu-profile-v1')")is None)
     await F(BOT,3)
     async def until(v,t=170):

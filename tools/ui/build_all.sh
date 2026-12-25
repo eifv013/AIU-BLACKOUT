@@ -12,3 +12,4 @@ python3 tools/qa/logic_check.py
 python3 tools/qa/attend_check.py | grep -v ^통과
 python3 tools/qa/zero_check.py - | grep -v ^통과
 python3 tools/qa/zero_hud_check.py 396 858 | grep -v ^통과
+python3 tools/qa/patrol_check.py 396 858 | grep -v ^통과

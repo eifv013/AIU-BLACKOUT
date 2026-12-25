@@ -24,19 +24,27 @@ async function flush(){for(const x of plist())try{const z=await finish(x.run,x.p
 
 /* ── 전투용 창 만들기 ── */
 let bg=null;
-async function page(){const u=location.href.split('#')[0],r=await fetch(u,{cache:'force-cache'});if(!r.ok)throw Error('파일');let s=await r.text();
+function BUILD(s,E){const zd0=E.kind;/* '' 제로 섹터, 'patrol' 순찰 현장 */
  const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error('파일 형식 '+a);s=s.slice(0,i)+s.slice(j+b.length)},once=(a,b)=>{if(s.split(a).length!==2)throw Error('파일 형식 '+a.slice(0,40));s=s.replace(a,()=>b)};
  const grab=id=>{const a='<script type="text/plain" id="'+id+'">',i=s.indexOf(a),j=s.indexOf('<\/script>',i);if(i<0||j<0)throw Error('파일 형식 '+id);return s.slice(i+a.length,j)};
- const js=grab('zsJs'),css=grab('zsCss'),zd=grab('zsMap');cut('<'+'!--ZERO24 BEGIN--'+'>','<'+'!--ZERO24 END--'+'>');cut('/*ONLINE_ONLY BEGIN*/','/*ONLINE_ONLY END*/');cut('/*MENUPATCH1211*/','setInterval(tick,5000);\n})();');
+ const js=grab('zsJs'),css=grab('zsCss'),zd=grab('zsMap'),grab0=zd0?grab('ptJs'):'';cut('<'+'!--ZERO24 BEGIN--'+'>','<'+'!--ZERO24 END--'+'>');cut('/*ONLINE_ONLY BEGIN*/','/*ONLINE_ONLY END*/');cut('/*MENUPATCH1211*/','setInterval(tick,5000);\n})();');
  once('\nbootCloud();requestAnimationFrame(frame);\n','\nrequestAnimationFrame(frame);\n');
- /* 제로 섹터 전용 맵 4종 */
+ if(!zd0){/* 제로 섹터 전용 맵 4종 */
  once("const IM={};\n  function im(key,url)","const ZD="+zd+";for(let i=0;i<20;i++)for(const k of ['props','extra','scene'])D[k][i]=ZD[k][i/5|0];const zc=si=>'z/#0'+(si/5|0)+'.webp';\n  const IM={};\n  function im(key,url)");
- once("'p'+two(si)+'.webp?v=4'","zc(si).replace('#','p')");once("'x'+two(si)+'.webp'","zc(si).replace('#','x')");once("'m/s'+two(si)+'.webp'","zc(si).replace('#','m')");once("im('g'+si,'g/s'+two(si)+'.webp')","im('g'+si,zc(si).replace('#','g'))");
+ once("'p'+two(si)+'.webp?v=4'","zc(si).replace('#','p')");once("'x'+two(si)+'.webp'","zc(si).replace('#','x')");once("'m/s'+two(si)+'.webp'","zc(si).replace('#','m')");once("im('g'+si,'g/s'+two(si)+'.webp')","im('g'+si,zc(si).replace('#','g'))");}
  s=s.split('(map|hud|fx)').join('(map|hud|fx|deep)');
- let vis='null';try{vis=JSON.stringify(localStorage.getItem('aiu-vfx'))}catch(_){}
+ const vis=E.vis;
  /* 저장소는 복사본: 설정만 읽고, dp- 로 시작하는 편성만 실제로 저장 */
- const shim='<base href="'+(window.AIU_ASSET_ROOT||document.baseURI)+'"><script>window.AIU_ZERO=1;'+(window.AIU_IN_APP?'window.AIU_FORCE_APP=1;':'')+'(function(){var m={},R=null;try{R=window.parent.localStorage}catch(e){}var v='+vis+';if(v)m["aiu-vfx"]=v;var d=function(k){return String(k).indexOf("dp-")===0&&R};var S={getItem:function(k){if(d(k))return R.getItem("aiu-zero:"+k);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,x){if(d(k))R.setItem("aiu-zero:"+k,String(x));else m[k]=String(x)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{configurable:true,value:S})}catch(e){}})();<\/script>';
- return shim+s+'\n<style>'+css+'</style><script>\n'+js.split('<\\/script').join('</'+'script')+'\n<\/script>'}
+ const shim='<base href="'+E.base+'"><script>window.AIU_ZERO=1;'+(E.app?'window.AIU_FORCE_APP=1;':'')+'(function(){var m={},R=null;try{R=window.parent.localStorage}catch(e){}var v='+vis+';if(v)m["aiu-vfx"]=v;var d=function(k){return String(k).indexOf("dp-")===0&&R};var S={getItem:function(k){if(d(k))return R.getItem("aiu-zero:"+k);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,x){if(d(k))R.setItem("aiu-zero:"+k,String(x));else m[k]=String(x)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{configurable:true,value:S})}catch(e){}})();<\/script>';
+ if(zd0){const pt=grab0;s=s.replace(/(<(script|style)[^>]*>)([\s\S]*?)(<\/\2>)/g,(m,a,k,c,z)=>/id="(skillFxModule|combatFxModule)"/.test(a)||(!/id=/.test(a)&&k==='script')?m:/id="font1219"/.test(a)?'':a+c.replace(/data:[a-z]+\/[\w.+-]+;base64,[A-Za-z0-9+\/=]{400,}/g,'data:image/gif;base64,R0lGODlhAQABAAAAACw=')+z);
+  const un=t=>t.split('<\\/script').join('</'+'script'),cl='<\/script>';
+  return shim+'<script>(function(){var Q=new Map,n=0,si=window.setInterval;window.requestAnimationFrame=function(f){Q.set(++n,f);return n};window.cancelAnimationFrame=function(i){Q.delete(i)};window.__pump=function(t){var q=Array.from(Q.values());Q.clear();q.forEach(function(f){try{f(performance.now())}catch(e){console.warn(e)}})};window.setInterval=function(f,t){var a=[].slice.call(arguments,2);return si(function(){if(!window.__off)f.apply(null,a)},t)};var c=AudioNode.prototype.connect;AudioNode.prototype.connect=function(d){if(d instanceof AudioDestinationNode)return d;return c.apply(this,arguments)};HTMLMediaElement.prototype.play=function(){return Promise.resolve()};Object.defineProperty(HTMLMediaElement.prototype,"src",{configurable:true,set:function(){},get:function(){return""}});var ft=window.fetch;window.fetch=function(u){return /audio\\//.test(String(u))?Promise.reject(Error("mute")):ft.apply(this,arguments)}})();'+cl+s+'\n<style>'+css+'</style><script>window.__o={dcb:drawCreatureBody,mo:fieldMotion121.creature,fs:drawFinalSource};\n'+un(js)+'\n'+cl+'<script>(function(){var t=setInterval(function(){if(!window.__dp||!document.querySelector("#dp .md"))return;clearInterval(t);__dp.go('+JSON.stringify(pt).split('</').join('<\\/')+')},50)})();'+cl}
+ return shim+s+'\n<style>#aiuStatus{display:none!important}/* 시계와 배터리는 본 게임 것 하나만 */'+css+'</style><script>\n'+js.split('<\\/script').join('</'+'script')+'\n<\/script>'}
+const ENV=k=>{let v='null';try{v=JSON.stringify(localStorage.getItem('aiu-vfx'))}catch(_){}return{kind:k||'',vis:v,base:String(window.AIU_ASSET_ROOT||document.baseURI),app:!!window.AIU_IN_APP}},SRC=()=>location.href.split('#')[0];
+async function page(k){const r=await fetch(SRC(),{cache:'force-cache'});if(!r.ok)throw Error('파일');return BUILD(await r.text(),ENV(k))}
+/* 15MB 파일을 다듬는 일은 일꾼(Worker)이 함. 안 되면 여기서 직접 */
+function blob(k){const mk=t=>new Blob([t],{type:'text/html;charset=utf-8'});return new Promise((ok,no)=>{let w=null,u='',tm=0;const end=()=>{clearTimeout(tm);try{w?.terminate();URL.revokeObjectURL(u)}catch(_){}},self=()=>{end();page(k).then(t=>ok(mk(t)),no)};
+ try{u=URL.createObjectURL(new Blob(['const BUILD='+BUILD.toString()+';onmessage=async e=>{try{const r=await fetch(e.data.u,{cache:"force-cache"});if(!r.ok)throw Error("파일");postMessage({b:new Blob([BUILD(await r.text(),e.data.E)],{type:"text/html;charset=utf-8"})})}catch(x){postMessage({x:String(x)})}}'],{type:'text/javascript'}));w=new Worker(u);w.onmessage=e=>{if(e.data.b){end();ok(e.data.b)}else{console.warn('zero worker',e.data.x);self()}};w.onerror=()=>self();tm=setTimeout(self,20000);w.postMessage({u:SRC(),E:ENV(k)})}catch(_){self()}})}
 let ov=null,fr=null,tm=0,audioWas=null,gate=null,lift=null;/* gate: 닫혀 있는 격리문, lift: 문을 여는 함수 */
 function quiet(on){try{if(on){window.AIUTitleAudio?.update?.(false,0);music?.player?.pause?.();audioWas=audio&&audio.state==='running';if(audio)void audio.suspend()}else{if(audio&&audioWas)void audio.resume();nativeTitleScene=null;bgmTick()}}catch(_){}}
 const bt=bgmTick;bgmTick=function(){if(ov)return;return bt.apply(this,arguments)};
@@ -49,11 +57,11 @@ async function open(){if(ov||gate)return;if(!server()){toast('연결을 확인�
  const g=gate=document.createElement('div');g.id='zsG';document.body.append(g);let shut;const closed=new Promise(r=>shut=r),up=new Promise(r=>lift=r);
  aiuZeroGate(-1,null,()=>{o.classList.add('on');shut();return up},g,{}).catch(e=>{console.warn('zero gate',e);o.classList.add('on');shut()}).finally(()=>{g.remove();if(gate===g){gate=null;lift=null}});
  const uid=cloudUser.id,fail=m=>{if(ov===o)close(m||'들어가지 못했어요. 다시 눌러 주세요')};tm=setTimeout(()=>fail(),45000);
- try{await flush();const[first,html]=await Promise.all([rpc('aiu_zero_status'),page(),closed]);if(ov!==o)return;
+ try{await flush();const[first,html]=await Promise.all([rpc('aiu_zero_status'),blob(),closed]);if(ov!==o)return;
   window.aiuZeroHost={owned:[...progression.owned],unlocked:Math.max(0,Math.min(19,Number(progression.sectorUnlocked)||0)),save:JSON.parse(JSON.stringify({profile,progression})),first,
    status:()=>rpc('aiu_zero_status'),assign:a=>rpc('aiu_zero_assign',{p_assign:a}),begin:(k,a)=>rpc('aiu_zero_begin',{p_kind:k,p_arg:a}),finish,tier:n=>rpc('aiu_zero_tier',{p_tier:n}),
    ready(){if(ov!==o)return;clearTimeout(tm);setTimeout(()=>lift?.(),120)},exit(){setTimeout(()=>{if(ov===o)close()},0)}};
-  const f=fr=document.createElement('iframe');f.title='제로 섹터';f.allow='autoplay';bg=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));f.onload=()=>{if(bg){URL.revokeObjectURL(bg);bg=null}};f.src=bg;o.prepend(f)
+  const f=fr=document.createElement('iframe');f.title='제로 섹터';f.allow='autoplay';bg=URL.createObjectURL(html);f.onload=()=>{if(bg){URL.revokeObjectURL(bg);bg=null}};f.src=bg;o.prepend(f)
  }catch(e){console.warn('zero',e);fail(/Authentication|연결|시간/.test(String(e?.message))?'연결을 확인해 주세요':'')}
  /* 로그아웃이나 계정이 바뀌면 닫음 */const w=setInterval(()=>{if(ov!==o){clearInterval(w);return}if(cloudUser?.id!==uid)close()},2000)}
 /* 휴대폰 뒤로가기 */
@@ -61,5 +69,5 @@ const nb=window.aiuNativeBack;window.aiuNativeBack=function(){if(ov){try{const b
 /* ── 본부: 작전 시작 옆 입구 ── */
 function door(){if(mode!=='menu')return;const b=$('#panel .hqRedesign button.hqOperation');if(!b||$('#panel .zsB'))return;const r=document.createElement('div');r.className='zsRow';b.before(r);r.append(b);const z=document.createElement('button');z.type='button';z.className='zsB'+((progression.owned||[]).length<3?' lk':'');z.innerHTML='<span class="zbg"><i class="l"></i><i class="r"></i></span><span class="zlk"><i class="in"></i><i class="ot"></i></span><b>제로 섹터</b>';z.setAttribute('aria-label','제로 섹터');z.onclick=e=>{e.stopPropagation();void open()};r.append(z)}
 const m0=menu;menu=function(){const r=m0.apply(this,arguments);try{door()}catch(_){}return r};try{door()}catch(_){}
-window.aiuZero={open,close,page,plist,get on(){return !!ov}};
+window.aiuZero={open,close,page,blob,plist,get on(){return !!ov}};
 })();
