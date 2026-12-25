@@ -42,7 +42,7 @@ async def m():
     ck('본부 가로 넘침 없음',await E("document.documentElement.scrollWidth<=innerWidth"))
     if OW<3:
       await pg.click('.zsB');await w(300);ck('요원 부족 안내',await E("document.querySelector('.ad17Toast')?.textContent.includes('3명')&&!aiuZero.on"));await b.close();return
-    await pg.click('.zsB');await w(250);await shot('z1_open')
+    await pg.click('.zsB');await w(250);await shot('z1_open');await w(500);await shot('z1_gate')
     fr=None
     for i in range(80):
       await w(500);fr=next((f for f in pg.frames if f.url.startswith('blob:')),None)
@@ -51,7 +51,9 @@ async def m():
           if await fr.evaluate("!!window.__dp&&!!document.querySelector('#dp .md')"):break
         except Exception:pass
     ck('전투용 창 열림',bool(fr),f'{i*.5}초');await w(900);await shot('z2_home');F=fr.evaluate;ev=lambda s:F("s=>__dp.go(s)",s)
-    ck('본 게임 소리와 그리기 멈춤',await E("mode==='zero'"));ck('보유 요원만',await ev("ownL().length")==OW,await ev("[team,rt].join('|')"))
+    gt=0
+    while gt<8 and await E("!!document.querySelector('#zsG')"):await w(200);gt+=.2
+    ck('격리문이 열리고 사라짐',gt<8,f'{gt:.1f}초 뒤');ck('콘텐츠 그림 4장 원본 크기',await F("(async()=>{const r=[];for(const e of document.querySelectorAll('.md .kb')){const i=new Image();i.src=getComputedStyle(e).backgroundImage.slice(5,-2);await i.decode();r.push(i.naturalWidth)}return r.join()})()")=='1536,1536,1536,1536');ck('본 게임 소리와 그리기 멈춤',await E("mode==='zero'"));ck('보유 요원만',await ev("ownL().length")==OW,await ev("[team,rt].join('|')"))
     ck('모듈 효과 받음',await ev("JSON.stringify(moduleCombatSnapshot({}))")=='{"fire":0.1,"health":0.1}');ck('저장소 분리',await F("localStorage.getItem('aiu-profile-v1')")is None)
     await F(BOT,3)
     async def until(v,t=170):
@@ -79,6 +81,8 @@ async def m():
     cr=await E("profile.credits");await fr.click('[data-go=raid]');await w(1200);await ev("(rd=0,0)");await fr.click('[data-go=raidStart]');await until(['fight'],15);await w(1200);await E("__f.net=true;0");await ev("(TK.tick=null,raidResult(true,41.2),0)");await w(700);ck('끊기면 다시 시도 창',await F("document.querySelector('.bxo h2')?.textContent.includes('불안정')"));ck('등장 띠가 창을 안 가림',await F("getComputedStyle(document.querySelector('#fxOverlay')).visibility")=='hidden');await shot('zg_net');await fr.click('.bxo [data-x="1"]');await w(500);ck('기록 보관',await E("aiuZero.plist().length")==1)
     await fr.click('[data-go=raid]');await w(900);await fr.click('.bk');await w(700);await E("__f.net=false;0");await fr.click('[data-exit]');await w(700);ck('본부로 복귀',await E("mode==='menu'&&!document.querySelector('#zs24')&&!!document.querySelector('.zsB')"));ck('본 게임 함수 그대로',await E("[addEnemy,update,menu.length,start,drawCreatureBody].map(String).join().length")==g0 and await E("AGENTS.length===27&&progression.owned.length")==OW)
     await pg.click('.zsB');await w(2500);ck('다음 입장 때 밀린 보상 지급',await E("profile.credits")==cr+600 and await E("aiuZero.plist().length")==0,f"{cr}→{await E('profile.credits')}");await E("aiuZero.close()");await w(600)
-    await E("__f.fail='x';0");await pg.click('.zsB');await w(1500);ck('서버 오류면 안내하고 본부 그대로',await E("!aiuZero.on&&mode==='menu'"));await E("__f.fail='';0")
+    # 문이 닫히는 도중 연타, 뒤로가기
+    await E("(()=>{const z=document.querySelector('.zsB');z.click();z.click();0})()");await w(150);await E("window.aiuNativeBack()");await w(2600);ck('문이 닫히는 도중 뒤로가기: 본부로, 문 남지 않음',await E("mode==='menu'&&!aiuZero.on&&!document.querySelector('#zsG')&&!document.querySelector('#zs24')&&document.querySelectorAll('.zsB').length===1"))
+    await E("__f.fail='x';0");await pg.click('.zsB');await w(1500);await w(1200);ck('서버 오류면 안내하고 본부 그대로',await E("!aiuZero.on&&mode==='menu'&&!document.querySelector('#zsG')"));await E("__f.fail='';0")
     os.environ.get('ZAPP') and ck('앱에서 폴더 그림을 안 찾음',not loc,sorted(set(loc))[:12]);ck('화면 오류 0',not er,er[:3]);print('없는 파일',sorted(set(miss)));await shot('zz_hq');await b.close()
 asyncio.run(m());print(f'{cnt-bad} / {cnt} 통과')

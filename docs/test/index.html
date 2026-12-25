@@ -18746,25 +18746,39 @@ function mul(id){try{if(!id||!p)return 1;if(p.awakened&&p.awakened[id])return T.
 window.skillBalMul1216=mul;
 const _d=damage;damage=function(e,n,c,o){const id=typeof vfxWeaponContext!=='undefined'?vfxWeaponContext:null;if(id&&typeof n==='number')n*=mul(id);return _d.call(this,e,n,c,o)};
 try{const S=window.CODEX_VIDEO_STATS;if(S&&!S.__bal1216){S.__bal1216=1;for(const k of Object.keys(S)){const v=S[k];if(!v||typeof v.hit!=='number')continue;let m=1,q;if(q=k.match(/^b_(.+)$/))m=T.b[q[1]]??1;else if(q=k.match(/^e_(.+)_(\d)$/))m=(T.e[q[1]]||[])[+q[2]]??(T.b[q[1]]??1);else if(q=k.match(/^f_(.+)$/))m=T.f[q[1]]??1;v.hit*=m;if(typeof v.max==='number')v.max*=m}}}catch(_){}
-})();</script><!--ZERO24 BEGIN--><style>/* 2026-12-24 제로 섹터: 본부 입구와 여는 화면 */
+})();</script><!--ZERO24 BEGIN--><style>/* 제로 섹터: 본부 입구(2026-12-25 격리문 칸)와 여는 화면 */
 html body #panel#panel .hqRedesign .zsRow{display:flex;gap:8px;align-items:stretch;min-width:0}
 html body #panel#panel .hqRedesign .zsRow>button.hqOperation{flex:1.55 1 0;width:auto!important;min-width:0;margin:0!important;padding-left:14px!important}
 html body #panel#panel .hqRedesign .zsRow>button.hqOperation>b{font-size:clamp(21px,5.7vw,34px)!important;white-space:nowrap}
-html body #panel#panel .hqRedesign .zsB{all:unset;position:relative;flex:1 1 0;min-width:0;box-sizing:border-box;border-radius:14px;overflow:hidden;cursor:pointer;background:#0b0612 66% 62%/auto 230%;box-shadow:inset 0 2px 0 #ffffff24,inset 0 -4px 0 #00000080,0 3px 0 #050308;-webkit-tap-highlight-color:transparent;transition:transform .08s}
-html body #panel#panel .hqRedesign .zsB:active{transform:translateY(2px)}
-html body #panel#panel .hqRedesign .zsB:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b061200 30%,#0b0612e6 92%)}
-html body #panel#panel .hqRedesign .zsB small,html body #panel#panel .hqRedesign .zsB b{position:absolute;left:13px;right:6px;white-space:nowrap;color:#fff;text-shadow:0 1px 4px #000,0 0 12px #000}
-html body #panel#panel .hqRedesign .zsB small{bottom:36px;font-size:10px!important;font-weight:700;letter-spacing:2.4px;color:#dcc6ff}
-html body #panel#panel .hqRedesign .zsB b{bottom:11px;font-size:clamp(17px,4.7vw,24px)!important;font-weight:900;letter-spacing:-.5px}
+html body #panel#panel .hqRedesign {overflow-x:clip!important}
+html body #panel#panel .hqRedesign .zsB{all:unset;position:relative;flex:1 1 0;min-width:0;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .09s;z-index:3;container-type:size}
+html body #panel#panel .hqRedesign .zsB:active{transform:scale(.96)}
+html body #panel#panel .hqRedesign .zsB *{box-sizing:border-box}
+html body #panel#panel .hqRedesign .zsB .zbg{position:absolute;inset:0;border-radius:16px;overflow:hidden;background:#0a0710;box-shadow:inset 0 2px 0 #ffffff2e,inset 0 -5px 0 #000000a0,0 4px 0 #040206,0 9px 16px rgba(0,0,0,.6)}
+html body #panel#panel .hqRedesign .zsB .zbg i{position:absolute;top:0;bottom:0;width:50.2%;background:var(--z-gl) 100% 50%/auto 260cqh}
+html body #panel#panel .hqRedesign .zsB .zbg .l{left:0}
+html body #panel#panel .hqRedesign .zsB .zbg .r{right:0;background-image:var(--z-gr);background-position:0 50%}
+html body #panel#panel .hqRedesign .zsB .zbg:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,rgba(5,2,9,.92) 88%)}
+html body #panel#panel .hqRedesign .zsB .zlk{--w:min(92cqh,84cqw);position:absolute;width:var(--w);height:var(--w);left:calc(50% - var(--w)/2);top:-15%}
+/* 그림자는 도는 고리에 걸지 않고 뒤에 고정(매번 다시 그리지 않게) */
+html body #panel#panel .hqRedesign .zsB .zlk:before{content:"";position:absolute;inset:-7% -9% -13%;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.95) 62%,transparent 71%)}
+html body #panel#panel .hqRedesign .zsB .zlk i{position:absolute;inset:0;background:var(--z-lo) center/100% 100%;animation:zsO 26s linear infinite;will-change:transform}
+html body #panel#panel .hqRedesign .zsB .zlk .in{background-image:var(--z-li);animation:zsI 15s linear infinite}
+html body #panel#panel .hqRedesign .zsB .zlk:after{content:"";position:absolute;inset:20%;border-radius:50%;background:radial-gradient(circle,transparent 56%,rgba(150,70,255,.55) 64%,transparent 78%);animation:zsP 1.8s ease-in-out infinite alternate}
+@keyframes zsO{to{transform:rotate(360deg)}}@keyframes zsI{to{transform:rotate(-360deg)}}@keyframes zsP{from{opacity:.15}to{opacity:1}}
+html body #panel#panel .hqRedesign .zsB>b{position:absolute;left:0;right:0;bottom:6%;text-align:center;white-space:nowrap;font-size:clamp(18px,5.6vw,25px)!important;line-height:1.15;font-weight:900;letter-spacing:-.045em;color:#f3eefb;text-shadow:0 2px 0 #06030a,0 0 6px #06030a,0 0 12px #06030a,0 0 16px #7a35e0}
 html body #panel#panel .hqRedesign .zsB.lk{filter:grayscale(.9) brightness(.62)}
-#zs24{position:fixed;inset:0;z-index:2147480000;background:#050209;overflow:hidden}
+html body #panel#panel .hqRedesign .zsB.lk .zlk i,html body #panel#panel .hqRedesign .zsB.lk .zlk:after,body:has(#zs24.on) .zsB .zlk i,body:has(#zs24.on) .zsB .zlk:after{animation-play-state:paused!important}
+#zs24{position:fixed;inset:0;z-index:2147480000;overflow:hidden}
+#zs24.on{background:#050209}
 #zs24 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050209}
-#zs24 .cv{position:absolute;inset:0;background:#050209;overflow:hidden;transition:opacity .4s}
-#zs24 .cv.o{opacity:0;pointer-events:none}
-#zs24 .cv .im{position:absolute;height:100vh;width:150vh;top:0;left:calc(50vw - 100vh);background:center/100% 100%;transform-origin:66.7% 64.9%;animation:zsIn 9s cubic-bezier(.2,.5,.3,1) both}
-@keyframes zsIn{from{transform:scale(1.02)}to{transform:scale(1.5)}}
-#zs24 .cv b{position:absolute;left:0;right:0;top:25%;text-align:center;color:#fff;font-size:38px;font-weight:900;letter-spacing:-1px;text-shadow:0 0 26px #a04dff,0 3px 0 #000}
-#zs24 .cv small{position:absolute;left:0;right:0;top:calc(25% - 24px);text-align:center;color:#dcc6ff;font-size:12px;font-weight:700;letter-spacing:5px;text-shadow:0 1px 4px #000}
+#zsG{position:fixed;inset:0;z-index:2147480001;overflow:hidden}
+/* 콘텐츠 진입 1 격리문 */
+.zgate{position:absolute;inset:0;z-index:95;overflow:hidden}.zgate>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.zgate .lf{position:absolute;top:0;bottom:0;width:50.05%;overflow:hidden;will-change:transform;transform:translateX(-104%)}.zgate .l{left:0}.zgate .r{right:0;transform:translateX(104%)}.zgate .lf b{position:absolute;inset:0;background:#0b0810 var(--z-gl) 100% 50%/calc(var(--gw)/2) var(--gh) no-repeat}.zgate .r b{background-image:var(--z-gr);background-position:0 50%}
+.zgate .lf:after{content:"";position:absolute;top:0;bottom:0;right:0;width:26px;background:linear-gradient(270deg,rgba(0,0,0,.75),transparent)}.zgate .r:after{right:auto;left:0;transform:scaleX(-1)}
+.zgate .lk{position:absolute;top:var(--cy);left:100%;width:var(--D);height:var(--D);margin:calc(var(--D)/-2) 0 0 calc(var(--D)/-2);z-index:1}.zgate .lk:before{content:"";position:absolute;inset:-5% -6% -9%;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.9) 62%,transparent 71%)}.zgate .r .lk{left:0}.zgate .lk i{position:absolute;inset:0;background:center/100% 100%}.zgate .lk .in{background-image:var(--z-li)}.zgate .lk .ot{background-image:var(--z-lo)}
+.zgate .lk img{position:absolute;left:34%;top:33%;width:32%;height:34%;object-fit:contain;filter:drop-shadow(0 0 12px var(--c))}
 </style><script type="text/plain" id="zsMap">{"props":[[{"w":267,"h":261,"ax":133.5,"ay":229.7,"bw":267,"bh":261,"kind":"d","id":"z0","x":0,"y":0,"hard":0},{"w":276,"h":196,"ax":138.0,"ay":172.5,"bw":276,"bh":196,"kind":"d","id":"z1","x":271,"y":0,"hard":0},{"w":208,"h":295,"ax":104.0,"ay":259.6,"bw":208,"bh":295,"kind":"d","id":"z2","x":551,"y":0,"hard":0},{"w":265,"h":261,"ax":132.5,"ay":229.7,"bw":265,"bh":261,"kind":"d","id":"z3","x":763,"y":0,"hard":0},{"w":271,"h":305,"ax":135.5,"ay":268.4,"bw":271,"bh":305,"kind":"d","id":"z4","x":0,"y":299,"hard":0},{"w":229,"h":278,"ax":114.5,"ay":244.6,"bw":229,"bh":278,"kind":"L","id":"z5","x":275,"y":299,"hard":0},{"w":108,"h":98,"ax":54.0,"ay":86.2,"bw":108,"bh":98,"kind":"b","id":"z6","x":508,"y":299,"hard":0},{"w":113,"h":142,"ax":56.5,"ay":125.0,"bw":113,"bh":142,"kind":"b","id":"z7","x":620,"y":299,"hard":0},{"w":99,"h":122,"ax":49.5,"ay":107.4,"bw":99,"bh":122,"kind":"b","id":"z8","x":737,"y":299,"hard":0}],[{"w":290,"h":355,"ax":145.0,"ay":312.4,"bw":290,"bh":355,"kind":"d","id":"z0","x":0,"y":0,"hard":0},{"w":233,"h":368,"ax":116.5,"ay":323.8,"bw":233,"bh":368,"kind":"d","id":"z1","x":294,"y":0,"hard":0},{"w":290,"h":318,"ax":145.0,"ay":279.8,"bw":290,"bh":318,"kind":"d","id":"z2","x":531,"y":0,"hard":0},{"w":252,"h":363,"ax":126.0,"ay":319.4,"bw":252,"bh":363,"kind":"d","id":"z3","x":825,"y":0,"hard":0},{"w":270,"h":353,"ax":135.0,"ay":310.6,"bw":270,"bh":353,"kind":"d","id":"z4","x":0,"y":372,"hard":0},{"w":282,"h":339,"ax":141.0,"ay":298.3,"bw":282,"bh":339,"kind":"L","id":"z5","x":274,"y":372,"hard":0},{"w":95,"h":122,"ax":47.5,"ay":107.4,"bw":95,"bh":122,"kind":"b","id":"z6","x":560,"y":372,"hard":0},{"w":112,"h":134,"ax":56.0,"ay":117.9,"bw":112,"bh":134,"kind":"b","id":"z7","x":659,"y":372,"hard":0},{"w":112,"h":126,"ax":56.0,"ay":110.9,"bw":112,"bh":126,"kind":"b","id":"z8","x":775,"y":372,"hard":0}],[{"w":226,"h":333,"ax":113.0,"ay":293.0,"bw":226,"bh":333,"kind":"d","id":"z0","x":0,"y":0,"hard":0},{"w":246,"h":259,"ax":123.0,"ay":227.9,"bw":246,"bh":259,"kind":"d","id":"z1","x":230,"y":0,"hard":0},{"w":238,"h":335,"ax":119.0,"ay":294.8,"bw":238,"bh":335,"kind":"d","id":"z2","x":480,"y":0,"hard":0},{"w":282,"h":226,"ax":141.0,"ay":198.9,"bw":282,"bh":226,"kind":"d","id":"z3","x":722,"y":0,"hard":0},{"w":202,"h":332,"ax":101.0,"ay":292.2,"bw":202,"bh":332,"kind":"d","id":"z4","x":0,"y":339,"hard":0},{"w":202,"h":294,"ax":101.0,"ay":258.7,"bw":202,"bh":294,"kind":"L","id":"z5","x":206,"y":339,"hard":0},{"w":71,"h":100,"ax":35.5,"ay":88.0,"bw":71,"bh":100,"kind":"b","id":"z6","x":412,"y":339,"hard":0},{"w":118,"h":88,"ax":59.0,"ay":77.4,"bw":118,"bh":88,"kind":"b","id":"z7","x":487,"y":339,"hard":0},{"w":97,"h":104,"ax":48.5,"ay":91.5,"bw":97,"bh":104,"kind":"b","id":"z8","x":609,"y":339,"hard":0}],[{"w":251,"h":292,"ax":125.5,"ay":257.0,"bw":251,"bh":292,"kind":"d","id":"z0","x":0,"y":0,"hard":0},{"w":246,"h":309,"ax":123.0,"ay":271.9,"bw":246,"bh":309,"kind":"d","id":"z1","x":255,"y":0,"hard":0},{"w":250,"h":308,"ax":125.0,"ay":271.0,"bw":250,"bh":308,"kind":"d","id":"z2","x":505,"y":0,"hard":0},{"w":228,"h":308,"ax":114.0,"ay":271.0,"bw":228,"bh":308,"kind":"d","id":"z3","x":759,"y":0,"hard":0},{"w":286,"h":260,"ax":143.0,"ay":228.8,"bw":286,"bh":260,"kind":"d","id":"z4","x":0,"y":313,"hard":0},{"w":144,"h":343,"ax":72.0,"ay":301.8,"bw":144,"bh":343,"kind":"L","id":"z5","x":290,"y":313,"hard":0},{"w":87,"h":73,"ax":43.5,"ay":64.2,"bw":87,"bh":73,"kind":"b","id":"z6","x":438,"y":313,"hard":0},{"w":89,"h":119,"ax":44.5,"ay":104.7,"bw":89,"bh":119,"kind":"b","id":"z7","x":529,"y":313,"hard":0},{"w":73,"h":118,"ax":36.5,"ay":103.8,"bw":73,"bh":118,"kind":"b","id":"z8","x":622,"y":313,"hard":0}]],"extra":[[{"w":82,"h":34,"ax":41.0,"ay":27.2,"bw":82,"bh":34,"kind":"s","id":"s0","x":0,"y":0,"hard":0},{"w":97,"h":52,"ax":48.5,"ay":41.6,"bw":97,"bh":52,"kind":"s","id":"s1","x":86,"y":0,"hard":0},{"w":89,"h":52,"ax":44.5,"ay":41.6,"bw":89,"bh":52,"kind":"s","id":"s2","x":187,"y":0,"hard":0},{"w":79,"h":57,"ax":39.5,"ay":45.6,"bw":79,"bh":57,"kind":"s","id":"s3","x":280,"y":0,"hard":0},{"w":76,"h":56,"ax":38.0,"ay":44.8,"bw":76,"bh":56,"kind":"s","id":"s4","x":363,"y":0,"hard":0},{"w":94,"h":52,"ax":47.0,"ay":41.6,"bw":94,"bh":52,"kind":"s","id":"s5","x":443,"y":0,"hard":0}],[{"w":98,"h":47,"ax":49.0,"ay":37.6,"bw":98,"bh":47,"kind":"s","id":"s0","x":0,"y":0,"hard":0},{"w":93,"h":50,"ax":46.5,"ay":40.0,"bw":93,"bh":50,"kind":"s","id":"s1","x":102,"y":0,"hard":0},{"w":86,"h":55,"ax":43.0,"ay":44.0,"bw":86,"bh":55,"kind":"s","id":"s2","x":199,"y":0,"hard":0},{"w":89,"h":51,"ax":44.5,"ay":40.8,"bw":89,"bh":51,"kind":"s","id":"s3","x":289,"y":0,"hard":0},{"w":91,"h":45,"ax":45.5,"ay":36.0,"bw":91,"bh":45,"kind":"s","id":"s4","x":382,"y":0,"hard":0},{"w":90,"h":53,"ax":45.0,"ay":42.4,"bw":90,"bh":53,"kind":"s","id":"s5","x":477,"y":0,"hard":0}],[{"w":73,"h":47,"ax":36.5,"ay":37.6,"bw":73,"bh":47,"kind":"s","id":"s0","x":0,"y":0,"hard":0},{"w":67,"h":47,"ax":33.5,"ay":37.6,"bw":67,"bh":47,"kind":"s","id":"s1","x":77,"y":0,"hard":0},{"w":76,"h":45,"ax":38.0,"ay":36.0,"bw":76,"bh":45,"kind":"s","id":"s2","x":148,"y":0,"hard":0},{"w":69,"h":53,"ax":34.5,"ay":42.4,"bw":69,"bh":53,"kind":"s","id":"s3","x":228,"y":0,"hard":0},{"w":80,"h":52,"ax":40.0,"ay":41.6,"bw":80,"bh":52,"kind":"s","id":"s4","x":301,"y":0,"hard":0},{"w":70,"h":56,"ax":35.0,"ay":44.8,"bw":70,"bh":56,"kind":"s","id":"s5","x":385,"y":0,"hard":0}],[{"w":90,"h":27,"ax":45.0,"ay":21.6,"bw":90,"bh":27,"kind":"s","id":"s0","x":0,"y":0,"hard":0},{"w":88,"h":41,"ax":44.0,"ay":32.8,"bw":88,"bh":41,"kind":"s","id":"s1","x":94,"y":0,"hard":0},{"w":42,"h":29,"ax":21.0,"ay":23.2,"bw":42,"bh":29,"kind":"s","id":"s2","x":186,"y":0,"hard":0},{"w":89,"h":45,"ax":44.5,"ay":36.0,"bw":89,"bh":45,"kind":"s","id":"s3","x":232,"y":0,"hard":0},{"w":83,"h":43,"ax":41.5,"ay":34.4,"bw":83,"bh":43,"kind":"s","id":"s4","x":325,"y":0,"hard":0},{"w":90,"h":36,"ax":45.0,"ay":28.8,"bw":90,"bh":36,"kind":"s","id":"s5","x":412,"y":0,"hard":0}]],"scene":[[["z0",0.16,0.18],["z5",0.83,0.15],["z3",0.15,0.84],["z1",0.84,0.84],["z2",0.36,0.13],["z4",0.69,0.24],["z4",0.27,0.68],["z3",0.64,0.86],["z2",0.38,0.85],["z4",0.15,0.6],["z5",0.72,0.7]],[["z0",0.16,0.18],["z3",0.83,0.15],["z4",0.15,0.84],["z2",0.84,0.84],["z1",0.36,0.13],["z5",0.69,0.24],["z2",0.27,0.68],["z5",0.64,0.86],["z0",0.38,0.85],["z1",0.15,0.6],["z4",0.72,0.7]],[["z0",0.16,0.18],["z2",0.83,0.15],["z1",0.15,0.84],["z3",0.84,0.84],["z4",0.36,0.13],["z5",0.69,0.24],["z3",0.27,0.68],["z5",0.64,0.86],["z2",0.38,0.85],["z4",0.15,0.6],["z1",0.72,0.7]],[["z0",0.16,0.18],["z1",0.83,0.15],["z4",0.15,0.84],["z3",0.84,0.84],["z5",0.36,0.13],["z2",0.69,0.24],["z1",0.27,0.68],["z4",0.64,0.86],["z0",0.38,0.85],["z5",0.15,0.6],["z4",0.72,0.7]]]}</script><script type="text/plain" id="zsCss">/* 2026-12-23 작전 시안: 승인된 유물 발견 화면의 방식(검은 배경, 위쪽 그림 하나, 두께 있는 둥근 칸, 튀어나온 아이콘) */
 body.dpOn #hud,body.dpOn #pauseBtn,body.dpOn #aiuTestBadge,body.dpOn #fps,body.dpOn .opgBig,body.dpOn #opgBanner{display:none!important}
 body.dpPv #game{height:47vh!important}
@@ -19403,14 +19417,61 @@ const boot=setInterval(()=>{try{if(HOST&&!document.querySelector('#panel'))retur
 /* 휴대폰 뒤로가기: 창 닫기, 전투 중이면 일시정지, 첫 화면이면 본부로 */
 if(HOST)window.aiuZeroBack=()=>{if(busy||zb||TK.cut||$('.dpSp',document))return;const d=$('.dpHp',document)||$('.dpGot',document);if(d){d.remove();return}const q=$('.dpPs',document);if(q){q.querySelector('[data-x="1"]')?.click();return}if(view==='fight'){pauseBox();return}if(view==='home'){HOST.exit();return}if(view==='pact'){pactGo('back');return}const b=$('.bk',el);if(b&&!el.hidden){b.click();return}if(view==='doors'&&R?.n)outBox()};
 })();
-</script><script id="zsHost">/* 2026-12-24 제로 섹터 (TEST). 하강, 봉쇄, 격전, 추격.
+</script><script id="zsHost">(()=>{
+/* 제로 섹터 격리문 진입(원본 zero_hud1225/r5/zfx.js). 연기, 빛, 그림이 빨려드는 움직임을 WebGL로 실시간으로 그림 */
+const ZFX=(()=>{
+const NO=`precision highp float;uniform vec2 R;uniform float t,q;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float F(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
+`;
+/* 문: 닫힐 때 이는 먼지와 틈에서 새는 빛. q 부딪힌 뒤 시간, op 열린 정도, lk 잠금 풀림 */
+const DUST=NO+`uniform vec3 C;uniform float op,lk;
+void main(){vec2 u=gl_FragCoord.xy/R;float as=R.x/R.y;vec2 p=vec2((u.x-.5)*as,u.y-.5);float ax=abs(p.x);vec3 o=vec3(0.);float al=0.;
+ if(q>0.){float w=.05+.42*(1.-exp(-q*3.2));vec2 f=vec2(ax*4.2-q*1.5,p.y*4.6+sign(p.x)*9.);float d=F(f+F(f*1.7-q)*1.4);float e=smoothstep(w,w*.12,ax+(d-.5)*.22)*smoothstep(.36,.72,d+.12)*exp(-q*2.3)*smoothstep(0.,.03,q);o+=vec3(.30,.27,.34)*e*.95+C*e*.22;al+=e*.85;}
+ float gap=op*as*.54;float in_=smoothstep(gap+.004,gap-.004,ax)*step(.0005,op);
+ float ray=pow(F(vec2(p.y*3.2+p.x*1.5,t*.8)),2.)*F(vec2(p.y*7.-ax*5.,-t*1.6)+4.);float k=lk*(1.-smoothstep(.35,1.,op));
+ float sx=abs(ax-gap);float wd=.35+1.3*F(vec2(p.y*4.5,t*1.3));float fl=smoothstep(.30,.62,F(vec2(p.x*7.+p.y*2.,p.y*7.-t*1.1)));float g=exp(-sx*mix(60.,15.,lk)/wd)*(.15+fl*1.0+ray*.9)*k*(1.-op*.8);o+=(C*.95+.10)*g;al+=g*.55;
+ float fg=F(vec2(p.x*4.,p.y*4.-t*1.2)+F(p*7.+t)*.9);float s=in_*(1.-smoothstep(.02,.62,op))*(.18+smoothstep(.35,.8,fg)*.8);o+=mix(vec3(.05,.03,.08),C*.75+.08,smoothstep(.4,.85,fg))*s;al+=s;
+ gl_FragColor=vec4(min(o,1.),clamp(al,0.,1.));}`;
+let cv,gl,PR={},TX={},IM={},raf=0,ok=null;
+function init(){if(ok!=null)return ok;try{cv=document.createElement('canvas');cv.className='zfxC';gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false});if(!gl)return ok=false;const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+ for(const [k,f] of[['dust',DUST]]){const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));PR[k]={P,u:{}}}
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=null;PR={};TX={}});return ok=true}catch(e){console.warn('zfx',e);return ok=false}}
+const U=(k,n)=>PR[k].u[n]??=gl.getUniformLocation(PR[k].P,n),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function use(k,w,h){cv.width=Math.round(w);cv.height=Math.round(h);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(PR[k].P);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.uniform2f(U(k,'R'),cv.width,cv.height)}
+function load(src){return IM[src]??=new Promise((r,j)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>{delete IM[src];j(Error('image'))};i.src=src})}
+function tex(src,i){if(TX[src]){gl.bindTexture(gl.TEXTURE_2D,TX[src]);return}const x=TX[src]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b)}
+/* f(지난 초)가 false면 끝 */
+function run(f){cancelAnimationFrame(raf);const t0=performance.now();const go=()=>{let r=false;try{r=f((performance.now()-t0)/1000)}catch(e){console.warn(e)}if(r!==false)raf=requestAnimationFrame(go)};go()}
+const draw=()=>gl.drawArrays(gl.TRIANGLES,0,3);
+return{init,U,rgb,use,load,tex,run,draw,get cv(){return cv},get gl(){return gl}}})();
+
+/* ── 콘텐츠 진입 ── 그림을 키우지 않음. kind 0 하강 1 봉쇄 2 격전 3 추격, -1 제로 섹터. f: 새 화면으로 바꾸는 함수 */
+const ZC=['#9a4dff','#a98bff','#ff2a3a','#ff7a2a'],zcol=k=>ZC[k]||ZC[0],zw=s=>new Promise(r=>setTimeout(r,s*1000));
+const box=h=>[h.clientWidth||innerWidth,h.clientHeight||innerHeight];
+/* 1 격리문: 양쪽 문이 닫히고, 잠금이 돌아 풀리면 새 화면으로 열림 */
+async function zGate(kind,r,f,host,P){const[W,H]=box(host),gh=Math.max(H,W*1.5),gw=gh*2/3,D=gw*.672,cy=H/2+(757/1536-.5)*gh,d=document.createElement('div');d.className='zgate';
+ d.style.cssText=`--c:${zcol(kind)};--gh:${gh}px;--gw:${gw}px;--D:${D}px;--cy:${cy}px`;const lock=`<div class="lk"><i class="in"></i><i class="ot"></i>${P.icon?`<img alt="" src="${P.icon}">`:''}</div>`;
+ d.innerHTML=`<div class="lf l"><b></b>${lock}</div><div class="lf r"><b></b>${lock}</div>`;host.append(d);const L=[...d.querySelectorAll('.lf')],A=(e,k,o)=>e.animate(k,{fill:'both',...o});
+ const gl=ZFX.init();let ti=0,op=0,lk=0,t9=0;if(gl){const c=ZFX.cv,k=Math.min(1,900/Math.max(W,H));d.append(c);ZFX.use('dust',W*k,H*k);const g=ZFX.gl;g.uniform3fv(ZFX.U('dust','C'),ZFX.rgb(zcol(kind)));ZFX.run(t=>{if(!d.isConnected)return false;const n=performance.now()/1000;/* 먼지가 가라앉은 뒤 불러오기를 기다리는 동안은 그리지 않음 */if(ti&&!lk&&n-ti>2.2)return;g.uniform1f(ZFX.U('dust','t'),t+3);g.uniform1f(ZFX.U('dust','q'),ti?n-ti:0);g.uniform1f(ZFX.U('dust','op'),t9?op=Math.min(1,(e=>e*e*(3-2*e))(Math.min(1,(n-t9)/.5))):0);g.uniform1f(ZFX.U('dust','lk'),lk?Math.min(1,(n-lk)/.3):0);ZFX.draw()})}
+ L.forEach((e,i)=>A(e,[{transform:`translateX(${i?104:-104}%)`},{transform:'none'}],{duration:250,easing:'cubic-bezier(.6,0,.95,.55)'}));await zw(.25);P.snd?.(0);ti=performance.now()/1000;
+ A(d,[{transform:'none'},{transform:'translate(-2px,1px)'},{transform:'translate(2px,-1px)'},{transform:'none'}],{duration:170});
+ const ot=d.querySelectorAll('.ot'),inn=d.querySelectorAll('.in');ot.forEach(e=>A(e,[{transform:'rotate(-46deg) scale(1.32)',opacity:0},{transform:'rotate(-4deg) scale(1)',opacity:1,offset:.75},{transform:'rotate(0) scale(1)',opacity:1}],{duration:270,easing:'cubic-bezier(.2,.8,.3,1)'}));inn.forEach(e=>A(e,[{transform:'rotate(60deg)',opacity:0},{transform:'none',opacity:1}],{duration:270,easing:'ease-out'}));
+ let ok=false;const job=(async()=>{await zw(.06);await f()})().finally(()=>ok=true);await zw(.33);
+ /* 불러오는 중이면 안쪽 고리가 계속 돎 */if(!ok){const sp=[...inn].map(e=>e.animate([{transform:'none'},{transform:'rotate(360deg)'}],{duration:2600,iterations:Infinity}));await job.catch(()=>{});sp.forEach(a=>a.cancel())}
+ lk=performance.now()/1000;P.snd?.(1);ot.forEach(e=>A(e,[{transform:'none'},{transform:'rotate(67.5deg)'}],{duration:300,easing:'cubic-bezier(.6,0,.2,1)'}));inn.forEach(e=>A(e,[{transform:'none',filter:'none'},{transform:'rotate(-90deg)',filter:'brightness(1.5)'}],{duration:300,easing:'cubic-bezier(.6,0,.2,1)'}));await zw(.31);
+ t9=performance.now()/1000;L.forEach((e,i)=>A(e,[{transform:'none'},{transform:`translateX(${i?3:-3}%)`,offset:.16},{transform:`translateX(${i?108:-108}%)`}],{duration:500,easing:'cubic-bezier(.5,0,.35,1)'}));await zw(.52);d.remove();await job}
+window.aiuZeroGate=zGate})();
+/* 2026-12-24 제로 섹터 (TEST). 하강, 봉쇄, 격전, 추격.
    구조: 본 게임 안에 창(iframe)을 하나 띄우고, 그 안에서 이 게임 자신의 파일을 전투 전용으로 한 번 더 연다.
    - 전투용 창은 요원, 성장, 모듈 값을 복사본으로만 받는다. 저장, 로그인, 서버에는 손댈 수 없고 본 게임의 전역 함수도 바뀌지 않는다.
    - 횟수, 침식, 처형자 레벨, 보상은 서버(aiu_zero_*)가 정하고, 지갑 반영은 여기(본 게임)에서만 한다.
    - 결과는 보내기 전에 이 기기에 적어 두므로(PK) 도중에 끊겨도 다음에 들어올 때 다시 보낸다. 서버는 같은 번호를 두 번 지급하지 않는다. */
 (()=>{
 if(window.AIU_ZERO)return;/* 전투용 창 안에서는 아무것도 하지 않음 */
-const $=(s,r=document)=>r.querySelector(s),art=n=>(window.AIU_ASSET_ROOT||'')+'deep/'+n;
+const $=(s,r=document)=>r.querySelector(s),hz=n=>new URL('hud/z/'+n+'.webp',window.AIU_ASSET_ROOT||document.baseURI).href;
+/* 문과 잠금 고리 그림 주소: CSS에서 쓰고, 앱에서도 같은 서버 주소로 찾게 함 */for(const n of['gl','gr','lo','li'])document.documentElement.style.setProperty('--z-'+n,'url("'+hz(n)+'")');
 const server=()=>{try{return !!cloudUser&&cloudReady&&currentCombatServerMode()==='server'}catch(_){return false}};
 function toast(t){$('.ad17Toast')?.remove();const o=document.createElement('div');o.className='ad17Toast';o.textContent=t;document.body.append(o);setTimeout(()=>o.remove(),1800)}
 const PK=()=>'aiu-zero-pending:'+(cloudUser?.id||''),plist=()=>{try{const a=JSON.parse(localStorage.getItem(PK())||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}},pset=a=>{try{a.length?localStorage.setItem(PK(),JSON.stringify(a)):localStorage.removeItem(PK())}catch(_){}};
@@ -19441,26 +19502,29 @@ async function page(){const u=location.href.split('#')[0],r=await fetch(u,{cache
  /* 저장소는 복사본: 설정만 읽고, dp- 로 시작하는 편성만 실제로 저장 */
  const shim='<base href="'+(window.AIU_ASSET_ROOT||document.baseURI)+'"><script>window.AIU_ZERO=1;'+(window.AIU_IN_APP?'window.AIU_FORCE_APP=1;':'')+'(function(){var m={},R=null;try{R=window.parent.localStorage}catch(e){}var v='+vis+';if(v)m["aiu-vfx"]=v;var d=function(k){return String(k).indexOf("dp-")===0&&R};var S={getItem:function(k){if(d(k))return R.getItem("aiu-zero:"+k);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,x){if(d(k))R.setItem("aiu-zero:"+k,String(x));else m[k]=String(x)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{configurable:true,value:S})}catch(e){}})();<\/script>';
  return shim+s+'\n<style>'+css+'</style><script>\n'+js.split('<\\/script').join('</'+'script')+'\n<\/script>'}
-let ov=null,fr=null,tm=0,audioWas=null;
+let ov=null,fr=null,tm=0,audioWas=null,gate=null,lift=null;/* gate: 닫혀 있는 격리문, lift: 문을 여는 함수 */
 function quiet(on){try{if(on){window.AIUTitleAudio?.update?.(false,0);music?.player?.pause?.();audioWas=audio&&audio.state==='running';if(audio)void audio.suspend()}else{if(audio&&audioWas)void audio.resume();nativeTitleScene=null;bgmTick()}}catch(_){}}
 const bt=bgmTick;bgmTick=function(){if(ov)return;return bt.apply(this,arguments)};
-function close(msg){if(!ov)return;clearTimeout(tm);const o=ov;ov=null;fr=null;try{const f=$('iframe',o);if(f){f.src='about:blank';f.remove()}}catch(_){}o.remove();window.aiuZeroHost=null;quiet(false);if(mode==='zero')menu();if(msg)toast(msg)}
-async function open(){if(ov)return;if(!server()){toast('연결을 확인해 주세요');return}if(mode!=='menu'||cloudDirty||combatFinishPending||serverRecoveryBlocked){toast('잠시 뒤 다시 눌러 주세요');return}
+function close(msg){if(!ov)return;clearTimeout(tm);const o=ov;ov=null;fr=null;try{const f=$('iframe',o);if(f){f.src='about:blank';f.remove()}}catch(_){}o.remove();window.aiuZeroHost=null;quiet(false);if(mode==='zero')menu();if(lift)lift();if(msg)toast(msg)}
+async function open(){if(ov||gate)return;if(!server()){toast('연결을 확인해 주세요');return}if(mode!=='menu'||cloudDirty||combatFinishPending||serverRecoveryBlocked){toast('잠시 뒤 다시 눌러 주세요');return}
  if((progression.owned||[]).length<3){toast('요원 3명부터 들어갈 수 있어요');return}
  try{sound('ui')}catch(_){}
- const o=ov=document.createElement('div');o.id='zs24';o.innerHTML='<div class="cv"><div class="im"></div><small>ZERO SECTOR</small><b>제로 섹터</b></div>';$('.im',o).style.backgroundImage='url("'+art('k0.webp')+'")';document.body.append(o);mode='zero';quiet(true);
+ const o=ov=document.createElement('div');o.id='zs24';document.body.append(o);mode='zero';quiet(true);
+ /* 격리문이 닫힌 뒤에 창을 만들고, 준비되면(ready) 또는 실패하면(close) 문이 열림 */
+ const g=gate=document.createElement('div');g.id='zsG';document.body.append(g);let shut;const closed=new Promise(r=>shut=r),up=new Promise(r=>lift=r);
+ aiuZeroGate(-1,null,()=>{o.classList.add('on');shut();return up},g,{}).catch(e=>{console.warn('zero gate',e);o.classList.add('on');shut()}).finally(()=>{g.remove();if(gate===g){gate=null;lift=null}});
  const uid=cloudUser.id,fail=m=>{if(ov===o)close(m||'들어가지 못했어요. 다시 눌러 주세요')};tm=setTimeout(()=>fail(),45000);
- try{await flush();const[first,html]=await Promise.all([rpc('aiu_zero_status'),page()]);if(ov!==o)return;
+ try{await flush();const[first,html]=await Promise.all([rpc('aiu_zero_status'),page(),closed]);if(ov!==o)return;
   window.aiuZeroHost={owned:[...progression.owned],unlocked:Math.max(0,Math.min(19,Number(progression.sectorUnlocked)||0)),save:JSON.parse(JSON.stringify({profile,progression})),first,
    status:()=>rpc('aiu_zero_status'),assign:a=>rpc('aiu_zero_assign',{p_assign:a}),begin:(k,a)=>rpc('aiu_zero_begin',{p_kind:k,p_arg:a}),finish,tier:n=>rpc('aiu_zero_tier',{p_tier:n}),
-   ready(){if(ov!==o)return;clearTimeout(tm);const c=$('.cv',o);c.classList.add('o');setTimeout(()=>c.remove(),450)},exit(){setTimeout(()=>{if(ov===o)close()},0)}};
+   ready(){if(ov!==o)return;clearTimeout(tm);setTimeout(()=>lift?.(),120)},exit(){setTimeout(()=>{if(ov===o)close()},0)}};
   const f=fr=document.createElement('iframe');f.title='제로 섹터';f.allow='autoplay';bg=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));f.onload=()=>{if(bg){URL.revokeObjectURL(bg);bg=null}};f.src=bg;o.prepend(f)
  }catch(e){console.warn('zero',e);fail(/Authentication|연결|시간/.test(String(e?.message))?'연결을 확인해 주세요':'')}
  /* 로그아웃이나 계정이 바뀌면 닫음 */const w=setInterval(()=>{if(ov!==o){clearInterval(w);return}if(cloudUser?.id!==uid)close()},2000)}
 /* 휴대폰 뒤로가기 */
 const nb=window.aiuNativeBack;window.aiuNativeBack=function(){if(ov){try{const b=fr?.contentWindow?.aiuZeroBack;if(b)b();else close()}catch(_){close()}return 'handled'}return nb.apply(this,arguments)};
 /* ── 본부: 작전 시작 옆 입구 ── */
-function door(){if(mode!=='menu')return;const b=$('#panel .hqRedesign button.hqOperation');if(!b||$('#panel .zsB'))return;const r=document.createElement('div');r.className='zsRow';b.before(r);r.append(b);const z=document.createElement('button');z.type='button';z.className='zsB'+((progression.owned||[]).length<3?' lk':'');z.style.backgroundImage='url("'+art('k0.webp')+'")';z.innerHTML='<small>ZERO SECTOR</small><b>제로 섹터</b>';z.setAttribute('aria-label','제로 섹터');z.onclick=e=>{e.stopPropagation();void open()};r.append(z)}
+function door(){if(mode!=='menu')return;const b=$('#panel .hqRedesign button.hqOperation');if(!b||$('#panel .zsB'))return;const r=document.createElement('div');r.className='zsRow';b.before(r);r.append(b);const z=document.createElement('button');z.type='button';z.className='zsB'+((progression.owned||[]).length<3?' lk':'');z.innerHTML='<span class="zbg"><i class="l"></i><i class="r"></i></span><span class="zlk"><i class="in"></i><i class="ot"></i></span><b>제로 섹터</b>';z.setAttribute('aria-label','제로 섹터');z.onclick=e=>{e.stopPropagation();void open()};r.append(z)}
 const m0=menu;menu=function(){const r=m0.apply(this,arguments);try{door()}catch(_){}return r};try{door()}catch(_){}
 window.aiuZero={open,close,page,plist,get on(){return !!ov}};
 })();

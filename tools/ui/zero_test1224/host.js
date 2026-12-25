@@ -5,7 +5,8 @@
    - 결과는 보내기 전에 이 기기에 적어 두므로(PK) 도중에 끊겨도 다음에 들어올 때 다시 보낸다. 서버는 같은 번호를 두 번 지급하지 않는다. */
 (()=>{
 if(window.AIU_ZERO)return;/* 전투용 창 안에서는 아무것도 하지 않음 */
-const $=(s,r=document)=>r.querySelector(s),art=n=>(window.AIU_ASSET_ROOT||'')+'deep/'+n;
+const $=(s,r=document)=>r.querySelector(s),hz=n=>new URL('hud/z/'+n+'.webp',window.AIU_ASSET_ROOT||document.baseURI).href;
+/* 문과 잠금 고리 그림 주소: CSS에서 쓰고, 앱에서도 같은 서버 주소로 찾게 함 */for(const n of['gl','gr','lo','li'])document.documentElement.style.setProperty('--z-'+n,'url("'+hz(n)+'")');
 const server=()=>{try{return !!cloudUser&&cloudReady&&currentCombatServerMode()==='server'}catch(_){return false}};
 function toast(t){$('.ad17Toast')?.remove();const o=document.createElement('div');o.className='ad17Toast';o.textContent=t;document.body.append(o);setTimeout(()=>o.remove(),1800)}
 const PK=()=>'aiu-zero-pending:'+(cloudUser?.id||''),plist=()=>{try{const a=JSON.parse(localStorage.getItem(PK())||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}},pset=a=>{try{a.length?localStorage.setItem(PK(),JSON.stringify(a)):localStorage.removeItem(PK())}catch(_){}};
@@ -36,26 +37,29 @@ async function page(){const u=location.href.split('#')[0],r=await fetch(u,{cache
  /* 저장소는 복사본: 설정만 읽고, dp- 로 시작하는 편성만 실제로 저장 */
  const shim='<base href="'+(window.AIU_ASSET_ROOT||document.baseURI)+'"><script>window.AIU_ZERO=1;'+(window.AIU_IN_APP?'window.AIU_FORCE_APP=1;':'')+'(function(){var m={},R=null;try{R=window.parent.localStorage}catch(e){}var v='+vis+';if(v)m["aiu-vfx"]=v;var d=function(k){return String(k).indexOf("dp-")===0&&R};var S={getItem:function(k){if(d(k))return R.getItem("aiu-zero:"+k);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,x){if(d(k))R.setItem("aiu-zero:"+k,String(x));else m[k]=String(x)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{configurable:true,value:S})}catch(e){}})();<\/script>';
  return shim+s+'\n<style>'+css+'</style><script>\n'+js.split('<\\/script').join('</'+'script')+'\n<\/script>'}
-let ov=null,fr=null,tm=0,audioWas=null;
+let ov=null,fr=null,tm=0,audioWas=null,gate=null,lift=null;/* gate: 닫혀 있는 격리문, lift: 문을 여는 함수 */
 function quiet(on){try{if(on){window.AIUTitleAudio?.update?.(false,0);music?.player?.pause?.();audioWas=audio&&audio.state==='running';if(audio)void audio.suspend()}else{if(audio&&audioWas)void audio.resume();nativeTitleScene=null;bgmTick()}}catch(_){}}
 const bt=bgmTick;bgmTick=function(){if(ov)return;return bt.apply(this,arguments)};
-function close(msg){if(!ov)return;clearTimeout(tm);const o=ov;ov=null;fr=null;try{const f=$('iframe',o);if(f){f.src='about:blank';f.remove()}}catch(_){}o.remove();window.aiuZeroHost=null;quiet(false);if(mode==='zero')menu();if(msg)toast(msg)}
-async function open(){if(ov)return;if(!server()){toast('연결을 확인해 주세요');return}if(mode!=='menu'||cloudDirty||combatFinishPending||serverRecoveryBlocked){toast('잠시 뒤 다시 눌러 주세요');return}
+function close(msg){if(!ov)return;clearTimeout(tm);const o=ov;ov=null;fr=null;try{const f=$('iframe',o);if(f){f.src='about:blank';f.remove()}}catch(_){}o.remove();window.aiuZeroHost=null;quiet(false);if(mode==='zero')menu();if(lift)lift();if(msg)toast(msg)}
+async function open(){if(ov||gate)return;if(!server()){toast('연결을 확인해 주세요');return}if(mode!=='menu'||cloudDirty||combatFinishPending||serverRecoveryBlocked){toast('잠시 뒤 다시 눌러 주세요');return}
  if((progression.owned||[]).length<3){toast('요원 3명부터 들어갈 수 있어요');return}
  try{sound('ui')}catch(_){}
- const o=ov=document.createElement('div');o.id='zs24';o.innerHTML='<div class="cv"><div class="im"></div><small>ZERO SECTOR</small><b>제로 섹터</b></div>';$('.im',o).style.backgroundImage='url("'+art('k0.webp')+'")';document.body.append(o);mode='zero';quiet(true);
+ const o=ov=document.createElement('div');o.id='zs24';document.body.append(o);mode='zero';quiet(true);
+ /* 격리문이 닫힌 뒤에 창을 만들고, 준비되면(ready) 또는 실패하면(close) 문이 열림 */
+ const g=gate=document.createElement('div');g.id='zsG';document.body.append(g);let shut;const closed=new Promise(r=>shut=r),up=new Promise(r=>lift=r);
+ aiuZeroGate(-1,null,()=>{o.classList.add('on');shut();return up},g,{}).catch(e=>{console.warn('zero gate',e);o.classList.add('on');shut()}).finally(()=>{g.remove();if(gate===g){gate=null;lift=null}});
  const uid=cloudUser.id,fail=m=>{if(ov===o)close(m||'들어가지 못했어요. 다시 눌러 주세요')};tm=setTimeout(()=>fail(),45000);
- try{await flush();const[first,html]=await Promise.all([rpc('aiu_zero_status'),page()]);if(ov!==o)return;
+ try{await flush();const[first,html]=await Promise.all([rpc('aiu_zero_status'),page(),closed]);if(ov!==o)return;
   window.aiuZeroHost={owned:[...progression.owned],unlocked:Math.max(0,Math.min(19,Number(progression.sectorUnlocked)||0)),save:JSON.parse(JSON.stringify({profile,progression})),first,
    status:()=>rpc('aiu_zero_status'),assign:a=>rpc('aiu_zero_assign',{p_assign:a}),begin:(k,a)=>rpc('aiu_zero_begin',{p_kind:k,p_arg:a}),finish,tier:n=>rpc('aiu_zero_tier',{p_tier:n}),
-   ready(){if(ov!==o)return;clearTimeout(tm);const c=$('.cv',o);c.classList.add('o');setTimeout(()=>c.remove(),450)},exit(){setTimeout(()=>{if(ov===o)close()},0)}};
+   ready(){if(ov!==o)return;clearTimeout(tm);setTimeout(()=>lift?.(),120)},exit(){setTimeout(()=>{if(ov===o)close()},0)}};
   const f=fr=document.createElement('iframe');f.title='제로 섹터';f.allow='autoplay';bg=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));f.onload=()=>{if(bg){URL.revokeObjectURL(bg);bg=null}};f.src=bg;o.prepend(f)
  }catch(e){console.warn('zero',e);fail(/Authentication|연결|시간/.test(String(e?.message))?'연결을 확인해 주세요':'')}
  /* 로그아웃이나 계정이 바뀌면 닫음 */const w=setInterval(()=>{if(ov!==o){clearInterval(w);return}if(cloudUser?.id!==uid)close()},2000)}
 /* 휴대폰 뒤로가기 */
 const nb=window.aiuNativeBack;window.aiuNativeBack=function(){if(ov){try{const b=fr?.contentWindow?.aiuZeroBack;if(b)b();else close()}catch(_){close()}return 'handled'}return nb.apply(this,arguments)};
 /* ── 본부: 작전 시작 옆 입구 ── */
-function door(){if(mode!=='menu')return;const b=$('#panel .hqRedesign button.hqOperation');if(!b||$('#panel .zsB'))return;const r=document.createElement('div');r.className='zsRow';b.before(r);r.append(b);const z=document.createElement('button');z.type='button';z.className='zsB'+((progression.owned||[]).length<3?' lk':'');z.style.backgroundImage='url("'+art('k0.webp')+'")';z.innerHTML='<small>ZERO SECTOR</small><b>제로 섹터</b>';z.setAttribute('aria-label','제로 섹터');z.onclick=e=>{e.stopPropagation();void open()};r.append(z)}
+function door(){if(mode!=='menu')return;const b=$('#panel .hqRedesign button.hqOperation');if(!b||$('#panel .zsB'))return;const r=document.createElement('div');r.className='zsRow';b.before(r);r.append(b);const z=document.createElement('button');z.type='button';z.className='zsB'+((progression.owned||[]).length<3?' lk':'');z.innerHTML='<span class="zbg"><i class="l"></i><i class="r"></i></span><span class="zlk"><i class="in"></i><i class="ot"></i></span><b>제로 섹터</b>';z.setAttribute('aria-label','제로 섹터');z.onclick=e=>{e.stopPropagation();void open()};r.append(z)}
 const m0=menu;menu=function(){const r=m0.apply(this,arguments);try{door()}catch(_){}return r};try{door()}catch(_){}
 window.aiuZero={open,close,page,plist,get on(){return !!ov}};
 })();

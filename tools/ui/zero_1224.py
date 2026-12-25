@@ -7,5 +7,5 @@ s=open(P,encoding='utf-8').read();s=re.sub(r'<!--ZERO24 BEGIN-->.*?<!--ZERO24 EN
 esc=lambda t:t.replace('</script','<\\/script').replace('</SCRIPT','<\\/SCRIPT')
 js,css=R('deeplab1223/deep.js'),R('deeplab1223/deep.css');assert '<!--' not in js and '<!--' not in css
 Z=json.loads(R('zero1224/out/zmap.json'));z=json.dumps({k:Z[k] for k in('props','extra','scene')},separators=(',',':'))
-b='<!--ZERO24 BEGIN--><style>'+R('zero_test1224/host.css')+'</style><script type="text/plain" id="zsMap">'+z+'</script><script type="text/plain" id="zsCss">'+esc(css)+'</script><script type="text/plain" id="zsJs">'+esc(js)+'</script><script id="zsHost">'+esc(R('zero_test1224/host.js'))+'</script><!--ZERO24 END-->'
+b='<!--ZERO24 BEGIN--><style>'+R('zero_test1224/host.css')+'</style><script type="text/plain" id="zsMap">'+z+'</script><script type="text/plain" id="zsCss">'+esc(css)+'</script><script type="text/plain" id="zsJs">'+esc(js)+'</script><script id="zsHost">'+esc(R('zero_test1224/gate.js')+R('zero_test1224/host.js'))+'</script><!--ZERO24 END-->'
 s=s.rstrip()+b+'\n';open(P,'w',encoding='utf-8').write(s);print('ok zero24')

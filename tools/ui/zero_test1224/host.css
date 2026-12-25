@@ -1,19 +1,33 @@
-/* 2026-12-24 제로 섹터: 본부 입구와 여는 화면 */
+/* 제로 섹터: 본부 입구(2026-12-25 격리문 칸)와 여는 화면 */
 html body #panel#panel .hqRedesign .zsRow{display:flex;gap:8px;align-items:stretch;min-width:0}
 html body #panel#panel .hqRedesign .zsRow>button.hqOperation{flex:1.55 1 0;width:auto!important;min-width:0;margin:0!important;padding-left:14px!important}
 html body #panel#panel .hqRedesign .zsRow>button.hqOperation>b{font-size:clamp(21px,5.7vw,34px)!important;white-space:nowrap}
-html body #panel#panel .hqRedesign .zsB{all:unset;position:relative;flex:1 1 0;min-width:0;box-sizing:border-box;border-radius:14px;overflow:hidden;cursor:pointer;background:#0b0612 66% 62%/auto 230%;box-shadow:inset 0 2px 0 #ffffff24,inset 0 -4px 0 #00000080,0 3px 0 #050308;-webkit-tap-highlight-color:transparent;transition:transform .08s}
-html body #panel#panel .hqRedesign .zsB:active{transform:translateY(2px)}
-html body #panel#panel .hqRedesign .zsB:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b061200 30%,#0b0612e6 92%)}
-html body #panel#panel .hqRedesign .zsB small,html body #panel#panel .hqRedesign .zsB b{position:absolute;left:13px;right:6px;white-space:nowrap;color:#fff;text-shadow:0 1px 4px #000,0 0 12px #000}
-html body #panel#panel .hqRedesign .zsB small{bottom:36px;font-size:10px!important;font-weight:700;letter-spacing:2.4px;color:#dcc6ff}
-html body #panel#panel .hqRedesign .zsB b{bottom:11px;font-size:clamp(17px,4.7vw,24px)!important;font-weight:900;letter-spacing:-.5px}
+html body #panel#panel .hqRedesign {overflow-x:clip!important}
+html body #panel#panel .hqRedesign .zsB{all:unset;position:relative;flex:1 1 0;min-width:0;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .09s;z-index:3;container-type:size}
+html body #panel#panel .hqRedesign .zsB:active{transform:scale(.96)}
+html body #panel#panel .hqRedesign .zsB *{box-sizing:border-box}
+html body #panel#panel .hqRedesign .zsB .zbg{position:absolute;inset:0;border-radius:16px;overflow:hidden;background:#0a0710;box-shadow:inset 0 2px 0 #ffffff2e,inset 0 -5px 0 #000000a0,0 4px 0 #040206,0 9px 16px rgba(0,0,0,.6)}
+html body #panel#panel .hqRedesign .zsB .zbg i{position:absolute;top:0;bottom:0;width:50.2%;background:var(--z-gl) 100% 50%/auto 260cqh}
+html body #panel#panel .hqRedesign .zsB .zbg .l{left:0}
+html body #panel#panel .hqRedesign .zsB .zbg .r{right:0;background-image:var(--z-gr);background-position:0 50%}
+html body #panel#panel .hqRedesign .zsB .zbg:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,rgba(5,2,9,.92) 88%)}
+html body #panel#panel .hqRedesign .zsB .zlk{--w:min(92cqh,84cqw);position:absolute;width:var(--w);height:var(--w);left:calc(50% - var(--w)/2);top:-15%}
+/* 그림자는 도는 고리에 걸지 않고 뒤에 고정(매번 다시 그리지 않게) */
+html body #panel#panel .hqRedesign .zsB .zlk:before{content:"";position:absolute;inset:-7% -9% -13%;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.95) 62%,transparent 71%)}
+html body #panel#panel .hqRedesign .zsB .zlk i{position:absolute;inset:0;background:var(--z-lo) center/100% 100%;animation:zsO 26s linear infinite;will-change:transform}
+html body #panel#panel .hqRedesign .zsB .zlk .in{background-image:var(--z-li);animation:zsI 15s linear infinite}
+html body #panel#panel .hqRedesign .zsB .zlk:after{content:"";position:absolute;inset:20%;border-radius:50%;background:radial-gradient(circle,transparent 56%,rgba(150,70,255,.55) 64%,transparent 78%);animation:zsP 1.8s ease-in-out infinite alternate}
+@keyframes zsO{to{transform:rotate(360deg)}}@keyframes zsI{to{transform:rotate(-360deg)}}@keyframes zsP{from{opacity:.15}to{opacity:1}}
+html body #panel#panel .hqRedesign .zsB>b{position:absolute;left:0;right:0;bottom:6%;text-align:center;white-space:nowrap;font-size:clamp(18px,5.6vw,25px)!important;line-height:1.15;font-weight:900;letter-spacing:-.045em;color:#f3eefb;text-shadow:0 2px 0 #06030a,0 0 6px #06030a,0 0 12px #06030a,0 0 16px #7a35e0}
 html body #panel#panel .hqRedesign .zsB.lk{filter:grayscale(.9) brightness(.62)}
-#zs24{position:fixed;inset:0;z-index:2147480000;background:#050209;overflow:hidden}
+html body #panel#panel .hqRedesign .zsB.lk .zlk i,html body #panel#panel .hqRedesign .zsB.lk .zlk:after,body:has(#zs24.on) .zsB .zlk i,body:has(#zs24.on) .zsB .zlk:after{animation-play-state:paused!important}
+#zs24{position:fixed;inset:0;z-index:2147480000;overflow:hidden}
+#zs24.on{background:#050209}
 #zs24 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050209}
-#zs24 .cv{position:absolute;inset:0;background:#050209;overflow:hidden;transition:opacity .4s}
-#zs24 .cv.o{opacity:0;pointer-events:none}
-#zs24 .cv .im{position:absolute;height:100vh;width:150vh;top:0;left:calc(50vw - 100vh);background:center/100% 100%;transform-origin:66.7% 64.9%;animation:zsIn 9s cubic-bezier(.2,.5,.3,1) both}
-@keyframes zsIn{from{transform:scale(1.02)}to{transform:scale(1.5)}}
-#zs24 .cv b{position:absolute;left:0;right:0;top:25%;text-align:center;color:#fff;font-size:38px;font-weight:900;letter-spacing:-1px;text-shadow:0 0 26px #a04dff,0 3px 0 #000}
-#zs24 .cv small{position:absolute;left:0;right:0;top:calc(25% - 24px);text-align:center;color:#dcc6ff;font-size:12px;font-weight:700;letter-spacing:5px;text-shadow:0 1px 4px #000}
+#zsG{position:fixed;inset:0;z-index:2147480001;overflow:hidden}
+/* 콘텐츠 진입 1 격리문 */
+.zgate{position:absolute;inset:0;z-index:95;overflow:hidden}.zgate>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.zgate .lf{position:absolute;top:0;bottom:0;width:50.05%;overflow:hidden;will-change:transform;transform:translateX(-104%)}.zgate .l{left:0}.zgate .r{right:0;transform:translateX(104%)}.zgate .lf b{position:absolute;inset:0;background:#0b0810 var(--z-gl) 100% 50%/calc(var(--gw)/2) var(--gh) no-repeat}.zgate .r b{background-image:var(--z-gr);background-position:0 50%}
+.zgate .lf:after{content:"";position:absolute;top:0;bottom:0;right:0;width:26px;background:linear-gradient(270deg,rgba(0,0,0,.75),transparent)}.zgate .r:after{right:auto;left:0;transform:scaleX(-1)}
+.zgate .lk{position:absolute;top:var(--cy);left:100%;width:var(--D);height:var(--D);margin:calc(var(--D)/-2) 0 0 calc(var(--D)/-2);z-index:1}.zgate .lk:before{content:"";position:absolute;inset:-5% -6% -9%;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.9) 62%,transparent 71%)}.zgate .r .lk{left:0}.zgate .lk i{position:absolute;inset:0;background:center/100% 100%}.zgate .lk .in{background-image:var(--z-li)}.zgate .lk .ot{background-image:var(--z-lo)}
+.zgate .lk img{position:absolute;left:34%;top:33%;width:32%;height:34%;object-fit:contain;filter:drop-shadow(0 0 12px var(--c))}
