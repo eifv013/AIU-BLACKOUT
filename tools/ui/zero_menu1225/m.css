@@ -18,7 +18,7 @@ html body #panel#panel .m3 .zsB .bg:after{content:"";position:absolute;inset:0;b
 html body #panel#panel .m3 .zsB>b{left:calc(122cqh + 1.5cqw);right:auto;bottom:auto;top:50%;transform:translateY(-50%);font-size:clamp(18px,5.8vw,26px)!important}html body #panel#panel .m3 .cs{position:absolute;right:2.5%;top:0;bottom:0;display:flex;align-items:center;gap:clamp(3px,1.4cqw,9px)}html body #panel#panel .m3 .cs span{position:relative;width:min(9.4cqw,58cqh);height:78cqh}html body #panel#panel .m3 .cs img{position:absolute;left:0;top:0;width:100%;height:80%;object-fit:contain;filter:drop-shadow(0 2px 3px #000)}html body #panel#panel .m3 .zsB canvas{position:absolute;inset:0;width:100%;height:100%}html body #panel#panel .m3 .cs em{position:absolute;left:0;right:0;text-align:center;bottom:-1%;font-style:normal;font-size:clamp(13px,3.6vw,16px);line-height:1;font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 5px #000}
 /* 4 일식: 칸 없이 소용돌이치는 일식 */
 html body #panel#panel .m4 .zsB canvas{position:absolute;left:50%;top:50%;width:max(118cqh,112cqw);height:max(118cqh,112cqw);transform:translate(-50%,-55%);pointer-events:none}html body #panel#panel .m4 .zsB>b{bottom:1%;font-size:clamp(19px,6vw,27px)!important}
-#zh{position:absolute;inset:0;z-index:90;background:#050209}#zh img{width:100%;height:100%;object-fit:cover}
+#zh{position:absolute;inset:0;z-index:90;background:#000}#zh img{width:100%;height:100%;object-fit:contain}
 body.hvOn #panel#panel .hqRedesign{height:calc(100dvh - 44px)!important;min-height:0!important;max-height:calc(100dvh - 44px)!important}
 html body #panel#panel .hqRedesign.zWide .hqAgent{flex:0 1000 26dvh!important;min-height:132px!important}
 html body #panel#panel .hqRedesign{overflow-x:clip!important}
