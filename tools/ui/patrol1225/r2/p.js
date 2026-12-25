@@ -1,0 +1,58 @@
+/* 순찰 개편 시안(2026-12-25). deep.js 안쪽에서 실행(__dp.go). 요원이 실제 전투 엔진으로 싸우고, 그 화면을 칸에 옮겨 그림 */
+(async()=>{
+const CAP=28800,UN=7,RATE=200+60*UN,S={t:15120,ad:1},fmt=n=>Math.floor(n).toLocaleString('ko-KR'),hm=s=>String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0');
+/* 보상: [재화, 1시간에 쌓이는 양]. 크레딧은 열린 구역이 많을수록 늘어남(현재 게임 그대로), 나머지 재료는 시안 값 */
+const RW=[['credits',RATE],['cores',.5],['parts',6],['alloy',.5],['tacticalData',.5],['residualCore',.5]],amt=(k,t=S.t)=>Math.floor(t/3600*RW[k][1]+1e-6),IC=RW.map(([k])=>Object.assign(new Image(),{src:'deep/'+k+'.webp'})),im=k=>`<img alt="" src="deep/${RW[k][0]}.webp">`,CAMP=Object.assign(new Image(),{src:'deep/camp.webp'}),AD=()=>window.aiuAds1217?.adIc?.()||'';
+el.hidden=true;hud.hidden=true;document.body.classList.remove('dpOn');
+/* 출격 준비를 먼저 해 두고(본부를 띄우면 출격 값이 비워지므로) 뒤에서 다시 꺼냄 */
+SQ=[];await deploy([0],6);const P0=p;mode='menu';
+/* 실제 본부를 한 번 띄워 그대로 옮겨 둠 */
+const keep=[currentCombatServerMode,cloud,cloudUser,cloudReady];await window.__boot();await new Promise(r=>setTimeout(r,1100));
+const src=document.querySelector('#panel'),HQ=document.createElement('div');HQ.id='pHQ';HQ.append(src.cloneNode(true));document.body.append(HQ);
+currentCombatServerMode=keep[0];cloudUser=null;cloudReady=false;saveProgress=saveProfile=queueCloud=function(){};
+const h=HQ.querySelector('.hqRedesign'),card=h.querySelector('.ad17Card'),row=h.querySelector('.hqCards'),ag=h.querySelector('.hqAgent'),wal=h.querySelector('.hqWallet');row.querySelectorAll('.rewardDot').forEach(e=>e.remove());
+const nums=[...wal.querySelectorAll('*')].filter(e=>!e.children.length&&/^[\d,]+$/.test(e.textContent.trim())),wv=nums.map(e=>+e.textContent.replace(/,/g,'')),wi=[...wal.querySelectorAll('img,svg,canvas')];
+/* ── 실제 전투 ── */
+drawCreatureBody=__o.dcb;fieldMotion121.creature=__o.mo;drawFinalSource=__o.fs;
+p=P0;src.hidden=true;SQ=[];formation([0]);arm(4);PV=true;let ZF=.82;cameraTarget=()=>ZF;TK={};battle({title:'',need:1e9,gap:.34,cap:15,hpK:.42,spd:1.05,con:0});p.runGoal=0;hud.hidden=true;mode='play';last=performance.now();
+let wa=0;let rest=0;/* 0 순찰, 1 쉼터 */setInterval(()=>{if(!p)return;p.hp=p.maxHp;if(rest){mode='deep';touch=null;return}if(mode!=='play'&&!document.hidden){mode='play';last=performance.now()}gems.length=0;p.level=1;p.xp=0;chests.length=0;if(p.drops)p.drops.length=0;p.breakables=[];p.nextBreakable=p.nextFieldDrop=p.nextEliteChest=1e12;for(let i=enemies.length-1;i>=0;i--)if(enemies[i].elite||enemies[i].type==='elite')enemies.splice(i,1);/* 정예와 보급 상자는 순찰에 안 나옴 */hud.hidden=true;
+ /* 가까운 몬스터 쪽으로 걸어가다 붙으면 비켜 섬 */let b=null,d=1e9;for(const e of enemies){if(e.hp<=0)continue;const q=Math.hypot(e.x-p.x,e.y-p.y);if(q<d){d=q;b=e}}wa+=.05;let x=Math.cos(wa*.33),y=Math.sin(wa*.33)*.6;if(b){const s=d>120?1:d<62?-1:0;x=x*.5+(b.x-p.x)/d*s;y=y*.5+(b.y-p.y)/d*s}const n=Math.hypot(x,y)||1;touch={id:-1,x:0,y:0,dx:x/n*24,dy:y/n*24}},110);
+/* 처치하면 재화가 튀어나와 바닥에 떨어졌다가 요원에게 모임 */
+const LT=[];let kn=0,bagT=0;const xk=opgXKill;opgXKill=function(e){kn++;if(LT.length<26)LT.push({x:e.x,y:e.y,a:Math.random()*6.28,r:14+Math.random()*20,k:[0,0,0,2,0,0,3,0,1,0,2,0,4,0,0,5][kn%16],t:performance.now(),w:.7+Math.random()*.8});return xk(e)};
+function loot(c,z,ox,oy){const n=performance.now();for(let i=LT.length-1;i>=0;i--){const o=LT[i],t=(n-o.t)/1000,u=Math.min(1,t/.42),gx=o.x+Math.cos(o.a)*o.r,gy=o.y+Math.sin(o.a)*o.r*.6;let x=o.x+(gx-o.x)*u,y=o.y+(gy-o.y)*u-Math.sin(u*Math.PI)*34,s=o.k?24:22;
+  if(t>.42+o.w){const v=Math.min(1,(t-.42-o.w)/.34),q=v*v;x=gx+(p.x-gx)*q;y=gy+(p.y-22-gy)*q;s*=1-q*.45;if(v>=1){LT.splice(i,1);bagT=n;continue}}
+  const X=(x-p.x)*z+ox,Y=(y-p.y)*z+oy;s*=z*1.05;if(t<.42+o.w){c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.ellipse(X,(gy-p.y)*z+oy+s*.36,s*.42,s*.16,0,0,7);c.fill()}c.drawImage(IC[o.k],X-s/2,Y-s/2,s,s)}}
+/* 전투 화면을 칸으로. foc: 요원이 놓일 자리(칸 안 비율) */
+const gc=document.querySelector('#game');let live=null;
+const TR={a:0,to:0};/* 화면이 어두워졌다 밝아지는 정도 */
+/* 쉼터: 입구(아래 가운데)로 걸어 들어와 모닥불 옆에 서서 쉼. 좌표는 그림 기준 */
+const PT0=[[742,1010],[716,800],[520,700]],CA={t0:0,out:0};
+function campAt(t,out){const L=[Math.hypot(26,210),Math.hypot(196,100)],v=175,T=(L[0]+L[1])/v;let u=out?T-t:t;if(u>=T)return{x:PT0[2][0],y:PT0[2][1],f:-1,idle:1,d:T};u=Math.max(0,u)*v;const s=u<L[0]?0:1,q=(s?u-L[0]:u)/L[s],A=PT0[s],B=PT0[s+1];return{x:A[0]+(B[0]-A[0])*q,y:A[1]+(B[1]-A[1])*q,s,ds:u,f:out?1:-1,out,end:out&&u<=0}}
+const EM=Array.from({length:14},(_,i)=>({o:i*.37%1,x:(i*53%60)-30,v:.35+(i*29%40)/100}));
+function camp(c,w,ht,vh){const n=performance.now()/1000,k=Math.max(w/1536,(vh+30)/760)*1.03,ox=w*.5-(w>380?700:690)*k,oy=vh-12-700*k,X=x=>Math.min(0,Math.max(w-1536*k,ox))+x*k,Y=y=>Math.min(0,oy)+y*k;c.fillStyle='#0a0710';c.fillRect(0,0,w,ht);c.drawImage(CAMP,X(0),Y(0),1536*k,1024*k);
+ const g=(x,y,r,col,a)=>{const G=c.createRadialGradient(X(x),Y(y),0,X(x),Y(y),r*k);G.addColorStop(0,col+a+')');G.addColorStop(1,col+'0)');c.fillStyle=G;c.fillRect(X(x)-r*k,Y(y)-r*k,r*2*k,r*2*k)};
+ const fl=.55+.2*Math.sin(n*9.1)*Math.sin(n*5.3)+.16*Math.sin(n*17.7),q=campAt(n-(CA.out||CA.t0),!!CA.out),im0=sheet(0);
+ c.globalCompositeOperation='lighter';g(276,690,430,'rgba(255,130,40,',.17+fl*.17);g(276,650,90,'rgba(255,190,90,',.12+fl*.3);g(1365,150,330,'rgba(150,70,255,',.16+.1*Math.sin(n*1.7));c.globalCompositeOperation='source-over';
+ /* 요원: 걷기, 멈춤 프레임은 게임과 같음 */if(!q.end&&im0.naturalWidth){const u=k/.27*.78,fr=q.idle?64+Math.floor(n*4)%8:q.s===1?Math.floor(q.ds*k/.27/88*32)%32:(q.out?48:32)+Math.floor(q.ds*k/.27/70*16)%16,Q=X(q.x),Z=Y(q.y);c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.ellipse(Q,Z,17*u,6*u,0,0,7);c.fill();c.save();c.translate(Q,Z);c.scale(q.f*u,u);c.imageSmoothingQuality='high';c.drawImage(im0,fr%8*216,Math.floor(fr/8)*180,216,180,-72,-107,144,120);c.restore();
+  if(q.idle){c.save();c.globalCompositeOperation='lighter';g(PT0[2][0]-60,PT0[2][1]-90,110,'rgba(255,130,40,',.05+fl*.1);c.restore()}}
+ c.globalCompositeOperation='lighter';for(const e of EM){const t=(n*e.v+e.o)%1,x=276+e.x*(1+t)+Math.sin(n*2+e.o*20)*14*t,y=680-t*230;c.fillStyle=`rgba(255,${150+60*(1-t)|0},70,${(1-t)*.85})`;c.beginPath();c.arc(X(x),Y(y),(1.7-t)*k/.27*.9,0,7);c.fill()}c.globalCompositeOperation='source-over';
+ return q}
+/* 장면 바꾸기: 어두워진 사이에 바꿈 */
+let sw=0;function scene(to){if(sw||rest===to)return;sw=1;TR.to=1;setTimeout(()=>{rest=to;LT.length=0;CA.out=0;CA.t0=performance.now()/1000+.1;if(!to){mode='play';last=performance.now()}TR.to=0;paint();setTimeout(()=>sw=0,350)},430)}
+function leave(){if(rest!==1||CA.out)return;CA.out=performance.now()/1000;setTimeout(()=>scene(0),1500)}
+(function mir(){requestAnimationFrame(mir);if(!live?.cv.isConnected||!p)return;const{cv,fx=.5,fy=.55}=live,w=cv.clientWidth,ht=cv.clientHeight;if(!w)return;const D2=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(w*D2)){cv.width=Math.round(w*D2);cv.height=Math.round(ht*D2)}const c=cv.getContext('2d'),D1=gc.width/gc.clientWidth;const vh=ht-(live.pad?.()||0);TR.a+=(TR.to-TR.a)*.2;if(rest){c.setTransform(D2,0,0,D2,0,0);camp(c,w,ht,vh)}else{c.setTransform(1,0,0,1,0,0);
+ c.drawImage(gc,(gc.clientWidth/2-w*fx)*D1,(gc.clientHeight/2-ht*(live.fyv?.()??fy))*D1,w*D1,ht*D1,0,0,cv.width,cv.height);c.setTransform(D2,0,0,D2,0,0);loot(c,cameraZoom,w*fx,ht*(live.fyv?.()??fy))}if(TR.a>.01){c.setTransform(D2,0,0,D2,0,0);c.fillStyle=`rgba(6,4,10,${TR.a})`;c.fillRect(0,0,w,ht)}})();
+/* ── 본부 요원 칸이 순찰 현장 ── */
+ZF=.95;h.classList.add('pD');row.querySelector('.ad17Card').remove();ag.classList.add('pAg');document.body.dataset.pv=4;row.querySelectorAll('button *').forEach(e=>{if(!e.textContent.trim()&&!e.closest('svg')&&!e.querySelector('svg,img')&&!/^(svg|img)$/i.test(e.tagName))e.remove()});/* 칸이 낮아져 진행 줄은 뺌 */
+ag.innerHTML=`<canvas class="pLive"></canvas><div class="sh"></div><div class="nm"><div><b>나이트폴</b><small></small></div><div role="button" tabindex="0" class="pBt pAd sm">요원 변경</div></div><div class="pt"><div class="pAm">${RW.map((_,k)=>`<span>${im(k)}<b data-n="${k}"></b></span>`).join('')}</div><div class="ln"><div class="n">순찰<span class="pTm"><b></b> / 08:00</span></div><div role="button" tabindex="0" class="pBt pAd" data-p="ad" aria-label="광고 보고 2시간치 받기">${AD()}<span>2시간</span></div><div role="button" tabindex="0" class="pBt pGo" data-p="take">받기</div></div></div><div class="pBar"><i></i></div>`;
+const PT=ag.querySelector('.pt'),pad=()=>PT.offsetHeight+17;live={cv:ag.querySelector('canvas'),fx:.5,fy:.5,pad,fyv:()=>{const H1=ag.clientHeight;return Math.min(.6,((H1-pad())*.5+26+10)/H1)}};
+const dock=[...h.querySelectorAll('.hqDock button')];
+function paint(){document.querySelectorAll('[data-n]').forEach(e=>{const v=amt(+e.dataset.n),t=fmt(v);if(e.textContent!==t)e.textContent=t;e.parentNode.classList.toggle('z',!v)});document.querySelectorAll('.pTm b').forEach(e=>e.textContent=hm(S.t));document.querySelectorAll('.pBar').forEach(e=>{e.firstChild.style.width=S.t/CAP*100+'%';e.classList.toggle('full',S.t>=CAP)});document.querySelectorAll('.pTm').forEach(e=>e.classList.toggle('full',S.t>=CAP));document.querySelectorAll('.pGo').forEach(e=>e.classList.toggle('off',S.t<600));ag.querySelector('.nm small').textContent=rest?'쉼터 대기':STAGES[stageIndex].name;ag.classList.toggle('ful',S.t>=CAP);if(S.t>=CAP&&!rest&&!sw)scene(1);document.querySelectorAll('.pAd[data-p]').forEach(e=>e.classList.toggle('off',!S.ad))}
+setInterval(()=>{if(S.t<CAP&&!CA.out){S.t=Math.min(CAP,S.t+6);paint()}},400);/* 시안에서는 시간이 빨리 감 */
+/* 재화가 본부 지갑으로 날아가고 숫자가 올라감 */
+function fly(from,A){const F=document.createElement('canvas');F.className='pFly';document.body.append(F);const b=document.body.getBoundingClientRect(),W=b.width,Hh=b.height,D2=Math.min(2,devicePixelRatio||1);F.width=W*D2;F.height=Hh*D2;const c=F.getContext('2d');c.scale(D2,D2);
+ const ct=e=>{const g=e.getBoundingClientRect();return[g.left-b.left+g.width/2,g.top-b.top+g.height/2]},TO=[wi[0]||nums[0],wi[1]||nums[1],dock[0],dock[3],dock[3],dock[3]],q=TO.map(ct),sp=[...PT.querySelectorAll('.pAm>span')].map(ct),N=[a=>Math.min(20,7+a/300|0),a=>Math.min(4,a),a=>Math.min(6,1+a/8|0),a=>Math.min(3,a),a=>Math.min(3,a),a=>Math.min(3,a)],T=[];A.forEach((a,k)=>{if(a)for(let i=0;i<N[k](a);i++){const an=Math.random()*6.28,s=(k?14:26)+Math.random()*(k?26:56);T.push({k,x:sp[k][0],y:sp[k][1],dx:Math.cos(an)*s,dy:Math.sin(an)*s*.7-24,d:i*.02+k*.05,z:26+Math.random()*9})}});const t0=performance.now(),w0=[...wv];wv[0]+=A[0];wv[1]+=A[1];const nk=T.filter(o=>o.k<2).length||1;
+ (function go(){const t=(performance.now()-t0)/1000;c.clearRect(0,0,W,Hh);let on=0,ar=0;for(const o of T){const u=t-o.d;if(u<0){on=1;continue}const e1=1-(1-Math.min(1,u/.3))**3,v=Math.max(0,Math.min(1,(u-.36)/.46)),g=v*v*(3-2*v);if(v>=1){if(o.k<2)ar++;else if(!o.h){o.h=1;TO[o.k].animate([{transform:'none'},{transform:'scale(1.08)',filter:'brightness(1.5)'},{transform:'none'}],{duration:240})}continue}on=1;const X0=o.x+o.dx*e1,Y0=o.y+o.dy*e1,[tx,ty]=q[o.k],z=o.z*(1-g*.35);c.drawImage(IC[o.k],X0+(tx-X0)*g-z/2,Y0+(ty-Y0)*g-Math.sin(g*3.14)*30-z/2,z,z)}
+  nums.forEach((n,i)=>{if(i<2)n.textContent=fmt(w0[i]+A[i]*ar/nk)});wal.classList.toggle('pHit',ar>0&&on);if(on)requestAnimationFrame(go);else{F.remove();wal.classList.remove('pHit')}})()}
+document.addEventListener('click',ev=>{const t=ev.target.closest?.('[data-p]');if(!t||t.classList.contains('off'))return;snd('reward');if(t.dataset.p==='take'){fly(t,RW.map((_,k)=>amt(k)));S.t=0;leave()}else{fly(t,RW.map((_,k)=>amt(k,7200)));S.ad=0}paint()});
+window.pTime=n=>{S.t=n;S.ad=1;if(n<CAP&&rest)scene(0);paint()};window.pS=S;window.pRest=()=>rest;paint();window.pReady=1})().catch(e=>{console.warn('patrol',e);window.pErr=e.stack})
