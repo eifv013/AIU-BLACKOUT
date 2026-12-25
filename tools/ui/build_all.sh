@@ -11,3 +11,4 @@ python3 tools/qa/cine_level_check.py | tail -1
 python3 tools/qa/logic_check.py
 python3 tools/qa/attend_check.py | grep -v ^통과
 python3 tools/qa/zero_check.py - | grep -v ^통과
+python3 tools/qa/zero_hud_check.py 396 858 | grep -v ^통과

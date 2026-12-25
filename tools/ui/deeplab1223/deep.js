@@ -210,7 +210,7 @@ function drawZone(){const z=TK.zn;if(!z)return;const c=ctx,u=eo((time-z.t)/.5),g
  c.save();c.translate(z.x,z.y);c.scale(u,u*.62);c.globalCompositeOperation='lighter';g(z.r*1.14,z.in?.32:.27,'126,72,214');if(z.v>0)g(z.r*Math.sqrt(z.v)*1.1,.42,'196,150,255');c.restore()}
 /* 화면 밖 목표: 가장자리에 그 물건 그림과 남은 거리 */
 function marks(L){while(gb.querySelectorAll('.mk').length<L.length){const d=document.createElement('div');d.className='mk';d.innerHTML='<img alt=""><b></b>';gb.append(d)}
- gb.querySelectorAll('.mk').forEach((d,i)=>{const q=L[i];if(!q){d.hidden=true;return}const dx=(q.x-p.x)*cameraZoom,dy=(q.y-p.y-30)*cameraZoom,T=-H_()/2+168,B=H_()/2-214,R_=W/2-30;if(Math.abs(dx)<W/2-6&&dy>T-20&&dy<B+90){d.hidden=true;return}d.hidden=false;
+ gb.querySelectorAll('.mk').forEach((d,i)=>{const q=L[i];if(!q){d.hidden=true;return}const dx=(q.x-p.x)*cameraZoom,dy=(q.y-p.y-30)*cameraZoom,T=-H_()/2+Math.min(262,H_()*.405),B=H_()/2-214,R_=W/2-(dx>0?112:30);if(Math.abs(dx)<W/2-6&&dy>T-20&&dy<B+90){d.hidden=true;return}d.hidden=false;
   const k=Math.min(1,R_/Math.max(1,Math.abs(dx)),dy<0?T/Math.min(-1,dy):B/Math.max(1,dy)),im=d.firstChild;if(d.dataset.i!==q.i){d.dataset.i=q.i;im.src=q.i}d.style.transform=`translate(${W/2+dx*k}px,${H_()/2+dy*k}px)`;d.lastChild.textContent=Math.round(Math.hypot(q.x-p.x,q.y-p.y)/10)+'m'})}
 const H_=()=>canvas.clientHeight;
 function goalInit(o){gb.innerHTML='';gb.hidden=false;TK.zn=null;TK.obs=null;TK.lx=TK.ly=TK.la=undefined;TK.rc=0;TK.cv=null;TK.sg=null;TK.mk=null;TK.sn=TK.sa=0;TK.fcv=null;TK.st=[];document.body.classList.toggle('dpCor',!!o.cor);
@@ -476,4 +476,127 @@ window.__dp={X,N,Z:{zkind,zpaint},get s(){return{view,R,lv:JSON.stringify(LV),bu
 const boot=setInterval(()=>{try{if(HOST&&!document.querySelector('#panel'))return;if(typeof start!=='function'||typeof AGENTS==='undefined'||!FUSIONS.nf01||typeof agentSpriteRows==='undefined')return;clearInterval(boot);try{window.aiuBoot?.finish()}catch(_){}document.getElementById('aiuBoot')?.remove();{/* 근원체 등장 띠(맨 위 캔버스)가 창과 결과 화면을 덮지 않게 */const q=()=>document.body.classList.toggle('dpQt',hud.hidden||!!document.querySelector('.dpPs,.dpGot'));new MutationObserver(q).observe(document.body,{childList:true});new MutationObserver(q).observe(hud,{attributes:true,attributeFilter:['hidden']});q()}if(HOST){Object.assign(profile,HOST.save.profile);Object.assign(progression,HOST.save.progression);progression.shop={...(progression.shop||{}),stock:{}};applyZ(HOST.first);ownTeams();saveProgress=saveProfile=queueCloud=function(){};const ms=moduleCombatSnapshot;moduleCombatSnapshot=function(x){try{return serverModuleCombatSnapshot(ZT.module)}catch(e){console.warn(e);return ms(x)}}}else{progression.owned=AGENTS.map(a=>a.id)}progression.sectorUnlocked=19;document.body.append(el,hud);document.body.classList.add('dpOn');install();home();HOST?.ready()}catch(e){console.warn(e)}},HOST?60:200);
 /* 휴대폰 뒤로가기: 창 닫기, 전투 중이면 일시정지, 첫 화면이면 본부로 */
 if(HOST)window.aiuZeroBack=()=>{if(busy||zb||TK.cut||$('.dpSp',document))return;const d=$('.dpHp',document)||$('.dpGot',document);if(d){d.remove();return}const q=$('.dpPs',document);if(q){q.querySelector('[data-x="1"]')?.click();return}if(view==='fight'){pauseBox();return}if(view==='home'){HOST.exit();return}if(view==='pact'){pactGo('back');return}const b=$('.bk',el);if(b&&!el.hidden){b.click();return}if(view==='doors'&&R?.n)outBox()};
+/* ───── 전투 화면(2026-12-25 시안 2번), 융합 등장, 처형자 정면 등장, 콘텐츠 진입 격리문 ─────
+   원본 tools/ui/zero_hud1225/r5. 앞에서 만든 paintHud, partInit, partHud, nemCut, ult, wipe를 새 것으로 바꿈 */
+(()=>{
+/* 융합 등장과 콘텐츠 진입. 연기, 빛, 그림이 빨려드는 움직임을 WebGL로 실시간으로 그림 */
+const ZFX=(()=>{
+const NO=`precision highp float;uniform vec2 R;uniform float t,q;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float F(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
+`;
+/* 융합: 두 속성의 연기가 양쪽에서 밀려와 가운데서 부딪힘 */
+const FUSE=NO+`uniform vec3 A,B;uniform float Y,Hh;
+void main(){vec2 u=gl_FragCoord.xy/R;float as=R.x/R.y;vec2 p=vec2((u.x-.5)*as,u.y-Y);float s=sign(p.x),ax=abs(p.x);
+ float in_=smoothstep(0.,.30,q),out_=smoothstep(.80,1.,q),hit=smoothstep(.27,.33,q);
+ /* 가운데로 흐름 */
+ float d,d2;{float sx=p.x-(F(vec2(p.y*7.,t*2.2))-.5)*.16;float mx=smoothstep(-.05,.05,sx);vec2 f=vec2(p.x*2.3-t*1.9,p.y*5.2);vec2 w=vec2(F(f*1.1+t*.35),F(f*1.1+9.1-t*.3))-.5;float a1=F(f+w*2.1),a2=F(f*2.3+w*3.2+a1);f=vec2(p.x*2.3+t*1.9+40.,p.y*5.2+7.);w=vec2(F(f*1.1+t*.35),F(f*1.1+9.1-t*.3))-.5;float b1=F(f+w*2.1),b2=F(f*2.3+w*3.2+b1);d=mix(a1,b1,mx);d2=mix(a2,b2,mx);}
+ float seam=p.x-(F(vec2(p.y*7.,t*2.2))-.5)*.16*hit;
+ /* 찢긴 위아래 가장자리: 가로로 쓸린 붓 자국 */
+ float tear=(F(vec2(p.x*3.2,p.y*2.+t*.6))-.5)*.17+(n(vec2(p.x*7.,p.y*46.+t))-.5)*.05;
+ float hh=Hh*(1.-out_*out_*.93);float band=1.-smoothstep(hh-.055,hh+.03,abs(p.y)+tear);
+ float front=1.-smoothstep(-.05,.10,(1.-in_)*as*.62-ax+(d-.5)*.34);
+ float al=band*front*(1.-smoothstep(.93,1.,q));
+ al*=1.-smoothstep(as*.5*(1.-out_)+.02,as*.5*(1.-out_)+.22,ax)*step(.001,out_);
+ vec3 c=mix(A,B,smoothstep(-.09,.09,seam));
+ float body=pow(clamp(d*1.25-.12,0.,1.),2.3),hot=pow(clamp(d2*1.5-.42,0.,1.),3.);
+ vec3 o=c*(.07+body*1.75)+mix(c,vec3(1),.3)*hot*1.25;
+ o*=mix(.42,1.,smoothstep(hh,.0,abs(p.y)));
+ /* 부딪히는 자리 */
+ float k=hit*(1.-out_*.2);float fl=smoothstep(.27,.32,q)*(1.-smoothstep(.32,.55,q));float r=length(vec2(seam,p.y*.5));
+ vec3 m=mix(A,B,.5)*.75+.25;o+=m*exp(-abs(seam)*mix(34.,15.,fl))*(.3+d2*.8)*k*.75;o+=m*exp(-r*r*mix(60.,17.,fl))*(fl*.62+k*.12);float rr=dot(p,p);o+=m*exp(-rr*mix(150.,34.,smoothstep(.80,.93,q)))*out_*.95;
+ al=max(al,min(1.,exp(-rr*34.)*out_*1.1)*(1.-smoothstep(.94,1.,q)));
+ gl_FragColor=vec4(min(o,1.)*al,al);}`;
+/* 문: 닫힐 때 이는 먼지와 틈에서 새는 빛. q 부딪힌 뒤 시간, op 열린 정도, lk 잠금 풀림 */
+const DUST=NO+`uniform vec3 C;uniform float op,lk;
+void main(){vec2 u=gl_FragCoord.xy/R;float as=R.x/R.y;vec2 p=vec2((u.x-.5)*as,u.y-.5);float ax=abs(p.x);vec3 o=vec3(0.);float al=0.;
+ if(q>0.){float w=.05+.42*(1.-exp(-q*3.2));vec2 f=vec2(ax*4.2-q*1.5,p.y*4.6+sign(p.x)*9.);float d=F(f+F(f*1.7-q)*1.4);float e=smoothstep(w,w*.12,ax+(d-.5)*.22)*smoothstep(.36,.72,d+.12)*exp(-q*2.3)*smoothstep(0.,.03,q);o+=vec3(.30,.27,.34)*e*.95+C*e*.22;al+=e*.85;}
+ float gap=op*as*.54;float in_=smoothstep(gap+.004,gap-.004,ax)*step(.0005,op);
+ float ray=pow(F(vec2(p.y*3.2+p.x*1.5,t*.8)),2.)*F(vec2(p.y*7.-ax*5.,-t*1.6)+4.);float k=lk*(1.-smoothstep(.35,1.,op));
+ float sx=abs(ax-gap);float wd=.35+1.3*F(vec2(p.y*4.5,t*1.3));float fl=smoothstep(.30,.62,F(vec2(p.x*7.+p.y*2.,p.y*7.-t*1.1)));float g=exp(-sx*mix(60.,15.,lk)/wd)*(.15+fl*1.0+ray*.9)*k*(1.-op*.8);o+=(C*.95+.10)*g;al+=g*.55;
+ float fg=F(vec2(p.x*4.,p.y*4.-t*1.2)+F(p*7.+t)*.9);float s=in_*(1.-smoothstep(.02,.62,op))*(.18+smoothstep(.35,.8,fg)*.8);o+=mix(vec3(.05,.03,.08),C*.75+.08,smoothstep(.4,.85,fg))*s;al+=s;
+ gl_FragColor=vec4(min(o,1.),clamp(al,0.,1.));}`;
+let cv,gl,PR={},TX={},IM={},raf=0,ok=null;
+function init(){if(ok!=null)return ok;try{cv=document.createElement('canvas');cv.className='zfxC';gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false});if(!gl)return ok=false;const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+ for(const [k,f] of[['fuse',FUSE],['dust',DUST]]){const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));PR[k]={P,u:{}}}
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=null;PR={};TX={}});return ok=true}catch(e){console.warn('zfx',e);return ok=false}}
+const U=(k,n)=>PR[k].u[n]??=gl.getUniformLocation(PR[k].P,n),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function use(k,w,h){cv.width=Math.round(w);cv.height=Math.round(h);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(PR[k].P);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.uniform2f(U(k,'R'),cv.width,cv.height)}
+function load(src){return IM[src]??=new Promise((r,j)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>{delete IM[src];j(Error('image'))};i.src=src})}
+function tex(src,i){if(TX[src]){gl.bindTexture(gl.TEXTURE_2D,TX[src]);return}const x=TX[src]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b)}
+/* f(지난 초)가 false면 끝 */
+function run(f){cancelAnimationFrame(raf);const t0=performance.now();const go=()=>{let r=false;try{r=f((performance.now()-t0)/1000)}catch(e){console.warn(e)}if(r!==false)raf=requestAnimationFrame(go)};go()}
+const draw=()=>gl.drawArrays(gl.TRIANGLES,0,3);
+return{init,U,rgb,use,load,tex,run,draw,get cv(){return cv},get gl(){return gl}}})();
+
+/* ── 융합 등장 ── a, b: {img, c}. at초에 부딪히고 dur초에 끝. go는 연출이 스킬로 넘어가는 순간 */
+function zFuse(a,b,name,host,go,{dur=1.55,hold=1.2}={}){
+ const d=document.createElement('div');d.className='zfuse';const n=[...name].length;d.style.cssText=`--a:${a.c};--b:${b.c};--d:${dur}s;--fs:${n>9?10.4:n>7?12.2:14}`;
+ d.innerHTML=`<div class="st"><div class="p b"><i style="background-image:url(${b.img})"></i></div><div class="p a"><i style="background-image:url(${a.img})"></i></div><div class="nm" data-t="${name}">${name}</div></div>`;host.append(d);
+ if(ZFX.init()){const c=ZFX.cv,k=Math.min(1,900/Math.max(innerWidth,innerHeight));d.prepend(c);const H=host.clientHeight||innerHeight,W=host.clientWidth||innerWidth;ZFX.use('fuse',W*k,H*k);const g=ZFX.gl;g.uniform3fv(ZFX.U('fuse','A'),ZFX.rgb(a.c));g.uniform3fv(ZFX.U('fuse','B'),ZFX.rgb(b.c));g.uniform1f(ZFX.U('fuse','Y'),.56);g.uniform1f(ZFX.U('fuse','Hh'),.205);
+  ZFX.run(t=>{if(t>dur||!d.isConnected){return false}g.uniform1f(ZFX.U('fuse','t'),t+3);g.uniform1f(ZFX.U('fuse','q'),t/dur);ZFX.draw()})}else d.classList.add('nogl');
+ setTimeout(go,hold*1000);setTimeout(()=>d.remove(),dur*1000);return d}
+
+/* ── 콘텐츠 진입 ── 그림을 키우지 않음. kind 0 하강 1 봉쇄 2 격전 3 추격, -1 제로 섹터. f: 새 화면으로 바꾸는 함수 */
+const ZC=['#9a4dff','#a98bff','#ff2a3a','#ff7a2a'],zcol=k=>ZC[k]||ZC[0],zw=s=>new Promise(r=>setTimeout(r,s*1000));
+const box=h=>[h.clientWidth||innerWidth,h.clientHeight||innerHeight];
+/* 1 격리문: 양쪽 문이 닫히고, 잠금이 돌아 풀리면 새 화면으로 열림 */
+async function zGate(kind,r,f,host,P){const[W,H]=box(host),gh=Math.max(H,W*1.5),gw=gh*2/3,D=gw*.672,cy=H/2+(757/1536-.5)*gh,d=document.createElement('div');d.className='zgate';
+ d.style.cssText=`--c:${zcol(kind)};--gh:${gh}px;--gw:${gw}px;--D:${D}px;--cy:${cy}px`;const lock=`<div class="lk"><i class="in"></i><i class="ot"></i>${P.icon?`<img alt="" src="${P.icon}">`:''}</div>`;
+ d.innerHTML=`<div class="lf l"><b></b>${lock}</div><div class="lf r"><b></b>${lock}</div>`;host.append(d);const L=[...d.querySelectorAll('.lf')],A=(e,k,o)=>e.animate(k,{fill:'both',...o});
+ const gl=ZFX.init();let ti=0,op=0,lk=0,t9=0;if(gl){const c=ZFX.cv,k=Math.min(1,900/Math.max(W,H));d.append(c);ZFX.use('dust',W*k,H*k);const g=ZFX.gl;g.uniform3fv(ZFX.U('dust','C'),ZFX.rgb(zcol(kind)));ZFX.run(t=>{if(!d.isConnected)return false;const n=performance.now()/1000;/* 먼지가 가라앉은 뒤 기다리는 동안은 그리지 않음 */if(ti&&!lk&&n-ti>2.2)return;g.uniform1f(ZFX.U('dust','t'),t+3);g.uniform1f(ZFX.U('dust','q'),ti?n-ti:0);g.uniform1f(ZFX.U('dust','op'),t9?op=Math.min(1,(e=>e*e*(3-2*e))(Math.min(1,(n-t9)/.5))):0);g.uniform1f(ZFX.U('dust','lk'),lk?Math.min(1,(n-lk)/.3):0);ZFX.draw()})}
+ L.forEach((e,i)=>A(e,[{transform:`translateX(${i?104:-104}%)`},{transform:'none'}],{duration:250,easing:'cubic-bezier(.6,0,.95,.55)'}));await zw(.25);P.snd?.(0);ti=performance.now()/1000;
+ A(d,[{transform:'none'},{transform:'translate(-2px,1px)'},{transform:'translate(2px,-1px)'},{transform:'none'}],{duration:170});
+ const ot=d.querySelectorAll('.ot'),inn=d.querySelectorAll('.in');ot.forEach(e=>A(e,[{transform:'rotate(-46deg) scale(1.32)',opacity:0},{transform:'rotate(-4deg) scale(1)',opacity:1,offset:.75},{transform:'rotate(0) scale(1)',opacity:1}],{duration:270,easing:'cubic-bezier(.2,.8,.3,1)'}));inn.forEach(e=>A(e,[{transform:'rotate(60deg)',opacity:0},{transform:'none',opacity:1}],{duration:270,easing:'ease-out'}));
+ let ok=false;const job=(async()=>{await zw(.06);await f()})().finally(()=>ok=true);await zw(.33);
+ /* 불러오는 중이면 안쪽 고리가 계속 돎 */if(!ok){const sp=[...inn].map(e=>e.animate([{transform:'none'},{transform:'rotate(360deg)'}],{duration:2600,iterations:Infinity}));await job.catch(()=>{});sp.forEach(a=>a.cancel())}
+ lk=performance.now()/1000;P.snd?.(1);ot.forEach(e=>A(e,[{transform:'none'},{transform:'rotate(67.5deg)'}],{duration:300,easing:'cubic-bezier(.6,0,.2,1)'}));inn.forEach(e=>A(e,[{transform:'none',filter:'none'},{transform:'rotate(-90deg)',filter:'brightness(1.5)'}],{duration:300,easing:'cubic-bezier(.6,0,.2,1)'}));await zw(.31);
+ t9=performance.now()/1000;L.forEach((e,i)=>A(e,[{transform:'none'},{transform:`translateX(${i?3:-3}%)`,offset:.16},{transform:`translateX(${i?108:-108}%)`}],{duration:500,easing:'cubic-bezier(.5,0,.35,1)'}));await zw(.52);d.remove();await job}
+const PI={},pre=n=>{if(!PI[n]){PI[n]=new Image();PI[n].src=H(n)}};/* 미리 받아 두기 */
+const H=n=>(window.AIU_ASSET_ROOT||'')+'hud/z/'+n+'.webp';/* 앱에서는 서버 그림 주소 */
+let hvK='',cdMax={},tk0=null;
+/* 위쪽에 보일 줄: 목표, 침식, 적 체력. 값은 모두 실제 전투 값 */
+function hvRows(){const c=TK.count?String(TK.count()):'',L=[];const n=TK.nem?.e;
+ if(TK.boss)L.push({k:'foe',l:'근원체',v:c.trim(),f:boss?boss.hp/boss.maxHp:1,i:H('eli')});
+ else if(!TK.nem?.chase){const m=c.match(/^(\d+) \/ (\d+)/),q=c.match(/(\d+)%/),s=c.match(/(\d+)초/);if(s)cdMax.v=Math.max(cdMax.v||1,+s[1]);
+  L.push({k:'goal',l:TK.goal==='seal'?'오벨리스크':TK.goal==='zone'?'점거':TK.hold?'방어':TK.elites?'정예':'섬멸',v:c,f:m?m[1]/m[2]:q?q[1]/100:s?s[1]/cdMax.v:0,i:TK.goal==='seal'?H('obe'):TK.goal==='zone'?H('alt'):H(TK.hold?'def':TK.elites?'eli':'sum'),n:m?+m[2]:0})}
+ if(TK.cv!=null)L.push({k:'cor',l:'침식',v:Math.floor(Math.min(100,TK.cv))+'%',f:TK.cv/100,hot:TK.cv>=75});
+ if(n&&!TK.nem.end)L.push({k:'foe',l:'처형자 LV '+N.lv,v:$('.nmb s',fb)?.textContent?$('.nmb s',fb).textContent+'초':'',f:n.hp/n.maxHp,i:H('exe')});
+ return L}
+const hvRow=r=>`<div class="hvr ${r.k}"><i class="g e"></i><i class="g f"></i>${r.k==='cor'?'':`<img class="ic" alt="" src="${r.i}">`}<div class="tx"><b>${r.l}</b><s></s></div></div>`;
+const hvTg=(m,n,sk=1)=>`<div class="tg${m.o?'':' on'}" data-s="${n}" style="--c:${AGENTS[m.i].color}"><span class="im" style="background-image:url(${A('p'+m.i+'.webp')})"></span>${sk?`<i class="lkd"></i><em class="ls"></em><span class="sk">${glyph(AGENTS[m.i].weapon)}<i class="cd"></i></span>`:''}</div>`;
+const hvFu=(q=()=>1)=>Object.keys(p.fusions).filter((_,i)=>q(i)).map(id=>`<div class="fu" data-f="${id}" style="--c:${FUSIONS[id].color}">${glyph(id,'fusion')}<i class="cd"></i></div>`).join('');
+const hvRl=()=>`<div class="rl">${p.artifacts.map(a=>`<img alt="" src="${(window.ARTIFACT_ICONS||{})[a.key]||''}">`).join('')}</div>`;
+const PZ='<div class="pz" data-a="pause"><i></i><i></i></div>',HPB='<div class="hp"><div class="br"><u></u></div><span></span></div>';
+paintHud=function(force){if(!p||!SQ.length)return;if(TK!==tk0){tk0=TK;cdMax={}}const L=hvRows(),k=SQ.map(m=>m.i+(m.o?'':'*'))+Object.keys(p.fusions)+p.artifacts.map(a=>a.key)+L.map(r=>r.k+r.l);
+ const me=SQ.findIndex(m=>!m.o),mt=SQ.map((m,n)=>[m,n]).filter(([m])=>m.o);
+ if(force||k!==hvK||!$('.hp',hud)){hvK=k;hud.className='hv2';for(const m of SQ)pre('b/'+AGENTS[m.i].id);const rows=`<div class="rws">${L.map(hvRow).join('')}</div>`;
+  hud.innerHTML=`<div class="me">${hvTg(SQ[me],me,0)}${HPB}</div>${hvRl()}${PZ}${rows}<div class="sd">${mt.map(([m,n])=>hvTg(m,n)).join('')}<div class="fz">${hvFu()}</div></div>`;}
+ const v=f=>(3+94*cl(f,0,1)).toFixed(1);
+ hud.style.setProperty('--hp',v(p.hp/p.maxHp));const h=$('.hp',hud);h.classList.toggle('low',p.hp/p.maxHp<.3);$('span',h).textContent=Math.ceil(cl(p.hp,0,1e6))+' / '+Math.round(p.maxHp);
+ L.forEach(r=>{const d=$('.hvr.'+r.k,hud);if(!d)return;{const q=r.k==='foe'?[14.6,96.1]:[21.1,94.4];d.style.setProperty('--v',(q[0]+(q[1]-q[0])*cl(r.f,0,1)).toFixed(2)+'%')}const s=$('s',d);if(s.textContent!==r.v)s.textContent=r.v;d.classList.toggle('hot',!!r.hot)});
+ /* 초상화의 어두움과 숫자 = 교대할 수 있을 때까지 남은 시간, 스킬 아이콘의 어두움 = 스킬 대기 */
+ hud.querySelectorAll('.tg').forEach(d=>{const m=SQ[+d.dataset.s];if(!m||!m.o||!$('.sk',d))return;const w=AGENTS[m.i].weapon,c=(m.o.cooldowns[w]||0)/as(m,()=>skillCooldown(w)),lf=Math.max(0,(m.sw||0)-time);sync(m);if(m.sw!==m.sw0){m.sw0=m.sw;m.swm=Math.max(.1,lf)}
+  $('.cd',d).style.setProperty('--k',cl(c,0,1)*100+'%');$('.lkd',d).style.setProperty('--k',cl(lf/m.swm,0,1)*100+'%');const t=lf>0?String(Math.ceil(lf)):'',e=$('.ls',d);if(e.textContent!==t)e.textContent=t;d.classList.toggle('lk',lf<=0)});
+ hud.querySelectorAll('.fu').forEach(d=>{const g=TK.g?.[d.dataset.f]||0;$('.cd',d).style.setProperty('--k',(1-g)*100+'%');d.classList.toggle('rdy',g>=1)})};
+/* 근원체 부위: 새 부위 그림과 작은 칸. 부수면 어둡게 */
+const pi0=partInit;partInit=function(){pi0();const c=bch();fb.querySelectorAll('.pts>div').forEach((d,i)=>{const n=PT[c][i];d.innerHTML=`<i class="g e"></i><i class="g f"></i><img alt="" src="${H('p'+c+i)}"><b>${n}</b><em hidden></em><u hidden></u>`});partHud()};
+const ph0=partHud;partHud=function(){ph0();fb.querySelectorAll('.pts>div').forEach((d,i)=>d.style.setProperty('--v',(85*cl(X.brk>>i&1?0:X.ph[i],0,1)).toFixed(1)+'%'))};
+/* 처형자 등장: 정면 그림이 화면을 채움 */
+nemCut=function(){halt();TK.cut=1;snd('awaken');const d=document.createElement('div');d.className='nmc exeC';d.innerHTML=`<div class="pic"></div><div class="glow"></div><div class="sm a"></div><div class="sm b"></div>${Array.from({length:16},(_,i)=>`<i style="left:${(i*37+11)%100}%;--d:${(i*.13%1.1).toFixed(2)}s;--s:${(3+i*7%5)}px;--x:${(i*53%80)-40}px"></i>`).join('')}<div class="nn"><small>LV ${N.lv}</small><b${N.lv>1?' style="--fz:13vw"':''}>${N.lv>1?'처형자의 귀환':'처형자'}</b></div>`;document.body.append(d);
+ fb.innerHTML=`<div class="nmb"><b>처형자</b><em>LV ${N.lv}</em><s></s><i><u></u></i></div>`;setTimeout(()=>{d.classList.add('o');setTimeout(()=>d.remove(),380);TK.cut=0;if(mode==='deep'&&view==='fight'){mode='play';last=performance.now()}},1900)};
+/* 융합 등장 */
+const zp=i=>({img:H('b/'+AGENTS[i].id),c:AGENTS[i].color});
+ult=function(k){if(mode!=='play'||!TK.g||(TK.g[k]||0)<1||!p.fusions[k])return;TK.g[k]=0;const F=FUSIONS[k],ia=SQ.find(m=>AGENTS[m.i].weapon===F.a).i,ib=SQ.find(m=>AGENTS[m.i].weapon===F.b).i,tk=TK;halt();TK.cut=1;snd('awaken',.9);
+ zFuse(zp(ia),zp(ib),F.name,document.body,()=>{if(TK!==tk)return;TK.cut=0;if(view!=='fight')return;for(let i=0;i<3;i++)BQ.push({k,mul:2.6,at:time+i*.32});/* 연출 중에 일시정지를 눌렀으면 이어서 할 때 나감 */if(mode==='deep'&&!hud.hidden&&!$('.dpPs',document)){mode='play';last=performance.now()}})};
+/* 콘텐츠 진입: 첫 화면 카드에서 들어갈 때만 */
+let PEND=null;const wipe0=wipe;el.addEventListener('click',e=>{const t=e.target.closest('.md[data-go]');PEND=view==='home'&&t&&!t.classList.contains('off')?{k:['deep','hold','raid','nem'].indexOf(t.dataset.go),r:t.getBoundingClientRect()}:null},true);
+wipe=function(f){const P=PEND;PEND=null;if(!P||P.k<0)return wipe0(f);if(busy)return;busy=true;zGate(P.k,P.r,async()=>{try{await f()}catch(e){console.error(e)}},document.body,{icon:H(['sum','obe','eli','exe'][P.k]),snd:i=>snd(i?'shield':'awaken',i?.5:.8)}).catch(e=>console.warn(e)).finally(()=>{busy=false})};
+for(const n of['gl','gr','lo','li','sum','def','eli','exe','obe','alt','nx','tx',...['g_goal','g_cor','g_foe','g_part'].flatMap(x=>[x,x+'_e'])])pre(n);
+/* 버튼에서 손가락을 끌면 이동으로 바뀜. 그대로 떼면 교대, 융합 */
+let HD=null;hud.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-s],[data-f]');if(!t||mode!=='play')return;e.preventDefault();e.stopImmediatePropagation();if(HD)return;HD={id:e.pointerId,x:e.clientX,y:e.clientY,s:t.dataset.s,f:t.dataset.f,d:0};t.classList.add('dn');HD.t=t;try{hud.setPointerCapture(e.pointerId)}catch(_){}},true);
+hud.addEventListener('pointermove',e=>{if(!HD||HD.id!==e.pointerId)return;const dx=e.clientX-HD.x,dy=e.clientY-HD.y;if(!HD.d&&!touch&&Math.hypot(dx,dy)>12){HD.d=1;HD.t.classList.remove('dn')}if(HD.d&&mode==='play')touch={id:HD.id,x:HD.x,y:HD.y,dx,dy}});
+const hdUp=e=>{if(!HD||HD.id!==e.pointerId)return;const h=HD;HD=null;h.t.classList.remove('dn');if(h.d){if(touch?.id===h.id)touch=null}else if(e.type==='pointerup'){if(h.f)ult(h.f);else swap(+h.s)}};for(const n of['pointerup','pointercancel','lostpointercapture'])hud.addEventListener(n,hdUp);
+})();
 })();
