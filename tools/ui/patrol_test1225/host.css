@@ -1,6 +1,7 @@
 /* 2026-12-25 순찰: 본부 요원 칸 */
 #ptF{position:fixed;left:0;top:0;border:0;opacity:0;pointer-events:none;z-index:-1}.ptF{position:fixed;inset:0;width:100%;height:100%;z-index:9000;pointer-events:none}
-html body #panel#panel .ptH .hqAgent.ptA{position:relative!important;display:block!important;flex:none!important;height:clamp(166px,calc(52.7dvh - 178px),320px)!important;min-height:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:20px;background:#0c0912!important;box-shadow:0 4px 0 #0a0710}
+/* 2026-12-26 본부는 항상 화면 한 장: 휴대폰 위아래 여백(상태 표시줄, 내비게이션 바)만큼 순찰 칸이 줄어들어 스크롤이 생기지 않음 */html body #panel#panel .ptH.ptH{height:100dvh!important;min-height:0!important;box-sizing:border-box!important}html body #panel#panel .ptH>*{flex-shrink:0!important}
+html body #panel#panel .ptH .hqAgent.ptA{position:relative!important;display:block!important;flex:0 1 clamp(166px,calc(52.7dvh - 178px),320px)!important;height:auto!important;min-height:112px!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:20px;background:#0c0912!important;box-shadow:0 4px 0 #0a0710}
 html body #panel#panel .ptH .hqAgent.ptA:before,html body #panel#panel .ptH .hqAgent.ptA:after{display:none!important}
 html body #panel#panel .ptH .hqIdentity,html body #panel#panel .ptH .hqWallet{flex:none!important}
 html body #panel#panel .ptH .hqCards{flex:none!important;display:grid!important;grid-template-columns:1fr 1fr!important;height:clamp(46px,6.2dvh,56px)!important}html body #panel#panel .ptH .hqCards>*{min-height:0!important;height:100%!important}
@@ -18,3 +19,7 @@ html body #panel#panel .ptH .ptA .ptBt:disabled{background:linear-gradient(180de
 #panel .ptA.ful .ptGo:not(:disabled){animation:ptG 1.1s ease-in-out infinite alternate}@keyframes ptG{to{filter:brightness(1.35) drop-shadow(0 0 9px #a66bff)}}
 @media(max-width:380px){#panel .ptA .ptR{font-size:14px}#panel .ptA .ptR img{width:23px;height:23px}}
 @media(max-height:680px){html body #panel#panel .ptH .ptA .ptBt{height:38px}html body #panel#panel .ptH .ptA .ptSw{height:34px}#panel .ptA .ptR{margin-bottom:6px}#panel .ptA .ptB{bottom:13px}#panel .ptA .ptN{top:7px}}
+/* 2026-12-26 낮은 화면 + 위아래 여백: 작전 시작 줄도 함께 조금 줄고, 순찰 칸이 많이 낮으면 이름과 구역을 한 줄로 */
+#panel .ptH .ptA{container:ptA/size}
+@media(max-height:680px){html body #panel#panel .ptH>.zsRow{flex:0 1 90px!important;min-height:72px!important}html body #panel#panel .ptH>.zsRow>button{min-height:0!important;height:auto!important}}
+@container ptA (max-height:150px){.ptN div{display:flex;align-items:baseline;gap:7px}#panel .ptA .ptN div>b{font-size:18px}#panel .ptA .ptN div>small{font-size:12px}html body #panel#panel .ptH .ptA .ptSw{height:28px;font-size:13px}#panel .ptA .ptR{margin-bottom:4px}#panel .ptA .ptB{bottom:11px}}

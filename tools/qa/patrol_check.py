@@ -20,6 +20,9 @@ async def m():
         f=D/r.request.url.split('/AIU-BLACKOUT/test/')[1].split('?')[0];await (r.fulfill(path=str(f),headers={'Access-Control-Allow-Origin':'*'}) if f.is_file() else r.fulfill(status=404,headers={'Access-Control-Allow-Origin':'*'}))
       async def no(r):loc.append(r.request.url);await r.abort()
       await g.route(re.compile('eifv013.github.io/AIU-BLACKOUT/test/'),srv);await g.route(re.compile(r'localhost:8765/test/(map|hud|fx|deep|audio)/'),no);await g.add_init_script('window.AIU_FORCE_APP=1')
+    # 앱의 진동, 메인 음악 기능은 안쪽 창에도 똑같이 들어감: 누가 불렀는지 적어 둠
+    await g.add_init_script("""(()=>{const I=window!==window.top,L=k=>(...a)=>{try{(window.top.__nat||(window.top.__nat=[])).push([I?'안쪽':'본부',k,...a])}catch(_){}return true};window.AIUHaptics={tap:L('tap'),vibrate:L('vibrate'),cancel:L('cancel')};window.AIUTitleAudio={update:L('bgm')};Navigator.prototype.vibrate=L('nav')})()""")
+    cd=await g.context.new_cdp_session(g);inset=lambda t,b:cd.send('Emulation.setSafeAreaInsetsOverride',{'insets':{'top':t,'bottom':b}});await inset(36,24)
     async def shot(k):
       if SH:await g.screenshot(path=f'{SH}/{k}.png')
     S=lambda k:E(f'aiuPatrol.s.{k}')
@@ -31,6 +34,10 @@ async def m():
     await g.goto('http://localhost:8765/test/index.html',timeout=120000);await w(4000);await E(BOOT,6);await E(SRV);await w(900);await shot('p0_load');ck('불러오는 동안에도 칸이 보임',await E("!!document.querySelector('.ptA .ptC')") and await E("aiuPatrol.s.B?.rate")==560);ck('배치',not(d:=await E(GEO)),d);ck('예전 순찰 카드 없음',await E("!document.querySelector('.ad17Card')&&document.querySelectorAll('.hqCards>*').length===2"))
     ok=await until('aiuPatrol.s.live&&aiuPatrol.s.fade>=1');ck('현장 전투 시작',ok,await E('JSON.stringify(aiuPatrol.s)'));await w(3500);await shot('p1_field')
     F=lambda s:E("document.querySelector('#ptF').contentWindow."+s);k0=await F('__field.s.kills');await until(f"document.querySelector('#ptF').contentWindow.__field.s.kills>{k0}",25);k1=await F('__field.s.kills');ck('몬스터를 잡고 있음',k1>k0,f'{k0}→{k1}');ck('현장은 저장과 로그인을 못 건드림',await E("(()=>{const f=document.querySelector('#ptF').contentWindow;f.localStorage.setItem('zz-test','1');return localStorage.getItem('zz-test')===null&&document.querySelector('#ptF').contentWindow.AIU_ZERO===1})()"));ck('본부는 그대로 본부',await E("mode==='menu'&&p===null"))
+    await w(9000);N=await E("__nat||[]");ck('순찰이 진동과 메인 음악을 안 건드림',not[x for x in N if x[0]=='안쪽'],[x for x in N if x[0]=='안쪽'][:6]);B=[x for x in N if x[1]=='bgm'];ck('본부 음악 켜져 있음',B and B[-1][0]=='본부' and B[-1][2] is True,B[-3:]);ck('본부에서 진동 없음',not[x for x in N if x[1] in('vibrate','nav') and x[-1]!=0],N[-4:])
+    for a,z in((0,0),(24,0),(44,48)):
+      await inset(a,z);await w(400);ck(f'위 {a} 아래 {z} 여백에서 스크롤 없음',await E("[...document.querySelectorAll('#panel,.hqRedesign')].concat(document.scrollingElement).every(e=>e.scrollHeight<=e.clientHeight+1)"))
+    await inset(36,24);await w(400)
     t=await E("document.querySelector('.ptT b').textContent");ck('시간 표시',t=='04:12',t)
     # 광고
     c0=await E('[profile.credits,progression.alloy||0]');await g.click('.ptAd');await w(4200);await shot('p2_ad');await w(1800);c1=await E('[profile.credits,progression.alloy||0]');ck('광고 2시간',c1[0]==c0[0]+1120 and c1[1]==c0[1]+1 and await E("document.querySelector('.ptAd').disabled"),[c0,c1])
@@ -44,6 +51,6 @@ async def m():
     # 가득인 채로 들어오면 처음부터 쉼터
     await E("__p.sec=28800;__p.at=performance.now();aiuPatrol.drop();aiuPatrol.sync(true)");await w(2500);await E('menu()');await w(500);ck('가득인 채로 열면 바로 쉼터, 창 안 만듦',await S('rest')==1 and not await S('fr'))
     # 제로 섹터
-    await E("__p.sec=100;__p.at=performance.now();aiuPatrol.sync(true)");await until('aiuPatrol.s.live',20);await g.click('.zsB');await w(3000);ok=await until("!!aiuZero.on&&!document.querySelector('#zsG')",30);await w(1700);ck('제로 섹터에 들어가면 현장 창 닫음',ok and not await S('fr'));await E('aiuZero.close()');await w(1500);ck('돌아오면 다시 순찰',await until('aiuPatrol.s.live',25))
+    await E("__p.sec=100;__p.at=performance.now();aiuPatrol.sync(true)");await until('aiuPatrol.s.live',20);await g.click('.zsB');await w(3000);ok=await until("!!aiuZero.on&&!document.querySelector('#zsG')",30);await w(1700);ck('제로 섹터에 들어가면 현장 창 닫음',ok and not await S('fr'));await E('aiuZero.close()');await w(1500);ck('돌아오면 다시 순찰',await until('aiuPatrol.s.live',25));await w(2500);B=[x for x in await E('__nat') if x[1]=='bgm'];ck('제로 섹터에서 돌아와도 음악 켜짐',B[-1][0]=='본부' and B[-1][2] is True,B[-3:])
     os.environ.get('ZAPP') and ck('앱에서 폴더 그림을 안 찾음',not loc,sorted(set(loc))[:9]);ck('화면 오류 0',not er,er[:4]);print('없는 파일',sorted(miss));await b.close()
 asyncio.run(m());print(f'{n-bad} / {n} 통과')
