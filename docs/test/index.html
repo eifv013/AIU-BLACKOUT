@@ -7077,7 +7077,7 @@ function growK(u){if(u<=0)return 0;if(u<.25)return .42*easeOutBack(u/.25);if(u<.
 // 얼음 부품 그림(직접 생성해 온 것: 창 하나, 얼음 무더기, 가시 무더기). 검은 바탕을 뺀 조각이며, 맺힘과 자라남과 꽂힘 같은 움직임은 전부 코드로 붙임
 const PICS={};
 function pic(name){let i=PICS[name];if(!i){i=PICS[name]=new Image();i.src='fx/'+name+'.webp'}return i.complete&&i.naturalWidth?i:null}
-['ice_spear','ice_cluster','ice_cluster2','ice_cluster3'].forEach(n=>setTimeout(()=>pic(n),1500));
+
 // (ax, ay)는 그림 안 기준점(0~1). cut이 1보다 작으면 밑동에서부터 그만큼만 보임(아래에서 위로 자라나는 표현)
 function drawPic(c,im,x,y,W,ax,ay,al,sx=1,sy=1,rot=0,shine=.35,cut=1){if(!im||al<=.02)return;const H=W*im.naturalHeight/im.naturalWidth;c.save();c.translate(x,y);if(rot)c.rotate(rot);c.scale(sx,sy);if(cut<1){c.beginPath();c.rect(-W,-H*ay+H*(1-cut)*ay/1,W*2,H*2);c.clip()}c.globalCompositeOperation='source-over';c.globalAlpha=clamp(al,0,1);c.drawImage(im,-W*ax,-H*ay,W,H);if(shine>0){c.globalCompositeOperation='lighter';c.globalAlpha=clamp(al*shine,0,1);c.drawImage(im,-W*ax,-H*ay,W,H)}c.restore();c.globalAlpha=1;c.globalCompositeOperation='lighter'}
 // 얼음 무더기: 씨앗 별빛 → 밑동에서 위로 마디마디 자라남(growK) → 다 자라면 끝이 반짝임. geo.spr로 그림 종류, geo.flip으로 좌우, geo.lean으로 기울기
