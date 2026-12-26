@@ -5366,3 +5366,9 @@ WORK 대화 원문은 검색 불가. 아래는 실제 저장소 커밋, AUDIO_LI
 - 진동, 음악: 앱의 AIUHaptics, AIUTitleAudio는 안쪽 창(iframe)에도 똑같이 들어감. 순찰 현장이 메인 음악을 끄고(update(false)) 전투 진동을 울림 -> 순찰용 BUILD에서 두 이름, navigator.vibrate, AudioContext를 끊음(zero_test1224/host.js)
 - 스크롤: 순찰 칸 높이를 100dvh로만 계산해 휴대폰 위아래 여백만큼 넘침 -> 본부를 화면 한 장 높이로 고정하고 순찰 칸이 줄어들게 함(patrol_test1225/host.css)
 - 앞으로 안쪽 창을 새로 만들면 앱 기능을 끊었는지 꼭 확인. patrol_check.py가 앱 기능 호출과 여백(Emulation.setSafeAreaInsetsOverride)을 함께 검사함
+
+## 2026-12-26 09:59 제로 섹터 횟수 n/n회, 주간 임무 추가 (TEST)
+- 횟수: deep.js의 cnt(k) = 남은 횟수/하루 횟수. 하루 횟수 LMAX는 서버 aiu_zero_limit과 같은 값(서버가 view.max를 주면 그 값)
+- 주간 임무: 하강 완료 7(크레딧 5,000), 봉쇄 성공 12(에테르 10), 격전 승리 5(합금 8), 처형자 처치 5(크레딧 5,000), 제로 섹터 모두 완료(프리즘 10). 기존 주간 "모두 완료"는 기존 4개만 셈. 흑정석은 얻기 어려워야 해서 보상에 넣지 않음
+- 서버: supabase/TEST_WEEKLY_ZERO_20261226.sql(TEST DB 적용 완료). 진행은 aiu_zero_runs에서 바로 셈. 화면: tools/ui/missions_1226.py(index.html 안의 missionJs를 고침)
+- 검사: tools/qa/mission_check.py

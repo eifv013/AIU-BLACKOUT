@@ -13644,6 +13644,11 @@ const MT={
  weekly:[['kills','이상 개체 제거',3000,{credits:2000}],['seconds','작전 시간',9000,{credits:2000}],['bosses','근원체 격리',20,{cores:10}],['clears','격리 성공',10,{alloy:5}]],
  monthly:[['kills','이상 개체 제거',15000,{credits:10000}],['seconds','작전 시간',36000,{cores:30}],['bosses','근원체 격리',80,{alloy:15}],['clears','격리 성공',40,{credits:10000}]],
  repeat:[['kills','이상 개체 제거',5000,{credits:500}],['bosses','근원체 격리',10,{cores:2}],['seconds','작전 시간',3600,{credits:500}],['clears','격리 성공',5,{alloy:1}],['eliteKills','정예 개체 제거',1500,{credits:500}],['fusionCount','스킬 융합',10,{alloy:1}]]};
+/*MSZ1226 제로 섹터 주간 임무: 진행은 서버 기록(aiu_zero_week)에서 받아 옴. 제로 섹터가 열린 뒤에만 보임 */
+const ZT=[['z_deep','하강 완료',7,{credits:5000}],['z_hold','봉쇄 성공',12,{cores:10}],['z_raid','격전 승리',5,{alloy:8}],['z_nem','처형자 처치',5,{credits:5000}]],ZB={prisms:10};
+let WK=null,wkAt=-1e9,wkP=null;const zeroOpen=()=>(progression.owned||[]).length>=3;
+function zeroWeek(force){if(window.AIU_ZERO||!cloudUser||!cloudReady||!zeroOpen()||currentCombatServerMode()!=='server')return Promise.resolve(false);if(WK&&WK.uid!==cloudUser.id){WK=null;force=true}if(wkP)return wkP;if(!force&&performance.now()-wkAt<60000)return Promise.resolve(false);wkAt=performance.now();const uid=cloudUser.id,old=JSON.stringify(WK);
+ return wkP=(async()=>{try{const q=await cloud.rpc('aiu_zero_week');if(q.error)throw q.error;if(cloudUser?.id!==uid||!q.data?.week)return false;WK={uid,period:q.data.period,n:q.data.week};return JSON.stringify(WK)!==old}catch(e){console.warn('zero week',e);wkAt=performance.now()-50000;return false}})().finally(()=>{wkP=null})}
 const BONUS={daily:{prisms:1},weekly:{prisms:5},monthly:{prisms:15}};
 const TABS=[['daily','일일'],['weekly','주간'],['monthly','월간'],['repeat','반복']];
 const kst=()=>new Date(gameNow()+9*3600000);
@@ -13653,7 +13658,12 @@ periods=function(){const r=basePeriods();const id=monthId();if(!progression.mont
 const fmtV=(id,v)=>id==='seconds'?(v>=3600?Math.floor(v/3600)+'시간 '+(Math.floor(v%3600/60)?Math.floor(v%3600/60)+'분':''):Math.floor(v/60)+'분').trim():resourceNumber(v);
 function rows(tab){periods();if(tab==='repeat'){const rc=progression.repeatClaims||{};return MT.repeat.map(([id,name,goal,rw])=>{const total=id==='clears'?Number(profile.clears||0):Number(progression[id]||0),done=Number(rc[id]||0),have=Math.max(0,Math.floor(total/goal)-done),cur=Math.max(0,total-(done+have)*goal);return {id,name,goal,rw,value:cur,times:have,ready:have>0,done:false,rep:true}})}
  const st=progression[tab]||{},cl=st.claims||{};const list=MT[tab].map(([id,name,goal,rw])=>({id,name,goal,rw,value:Number(st[id]||0),ready:!cl[id]&&Number(st[id]||0)>=goal,done:!!cl[id],times:1}));
- const n=list.filter(r=>r.done).length;list.push({id:'all',name:'모두 완료',goal:4,rw:BONUS[tab],value:n,ready:!cl.all&&n>=4,done:!!cl.all,times:1,bonus:true});return list}
+ const n=list.filter(r=>r.done).length;list.push({id:'all',name:'모두 완료',goal:4,rw:BONUS[tab],value:n,ready:!cl.all&&n>=4,done:!!cl.all,times:1,bonus:true});
+ if(tab==='weekly'&&zeroOpen()){const w=WK&&WK.uid===cloudUser?.id&&WK.period===st.id?WK.n:{};const z=ZT.map(([id,name,goal,rw])=>({id,name,goal,rw,value:Number(w[id]||0),ready:!cl[id]&&Number(w[id]||0)>=goal,done:!!cl[id],times:1}));z[0].head='제로 섹터';const m=z.filter(r=>r.done).length;list.push(...z,{id:'z_all',name:'제로 섹터 모두 완료',goal:4,rw:ZB,value:m,ready:!cl.z_all&&m>=4,done:!!cl.z_all,times:1,bonus:true})}
+ return list}
+/* 본부와 임무 화면에서 새 기록을 받아 느낌표와 숫자를 맞춤. 제로 섹터에서 막 나왔으면 바로 받음 */
+let zOn=false;setInterval(()=>{const on=!!window.aiuZero?.on;if(zOn&&!on)void zeroWeek(true).then(c=>{if(c&&mode==='menu')menu()});zOn=on},700);
+const mz0=menu;menu=function(){const r=mz0.apply(this,arguments);const n=missionRewardCount();void zeroWeek().then(c=>{if(c&&mode==='menu'&&missionRewardCount()!==n)menu()});return r};
 window.aiuMissionReady=()=>missionRewardCount();window.aiuDailyStatus=function(){if(!clockUsable())return null;const r=rows('daily');return {done:r.filter(x=>x.done||x.ready).length,total:r.length}};
 missionRewardCount=function(tab){if(!clockUsable())return 0;const tabs=tab?[tab]:TABS.map(t=>t[0]);/*MS1215*/return tabs.reduce((s,t)=>s+rows(t).filter(r=>r.ready).length,0)};
 const periodOf=tab=>{const p=periods();return tab==='daily'?p.day:tab==='weekly'?p.week:tab==='monthly'?p.month:'lifetime'};
@@ -13668,8 +13678,9 @@ missionMenu=function(tab='daily'){if(!clockGuard())return;void v2RecoverAll().th
  const wal=el('div','msWallet');for(const [k,v] of [['credits',profile.credits],['cores',progression.cores],['alloy',progression.alloy],['prisms',progression.prisms]])wal.append(el('div','',resourceIcon(k)+'<span>'+resourceNumber(Number(v||0))+'</span>'));W.append(wal);
  const tb=el('div','msTabs');for(const [id,label] of TABS){const b=el('button','msTab'+(id===tab?' on':''),label+(missionRewardCount(id)?'<i></i>':''));b.type='button';b.onclick=ev=>{ev.stopPropagation();missionMenu(id)};tb.append(b)}W.append(tb);
  W.append(el('div','msReset',RESET[tab]));
+ void zeroWeek().then(c=>{if(c&&mode==='missions'&&!busy)missionMenu(tab)});
  const msg=el('div','msMsg');const list=rows(tab);
- for(const r of list){const row=el('div','msRow'+(r.ready?' ready':r.done?' done':'')+(r.bonus?' msBonus':''));
+ for(const r of list){if(r.head)W.append(el('div','msHead',r.head));const row=el('div','msRow'+(r.ready?' ready':r.done?' done':'')+(r.bonus?' msBonus':''));
   const pct=Math.min(100,Math.floor(100*r.value/r.goal));
   row.innerHTML='<div class="msMain"><b></b><div class="msBar"><i style="width:'+pct+'%"></i></div><div class="msNum"></div></div><div class="msRw">'+Object.entries(r.rw).map(([k,v])=>'<span>'+resourceIcon(k)+resourceNumber(v*(r.times||1))+'</span>'/*MS1215b*/).join('')+'</div>';
   row.querySelector('b').textContent=r.name;if(r.rep?r.times>0:r.times>1){const x=el('em','','×'+resourceNumber(r.times));row.querySelector('b').append(x)}
@@ -16623,6 +16634,66 @@ try{const S=window.CODEX_VIDEO_STATS;if(S&&!S.__bal1216){S.__bal1216=1;for(const
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <style id="research1216css">.r16Root .r16Grid{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
 #panel .r16Card{position:relative;display:grid;justify-items:center;text-align:center;padding:10px 6px 8px!important;border:0!important;border-radius:12px!important;background:linear-gradient(180deg,#1f1530,#130d1c)!important;box-shadow:none!important;margin:0!important}
 .r16Card .r16Chip{width:52px;height:52px}.r16Card>b{font-size:13px;color:#f1eafc;margin-top:2px;white-space:nowrap}.r16Card .r16Lv{font-style:normal;font-size:11px;color:#d9b8ff}.r16Card.max .r16Lv{color:#f3d796}
@@ -18987,7 +19058,7 @@ const u0=update;update=function(dt){if(p&&(p!==T.p||time<T.t-1))Object.assign(T,
  return r};
 window.aiuAwakenT=T;
 })();
-</script><!--ZERO24 BEGIN--><style>/* 제로 섹터: 본부 입구(2026-12-25 격리문 칸)와 여는 화면 */
+</script><style id="msz1226">/* 마지막 줄이 모두 받기 버튼에 가리지 않게 */html body #panel#panel#panel#panel.missions2 .msWrap.msWrap{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}#panel.missions2 .msHead{font-size:16px;font-weight:800;color:#efe7f7;margin:8px 2px -2px}</style><!--ZERO24 BEGIN--><style>/* 제로 섹터: 본부 입구(2026-12-25 격리문 칸)와 여는 화면 */
 html body #panel#panel .hqRedesign .zsRow{display:flex;gap:8px;align-items:stretch;min-width:0}
 html body #panel#panel .hqRedesign .zsRow>button.hqOperation{flex:1.55 1 0;width:auto!important;min-width:0;margin:0!important;padding-left:14px!important}
 html body #panel#panel .hqRedesign .zsRow>button.hqOperation>b{font-size:clamp(21px,5.7vw,34px)!important;white-space:nowrap}
@@ -19541,7 +19612,7 @@ const RN={blackstone:'흑정석',credits:'크레딧',cores:'에테르',parts:'�
 const add=(b,l)=>{for(const[k,v]of l)b[k]=(b[k]||0)+Math.round(v);return b},ls=b=>Object.keys(RN).filter(k=>b[k]>0).map(k=>[k,b[k]]);
 const rwH=(l,c='')=>`<div class="rw ${c}${l.length>4?' g3':''}">${l.map(([k,v],i)=>`<div style="--n:${i}"><img alt="" src="${A(k+'.webp')}"><b>${v.toLocaleString()}</b><span>${RN[k]}</span></div>`).join('')}</div>`;
 const ricons=l=>`<div class="ri">${l.map(k=>`<img alt="" src="${A(k+'.webp')}">`).join('')}</div>`;
-const LEFT={deep:3,hold:5,raid:2,nem:3},spent=k=>LEFT[k]<=0;
+/* 횟수는 항상 남은 횟수/하루 횟수로 적음. 하루 횟수는 서버 aiu_zero_limit과 같음(서버가 max를 주면 그 값) */const LMAX={deep:3,hold:5,raid:2,nem:3},LEFT={...LMAX},cnt=k=>LEFT[k]+'/'+Math.max(LEFT[k],ZT?.max?.[k]||LMAX[k])+'회',spent=k=>LEFT[k]<=0;
 /* 받은 보상 창 */
 function got(l,t='보상 획득'){snd('reward');const d=document.createElement('div');d.className='dpGot';d.innerHTML=`<div><h2>${t}</h2>${rwH(l)}</div>`;document.body.append(d);const c=()=>d.remove();d.onclick=c;setTimeout(c,2400)}
 
@@ -19572,7 +19643,7 @@ function helpBox(i0=0){snd('ui');let cur=i0;const d=document.createElement('div'
 
 /* ───── 처음 화면 ───── */
 function home(){view='home';N.by=0;halt();TK={};SQ=[];BQ=[];R=null;pvStage(false);if(p)clearField();homePaint();if(HOST)void zsync()}
-function homePaint(){const c=(k,i,l,o,x='')=>`<div class="md kv" data-go="${k}" style="--c:${o}"><span class="kb" style="${kbg(i)}"></span><div class="t"><small>${NE[i]}</small><b>${nm(i)}</b>${x}</div><div class="rt"><em class="${spent(k)?'z':''}">${LEFT[k]}회</em>${ricons(l)}</div></div>`;
+function homePaint(){const c=(k,i,l,o,x='')=>`<div class="md kv" data-go="${k}" style="--c:${o}"><span class="kb" style="${kbg(i)}"></span><div class="t"><small>${NE[i]}</small><b>${nm(i)}</b>${x}</div><div class="rt"><em class="${spent(k)?'z':''}">${cnt(k)}</em>${ricons(l)}</div></div>`;
  screen(`${HOST?'<div class="bk" data-exit="1"></div>':''}<div class="hd${HOST?' ex':''}"><small>ZERO SECTOR</small><h1>제로 섹터<span class="hi" data-hlp="1" role="button" aria-label="제로 섹터 도움말">i</span></h1></div><div class="mds">${c('deep',0,unl(3)?['blackstone','parts','moduleTickets']:['parts','moduleTickets','credits'],'#b98cff')}${c('hold',1,['credits','cores','prisms'],'#8fc7ff')}${c('raid',2,unl(3)?['blackstone','residualCore','alloy']:['residualCore','alloy','tacticalData'],'#ff5d6c')}${c('nem',3,[...(N.lv>=10?['blackstone']:[]),...ls(add({},BNT(N.lv))).map(x=>x[0])].slice(0,3),'#ffb45e',`<i class="lvb">처형자 LV ${N.lv}</i>`)}</div>`)}
 
 /* ───── 4 숙적 추적: 처형자를 바로 찾아가 싸움. 레벨과 상처는 난입과 같이 씀 ───── */
@@ -19606,7 +19677,7 @@ const LSQ=(()=>{try{return JSON.parse(localStorage.getItem('dp-squad')||'null')}
 function ownTeams(){if(!HOST)return;const o=ownL();team=[...new Set(team)].filter(i=>AGENTS[i]&&own(i));for(const i of o)if(team.length<3&&!team.includes(i))team.push(i);chap=Math.min(3,HOST.unlocked/5|0);rb=chap;const T=[[],[],[]],u=new Set();for(let n=0;n<3;n++)for(let k=0;k<3;k++){const f=o.filter(i=>!u.has(i));if(!f.length)break;const b=f.sort((x,y)=>(trait(y).includes(PH[k][1])?1:0)-(trait(x).includes(PH[k][1])?1:0))[0];u.add(b);T[k].push(b)}rt=T}
 function fuTag(k){return `<div class="fu2" style="--c:${FUSIONS[k].color}">${glyph(k,'fusion')}<b>${FUSIONS[k].name}</b></div>`}
 function squadScreen(fresh){view='squad';const f=fusOf(team);
- screen(`<div class="bk" data-go="home"></div><div class="lv2"></div><div class="pr"><em>${LEFT.deep}회</em>${ricons([...(chap===3?['blackstone']:[]),'parts','moduleTickets','credits','alloy','prisms'])}</div><div class="sh"><div class="chs">${CH.map((n,i)=>`<span data-ch="${i}" class="${i===chap?'on':unl(i)?'':'lk'}">${n}</span>`).join('')}</div>
+ screen(`<div class="bk" data-go="home"></div><div class="lv2"></div><div class="pr"><em>${cnt('deep')}</em>${ricons([...(chap===3?['blackstone']:[]),'parts','moduleTickets','credits','alloy','prisms'])}</div><div class="sh"><div class="chs">${CH.map((n,i)=>`<span data-ch="${i}" class="${i===chap?'on':unl(i)?'':'lk'}">${n}</span>`).join('')}</div>
  <div class="tm">${team.map((i,n)=>face(i,n===slot?'on':'')).join('')}</div><div class="skl" style="--c:${AGENTS[team[slot]].color}">${glyph(AGENTS[team[slot]].weapon)}<b>${WEAPONS[AGENTS[team[slot]].weapon].name}</b><span>${WEAPONS[AGENTS[team[slot]].weapon].desc}</span></div><div class="fur">${f.length?f.map(fuTag).join(''):'<span class="no">융합 조합 없음</span>'}</div>
  <div class="pl">${ownL().map(i=>{const a=AGENTS[i],o=team.filter((_,n)=>n!==slot),x=fusOf([...o,i]).some(k=>!fusOf(o).includes(k));return `<div class="mf${team.includes(i)?' us':''}${x&&!team.includes(i)?' fz':''}" data-p="${i}"><span style="background-image:url(${A('p'+i+'.webp')})"></span><b>${a.name}</b></div>`}).join('')}</div>
  <div class="btn pri go${spent('deep')?' off':''}" data-go="deepStart">출격</div></div>`,'sq');
@@ -19671,7 +19742,7 @@ const hit=(s,i)=>trait(i).includes(want(s)),rate=s=>{let v=1.4+(s/5|0)*.7;for(co
 const stab=()=>100-H.c.reduce((a,b)=>a+b)/20,busyAg=()=>new Set(Object.values(H.a).flat());
 const sLoot=s=>{const c=1+(s/5|0)*.35;return H.c[s]>=100?[['credits',5000*c],['alloy',6*c],['moduleTickets',1]]:[['credits',2200*c],['alloy',2*c],['parts',25*c]]};
 function holdScreen(){view='hold';halt();pvStage(false);if(!H)holdInit();
- screen(`<div class="bk" data-go="home"></div><div class="hd r"><small>CORROSION FRONT</small><h1>${nm(1)}<em class="lfh">${LEFT.hold}회</em></h1><div class="st"><b></b><span>안정도</span></div></div>
+ screen(`<div class="bk" data-go="home"></div><div class="hd r"><small>CORROSION FRONT</small><h1>${nm(1)}<em class="lfh">${cnt('hold')}</em></h1><div class="st"><b></b><span>안정도</span></div></div>
  <div class="tb"><span class="tl"><i></i></span>${TIER.map((t,n)=>`<div class="tr1" data-ti="${n}" style="left:${t[0]}%"><img alt="" src="${A(t[1]+'.webp')}"><b>${t[2].toLocaleString()}</b></div>`).join('')}</div>
  <div class="mp">${[3,2,1,0].map(c=>`<div class="rw5"><em>${CH[c]}</em><div class="cs">${[0,1,2,3,4].map(i=>{const s=c*5+i,q=H.a[s];return `<div class="ss" data-sc="${s}"><span class="ph" style="background-image:url(${A('s'+s+'.jpg')})"></span><span class="er"></span>${q?.length?`<span class="af" style="background-image:url(${A('p'+q[0]+'.webp')})"></span>`:''}<b></b></div>`}).join('')}</div></div>`).join('')}</div><div class="hs"></div>`,'hl');holdPaint();holdSheet()}
 function holdPaint(){if(view!=='hold')return;const st=stab();el.querySelectorAll('.ss').forEach(d=>{const s=+d.dataset.sc,c=H.c[s];d.style.setProperty('--e',c/100);d.classList.toggle('on',s===H.sel);d.classList.toggle('hot',c>=70&&c<100);d.classList.toggle('dead',c>=100);$('b',d).textContent=c>=100?'함락':Math.round(c)+'%'});
@@ -19697,7 +19768,7 @@ const GR=[['S',38,1.5,'#ffd36b'],['A',52,1.25,'#c78bff'],['B',70,1,'#6fb2ee'],['
 const raidLoot=(d,g)=>add({},[['credits',[6000,11000,18000][d]*GR[g][2]],['alloy',[6,11,18][d]*GR[g][2]],['tacticalData',[6,11,18][d]*GR[g][2]],['residualCore',[8,15,25][d]*GR[g][2]],...(d===2||g===0?[['moduleTickets',d===2&&g===0?2:1]]:[])]);
 const fit=(T,k)=>T.filter(i=>trait(i).includes(PH[k][1])).length;
 function raidScreen(fresh){view='raid';const s=RB[rb];
- screen(`<div class="bk" data-go="home"></div><div class="lv2"></div><div class="pr"><em>${LEFT.raid}회</em>${ricons([...(rd===2?['blackstone']:[]),...ls(raidLoot(rd,0)).map(x=>x[0])])}</div><div class="tt0"><small>INTERCEPT</small><h1>${STAGES[s].name}</h1></div><div class="nx" data-rb="1"></div><div class="nx p" data-rb="-1"></div><div class="sh rd">
+ screen(`<div class="bk" data-go="home"></div><div class="lv2"></div><div class="pr"><em>${cnt('raid')}</em>${ricons([...(rd===2?['blackstone']:[]),...ls(raidLoot(rd,0)).map(x=>x[0])])}</div><div class="tt0"><small>INTERCEPT</small><h1>${STAGES[s].name}</h1></div><div class="nx" data-rb="1"></div><div class="nx p" data-rb="-1"></div><div class="sh rd">
  ${rpick?`<div class="tm">${rt[rs].map((i,n)=>face(i,n===rslot?'on':'')).join('')}</div><div class="fur">${fusOf(rt[rs]).map(fuTag).join('')||'<span class="no">융합 조합 없음</span>'}</div><div class="pl two">${ownL().map(i=>{const a=AGENTS[i],o=rt[rs].filter((_,n)=>n!==rslot),x=fusOf([...o,i]).some(k=>!fusOf(o).includes(k)),u=rt.some((t,k)=>k!==rs&&t.includes(i));return `<div class="mf${u||rt[rs].includes(i)?' us':''}${x?' fz':''}${trait(i).includes(PH[rs][1])?' wk':''}" data-rp="${i}"><span style="background-image:url(${A('p'+i+'.webp')})"></span><b>${a.name}</b></div>`}).join('')}</div><div class="btn pri go" data-rok="1">확인</div>`
  :`<div class="rows">${rt.map((T,k)=>`<div class="rr${k===rs?' on':''}" data-rs="${k}"><div class="ph"><small>PHASE 0${k+1}</small><b>${PH[k][0]}</b><span style="--c:${TRAIT_COLORS[PH[k][1]]}">${TRAITS[PH[k][1]]} 약점</span></div><div class="ff">${T.map((i,n)=>`<div class="mf${trait(i).includes(PH[k][1])?' wk':''}" data-rf="${k},${n}"><span style="background-image:url(${A('p'+i+'.webp')})"></span></div>`).join('')}</div></div>`).join('')}</div><div class="df">${DIFF.map((d,i)=>`<span data-rd="${i}" class="${i===rd?'on':''}">${d.name}</span>`).join('')}</div><div class="btn red go${spent('raid')?' off':''}" data-go="raidStart">출격</div>`}</div>`,'sq rdv');
  preview.p=preview(rt[rs],s,4,{boss:true,fresh})}
