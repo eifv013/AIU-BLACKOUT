@@ -17,13 +17,7 @@ html body #panel#panel .sv16Root .svT .pr.free{background:#f0c766!important;colo
 html body #panel#panel .sv16Root .svT .pr:disabled{background:#2c2340!important;color:#9b8fb0!important;cursor:default!important}
 .sv16Root .svT .pr .resourceIcon{width:16px!important;height:16px!important}
 .sv16Root .svT.out{opacity:.5}
-.sv16Root .svT.wide{grid-column:1/-1;flex-direction:row;text-align:left;gap:12px;padding:12px}
-.sv16Root .svT.wide .tx{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;align-items:flex-start}
-html body #panel#panel .sv16Root .svT.wide .pr{width:auto!important;min-width:84px!important;margin:0!important;padding:0 12px!important;border:0!important;box-shadow:none!important;min-height:0!important;text-transform:none!important}
-.sv16Root .svT.wide .ic{width:64px;height:64px;flex:none}
-.sv16Root .svT.wide b{white-space:normal;line-height:1.25;word-break:keep-all}.sv16Root .svT.wide small{white-space:normal;word-break:keep-all}
 .sv16Root .svT .tag{position:absolute;top:7px;left:8px;font-size:10px;font-weight:900;color:#2a1606;background:#f0c766;border-radius:6px;padding:1px 5px;z-index:1}
-.sv16Root .svT.wide .tag{top:-6px;left:10px}
 .sv16Root .svStock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .sv16Root .svStock div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:12px;background:#15101f;text-align:center}
 .sv16Root .svStock .resourceIcon{width:28px!important;height:28px!important}.sv16Root .svStock img{width:30px;height:30px;border-radius:8px}
@@ -34,21 +28,18 @@ html body #panel#panel .sv16Root .svT.wide .pr{width:auto!important;min-width:84
 /* 2026-12-16 재화 그림 아이콘: 칸 꽉 차게 */
 .sv16Root .svT .ic{background:none!important}
 .sv16Root .svT .ic .resourceIcon{width:56px!important;height:56px!important}
-.sv16Root .svT.wide .ic .resourceIcon{width:60px!important;height:60px!important}
 .sv16Root .svT .pr .resourceIcon.resPaint{width:20px!important;height:20px!important}
 .sv16Root .svStock .resourceIcon{width:40px!important;height:40px!important}.sv16Root .svStock img{width:40px;height:40px}
 .sv16Root .svHd small .m2Sun{width:22px;height:22px;vertical-align:middle;margin-right:4px}.sv16Root .svHd small b{font-size:15px;color:#fff;vertical-align:middle}
-.sv16Root .svMList{display:grid;gap:8px}
+.sv16Root .svMList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sv16Root .svMList>h5{grid-column:1/-1}
+html body #panel#panel .sv16Root .svT .ic .m2Pi{width:44px!important;height:44px!important}
 .sv16Root .svT .pr .m2Sun{width:22px;height:22px}
 .sv16Root .svT .ic .m2Pi{width:56px;height:56px}
 html body #panel#panel .sv16Root .svT .pr.free{background:linear-gradient(180deg,#7a45b8,#4c2780)!important;color:#fff!important}
 .sv16Root .svT .tag{background:#a8423a!important;color:#fff!important}
 
 .sv16Root .svT .ic img{object-fit:contain;border-radius:0!important}
-.sv16Root .svT.wide .ic img{width:64px;height:64px}
 .sv16Root .svT:not(.wide) .ic{width:84px!important;height:72px!important}
 .sv16Root .svT:not(.wide) .ic img{width:84px!important;height:72px!important}
-.sv16Root .svT.wide b{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
 .sv16Root .svT:not(.wide) small{color:#f3d796!important;font-weight:800}
 html body #panel#panel .sv16Root .svMSec{margin:10px 2px 0;font-size:14px;font-weight:900;color:#d9c3ff}html body #panel#panel .sv16Root .svMSec:first-child{margin-top:0}
-html body #panel .sv16Root .svT.wide .tx b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:keep-all;line-height:1.25}

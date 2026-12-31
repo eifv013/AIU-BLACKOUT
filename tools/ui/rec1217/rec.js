@@ -52,7 +52,7 @@ function drawShop(root){const h=frameState(),bal=Number(meritBalance())||0,box=$
   if(eq)t.append($('div','r17Bn on',CK+'<span>장착 중</span>'));
   else if(has){const b=btn('r17Bn use');b.textContent='장착';b.onclick=async()=>{b.disabled=true;await frameEquip(id);honorShop(menu)};t.append(b)}
   else if(!allowed){const d=$('div','r17Bn no',LK+'<span></span>');d.querySelector('span').textContent=HONOR_TITLES.find(x=>x[0]===req)?.[1]||'';t.append(d)}
-  else{const b=btn('r17Bn buy',resourceIcon('merit')+'<em></em>');b.querySelector('em').textContent=cost;b.disabled=bal<cost;b.onclick=async()=>{if(confirm(name+' 프레임을 교환하시겠습니까?\n비용: 명예 '+cost+'점\n교환 후 잔액: '+(bal-cost)+'점')&&await framePurchase(id))frameReveal(f,()=>honorShop(menu));else honorShop(menu)};t.append(b)}
+  else{const b=btn('r17Bn buy',resourceIcon('merit')+'<em></em>');b.querySelector('em').textContent=cost;b.disabled=bal<cost;b.onclick=async()=>{if(!confirm(name+' 프레임을 교환하시겠습니까?\n비용: 명예 '+cost+'점\n교환 후 잔액: '+(bal-cost)+'점'))return;b.disabled=true;if(await framePurchase(id))frameReveal(f,()=>honorShop(menu));else{honorShop(menu);/* 이유 없이 끝나지 않게 */if(!document.getElementById('gameDlg'))alert('저장 처리 중이라 교환하지 못했어요. 잠시 뒤 다시 눌러 주세요.')}};t.append(b)}
   grid.append(t)}
  box.append(grid);root.append(box)}
 if(typeof honorShop==='function'){const _s=honorShop;honorShop=function(){try{frameFilter='all';framePage=0}catch(_){}const r=_s.apply(this,arguments);

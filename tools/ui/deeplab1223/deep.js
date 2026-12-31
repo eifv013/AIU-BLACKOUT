@@ -39,8 +39,16 @@ const snd=(k,v)=>{try{sound(k,v)}catch(_){}};
 
 /* ───── 엔진 연결 ───── */
 const imgs={};const sheet=i=>{const r=agentSpriteRows.get(AGENTS[i].id);return imgs[r]||(imgs[r]=Object.assign(new Image(),{src:'fx/r122/a'+String(r).padStart(2,'0')+'.webp'}))};
+/* 큰 시트에서 한 칸씩 잘라 그리면 그릴 때마다 시트 전체 크기로 계산되어(크롬은 한 장에 64MB가 넘으면 그 자리에서 강제로 그림) 마리 수만큼 끊김.
+   그래서 화면에 나올 가장 큰 크기(q배)로 줄인 뒤 칸마다 따로 떼어 두고 한 장씩 찍음. 뒤에서 만들고, 준비 전에는 원래 그림 */
+const CT=new WeakMap();
+function bake(im,cw,ch,q){let e=CT.get(im);if(e)return e.p;const w=Math.ceil(cw*q),h=Math.ceil(ch*q);CT.set(im,e={l:null});
+ return e.p=(async()=>{try{await im.decode()}catch(_){}if(!im.naturalWidth){CT.delete(im);return}const n=Math.round(im.naturalWidth/cw),m=Math.round(im.naturalHeight/ch),o={resizeWidth:n*w,resizeHeight:m*h,resizeQuality:'high'};
+  try{let b;try{b=await createImageBitmap(await(await fetch(im.src)).blob(),o)}catch(_){b=await createImageBitmap(im,o)}
+   const l=[];for(let j=0;j<m;j++){l.push(...await Promise.all(Array.from({length:n},(_,i)=>createImageBitmap(b,i*w,j*h,w,h))))}b.close();e.l=l}catch(x){console.warn('시트 준비',x)}})()}
+function cut(c,im,cw,ch,cols,f,x,y,w,h){const b=CT.get(im)?.l?.[f];c.imageSmoothingEnabled=true;c.imageSmoothingQuality=b?'low':'medium';if(b)c.drawImage(b,x,y,w,h);else c.drawImage(im,f%cols*cw,Math.floor(f/cols)*ch,cw,ch,x,y,w,h)}
 function hero(c,r,s){const im=sheet(agentIndex);if(!im.complete||!im.naturalWidth)return false;const d=Math.abs(s.dirY)>.8,f=s.walk<.12?64+Math.floor(time*4)%8:!d?Math.floor(s.phase*32):(s.dirY<0?32:48)+Math.floor(s.phase*16),u=fieldActorScale*126/99;
- c.save();c.translate(p.x,p.y+15);c.scale(s.face*u,u);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,f%8*216,Math.floor(f/8)*180,216,180,-72,-110,144,120);c.restore();return true}
+ c.save();c.translate(p.x,p.y+15);c.scale(s.face*u,u);cut(c,im,216,180,8,f,-72,-110,144,120);c.restore();return true}
 function as(m,f){const sp=p,si=agentIndex;p=m.o;agentIndex=m.i;try{return f()}finally{p=sp;agentIndex=si}}
 const KEEP=new Set(['x','y','weapons','cooldowns','flameStream']);
 function sync(m){for(const k of Object.keys(m.o))if(!KEEP.has(k)){p[k]=m.o[k];delete m.o[k]}}
@@ -73,7 +81,7 @@ function ult(k){if(mode!=='play'||!TK.g||(TK.g[k]||0)<1||!p.fusions[k])return;TK
 function followers(dt){const l=leadOf();if(!l)return;const s=operativePose(),f=s.walkFace||1;let k=0;for(const m of SQ){if(!m.o)continue;const o=m.o,tx=p.x+(k?f*-14+48:-f*50),ty=p.y+(k?30:-26),tx2=k?p.x-f*20+(f>0?-44:44):tx;k++;
   const dx=(k===2?tx2:tx)-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d>420){o.x+=dx;o.y+=dy}m.go=m.go?d>5:d>26;if(m.go){const v=Math.min(d/dt,Math.min(330,90+d*3.2));o.x+=dx/d*v*dt;o.y+=dy/d*v*dt}as(m,()=>settleOperativeStep());sync(m)}}
 function clearField(){enemies.length=0;gems.length=0;hazards.length=0;chests.length=0;boss=null;finalKilled=false;bossMarks.length=0;try{AIU_HZ.state.list.length=0;AIU_HZ.state.next=1e9}catch(_){}try{p.breakables=[];p.nextBreakable=1e9}catch(_){}p.wave=null;p.field&&(p.field.officer=null)}
-async function deploy(T,stage,df=0){operationMode='rush';stageIndex=stage;diffIndex=df;agentIndex=T[0];progression.selectedAgent=AGENTS[agentIndex].id;visual.autoLevel=false;visual.autoZoom=true;mode='setup';panel.hidden=true;await start();panel.hidden=true;p.next=1e12;p.nextFieldDrop=1e12;p.nextEliteChest=1e12;p.artifacts=[];clearField();time=70;await zload();await mapReady();formation(T);hudKey=''}
+async function deploy(T,stage,df=0){operationMode='rush';stageIndex=stage;diffIndex=df;agentIndex=T[0];progression.selectedAgent=AGENTS[agentIndex].id;visual.autoLevel=false;visual.autoZoom=true;mode='setup';panel.hidden=true;await start();panel.hidden=true;p.next=1e12;p.nextFieldDrop=1e12;p.nextEliteChest=1e12;p.artifacts=[];clearField();time=70;await zload();await mapReady();cameraZoom=cameraTarget();await Promise.all(T.map(i=>bake(sheet(i),216,180,.75)));formation(T);hudKey=''}
 function toStage(s){stageIndex=s;void zload();clearField();p.x=p.y=0;void mapReady();for(const m of SQ)if(m.o){m.o.x=p.x-50;m.o.y=p.y-20}}
 function pvStage(on){document.body.classList.toggle('dpPv',on);PV=on;try{resize()}catch(_){}}
 
@@ -86,8 +94,8 @@ let ZV=k=>k;/* 부위 파괴 등으로 그림을 바꿀 때 */
 const zI={},zimg=k=>zI[k]||(zI[k]=Object.assign(new Image(),{src:'fx/zero/z'+String(k).padStart(2,'0')+'.webp'})),zS=new WeakMap();
 /* 종류: 질주형 사냥개, 중장형 거구, 방호형 망령, 기습형 비행체, 일반형 추적자와 거미(섹터마다 비율이 바뀜), 정예 기사와 지네, 챕터별 근원체 */
 const zkind=e=>{const n=Math.max(0,sectorPacks[stageIndex].indexOf(e.species)),o=stageIndex%2;return e.type==='boss'||e.type==='final'?8+(stageIndex/5|0):e.type==='elite'?(n===1?7:6):e.type==='tank'?4:e.type==='runner'?0:e.type==='ward'?3:e.type==='shade'?5:n===0?1+o:n===1?2-o:3};
-function zload(){const l=[0,1,2,3,4,5,6,7,8+(stageIndex/5|0)];return Promise.all(l.map(k=>zimg(k).decode().catch(()=>{})))}
-function zpaint(c,k,f,r,lift=0){let im=zimg(ZV(k));if(!im.naturalWidth)im=zimg(k);if(!im.complete||!im.naturalWidth)return false;const[q,h,fl,cx]=ZM[k],d=r*ZH[k]/h;c.imageSmoothingEnabled=true;c.imageSmoothingQuality=k>7?'high':'medium';c.drawImage(im,f%8*q,(f>>3)*q,q,q,-cx*d,-fl*d-lift,d,d);return true}
+function zload(){const l=[0,1,2,3,4,5,6,7,8+(stageIndex/5|0)];return Promise.all(l.map(k=>bake(zimg(k),ZM[k][0],ZM[k][0],k>7?1:.62)))}
+function zpaint(c,k,f,r,lift=0){let im=zimg(ZV(k));if(!im.naturalWidth)im=zimg(k);if(!im.complete||!im.naturalWidth)return false;const[q,h,fl,cx]=ZM[k],d=r*ZH[k]/h;cut(c,im,q,q,8,f,-cx*d,-fl*d-lift,d,d);return true}
 function zframe(e,k,z){
  const b=e.type==='boss';let near=1e9;for(const m of SQ){const o=m.o||p;near=Math.min(near,Math.hypot(o.x-e.x,o.y-e.y))}
  if(b){if((e.castUntil||0)>time&&z.ce!==e.castUntil){z.ce=e.castUntil;z.cs=time}
@@ -113,13 +121,13 @@ function putObj(k,x,y,o={}){const q={k,x,y,t:time,...o};oimg(k);if(k===1)oimg(2)
 function drawObj(q){const c=ctx,a=time-q.t,im=oimg(q.k);if(a<0||!im.naturalWidth)return;const L=q.life?cl((q.life-a)/.35,0,1):1;if(L<=0)return;const h=OH[q.k],w=h*OZ[q.k][0]/OZ[q.k][1];let dy=0,sx=1,sy=1,al=L;
  if(q.drop){const u=a/.34;if(u<1){dy=-260*(1-u*u);sy=1.12;sx=.92}else{const v=cl((a-.34)/.22,0,1),b=Math.sin(v*Math.PI)*(1-v*.3);sy=1-.2*b;sx=1+.14*b;if(!q.l){q.l=1;shake=Math.max(shake,6);burst(q.x,q.y,'#cfc4e6',18,190);snd('chest')}}}
  else if(q.k===3){const u=eo(a/.45);sx=.3+.7*u;sy=u;al*=u}else{al*=cl(a/.4,0,1);dy=(1-eo(a/.4))*14}
- fieldShadow(c,q.x,q.y,w*.62*sx,w*.18,.8*al);c.save();c.globalAlpha*=al;c.translate(q.x,q.y+dy);c.scale(sx,sy);c.imageSmoothingQuality='high';c.drawImage(im,-w/2,-h*.94,w,h);
+ fieldShadow(c,q.x,q.y,w*.62*sx,w*.18,.8*al);c.save();c.globalAlpha*=al;c.translate(q.x,q.y+dy);c.scale(sx,sy);c.imageSmoothingQuality='medium';c.drawImage(im,-w/2,-h*.94,w,h);
  if(q.k===6||q.k===3||q.k===2){c.globalCompositeOperation='lighter';c.globalAlpha*=.16+.12*Math.sin(time*4);c.drawImage(im,-w/2,-h*.94,w,h)}c.restore()}
 
 /* ───── 부위 파괴(근원체 공통): 누른 부위에 피해가 쌓임. 0=공격 부위(장판 절반), 1=보상 부위(보상 1.5배) ───── */
 const X={brk:0,foc:0,ph:[1,1],slow:0,deb:[],lh:0},PT=[['뿔','꼬리'],['뼈 칼날','고리'],['등판','꼬리'],['팔','고리']],bch=()=>stageIndex/5|0,PB=()=>X.brk&2?1.5:1,PC=()=>(X.brk&1)+(X.brk>>1&1);
 const fb=document.createElement('div');fb.id='fnB';ZV=k=>k>7&&X.brk?k+'_'+X.brk:k;
-function partInit(){Object.assign(X,{brk:0,foc:0,ph:[1,1],slow:0,deb:[],lh:0});const c=bch();[1,2,3].forEach(i=>zimg((8+c)+'_'+i));fb.innerHTML=`<div class="pts">${PT[c].map((n,i)=>`<div data-pt="${i}"><img alt="" src="${A('d_'+c+'_'+i+'.webp')}"><span><b>${n}</b><em>${i?'보상 1.5배':'공격 절반'}</em><i><u></u></i></span></div>`).join('')}</div>`;partHud()}
+function partInit(){Object.assign(X,{brk:0,foc:0,ph:[1,1],slow:0,deb:[],lh:0});const c=bch();[1,2,3].forEach(i=>bake(zimg((8+c)+'_'+i),384,384,1));fb.innerHTML=`<div class="pts">${PT[c].map((n,i)=>`<div data-pt="${i}"><img alt="" src="${A('d_'+c+'_'+i+'.webp')}"><span><b>${n}</b><em>${i?'보상 1.5배':'공격 절반'}</em><i><u></u></i></span></div>`).join('')}</div>`;partHud()}
 function partHud(){fb.querySelectorAll('[data-pt]').forEach((d,i)=>{const b=X.brk>>i&1;d.className=b?'bk1':X.foc===i?'on':'';$('u',d).style.transform=`scaleX(${X.ph[i]})`;if(b)$('em',d).textContent='파괴'})}
 function partTick(o){if(!boss||!boss.dp)return;if(!X.lh)X.lh=boss.hp;const d=Math.max(0,X.lh-boss.hp);X.lh=boss.hp;let f=X.foc;if(X.brk>>f&1)f=X.foc=1-f;
  if(d&&!(X.brk>>f&1)&&boss.hp>0){X.ph[f]=Math.max(0,X.ph[f]-d/(o.bossHp*[.26,.22][f]));if(X.ph[f]<=0)partBreak(f)}
@@ -190,7 +198,7 @@ function paintHud(force){if(!p||!SQ.length)return;const k=SQ.map(m=>m.i+(m.o?'':
 setInterval(()=>{if(!hud.hidden&&mode==='play')try{paintHud()}catch(e){console.warn(e)}},80);
 function banner(t,s='',c='#d7bcff'){const b=document.createElement('div');b.className='dpBn';b.style.setProperty('--c',c);b.innerHTML=(s?`<small>${s}</small>`:'')+`<b>${t}</b>`;document.body.append(b);setTimeout(()=>b.remove(),1500)}
 function screen(html,cls=''){el.className='fs18x '+cls;el.innerHTML='<div class="wr">'+html+'</div>';el.hidden=false;el.scrollTop=0;hud.hidden=true;fb.innerHTML='';gbOff();document.body.classList.remove('fnDark');window.__dpView=view}
-function fight(){pvStage(false);el.hidden=true;hud.hidden=false;hudKey='';touch=null;mode='play';last=performance.now();paintHud(true)}
+function fight(){pvStage(false);cameraZoom=cameraTarget();el.hidden=true;hud.hidden=false;hudKey='';touch=null;mode='play';last=performance.now();paintHud(true)}
 function halt(){mode='deep';touch=null}
 function wipe(f){if(busy)return;busy=true;const w=document.createElement('div');w.className='dpWp';document.body.append(w);setTimeout(async()=>{try{await f()}catch(e){console.error(e)}w.classList.add('o');busy=false;setTimeout(()=>w.remove(),320)},260)}
 function pauseBox(){if(TK.cut||mode!=='play')return;halt();const d=document.createElement('div');d.className='dpPs';d.innerHTML='<div class="btn pri" data-x="1">작전 계속</div><div class="btn" data-x="2">작전 포기</div>';document.body.append(d);d.onclick=e=>{const x=e.target.dataset.x;if(!x)return;d.remove();if(x==='1'){mode='play';last=performance.now()}else{const q=TK.quit;TK.quit=null;TK.tick=null;if(q)q();else wipe(home)}}}
@@ -204,16 +212,17 @@ const gb=document.createElement('div');gb.id='dpG';gb.hidden=true;document.body.
 const GN={seal:'오벨리스크 파괴',zone:'제단 점거',hold:'구역 방어',elite:'정예 격파'};
 function mkOb(x,y,m){const e=addEnemy({type:'tank',angle:0,radius:220});if(!e)return null;Object.assign(e,{obk:1,x,y,ox:x,oy:y,r:25,speed:0,contactScale:1e-6,armor:0,shield:0,maxShield:0,specialCd:1e9,born:time,sp:time+1.5+Math.random()*2});e.hp=e.maxHp=e.maxHp*m;return e}
 function drawOb(c,e){const im=oimg(6);if(!im.naturalWidth)return;const h=OH[6]*1.15,w=h*OZ[6][0]/OZ[6][1],u=eo((time-e.born)/.5),hit=cl((e.flash||0)/.13,0,1),gy=e.oy+20,sx=hit*Math.sin(time*70)*2.4;fieldShadow(c,e.ox,gy,w*.66,w*.2,.85*u);
- c.save();c.translate(e.ox+sx,gy);c.scale(1,u);c.imageSmoothingQuality='high';c.drawImage(im,-w/2,-h*.94,w,h);c.globalCompositeOperation='lighter';c.globalAlpha=.14+.12*Math.sin(time*4+e.ox)+hit*.45;c.drawImage(im,-w/2,-h*.94,w,h);c.restore();
+ c.save();c.translate(e.ox+sx,gy);c.scale(1,u);c.imageSmoothingQuality='medium';c.drawImage(im,-w/2,-h*.94,w,h);c.globalCompositeOperation='lighter';c.globalAlpha=.14+.12*Math.sin(time*4+e.ox)+hit*.45;c.drawImage(im,-w/2,-h*.94,w,h);c.restore();
  if(e.hp<e.maxHp){c.fillStyle='rgba(10,6,16,.85)';c.fillRect(e.ox-27,gy+8,54,6);c.fillStyle='#b98cff';c.fillRect(e.ox-26,gy+9,52*cl(e.hp/e.maxHp,0,1),4)}}
 /* 점거 자리: 바닥에 번지는 빛. 찬 만큼 안쪽부터 밝아짐 */
-function drawZone(){const z=TK.zn;if(!z)return;const c=ctx,u=eo((time-z.t)/.5),g=(r,a,k)=>{const q=c.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,`rgba(${k},${a})`);q.addColorStop(.72,`rgba(${k},${a*.62})`);q.addColorStop(1,`rgba(${k},0)`);c.fillStyle=q;c.beginPath();c.arc(0,0,r,0,7);c.fill()};
+const zGl={},zglow=k=>{if(zGl[k])return zGl[k];const v=document.createElement('canvas');v.width=v.height=256;const c=v.getContext('2d'),q=c.createRadialGradient(128,128,0,128,128,128);q.addColorStop(0,`rgba(${k},1)`);q.addColorStop(.72,`rgba(${k},.62)`);q.addColorStop(1,`rgba(${k},0)`);c.fillStyle=q;c.fillRect(0,0,256,256);return zGl[k]=v};
+function drawZone(){const z=TK.zn;if(!z)return;const c=ctx,u=eo((time-z.t)/.5),g=(r,a,k)=>{c.globalAlpha=a;c.drawImage(zglow(k),-r,-r,r*2,r*2)};
  c.save();c.translate(z.x,z.y);c.scale(u,u*.62);c.globalCompositeOperation='lighter';g(z.r*1.14,z.in?.32:.27,'126,72,214');if(z.v>0)g(z.r*Math.sqrt(z.v)*1.1,.42,'196,150,255');c.restore()}
 /* 화면 밖 목표: 가장자리에 그 물건 그림과 남은 거리 */
 function marks(L){while(gb.querySelectorAll('.mk').length<L.length){const d=document.createElement('div');d.className='mk';d.innerHTML='<img alt=""><b></b>';gb.append(d)}
  gb.querySelectorAll('.mk').forEach((d,i)=>{const q=L[i];if(!q){d.hidden=true;return}const dx=(q.x-p.x)*cameraZoom,dy=(q.y-p.y-30)*cameraZoom,T=-H_()/2+Math.min(262,H_()*.405),B=H_()/2-214,R_=W/2-(dx>0?112:30);if(Math.abs(dx)<W/2-6&&dy>T-20&&dy<B+90){d.hidden=true;return}d.hidden=false;
   const k=Math.min(1,R_/Math.max(1,Math.abs(dx)),dy<0?T/Math.min(-1,dy):B/Math.max(1,dy)),im=d.firstChild;if(d.dataset.i!==q.i){d.dataset.i=q.i;im.src=q.i}d.style.transform=`translate(${W/2+dx*k}px,${H_()/2+dy*k}px)`;d.lastChild.textContent=Math.round(Math.hypot(q.x-p.x,q.y-p.y)/10)+'m'})}
-const H_=()=>canvas.clientHeight;
+const H_=()=>canvas.height/Math.max(.1,canvas.width/Math.max(1,W));
 function goalInit(o){gb.innerHTML='';gb.hidden=false;TK.zn=null;TK.obs=null;TK.lx=TK.ly=TK.la=undefined;TK.rc=0;TK.cv=null;TK.sg=null;TK.mk=null;TK.sn=TK.sa=0;TK.fcv=null;TK.st=[];document.body.classList.toggle('dpCor',!!o.cor);
  if(o.goal==='zone'){const a=Math.random()<.5?-1:1;TK.zn={x:p.x+a*70,y:p.y-190,r:126,v:0,t:time+.3,need:o.zone||11};putObj(0,TK.zn.x,TK.zn.y+16)}
  if(o.cor)gb.insertAdjacentHTML('beforeend','<div class="cor"><b>침식</b><i><u></u></i><s></s></div>');
@@ -243,11 +252,11 @@ function stgTick(o,dt){const S=TK.sg;if(!boss||!boss.dp||boss.hp<=0)return;
   else{snd('awaken');shake=24;const f=document.createElement('div');f.className='dpFl';document.body.append(f);setTimeout(()=>f.remove(),700);p.hp-=p.maxHp*.3;burst(p.x,p.y,'#9a4bff',60,420);banner('저지 실패','−30%','#ff8a96')}}}
 function drawStg(){const S=TK.sg;if(!S||!boss)return;const c=ctx,im=imgD,T=time-S.t;if(!im.naturalWidth)return;let r=34+96*eo(T/6)*(.55+.45*(S.k??1)),al=1,x=boss.x,y=boss.y-112;
  if(S.end){const a=time-S.end;al=cl(1-a/.45,0,1);if(S.ok)r*=1-.5*eo(a/.4);else{r+=1100*Math.pow(a/.45,2);y+=(p.y-y)*cl(a/.3,0,1);x+=(p.x-x)*cl(a/.3,0,1)}}
- const j=S.end?0:(1-(S.k??1))*5;c.save();c.globalAlpha=al*cl(T/.3,0,1);c.translate(x+Math.sin(time*61)*j,y+Math.cos(time*53)*j);c.rotate(-time*.35);c.imageSmoothingQuality='high';c.drawImage(im,-r,-r,r*2,r*2);c.globalCompositeOperation='lighter';c.globalAlpha*=.25+.2*Math.sin(time*9);c.drawImage(im,-r*1.06,-r*1.06,r*2.12,r*2.12);c.restore()}
+ const j=S.end?0:(1-(S.k??1))*5;c.save();c.globalAlpha=al*cl(T/.3,0,1);c.translate(x+Math.sin(time*61)*j,y+Math.cos(time*53)*j);c.rotate(-time*.35);c.imageSmoothingQuality='medium';c.drawImage(im,-r,-r,r*2,r*2);c.globalCompositeOperation='lighter';c.globalAlpha*=.25+.2*Math.sin(time*9);c.drawImage(im,-r*1.06,-r*1.06,r*2.12,r*2.12);c.restore()}
 const imgD=Object.assign(new Image(),{src:A('d_disk.webp')});
 function gbOff(){gb.hidden=true;gb.innerHTML='';document.body.classList.remove('dpCor','dpSt')}
-/* 층을 내려감: 콘텐츠 그림의 구멍 속으로 떨어짐 */
-function plunge(n){document.querySelector('.dpPl')?.remove();const d=document.createElement('div');d.className='dpPl';d.innerHTML=`<div class="im" style="background-image:url(${A('k0.webp')})"></div><div class="fl">${[n-1,n].map(x=>`<b>${x>0?x+'층':''}</b>`).join('')}</div>`;document.body.append(d);snd('shield',.7);setTimeout(()=>{d.classList.add('o');setTimeout(()=>d.remove(),340)},1080)}
+/* 층 이동: 확대 연출 없음(2027-01-01 사용자 지시). 어두운 화면에서 층 숫자만 넘어감 */
+function plunge(n){document.querySelector('.dpPl')?.remove();const d=document.createElement('div');d.className='dpPl';d.innerHTML=`<div class="fl">${[n-1,n].map(x=>`<b>${x>0?x+'층':''}</b>`).join('')}</div>`;document.body.append(d);snd('shield',.7);setTimeout(()=>{d.classList.add('o');setTimeout(()=>d.remove(),260)},620)}
 
 /* 전투 공통: 처치 목표 / 정예 / 보스 */
 /* 시작하자마자 바닥이 비어 보이지 않게, 맵 그림을 기다렸다가 화면만큼 미리 구움 */
@@ -593,13 +602,13 @@ ult=function(k){if(mode!=='play'||!TK.g||(TK.g[k]||0)<1||!p.fusions[k])return;TK
  zFuse(zp(ia),zp(ib),F.name,document.body,()=>{if(TK!==tk)return;TK.cut=0;if(view!=='fight')return;for(let i=0;i<3;i++)BQ.push({k,mul:2.6,at:time+i*.32});/* 연출 중에 일시정지를 눌렀으면 이어서 할 때 나감 */if(mode==='deep'&&!hud.hidden&&!$('.dpPs',document)){mode='play';last=performance.now()}})};
 /* 콘텐츠 진입: 첫 화면 카드에서 들어갈 때만 */
 let PEND=null;const wipe0=wipe;el.addEventListener('click',e=>{const t=e.target.closest('.md[data-go]');PEND=view==='home'&&t&&!t.classList.contains('off')?{k:['deep','hold','raid','nem'].indexOf(t.dataset.go),r:t.getBoundingClientRect()}:null},true);
-let cold=0;{const dr=draw;draw=function(){if(cold)return;return dr.apply(this,arguments)}}
+let cold=0;{const dr=draw;draw=function(){if(cold)return;/* 숨겨 둔 원래 전투 표시는 갱신하지 않음 */hudAt=last;if(p&&p.hp>p.maxHp)p.hp=p.maxHp;return dr.apply(this,arguments)};updateXpVisual=()=>{};syncHudCover=()=>0}
 wipe=function(f){const P=PEND;PEND=null;if(!P||P.k<0)return wipe0(f);if(busy)return;busy=true;zGate(P.k,P.r,async()=>{preview.p=null;/* 문에 완전히 가려진 동안 뒤 화면은 합성에서 뺌 */document.body.classList.add('zHid');try{await f();if(preview.p){await Promise.race([preview.p,new Promise(q=>setTimeout(q,7000))]);await calm(1600)}}catch(e){console.error(e)}
   /* 문이 열리는 0.5초 동안은 뒤의 전투를 멈춰 둠 */if(PV&&mode==='play'){mode='setup';cold=1}document.body.classList.remove('zHid');await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)))},document.body,{icon:H(['sum','obe','eli','exe'][P.k]),snd:i=>snd(i?'shield':'awaken',i?.5:.8)}).catch(e=>console.warn(e)).finally(()=>{busy=false;if(cold){cold=0;if(PV&&mode==='setup'){mode='play';last=performance.now()}}})};
 /* 문 뒤에서 첫 스킬 그림까지 만들어지고 화면이 고르게 나올 때까지 기다림(최대 ms) */
 const calm=ms=>new Promise(q=>{const t0=performance.now();let l=t0,n=0;const g=()=>{const t=performance.now();n=t-l<26?n+1:0;l=t;if((n>=14&&t-t0>650)||t-t0>ms)q();else requestAnimationFrame(g)};requestAnimationFrame(g)});
 /* 첫 화면에 있는 동안 편성 요원과 몬스터 그림을 미리 풀어 둠 */
-const hp0=homePaint;homePaint=function(){hp0();setTimeout(()=>{if(view!=='home')return;for(const i of team)if(i!=null)sheet(i).decode?.().catch(()=>{});for(const k of[0,1,2,3,4,5,6,7])zimg(k).decode?.().catch(()=>{})},700)};
+const hp0=homePaint;homePaint=function(){hp0();setTimeout(()=>{if(view!=='home')return;for(const i of team)if(i!=null)void bake(sheet(i),216,180,.75);for(const k of[0,1,2,3,4,5,6,7])void bake(zimg(k),256+128*(k>5),256+128*(k>5),.62)},700)};
 for(const n of['gl','gr','lo','li','sum','def','eli','exe','obe','alt','nx','tx',...['g_goal','g_cor','g_foe','g_part'].flatMap(x=>[x,x+'_e'])])pre(n);
 /* 버튼에서 손가락을 끌면 이동으로 바뀜. 그대로 떼면 교대, 융합 */
 let HD=null;hud.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-s],[data-f]');if(!t||mode!=='play')return;e.preventDefault();e.stopImmediatePropagation();if(HD)return;HD={id:e.pointerId,x:e.clientX,y:e.clientY,s:t.dataset.s,f:t.dataset.f,d:0};t.classList.add('dn');HD.t=t;try{hud.setPointerCapture(e.pointerId)}catch(_){}},true);

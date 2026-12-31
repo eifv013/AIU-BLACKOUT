@@ -31,17 +31,18 @@ html body #panel#panel .r16Root .r16Row>button.u18Lack{background:#241a38!import
 html body #panel#panel .r16Root .r16Row>button.u18Lack b{color:#ff8a7a!important}
 html body #panel#panel .r16Root .r16Row>button:disabled:not(.u18Lack) b{color:#cdbbe8!important}
 /* 보급 칸: 광고 칸과 구매 칸을 같은 모양으로 (그림 칸 64, 이름, 내용, 버튼) */
-html body #panel#panel .sv16Root .svT:not(.wide){display:grid!important;grid-template-rows:64px 18px 16px 36px!important;justify-items:center!important;align-items:center!important;gap:5px!important;padding:14px 5px 8px!important;border-radius:14px!important;background:#1b1429!important}
-html body #panel#panel .sv16Root .svT:not(.wide) .ic{width:64px!important;height:64px!important;border-radius:14px!important;background:#0f0a18!important;overflow:hidden!important;display:grid!important;place-items:center!important}
-html body #panel#panel .sv16Root .svT:not(.wide) .ic img{width:64px!important;height:64px!important;border-radius:0!important;object-fit:cover!important}
-html body #panel#panel .sv16Root .svT:not(.wide) .ic .resourceIcon{width:44px!important;height:44px!important}
-html body #panel#panel .sv16Root .svT:not(.wide) .ic .resourceIcon img{width:44px!important;height:44px!important;object-fit:contain!important}
-html body #panel#panel .sv16Root .svT:not(.wide)>b{font-size:13px!important;letter-spacing:-.2px!important;line-height:18px!important;color:#fff!important}
-html body #panel#panel .sv16Root .svT:not(.wide)>small{grid-row:3!important;font-size:12px!important;line-height:16px!important;color:#f3d796!important;font-weight:700!important}
-html body #panel#panel .sv16Root .svT:not(.wide)>.pr{grid-row:4!important;margin:0!important;height:36px!important;font-size:14px!important;color:#fff!important;background:linear-gradient(180deg,#7446bd,#4c2788)!important}
-html body #panel#panel .sv16Root .svT:not(.wide)>.pr.free{background:linear-gradient(180deg,#7446bd,#4c2788)!important;color:#fff!important}
-html body #panel#panel .sv16Root .svT:not(.wide)>.pr:disabled{background:#241a38!important;color:#ff8a7a!important}
-html body #panel#panel .sv16Root .svT.out:not(.wide)>.pr:disabled{color:#9b8fb0!important}
+html body #panel#panel .sv16Root .svT{display:grid!important;grid-template-rows:64px 18px 16px 36px!important;justify-items:center!important;align-items:center!important;gap:5px!important;padding:14px 5px 8px!important;border-radius:14px!important;background:#1b1429!important}
+html body #panel#panel .sv16Root .svT .ic{width:64px!important;height:64px!important;border-radius:14px!important;background:#0f0a18!important;overflow:hidden!important;display:grid!important;place-items:center!important}
+html body #panel#panel .sv16Root .svT .ic img{width:64px!important;height:64px!important;border-radius:0!important;object-fit:contain!important}
+html body #panel#panel .sv16Root .svT .ic .resourceIcon{width:44px!important;height:44px!important}
+html body #panel#panel .sv16Root .svT .ic .resourceIcon img{width:44px!important;height:44px!important;object-fit:contain!important}
+html body #panel#panel .sv16Root .svT>b{font-size:13px!important;letter-spacing:-.2px!important;line-height:18px!important;color:#fff!important}
+html body #panel#panel .sv16Root .svT>small{grid-row:3!important;font-size:12px!important;line-height:16px!important;color:#f3d796!important;font-weight:700!important}
+html body #panel#panel .sv16Root .svT>.pr{grid-row:4!important;margin:0!important;height:36px!important;font-size:14px!important;color:#fff!important;background:linear-gradient(180deg,#7446bd,#4c2788)!important}
+html body #panel#panel .sv16Root .svT>.pr.free{background:linear-gradient(180deg,#7446bd,#4c2788)!important;color:#fff!important}
+html body #panel#panel .sv16Root .svT>.pr:disabled{background:#241a38!important;color:#ff8a7a!important}
+html body #panel#panel .sv16Root .svT.out>.pr:disabled{color:#9b8fb0!important}
+html body #panel#panel .sv16Root .svT.lk>.pr:disabled{color:#9b8fb0!important}
 html body #panel#panel .sv16Root .svT .lim{top:8px!important;right:8px!important;font-size:11px!important;color:#e3d9f5!important;background:#0b0712cc!important}
 html body #panel#panel .sv16Root .svHd small{display:flex!important;align-items:center!important;gap:5px!important}
 html body #panel#panel .sv16Root .svHd small .resourceIcon{width:22px!important;height:22px!important}
