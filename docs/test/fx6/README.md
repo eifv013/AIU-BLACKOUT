@@ -1,3 +1,15 @@
+# 융합 4종, 각성 2종 연출 (2027-01-01 밤 다시 만듦)
+
+사용자 지적: "이펙트가 부자연스러움", "각성이랍시고 연출이 빈약함". 그림 조각을 도장처럼 찍던 1, 2차본은 버림.
+- 불, 연기, 물은 `tools/skillfx/sim`(fluid.py 계산기, sims.py 장면 설정)에서 실제로 계산해 `docs/test/fx/s27/*.webp` 로 구움. 다시 구우면 `meta.py` 도 실행
+  - 굽기: `python sims.py hell,boom` (numpy, scipy, numba, pillow 필요). 둘째 값을 주면 작은 크기 미리보기만
+- `sim.fx.js`: 장면을 섞어 이어 그리는 부분(`FD.__sim`). 여섯 파일보다 먼저 끼울 것
+- 확인: `docs/test/fx6_lab.html?id=nr_I`. 본 게임에는 아직 안 넣음
+
+아래는 처음 GPT에게 준 안내(기준은 그대로 유효).
+
+---
+
 # 융합 4종, 각성 2종 연출 제작 안내 (2027-01-01)
 
 만들 파일(각각 따로, 이 폴더에만): `nf22.fx.js nf27.fx.js nf37.fx.js nf41.fx.js nr_I.fx.js nr_G.fx.js`

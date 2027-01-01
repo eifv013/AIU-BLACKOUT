@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 from playwright.async_api import async_playwright as P
 R=pathlib.Path(__file__).resolve().parents[2]/'docs/test';O=pathlib.Path(sys.argv[1]);IDS=['nf22','nf27','nf37','nf41','nr_I','nr_G']
 s=(R/'index.html').read_text();m='window.__fd3=FD;';assert s.count(m)==1
-fx=''.join('try{'+(R/f'fx6/{i}.fx.js').read_text()+'\n}catch(e){console.error("'+i+'",e)}\n' for i in IDS);s=s.replace(m,fx+m)
+fx=''.join('try{'+(R/f'fx6/{i}.fx.js').read_text()+'\n}catch(e){console.error("'+i+'",e)}\n' for i in ['sim']+IDS);s=s.replace(m,fx+m)
 while '/*ONLINE_ONLY BEGIN*/' in s:a=s.index('/*ONLINE_ONLY BEGIN*/');b=s.index('/*ONLINE_ONLY END*/',a);s=s[:a]+s[b+19:]
 s=re.sub('<title>.*?</title>','<title>융합, 각성 연출 시안</title>',s,count=1)
 add='<script>'+(R/'fx6/lab.js').read_text()+'</script>';k=s.rfind('</body>');s=s[:k]+add+s[k:] if k>0 else s+add
