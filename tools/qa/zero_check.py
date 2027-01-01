@@ -64,7 +64,15 @@ async def m():
     # 하강: 잠긴 챕터, 계약, 철수
     await fr.click('[data-go=deep]');await w(1500);await shot('z3_squad');ck('잠긴 챕터 2개',await F("document.querySelectorAll('.chs .lk').length")==2);await fr.click('[data-ch="3"]');await w(200);ck('잠긴 챕터 안 열림',await ev('chap')==1);n=await F("document.querySelectorAll('.sq .pl .mf').length");ck('편성에 보유 요원만',n==OW,n)
     await fr.click('[data-go=deepStart]');x=await until(['doors'],20);await w(1800);ck('하강 출격',x=='doors' and await E("__f.calls.filter(c=>c[0].startsWith('aiu_zero')).at(-1)[0]")=='aiu_zero_begin',x+' '+await E("JSON.stringify(__f.calls)"));await shot('z4_doors')
-    await ev("(R.d[0]='supply',R.t[0]='봉인',0)");await fr.click('[data-door="0"]');await w(2500);await shot('z5_fight');x=await until(['doors','rs','result']);await w(1500);ck('방 하나 통과',x=='doors' and await ev('R.n')==1,x)
+    await ev("(R.d[0]='supply',R.t[0]='봉인',0)");await fr.click('[data-door="0"]');await w(2500);await shot('z5_fight');x=await until(['gear','rs','result']);await w(900);ck('방 뒤 스킬 장착 화면',x=='gear',x);ck('전투에서 스킬을 주움',await ev('R.g.bag.length')>0,await ev('R.g.bag.length'))
+    # 하강 스킬: 합치기(같은 것 3개, 아무거나 3개), 장착, 갈래, 잠긴 칸, 빼기
+    await ev("(()=>{const o=ownW(),g=R.g.pool.filter(k=>!o.includes(k));R.g.bag.length=0;R.g.bag.push(...[0,0,0].map(()=>({w:g[0],t:1,b:null})),{w:g[1],t:3,b:null});gear();return 0})()")
+    await w(300);await fr.click('[data-gm]');await w(300);ck('같은 것 3개 합치면 2단계 1개',await ev("R.g.bag.length")==2 and await ev("R.g.bag.some(q=>q.t===2)"),await ev("JSON.stringify(R.g.bag)"))
+    i=await ev("R.g.bag.findIndex(q=>q.t===3)");a0=await ev("team[0]");await fr.click(f'[data-gb="{i}"]');await fr.click(f'[data-gq="{a0},2"]');await w(200);ck('잠긴 칸에는 안 끼워짐',await ev(f"EX[{a0}][2]===null"))
+    if not await ev("R.g.bag.length")==2 or not await F("!!document.querySelector('.gs.ok')"):await fr.click(f'[data-gb="{i}"]')
+    await fr.click(f'[data-gq="{a0},0"]');await w(300);ck('3단계는 갈래를 고름',await F("document.querySelectorAll('.gxB [data-gx]').length")==3);await fr.click('.gxB [data-gx="1"]');await w(400);ck('요원 칸에 장착',await ev(f"EX[{a0}][0]?.t===3&&EX[{a0}][0].b===1&&R.g.bag.length===1"),await ev("JSON.stringify(EX)"))
+    o=await F("[document.querySelector('#dp').scrollWidth-innerWidth,(b=>b.scrollHeight-b.clientHeight)(document.querySelector('.bxg'))].join()");ck('장착 화면 넘침 없음',o=='0,0',o);await shot('z5b_gear')
+    await fr.click('[data-gn]');x=await until(['doors'],8);await w(1500);ck('방 하나 통과',x=='doors' and await ev('R.n')==1,x);ck('끼운 스킬이 전투에 들어감',await ev("skAll().length")==4,await ev("skAll().length"))
     if x=='doors':
       await fr.click('[data-alt]');await w(700);await fr.click('[data-pc]:not([data-pc=back])');await w(1600);ck('침식 계약',await ev('R.px.length')==1);await fr.click('[data-out]');await w(400);await fr.click('.dpPs [data-x="2"]');await until(['result'],8);await w(900)
       c=await E("JSON.stringify(__f.calls.at(-1)[1].p)");ck('철수 정산 내용','"w":"out"' in c and '"rooms":["supply"]' in c and '"pacts":[[1,' in c,c);ck('본 게임 지갑에 들어옴',await E("profile.credits")==1700);await shot('z6_out');await fr.click('[data-go=home]');await w(900);ck('횟수 2/3회',await F("document.querySelector('[data-go=deep] .rt em').textContent")=='2/3회')
