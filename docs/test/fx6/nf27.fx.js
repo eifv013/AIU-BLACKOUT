@@ -10,63 +10,101 @@
     c.globalAlpha=sat(f);
     c.drawImage(im,x-w*.5,y-h*.5,w,h);
   };
-  // 겹쳐도 발광하지 않는 검푸른 물살. 아래는 검게 잠기고 위로 갈수록 빛이 비친다.
-  const water=[];
-  function face(i){
-    if(water[i])return water[i];
-    if(!kTint('sband1',sea)||!kTint('smoke_07',deep)||!kTint('smoke_08',deep))return null;
+  // 소용돌이의 어두운 속과 꺾이는 물살을 기존 질감으로 한 번만 합성한다.
+  const swirls=[];
+  function eddy(i){
+    if(swirls[i])return swirls[i];
+    if(!kTint('smoke_07',deep)||!kTint('smoke_08',deep)||!kTint('flame_04',sea)||!kTint('flame_01',sea))return null;
     const cv=document.createElement('canvas');
-    cv.width=112;cv.height=144;
+    cv.width=cv.height=200;
     const g=cv.getContext('2d');
-    stamp(g,'smoke_07',deep,56,77,154,164,1);
-    stamp(g,'smoke_08','#041e33',56,66,135,156,1);
-    stamp(g,'smoke_07','#06263d',55,64,121,143,.96);
+    g.translate(100,100);g.rotate(i*1.37);
+    stamp(g,'smoke_08','#031a32',0,0,175,151,1);
+    stamp(g,'smoke_07','#06394e',3,-6,142,155,.93);
     g.globalCompositeOperation='source-atop';
-    stamp(g,'smoke_08','#0c5266',55,38,160,107,.82);
-    stamp(g,'flame_04','#46adb0',49+i*5,68,107,162,.77);
-    for(let n=0;n<6;n++){
-      g.save();g.translate(12+n*17,50+12*Math.cos(n+i));g.rotate(1.34+.32*Math.sin(3*n+i));
-      stamp(g,n%2?'sband0':'sband1',n%3?'#287087':'#010e1c',0,0,106,17+n*4,.55);
-      g.restore();
+    for(let j=0;j<3;j++){
+      g.rotate(1.95+i*.14);
+      stamp(g,'smoke_08',j===0?'#0a5368':'#031b32',11,-23,131,89,.9);
+      stamp(g,j%2?'flame_01':'flame_04','#55b8c3',7,-16,155,113,.97);
     }
-    water[i]=cv;
-    return cv;
+    stamp(g,'smoke_07',deep,-4,3,68,59,.73);
+    return swirls[i]=cv;
   }
 
+  // 한 번의 쇄도 안에 큰 너울과 작은 소용돌이가 서로 다른 속도로 돈다.
   R.gx_nf27_surge=(c,o,q,t)=>{
-    const u=sat(q),f=sat(t/.105)*sat((span-t)/.16),w=half(u),D=front(o.range,u);
+    const f=sat(t/.16)*sat((o.dur-t)/.27);
     if(f<.01)return;
-    const {dx,dy,j}=o,phase=7*t+j*2.3,H=(57+6*j)*f;
-    c.save();c.translate(o.x+dx*D,o.y+dy*D+5);
-    c.globalCompositeOperation='source-over';
-    // 먼저 물벽의 밑동을 포개고 같은 높이의 물마루만 따로 그린다.
-    for(let i=-5;i<=5;i++){
-      const v=i*.2,s=v*w,l=-v*v*14+5*Math.sin(phase+i*1.6);
-      const x=dx*l-dy*s,y=dy*l+dx*s,z=H*(1-.28*v*v)*(.98+.14*Math.sin(phase+i*1.31));
-      const b=(1-.48*v*v)*f,B=52+w*.35;
-      const lip=5+6*Math.sin(phase*1.4+i*.7),X=x+dx*lip,Y=y+dy*lip-z;
-      const a=o.peaks[i+5];
-      a.x=X;a.y=Y;a.b=b;
-      const body=face((i+5+j)%4);
-      if(body){
-        c.globalAlpha=b;
-        c.drawImage(body,(x+X-B)*.5,Y-13,B,z+36);
-      }
-      stamp(c,'smoke_07','#010e1f',x,y-4,B*1.2,45,b*.79);
-      stamp(c,'flame_02','#52a5ae',X,Y+z*.42,39,z*1.3,b*.72);
-      stamp(c,'smoke_08','#187084',X,Y+8,B*.85,39,b*.79);
-    }
-    for(let i=0;i<11;i++){
-      const {x,y,b}=o.peaks[i],s=(t*2.45+i*.372)%1;
-      const width=27+w*.21;
-      c.save();c.translate(x,y);
-      c.rotate(o.a+Math.PI/2+.27*Math.sin(phase+i));
-      stamp(c,'sband1','#98cacc',0,0,width*1.45,23,.79*b);
-      stamp(c,'dirt_03',foam,0,0,width*1.17,20,b);
+    const {dx,dy,range}=o,lead=sat(t/span),back=sat((t-.58)/span);
+    const head=front(range,lead),tail=front(range,back)*.79;
+    const depth=head-tail,wide=half(lead),roll=t*6.4+o.phase;
+    c.save();c.translate(o.x,o.y+6);c.globalCompositeOperation='source-over';
+    // 후미가 밀려올 때까지 선두와 후미 사이의 수면은 끊기지 않는다.
+    for(let i=0;i<5;i++){
+      const v=i*.25,d=tail+v*depth,s=12*Math.sin(roll*.6+i*1.35);
+      c.save();c.translate(dx*d-dy*s,dy*d+dx*s-11);
+      c.rotate(o.a+.18*Math.sin(roll+i));
+      stamp(c,i%2?'smoke_08':'smoke_07',deep,0,0,130+depth*.62,wide*(1.88+v*.67),f);
       c.restore();
-      const lift=4*s*(1-s);
-      stamp(c,'dirt_01',foam,x+dx*13*s,y+dy*13*s-16*lift,width,27,lift*b);
-      stamp(c,'smoke_03',foam,x,y-2,width*.92,21,b*.88);
+    }
+    for(const m of o.currents){
+      const u=m.u+.08*Math.sin(roll+m.p),d=tail+depth*u;
+      const s=wide*(m.v*(.64+.33*u)+.13*Math.cos(roll*.8+m.p));
+      const w=m.w*(.6+.47*lead),h=w*(.66+.13*Math.sin(roll+m.p));
+      const tex=eddy(m.tex);
+      if(!tex)continue;
+      c.save();c.translate(dx*d-dy*s,dy*d+dx*s-12-14*Math.cos(roll+m.p));
+      c.rotate(m.p+t*m.spin);c.globalAlpha=f*.91;c.drawImage(tex,-w*.625,-h*.625,w*1.25,h*1.25);c.restore();
+    }
+
+    // 물마루는 부분마다 솟는 높이와 기울기가 다르고, 정점을 넘으면 앞쪽으로 뒤집힌다.
+    for(const m of o.breakers){
+      const u=(t-m.start)/m.life;
+      if(u<=0||u>=1)continue;
+      const lift=sat(u/.43),fall=sat((u-.43)/.57),pour=fall*fall;
+      const h=m.h*lift*(2-lift)*(1-pour),b=f*sat(u*6)*sat((1-u)*5);
+      const s=wide*m.v+m.drift*(u-.35);
+      const d=tail+depth*m.u+13*Math.sin(m.p+u*3)-Math.max(0,-dy)*36*lead;
+      const x=dx*d-dy*s,y=dy*d+dx*s;
+      const travel=m.travel*(1-.65*sat((Math.abs(x)-101)/65));
+      const thrust=travel*fall,X=x+dx*thrust,Y=y+dy*thrust-h;
+      const w=m.w*(.62+.52*lift);
+      c.save();c.translate((x+X)*.5,(y+Y)*.5);
+      c.rotate(m.tilt*(1-u*1.5));
+      stamp(c,'smoke_07','#031729',0,7,w*1.47,h+69,b);
+      stamp(c,'smoke_08','#07354b',0,-6,w*1.33,h+64,b);
+      c.rotate(m.spin*u);
+      stamp(c,'flame_04','#49aeb7',0,0,w*1.37,w*1.03,b*.95);
+      stamp(c,'flame_01','#70bec6',w*.09,0,w*1.1,w*.89,b*.9);
+      c.restore();
+      // 무너지는 물마루의 안쪽에도 짙은 물을 남겨 물보라와 몸통을 잇는다.
+      const curl=Math.sin(fall*Math.PI);
+      stamp(c,'smoke_07','#0b4258',X-dx*thrust*.3,Y+14,w*1.32,72+curl*28,b);
+      c.save();c.translate(X,Y);c.rotate(m.tilt+o.a+Math.PI/2+m.spin*.22*fall);
+      stamp(c,'smoke_08','#207489',0,5,w*1.24,54,b);
+      stamp(c,'flame_04','#89cdd3',0,4,w*1.29,78,b*.98);
+      const froth=b*sat((u-.16)*4);
+      stamp(c,'smoke_08','#81b8c0',0,1,w*.97,21+fall*29,froth*.83);
+      stamp(c,'smoke_03','#c4eceb',0,0,w,29+fall*18,froth);
+      stamp(c,'fire_01','#d3f3f4',w*.08,0,w*.78,32+curl*26,froth*.83);
+      stamp(c,'dirt_03',foam,0,0,w*.86,21+fall*25,froth);
+      c.restore();
+
+      // 부서진 마루에서 떼어 낸 물보라는 솟은 자리에서 앞쪽으로 포물선을 그린다.
+      const v=sat((u-.35)/.65);
+      if(v>0){
+        const arc=4*v*(1-v),reach=travel*v*1.36;
+        const room=sat((310+y+dy*reach-m.h*(1-v))/68);
+        const px=x+dx*reach,py=y+dy*reach-m.h*(1-v)-m.spray*arc*room;
+        stamp(c,'smoke_03','#caecee',(px+X)*.5,(py+Y)*.5,w*.8,54,arc*b*.84);
+        stamp(c,'dirt_01',foam,px,py,w*(.4+.81*v),30+v*54,arc*b);
+        stamp(c,'dirt_03',foam,X+dx*19*fall,Y+dy*19*fall,w*.78,36+curl*22,arc*b);
+        for(const drop of m.drops){
+          const lateral=drop.side*v,forward=reach*drop.speed;
+          const Xd=x+dx*forward-dy*lateral,Yd=y+dy*forward+dx*lateral-m.h*(1-v)-drop.up*arc*room;
+          stamp(c,'fire_01',foam,Xd,Yd,drop.size,drop.size*1.3,arc*b);
+        }
+      }
     }
     c.restore();
   };
@@ -92,12 +130,24 @@
       kS('smoke_08',deep,X,Y,173,i*.03,1.3,{ground:1,sy:.45,blend:'source-over',s0:15,fin:.2,fout:.7});
       kS('smoke_07','#09364c',X,Y,103,.03+i*.033,.69,
         {blend:'source-over',s0:20,vy:-44,fin:.17,fout:.25});
-      kS('flame_02','#358b99',X,Y,76,.06+i*.03,.49,{s0:17,vy:-53,fin:.18,fout:.27,a:.46});
+      kS('flame_01','#358b99',X,Y,76,.06+i*.03,.49,{s0:17,vy:-53,fin:.18,fout:.27,a:.46});
     }
+    const currents=Array.from({length:17},(_,i)=>({
+      u:(i+.5)/17,v:((i*.618)%1)*2-1,p:rnd(0,TAU),tex:i%5,
+      spin:rnd(1.9,3.6)*(i%2?1:-1),w:rnd(113,169)
+    }));
+    const breakers=Array.from({length:23},(_,i)=>({
+      start:i*.046+rnd(-.05,.04),life:rnd(.39,.56),p:rnd(0,TAU),
+      u:i%3===0?rnd(.18,.69):rnd(.72,1),v:((i*.382+.43)%1)*1.86-.93,
+      h:rnd(39,82),w:rnd(71,122),tilt:rnd(-.62,.62),spin:rnd(1.35,3.1)*(i%2?1:-1),
+      travel:rnd(29,58),drift:rnd(-34,34),spray:rnd(26,53),
+      drops:Array.from({length:6},()=>({side:rnd(-53,53),speed:rnd(.69,1.55),up:rnd(19,67),size:rnd(5,13)}))
+    }));
+    add({k:'gx_nf27_surge',x,y,a,dx,dy,range,phase:rnd(0,TAU),currents,breakers,delay:.25,dur:1.56,t:3});
+    // 타격 주기는 수면과 독립적으로 유지한다.
     for(let j=0;j<3;j++){
       const hit=new Set(),plumes=[];
       at(.31+j*.29,()=>{
-        add({k:'gx_nf27_surge',x,y,a,dx,dy,j,range,dur:span,t:3,peaks:Array.from({length:11},()=>({}))});
         for(let i=1;i<=10;i++){
           const u=i/10,lo=front(range,u-.1),hi=front(range,u);
           at(u*span-.02,()=>{
@@ -120,14 +170,16 @@
         }
       });
     }
-    // 물이 빠지는 뒤를 따라 낮은 흰 김이 1초 동안 흩어진다.
-    for(let i=0;i<10;i++){
-      const u=(i+.5)/10,s=(i%2?1:-1)*half(u)*rnd(.18,.78),D=front(range,u);
-      const X=x+dx*D-dy*s,Y=y+dy*D+dx*s+8;
-      kS('smoke_07',deep,X,Y,181,.3+u*.71,1.5-u*.27,
-        {ground:1,sy:.45,blend:'source-over',s0:35,a:.8,fin:.22,fout:.55});
-      kS(i%2?'smoke_07':'smoke_08',mist,X,Y,rnd(155,211),1.69+u*.08,1,
-        {ground:1,sy:.45,blend:'source-over',s0:70,vx:-dx*49+rnd(-24,24),vy:-dy*48-9,a:.71,fin:.2,fout:.39});
+    // 서로 포개진 넓은 안개가 지면을 따라 한 층으로 흐른다.
+    const D=range*.55,X=x+dx*D,Y=y+dy*D+7;
+    const W=322+Math.abs(dx)*82,H=range*Math.abs(dy)+155*Math.abs(dx);
+    kS('smoke_07','#afc9d0',X,Y,490,1.62,1.16,
+      {ground:1,sy:.45,sx:W/390,blend:'source-over',s0:342,vx:-dx*26,vy:-dy*23,a:.59,fin:.32,fout:.45});
+    for(let i=0;i<8;i++){
+      const v=i/7-.5;
+      kS(i%2?'smoke_07':'smoke_08',mist,X+v*dx*60+18*Math.sin(i*2.3),Y+v*H,236,
+        1.64+rnd(0,.11),1.04,{ground:1,sy:.45,sx:W/226,blend:'source-over',s0:195,
+        vx:-dx*24+rnd(-21,21),vy:-dy*23-6,a:.41,fin:.31,fout:.45});
     }
   };
 })();
