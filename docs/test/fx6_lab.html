@@ -1,0 +1,11 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>융합, 각성 연출 시안</title><style>html,body{margin:0;height:100%;background:#0a0910;color:#cfc2e6;font:15px system-ui,sans-serif;display:grid;place-items:center}</style></head><body><p id="s">불러오는 중</p><script>
+/* 현재 TEST 게임(index.html)을 그대로 읽어 연출 파일만 끼움. TEST 본체는 바꾸지 않음 */
+(async()=>{const T=async p=>{const r=await fetch(p,{cache:'no-cache'});return r.ok?r.text():''},q='?v='+Date.now();
+try{const ids=['nf22','nf27','nf37','nf41','nr_I','nr_G'];let[s,lab,...fx]=await Promise.all([T('./index.html'),T('./fx6/lab.js'+q),...ids.map(i=>T('./fx6/'+i+'.fx.js'+q))]);
+ const m='window.__fd3=FD;';if(s.split(m).length!==2)throw Error('표식 없음');
+ const wrap=(c,i)=>'try{'+c+'\n}catch(e){console.error("fx6 '+ids[i]+'",e)}\n';
+ s=s.replace(m,()=>fx.map((c,i)=>c?wrap(c,i):'').join('')+m);
+ let a;while((a=s.indexOf('/*ONLINE_ONLY BEGIN*/'))>=0){const b=s.indexOf('/*ONLINE_ONLY END*/',a);s=s.slice(0,a)+s.slice(b+19)}
+ const lt='<'+'/script>',k=s.lastIndexOf('</body>'),add='<script>'+lab+lt;s=k>0?s.slice(0,k)+add+s.slice(k):s+add;
+ document.open();document.write(s);document.close()}catch(e){console.error(e);document.getElementById('s').textContent='불러오지 못했어요. '+e.message}})();
+</script></body></html>
