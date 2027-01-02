@@ -1,11 +1,13 @@
-/* 보일링 시: 발밑이 끓어오름 → 끓는 물기둥이 세 줄로 앞으로 밀려가며 솟고 무너짐 → 김이 남음 */
-(()=>{const{load,sim,lit,push}=FD.__sim;load('geyser');const C='#5fc8d0';
-FD.gx_nf27=()=>{const{a}=fdT(),x=p.x,y=p.y+6,pw=FP*(window.__sgPow||1),c=Math.cos(a),s=Math.sin(a),far=Math.abs(c)>.75?172:250;
-  sim('geyser',x+c*26,y+s*26,120,0,{f0:2,fps:22});lit(x,y,240,'#15505e',0,1,.35,{fin:.2});
-  // 물기둥 사이를 잇는 검푸른 물: 발밑에서 앞으로 밀려가며 넓어짐
-  for(let i=0;i<9;i++){const u=i/8,r=far*(.12+.95*u),b=a+rnd(-.5,.5)*(.5+.6*u),d=.04+u*.72;kS(i%2?'smoke_07':'smoke_08',i%3?'#062a34':'#0d4653',x+Math.cos(b)*r,y+Math.sin(b)*r,rnd(200,290),d,1.35,{ground:1,sy:.5,blend:'source-over',s0:50,vx:c*60,vy:s*44,drag:1.6,spin:rnd(-.5,.5),a:.82,fin:.16,fout:.8})}
-  for(let j=0;j<3;j++){const n=3+j,d=.22+j*.27,R0=far*(.36+.32*j),hit=new Set(),L=[];
-    for(let i=0;i<n;i++){const u=(i-(n-1)/2),b=a+u*.33,r=R0*(1-.05*Math.abs(u))+rnd(-9,9);L.push([x+Math.cos(b)*r,y+Math.sin(b)*r*.96,d+Math.abs(u)*.045+rnd(0,.04)])}
-    L.sort((m,o)=>m[1]-o[1]).forEach(([X,Y,t],i)=>{sim('geyser',X,Y,(235+j*32)*rnd(.88,1.15),t,{f0:2,fps:20,nb:1,flip:rnd(0,1)<.5,vx:c*26,vy:s*20});lit(X,Y,190,'#1d6a78',t,.8,.25,{fin:.15})});
-    at(d+.17,()=>{if(j===2)fuShake(.7);for(const e of live()){if(hit.has(e))continue;const dx=e.x-x,dy=e.y-y,l=Math.hypot(dx,dy),g=Math.abs(Math.atan2(Math.sin(Math.atan2(dy,dx)-a),Math.cos(Math.atan2(dy,dx)-a)));if(g>.95||Math.abs(l-R0)>62+(e.r||0))continue;hit.add(e);damage(e,(j===2?40:30)*pw,C);const k=(j===2?32:16)*(e.type==='boss'?.1:e.elite?.5:1);e.x+=c*k;e.y+=s*k}})}};
+/* 보일링 시(메일스트롬 + 펄스): 발밑에 검푸른 소용돌이 → 붓질 물결이 세 번, 갈수록 크게 앞으로 밀려감 → 물마루마다 물보라와 김 */
+(()=>{const{sat}=FD.__mat,C='#6fd0d2',F='#e6fbf6';
+FD.gx_nf27=()=>{const{a}=fdT(),x=p.x,y=p.y+6,pw=FP*(window.__sgPow||1),c=Math.cos(a),s=Math.sin(a),far=Math.min(Math.abs(c)>.05?175/Math.abs(c):999,Math.abs(s)>.05?265/Math.abs(s):999,265);
+  fsFloor(x,y,92,0,1.7,{img:'fl_sea'},0,{fin:.14,fout:.6,s0:.25,spin:-2.6,gl:.3});
+  for(let i=0;i<12;i++){const b=a+rnd(-.5,.5),r=far*rnd(.15,1);kS(i%2?'smoke_08':'smoke_07',i%3?'#04222b':'#0a3a46',x+Math.cos(b)*r,y+Math.sin(b)*r,rnd(150,210),.06+r/far*.7,1.2,{ground:1,sy:.6,blend:'source-over',vx:c*50,vy:s*36,ang:rnd(0,TAU),a:.8,fin:.14,fout:.75,s0:60})}
+  for(let j=0;j<3;j++){const d=.18+j*.34,T=.5+j*.05,r1=far*(.62+.19*j),w=250+j*75,hit=new Set();
+    // 한 번의 물결 = 뒤의 어두운 물 + 앞의 밝은 물마루
+    add({k:'gx_sea',x,y,r:400,a,r0:4,r1:r1*.86,w:w*.94,T,dur:T+.5,delay:d,f0:j*5+2,flip:1,hk:1.15,al:.8,t:3});add({k:'gx_sea',x,y,r:400,a,r0:16,r1,w,T,dur:T+.42,delay:d+.04,f0:j*6,flip:j%2,hk:1+.12*j,t:3});
+    for(let k=0;k<7;k++){const q=k/6,tt=d+T*(.25+.75*q),e=1-Math.pow(1-(.25+.75*q),1.7),r=16+(r1-16)*e+18,u=rnd(-.42,.42)*w*.8,X=x+c*r-s*u,Y=y+s*r+c*u;kSpray(X,Y-6,5,Math.atan2(s-.9,c),.7,330,k%2?F:C,tt,{life:.42,g:620});if(k%2)kS('splat'+k%4%2,F,X,Y-4,70+j*12,tt,.34,{s0:18,ease:5,ang:rnd(0,TAU),a:.75,fout:.26})}
+    at(d+.06,()=>{let n=0;const go=()=>{const q=Math.min(1,++n/6),r=16+(r1-16)*(1-Math.pow(1-q,1.7));for(const e of live()){if(hit.has(e))continue;const dx=e.x-x,dy=e.y-y,l=dx*c+dy*s,v=Math.abs(dy*c-dx*s);if(l<-14||l>r+34+(e.r||0)||v>w*.4+(e.r||0))continue;hit.add(e);damage(e,(j===2?40:30)*pw,C);const k=(j===2?34:16)*(e.type==='boss'?.1:e.elite?.5:1);e.x+=c*k;e.y+=s*k;zHitSea(e.x,e.y)}if(n<6)at(T/6,go)};go()});
+    at(d+T,()=>{const X=x+c*r1,Y=y+s*r1;if(j===2){fuShake(.9);hitStopFx(50)}for(let k=0;k<5+j*2;k++){const u=(k/(4+j*2)-.5)*w*.78;kSpray(X-s*u+c*14,Y+c*u+s*14,6,-Math.PI/2+c*.5,.8,380+j*60,k%2?F:C,0,{life:.5,g:700});kS('smoke_0'+(k%2?7:8),'#8fb4b6',X-s*u,Y+c*u-20,rnd(80,120),.1+rnd(0,.15),1.1,{blend:'source-over',vy:-rnd(44,80),vx:rnd(-14,14),ang:rnd(0,TAU),spin:rnd(-.5,.5),a:.34,fin:.22,fout:.75,s0:40})}kS('flare_01','#2fa9b4',X,Y,w*.8,0,.34,{a:.42,fout:.26})})}};
+const zHitSea=(x,y)=>{kS('splat'+(Math.random()<.5?0:1),F,x,y-8,84,0,.3,{s0:20,ease:6,ang:rnd(0,TAU),a:.85,fout:.22});kS('flare_01',C,x,y-8,90,0,.2,{a:.6,fout:.15})};
 })();

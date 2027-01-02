@@ -1,29 +1,22 @@
-/* 아마겟돈: 먹구름이 하늘을 덮음 → 거대한 운석 → 대폭발 → 번개가 적을 타고 번지며 운석비 → 구름까지 치솟는 벼락 */
-(()=>{const{load,sim,lit,embers,push,payer,sat}=FD.__sim;['cloud','meteor','boom'].forEach(load);const ice='#9fd0ff',org='#ff7a2c';
-// 번개 줄기: 통과한 이온 랜스의 번개 그림을 두 점 사이에 맞춤
-R.gx_arc=(c,o,q,t)=>{const u=sat(t/.06),X=o.x+(o.x2-o.x)*u,Y=o.y+(o.y2-o.y)*u,dx=X-o.x,dy=Y-o.y,L=Math.hypot(dx,dy);if(L<4)return;const f=sat((o.dur-t)/(o.dur*.6));c.translate((o.x+X)/2,(o.y+Y)/2);c.rotate(Math.atan2(dy,dx)-Math.PI/2);c.globalCompositeOperation='lighter';
-  for(let i=0;i<3;i++){const z=Math.floor(t*(i?24:16))+o.v+i,im=kTint('bolt'+z%3,i===1?'#e4f3ff':'#5f9bff');if(!im)continue;const w=Math.min(o.big?210:130,L*.9)*(i===2?-1.25:1)*(z%2?-1:1);c.save();c.scale(w,L*1.03);c.globalAlpha=f*(i===2?.5:.95);c.drawImage(im,-.5,-.5,1,1);c.restore()}};
-const arc=(x,y,x2,y2,d,dur,big)=>add({k:'gx_arc',x,y,x2,y2,r:200,delay:d,dur,v:(Math.random()*9)|0,big,t:3});
-// 떨어지는 운석: 불꼬리까지 한 장면. 가까워질수록 빨라지고 커짐
-R.gx_met=(c,o,q,t)=>{const k=q*(.35+.65*q),x=o.x+(o.x2-o.x)*k,y=o.y+(o.y2-o.y)*k,w=o.w*(.6+.4*q);c.translate(x,y);c.rotate(Math.atan2(o.y2-o.y,o.x2-o.x)-Math.PI/2);R.gx_sim(c,{s:'meteor',x:0,y:0,w,sy:1.2,loop:1,fps:26,dur:9,f0:o.f0,a:sat(t/.1)},0,t)};
-const fall=(x0,y0,x,y,w,d,T)=>{add({k:'gx_met',x:x0,y:y0,x2:x,y2:y,w,r:w,delay:d,dur:T,f0:rnd(0,16),t:3})};
-FD.gx_nr_G=()=>{const t=fdT(),px=p.x,py=p.y,x=px+clamp(t.x-px,-110,110),y=py+clamp(t.y-py,-120,170),top=py-292,pay=payer(FP*(window.__sgPow||1)),side=x>px?-1:1,IM=1.06;
-  const strike=(X,Y,r,cap,col,k)=>{for(const e of live())if(Math.hypot(e.x-X,(e.y-Y)*1.1)<r+(e.r||0)){pay(e,cap,col);if(k)push(e,X,Y,k)}};
-  // 하늘: 구름 두 겹 + 안쪽 번쩍임
-  sim('cloud',px,top+62,640,0,{fps:11,a:.96});sim('cloud',px+20,top+128,540,.12,{fps:10.5,flip:1,a:.8});
-  for(let i=0;i<9;i++){const d=.16+i*.27+rnd(0,.1),X=px+rnd(-170,170);lit(X,top+rnd(10,60),300,'#5d8dff',d,.24,.95,{sy:.45,fin:.02,fout:.2});if(i%2===0)arc(X-rnd(40,90),top+rnd(0,40),X+rnd(40,90),top+rnd(20,80),d,.2)}
-  // 떨어질 자리가 먼저 달아오름
-  lit(x,y+4,330,'#ff5a1a',.45,.68,.6,{fin:.55,fout:.1});
-  fall(x+side*150,top-40,x,y-26,265,.42,IM-.42);for(let i=0;i<5;i++)embers(x+side*150*(1-i/5),top+(y-top)*i/5,7,org,.5+i*.11,{p:110,up:60,l:.8,g:60});
-  at(IM,()=>{fuShake(1);hitStopFx(90);kS('scorch_02','#070406',x,y+6,430,0,2.6,{ground:1,sy:.5,blend:'source-over',s0:200,a:.95,fout:.9});
-    sim('boom',x,y,560,0,{fps:19});lit(x,y-10,820,'#ff7a30',0,.5,.6,{sy:.7,fin:.03});lit(x,y,420,'#ff4a14',.2,1.5,.5,{fl:1});embers(x,y-20,64,org,0,{p:760,up:520,l:1.5,g:620,w:30,s:1.15});
-    for(let i=0;i<7;i++){const a=i/7*TAU+rnd(-.2,.2);arc(x,y-10,x+Math.cos(a)*rnd(130,200),y+Math.sin(a)*rnd(70,120),.03+i*.02,.34)}strike(x,y,172*FK,60,org,26)});
-  // 번개가 적에서 적으로, 옮겨간 자리마다 운석
-  const used=new Set([t.e]);let L={x,y};for(let i=0;i<7;i++)at(IM+.3+i*.15,()=>{let b=null,m=330;for(const e of live()){if(used.has(e)||Math.abs(e.x-px)>190||Math.abs(e.y-py)>300)continue;const d=Math.hypot(e.x-L.x,e.y-L.y);if(d>20&&d<m){b=e;m=d}}
-    if(!b)return;used.add(b);const X=b.x,Y=b.y;arc(L.x,L.y-12,X,Y-12,0,.42);lit(X,Y,150,'#5d9bff',.04,.35,.8);L={x:X,y:Y};strike(X,Y,46,70,ice);
-    fall(X+side*rnd(60,100),top-20,X,Y-10,112,.05,.3);at(.35,()=>{sim('boom',X,Y,rnd(215,260),0,{fps:24,flip:i%2});lit(X,Y,260,'#ff8a3a',0,.4,.7);embers(X,Y-8,14,org,0,{p:360,up:260,l:.9});strike(X,Y,84,84,org,8)})});
-  // 마지막: 구름과 땅을 잇는 벼락
-  at(IM+1.62,()=>{const{x:X,y:Y}=L;fuShake(.8);lit(px,top+50,760,'#6a98f0',0,.6,.7,{sy:.5,fin:.03});lit(X,Y,460,'#6aa0ff',0,.6,.7,{sy:.5,fin:.03});
-    for(let i=0;i<5;i++)arc(X+(i-2)*9,Y,X+(i-2)*46,top+40,i*.05,.62-i*.05,1);for(let i=0;i<6;i++){const a=i/6*TAU;arc(X,Y-6,X+Math.cos(a)*150,Y+Math.sin(a)*82,.05+i*.02,.4)}
-    sim('boom',X,Y,330,.02,{fps:22,f0:1,a:.9});embers(X,Y-10,40,ice,0,{p:520,up:460,l:1.2});strike(X,Y,190*FK,100,ice,18)})};
+/* 아마겟돈(폴링 스카이 + 썬더): 녹빛 하늘이 덮이고 안에서 번개 → 거대한 불덩이 낙하 → 대폭발과 벼락 → 번개가 적을 타고 번진 자리마다 불덩이와 벼락 → 벼락 다섯 줄이 둘러치며 마무리 */
+(()=>{const{pay,push,clump,ember}=FD.__mat,O='#ff9a2a',I='#9fd4ff';
+FD.gx_nr_G=()=>{const t=fdT(),px=p.x,py=p.y,x=px+clamp(t.x-px,-105,105),y=py+clamp(t.y-py,-110,165),top=py-312,K=FK*1.25,P=pay(),sd=x>=px?-1:1,IM=1.02;
+  const hit=(X,Y,r,cap,c,k)=>{for(const e of live())if(Math.hypot(e.x-X,(e.y-Y)*1.1)<r+(e.r||0)){P(e,cap,c);if(k)push(e,X,Y,k)}};
+  const bolt=(X,Y,H,d,big)=>{add({k:'refBolt',x:X,y:Y+4,H,dur:big?.5:.34,delay:d,seed:(Math.random()*99)|0,t:3});kS('flare_01','#4f8cff',X,Y-10,H*.62,d,.34,{s0:H*.2,a:.6,fout:.26});kS('circle_05','#5f9cff',X,Y+5,H*.55,d,.7,{ground:1,sy:.45,a:.45,fin:.02,fout:.55})};
+  add({k:'gx_sky',x:px,y:top-8,r:600,dur:3.9,delay:0,t:3});
+  // 구름 속 번개
+  for(let i=0;i<8;i++){const d=.12+i*.3+rnd(0,.1),X=px+rnd(-160,160),Y=top+rnd(40,110);kS('flare_01',i%2?'#6f9cff':'#ff7a3a',X,Y,rnd(200,300),d,.26,{sy:.5,a:.75,fin:.02,fout:.2});if(i%2===0)at(d,()=>xZap({x:X-rnd(50,90),y:Y-10},{x:X+rnd(50,90),y:Y+rnd(-5,35)},4*K,PE2,0,.16,{n:2,br:2,light:0,hq:1}))}
+  // 떨어질 자리가 달아오름
+  kS('circle_05','#ff6a1a',x,y+5,300,.3,IM-.3,{ground:1,sy:.45,s0:60,a:.55,fin:.5,fout:.04});kS('scorch_02','#140602',x,y+5,360,.3,2.4,{ground:1,blend:'source-over',sy:.45,s0:90,a:.85,fin:.5,fout:.9});
+  fsFall(x+sd*190,top-30,x,y-14,158,IM-.62,.62,PFS);
+  fsBlast(x,y,205,IM,PFS);bolt(x,y,430,IM+.02,1);
+  at(IM,()=>{for(let i=0;i<14;i++){const a=i/14*TAU+rnd(-.1,.1),c=Math.cos(a),s=Math.sin(a),h=rnd(150,215);fsF(x+c*40,y+s*22,h*.52,h,.04+rnd(0,.06),rnd(.65,.9),{ang:c*.5,vx:c*520,vy:s*290,drag:2.9,s0:.3,s1:1,fin:.03,fout:.48,shr:1,sp:rnd(28,36),gl:.35})}
+    xSplat(x,y+6,380,{dk:'#140803',col:'#7a3208',mid:'#ff9a2a',lt:'#fff0d8'},.02);for(let i=0;i<6;i++){const a=i/6*TAU+rnd(-.2,.2);xZap({x,y:y-8},{x:x+Math.cos(a)*190,y:y+Math.sin(a)*112},6*K,PE2,.05+i*.02,.3,{n:2,br:3,light:0,hq:1})}hit(x,y,172*FK,60,O,26)});
+  // 번개가 적을 타고 번지고, 옮겨간 자리마다 벼락과 불덩이
+  const used=new Set([t.e]);let L={x,y};for(let i=0;i<7;i++)at(IM+.32+i*.155,()=>{let b=null,m=340;for(const e of live()){if(used.has(e)||Math.abs(e.x-px)>185||Math.abs(e.y-py)>300)continue;const d=Math.hypot(e.x-L.x,e.y-L.y);if(d>20&&d<m){b=e;m=d}}if(!b)return;used.add(b);const X=b.x,Y=b.y;xZap({x:L.x,y:L.y-10},{x:X,y:Y-10},7*K,PE2,0,.26,{n:3,br:3,light:0,hq:1});L={x:X,y:Y};zHit(X,Y-10,K,.55);hit(X,Y,46,70,I);
+    fsFall(X+sd*rnd(90,140),top,X,Y-8,58,.04,.34,PFS);at(.38,()=>{fsBoomF(X,Y,86,0,PFS);if(i%2===0)bolt(X,Y,270,.03);hit(X,Y,88,84,O,9)})});
+  // 마무리: 둘레를 벼락이 차례로 내리치고 가운데 가장 굵은 벼락
+  at(IM+1.66,()=>{const{x:X,y:Y}=L,cx=(X+px)/2,cy=(Y+py)/2;for(let i=0;i<6;i++){const a=i/6*TAU+.5;bolt(cx+Math.cos(a)*138,cy+Math.sin(a)*96,300,i*.05)}
+    at(.34,()=>{fuShake(1);hitStopFx(80);bolt(cx,cy,560,0,1);add({k:'refBolt',x:cx,y:cy+4,H:500,dur:.5,delay:.04,seed:7,t:3});kS('flare_01','#ffffff',cx,cy-20,420,0,.12,{s0:120,a:1,fout:.08});kS('star4','#eaf6ff',cx,cy-20,480,0,.22,{s0:100,ease:6,a:1,fout:.14});kS('scorch_03','#5f9cff',cx,cy,460,0,.4,{s0:110,sy:.6,core:.3,ease:4,ang:rnd(0,TAU),a:.85,fout:.3});
+      for(let i=0;i<8;i++){const a=i/8*TAU;xZap({x:cx,y:cy-4},{x:cx+Math.cos(a)*185,y:cy+Math.sin(a)*110},6*K,PE2,.02+i*.012,.34,{n:2,br:3,light:0,hq:1})}clump(cx,cy,130,.06,undefined,{n:4,T:1});kSpray(cx,cy-14,26,-Math.PI/2,Math.PI,1000,'#dff0ff',0,{life:.45,g:420});ember(cx,cy-30,16,'#fff0d8',O,.2,{w:130,h:60});hit(cx,cy,205*FK,100,I,18)})})};
 })();
