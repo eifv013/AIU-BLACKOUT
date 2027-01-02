@@ -1,17 +1,94 @@
-/* 몰튼 레이(멜트 + 아이 빔): 쇳물이 손앞에 모임 → 붓질 같은 쇳물 줄기가 뻗어 천천히 쓸림 → 지나간 자리가 앞에서부터 차례로 불길을 뿜음 */
-(()=>{const{clump,ember,sat}=FD.__mat,C='#ff6a22',L='#ffe2a8';
-FD.gx_nf22=()=>{const{a}=fdT(),x=p.x,y=p.y-12,pw=FP*(window.__sgPow||1),D=.34,T=1.1,sw=t=>a-.15+.3*sat(t/T)**1.3;
-  const reach=b=>{const c=Math.abs(Math.cos(b)),s=Math.abs(Math.sin(b));return Math.min(c>.05?186/c:999,s>.05?330/s:999,330)};
-  for(let i=0;i<16;i++){const b=rnd(0,TAU),r=rnd(46,86),d=rnd(0,.12),t=rnd(.2,.3);kS('trail0_c',i%3?C:L,x+Math.cos(b)*r,y+Math.sin(b)*r*.8,46,d,t,{ang:b+Math.PI,vx:-Math.cos(b)*r/t*.85,vy:-Math.sin(b)*r*.68/t,a:.95,fin:.05,fout:.06})}
-  kS('flare_01',C,x+Math.cos(a)*16,y+Math.sin(a)*16,110,0,D,{s0:24,a:.9,fin:.2,fout:.02});kS('star4',L,x+Math.cos(a)*16,y+Math.sin(a)*16,120,D-.08,.2,{s0:30,ease:5,a:1,fout:.1});
-  const fol=t=>{const b=sw(t),g=reach(b)*sat(t/.13)**.6;return{x:x+Math.cos(b)*14,y:y+Math.sin(b)*14,b,L:g-14,w:(33+4*Math.sin(t*33))*sat(t/.08)*(1-.8*sat((t-T+.2)/.2))}};
-  add({k:'gx_ray',x,y,r:340,fol,dur:T,delay:D,t:3});
-  // 줄기 가장자리에서 뒤로 휘날리는 불, 끝에서 터지는 불
-  for(let i=0;i<14;i++)at(D+.08+i*.07,()=>{const q=fol(.08+i*.07),u=rnd(.12,.95),s=i%2?1:-1,X=q.x+Math.cos(q.b)*q.L*u,Y=q.y+Math.sin(q.b)*q.L*u;fsF(X-Math.sin(q.b)*s*12,Y+Math.cos(q.b)*s*12,44,88,0,.34,{sh:'molt',ang:q.b+Math.PI/2+Math.PI+s*.5,vx:Math.cos(q.b)*120,vy:Math.sin(q.b)*120,s0:.4,s1:1,fin:.03,fout:.2,gl:.4});
-    const ex=q.x+Math.cos(q.b)*q.L,ey=q.y+Math.sin(q.b)*q.L;if(i%2)clump(ex,ey+6,52,0,'molt',{n:2,T:.5});kS('flare_01',C,ex,ey,130,0,.16,{a:.6,fout:.12});kSpray(ex,ey,5,q.b+Math.PI,.9,420,L,0,{life:.3,g:400})});
-  for(let j=0;j<5;j++)at(D+.14+j*.2,()=>{const b=sw(.14+j*.2),c=Math.cos(b),s=Math.sin(b);for(const e of live()){const dx=e.x-x,dy=e.y-y,l=dx*c+dy*s,r=e.r||0;if(l>=-r&&l<=reach(b)+r&&Math.abs(dy*c-dx*s)<=25+r)damage(e,12*pw,C)}});
-  const hit=new Set(),N=8,F=D+T-.25;for(let i=0;i<N;i++){const u=i/(N-1),R0=40+(reach(a)-46)*u,b=a+.1*Math.sin(i*2.3),X=x+Math.cos(b)*R0,Y=y+14+Math.sin(b)*R0,d=F+i*.07;
-    kS('scorch_02','#120301',X,Y,86+u*30,D+.2+u*.25,2,{ground:1,blend:'source-over',ang:rnd(0,TAU),sy:.5,a:.85,fin:.12,fout:.8});kS('circle_05','#ff5a14',X,Y,74+u*26,D+.25+u*.25,F-D+.1,{ground:1,sy:.45,a:.55,fin:.25,fout:.3});
-    at(d,()=>{clump(X,Y+3,104+u*44,0,'molt',{n:3,sw:.42,dy:3,T:1.05,ang:Math.cos(b)*.12});kS('scorch_03',C,X,Y-8,120+u*40,0,.28,{s0:34,ease:4,core:.35,ang:rnd(0,TAU),a:.8,fout:.2});kSpray(X,Y-8,7,-Math.PI/2,1.3,420,L,0,{life:.38,g:520});if(i===N-1){fuShake(.8);hitStopFx(50)}for(const e of live())if(!hit.has(e)&&Math.hypot(e.x-X,e.y-Y)<48+u*14+(e.r||0)){hit.add(e);damage(e,40*pw,C)}});kS('smoke_07','#160a06',X,Y-50,96,d+.35,.9,{blend:'source-over',vy:-46,ang:rnd(0,TAU),a:.45,fin:.2,fout:.6,s0:44})}
-  ember(x+Math.cos(a)*170,y+Math.sin(a)*170,10,L,C,F+.3,{w:70,h:70})};
+/* 몰튼 레이 · 멜트 + 아이 빔
+ * 한 프레임에 예열, 쓸리는 쇳물, 식는 자국과 그 위를 달리는 폭발 전부를 담음.
+ * 시트 기준 사거리 330, 손 위치 (144, 422), 위쪽으로 발사. */
+(()=>{
+  const C='#ff6a22', L='#ffe2a8', D=.34, T=1.1, F=D+T-.25;
+  const reach=b=>Math.min(186/Math.abs(Math.cos(b)),330);
+  const sweep=t=>-.15+.3*clamp(t/T,0,1)**1.3;
+  // 투명 여백을 뺀 64컷. [시트 x, y, 너비, 높이, 원본 컷 안의 x, y]
+  const frames=[
+    [0,0,0,0,0,0], [2040,1800,48,48,120,380], [1796,2964,80,80,104,364],
+    [584,2892,88,92,100,360], [104,2956,96,96,96,356], [344,2928,104,100,92,356],
+    [240,2928,104,104,92,352], [0,2956,104,100,92,356], [1796,2676,244,288,8,168],
+    [832,2676,252,380,4,76], [1120,912,252,444,4,12], [1372,912,252,444,4,12],
+    [1120,1356,252,444,4,12], [1372,1356,248,444,8,12], [1620,1356,248,444,8,12],
+    [0,1360,248,444,8,12], [1868,1356,244,444,12,12], [248,1360,240,444,16,12],
+    [488,1360,236,444,20,12], [724,1360,232,444,24,12], [956,1800,228,444,28,12],
+    [1184,1800,228,444,32,12], [1412,1800,232,444,32,12], [1644,1800,236,444,32,12],
+    [1676,460,244,448,32,12], [576,460,260,452,20,12], [836,460,280,452,4,12],
+    [0,464,280,448,4,16], [280,464,280,448,4,16], [560,1804,284,440,4,24],
+    [832,2244,284,432,0,32], [1116,2244,284,432,0,32], [1400,2244,288,432,0,32],
+    [1688,2244,288,432,0,32], [0,2248,288,432,0,32], [0,0,288,464,0,0],
+    [288,0,288,464,0,0], [576,0,288,460,0,0], [864,0,288,460,0,0],
+    [1152,0,288,460,0,0], [1440,0,288,460,0,0], [1728,0,284,460,4,0],
+    [1116,460,280,452,4,4], [1396,460,280,452,4,4], [1676,908,280,448,4,4],
+    [0,912,280,448,4,4], [280,912,280,448,4,4], [560,912,280,448,4,4],
+    [840,912,280,448,4,4], [0,1804,280,444,4,4], [280,1804,280,444,4,4],
+    [560,2244,272,440,8,8], [288,2248,268,432,8,8], [1084,2676,240,364,24,8],
+    [1324,2676,236,328,24,16], [1560,2676,236,300,20,16], [0,2680,240,276,20,12],
+    [240,2680,228,248,20,12], [468,2684,204,208,24,24], [672,2684,140,172,84,32],
+    [672,2856,136,140,84,36], [468,2892,116,112,84,36], [1876,2964,92,80,92,40],
+    [0,0,0,0,0,0]
+  ];
+  const sheet=new Image();
+  let bitmap;
+  if(typeof createImageBitmap==='function'){
+    sheet.onload=()=>createImageBitmap(sheet).then(img=>{bitmap=img}).catch(()=>{});
+  }
+  sheet.src='fx/r28/nf22.webp';
+
+  R.gx_molten28=(ctx,o,q,t)=>{
+    if(!sheet.complete||!sheet.naturalWidth)return;
+    const f=Math.min(63,t/.048), i=Math.floor(f), mix=f-i;
+    const d=sweep(t-D), burst=clamp((t-F)/.25,0,1);
+    const sy=(reach(o.a+d)*(1-burst)+o.range*burst)/330;
+    // 사거리가 짧은 방향에서도 쇳물 중심을 판정 각도에 맞춤.
+    const turn=(d-Math.atan2(Math.sin(d),Math.cos(d)*sy))*(1-burst);
+    ctx.translate(o.x,o.y+14*burst);
+    ctx.rotate(o.a+Math.PI/2+turn);
+    ctx.scale(1,sy);
+    const paint=(k,alpha)=>{
+      const [sx,sy,w,h,x,y]=frames[k];
+      if(!w)return;
+      ctx.globalAlpha=alpha;
+      ctx.drawImage(bitmap||sheet,sx,sy,w,h,x-144,y-422,w,h);
+    };
+    paint(i,1-mix*mix);
+    if(mix>0)paint(i+1,mix);
+  };
+
+  FD.gx_nf22=()=>{
+    const {a}=fdT(), x=p.x, y=p.y-12, pw=FP*(window.__sgPow||1);
+    const range=reach(a);
+    add({k:'gx_molten28',x,y,r:420,a,range,dur:3.024,t:3});
+    kS('flare_01',C,x+Math.cos(a)*16,y+Math.sin(a)*16,110,0,D,{s0:24,a:.85,fin:.2,fout:.04});
+    for(let i=0;i<14;i++){
+      const t=.08+i*.07, b=a+sweep(t), r=reach(b)*Math.min(1,t/.13)**.6;
+      const X=x+Math.cos(b)*r,Y=y+Math.sin(b)*r;
+      kSpray(X,Y,5,b+Math.PI,.9,420,i%2?L:C,D+t,{life:.3,g:400,w:1.6});
+    }
+    for(let j=0;j<5;j++)at(D+.14+j*.2,()=>{
+      const b=a+sweep(.14+j*.2), c=Math.cos(b), s=Math.sin(b);
+      for(const e of live()){
+        const dx=e.x-x,dy=e.y-y,l=dx*c+dy*s,r=e.r||0;
+        if(l>=-r&&l<=reach(b)+r&&Math.abs(dy*c-dx*s)<=25+r)damage(e,12*pw,C);
+      }
+    });
+    const hit=new Set();
+    for(let i=0;i<8;i++){
+      const u=i/7,r=40+(range-46)*u,b=a+.1*Math.sin(i*2.3);
+      const X=x+Math.cos(b)*r,Y=y+14+Math.sin(b)*r;
+      at(F+i*.07,()=>{
+        kSpray(X,Y-8,7,-Math.PI/2,1.3,420,L,0,{life:.38,g:520,w:1.7});
+        if(i===7){
+          fuShake(.8);hitStopFx(50);
+          kS('flare_01',C,X,Y,228,0,.31,{s0:70,a:.76,fin:.06,fout:.21});
+        }
+        for(const e of live())if(!hit.has(e)&&Math.hypot(e.x-X,e.y-Y)<48+u*14+(e.r||0)){
+          hit.add(e);damage(e,40*pw,C);
+        }
+      });
+    }
+    FD.__mat.ember(x+Math.cos(a)*170,y+Math.sin(a)*170,10,L,C,F+.3,{w:70,h:70});
+  };
 })();

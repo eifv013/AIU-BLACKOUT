@@ -1,13 +1,94 @@
-/* 보일링 시(메일스트롬 + 펄스): 발밑에 검푸른 소용돌이 → 붓질 물결이 세 번, 갈수록 크게 앞으로 밀려감 → 물마루마다 물보라와 김 */
-(()=>{const{sat}=FD.__mat,C='#6fd0d2',F='#e6fbf6';
-FD.gx_nf27=()=>{const{a}=fdT(),x=p.x,y=p.y+6,pw=FP*(window.__sgPow||1),c=Math.cos(a),s=Math.sin(a),far=Math.min(Math.abs(c)>.05?175/Math.abs(c):999,Math.abs(s)>.05?265/Math.abs(s):999,265);
-  fsFloor(x,y,92,0,1.7,{img:'fl_sea'},0,{fin:.14,fout:.6,s0:.25,spin:-2.6,gl:.3});
-  for(let i=0;i<12;i++){const b=a+rnd(-.5,.5),r=far*rnd(.15,1);kS(i%2?'smoke_08':'smoke_07',i%3?'#04222b':'#0a3a46',x+Math.cos(b)*r,y+Math.sin(b)*r,rnd(150,210),.06+r/far*.7,1.2,{ground:1,sy:.6,blend:'source-over',vx:c*50,vy:s*36,ang:rnd(0,TAU),a:.8,fin:.14,fout:.75,s0:60})}
-  for(let j=0;j<3;j++){const d=.18+j*.34,T=.5+j*.05,r1=far*(.62+.19*j),w=250+j*75,hit=new Set();
-    // 한 번의 물결 = 뒤의 어두운 물 + 앞의 밝은 물마루
-    add({k:'gx_sea',x,y,r:400,a,r0:4,r1:r1*.86,w:w*.94,T,dur:T+.5,delay:d,f0:j*5+2,flip:1,hk:1.15,al:.8,t:3});add({k:'gx_sea',x,y,r:400,a,r0:16,r1,w,T,dur:T+.42,delay:d+.04,f0:j*6,flip:j%2,hk:1+.12*j,t:3});
-    for(let k=0;k<7;k++){const q=k/6,tt=d+T*(.25+.75*q),e=1-Math.pow(1-(.25+.75*q),1.7),r=16+(r1-16)*e+18,u=rnd(-.42,.42)*w*.8,X=x+c*r-s*u,Y=y+s*r+c*u;kSpray(X,Y-6,5,Math.atan2(s-.9,c),.7,330,k%2?F:C,tt,{life:.42,g:620});if(k%2)kS('splat'+k%4%2,F,X,Y-4,70+j*12,tt,.34,{s0:18,ease:5,ang:rnd(0,TAU),a:.75,fout:.26})}
-    at(d+.06,()=>{let n=0;const go=()=>{const q=Math.min(1,++n/6),r=16+(r1-16)*(1-Math.pow(1-q,1.7));for(const e of live()){if(hit.has(e))continue;const dx=e.x-x,dy=e.y-y,l=dx*c+dy*s,v=Math.abs(dy*c-dx*s);if(l<-14||l>r+34+(e.r||0)||v>w*.4+(e.r||0))continue;hit.add(e);damage(e,(j===2?40:30)*pw,C);const k=(j===2?34:16)*(e.type==='boss'?.1:e.elite?.5:1);e.x+=c*k;e.y+=s*k;zHitSea(e.x,e.y)}if(n<6)at(T/6,go)};go()});
-    at(d+T,()=>{const X=x+c*r1,Y=y+s*r1;if(j===2){fuShake(.9);hitStopFx(50)}for(let k=0;k<5+j*2;k++){const u=(k/(4+j*2)-.5)*w*.78;kSpray(X-s*u+c*14,Y+c*u+s*14,6,-Math.PI/2+c*.5,.8,380+j*60,k%2?F:C,0,{life:.5,g:700});kS('smoke_0'+(k%2?7:8),'#8fb4b6',X-s*u,Y+c*u-20,rnd(80,120),.1+rnd(0,.15),1.1,{blend:'source-over',vy:-rnd(44,80),vx:rnd(-14,14),ang:rnd(0,TAU),spin:rnd(-.5,.5),a:.34,fin:.22,fout:.75,s0:40})}kS('flare_01','#2fa9b4',X,Y,w*.8,0,.34,{a:.42,fout:.26})})}};
-const zHitSea=(x,y)=>{kS('splat'+(Math.random()<.5?0:1),F,x,y-8,84,0,.3,{s0:20,ease:6,ang:rnd(0,TAU),a:.85,fout:.22});kS('flare_01',C,x,y-8,90,0,.2,{a:.6,fout:.15})};
+/* 보일링 시 · 메일스트롬 + 펄스
+ * 3개의 마루와 골, 소용돌이, 물이 빠진 뒤의 김까지 하나의 연속 수면.
+ * 시트 기준 사거리 265. 물결은 시트 위쪽, 물방울 중력은 화면 아래쪽. */
+(()=>{
+  const C='#6fd0d2', F='#e6fbf6';
+  // 투명 여백을 뺀 64컷. [시트 x, y, 너비, 높이, 원본 컷 안의 x, y]
+  const frames=[
+    [0,0,0,0,0,0], [0,2160,180,128,124,284], [1564,2000,196,140,116,276],
+    [1564,2140,204,140,112,276], [1340,2152,204,140,108,276], [992,1984,208,152,108,264],
+    [784,1984,208,196,108,220], [2228,1976,208,220,108,196], [2228,1740,208,236,108,180],
+    [1200,1736,208,264,108,152], [2576,1688,216,276,100,140], [2580,1404,220,284,96,132],
+    [2580,1112,236,292,88,124], [1200,1436,244,300,84,116], [660,1436,256,308,80,108],
+    [2316,1428,260,312,76,104], [2316,1112,264,316,76,100], [0,1116,260,316,80,100],
+    [0,1432,264,312,80,104], [916,1436,284,308,68,108], [260,1116,292,316,64,100],
+    [1528,1108,304,328,60,88], [1920,764,316,336,52,80], [728,764,320,348,48,68],
+    [0,404,324,356,44,60], [324,404,324,356,44,60], [0,760,332,356,36,60],
+    [1184,760,344,352,32,64], [1184,400,348,360,32,56], [1580,396,364,368,28,48],
+    [2360,0,376,384,24,32], [1580,0,388,396,20,20], [792,0,392,400,16,12],
+    [0,0,396,404,12,8], [396,0,396,404,12,8], [1184,0,396,400,12,8],
+    [1968,0,392,396,16,12], [2360,384,392,376,16,12], [1944,396,392,368,16,16],
+    [792,400,392,364,16,16], [332,760,396,356,12,16], [2336,760,396,352,12,12],
+    [1528,764,392,344,12,16], [1920,1100,396,336,8,16], [728,1112,396,324,8,20],
+    [1124,1112,396,324,8,16], [264,1432,396,312,8,20], [1444,1436,392,292,12,16],
+    [1836,1436,388,288,12,16], [1836,1724,392,272,12,16], [1444,1728,392,272,12,12],
+    [0,1744,392,268,12,12], [392,1744,392,252,12,16], [784,1744,380,240,24,16],
+    [2436,1964,376,224,24,20], [392,1996,376,164,24,32], [1836,1996,368,156,28,28],
+    [1200,2000,364,152,28,28], [0,2012,356,148,32,24], [992,2152,348,144,36,24],
+    [1768,2152,336,132,40,32], [180,2160,304,108,52,48], [0,0,0,0,0,0],
+    [0,0,0,0,0,0]
+  ];
+  const sheet=new Image();
+  let bitmap;
+  if(typeof createImageBitmap==='function'){
+    sheet.onload=()=>createImageBitmap(sheet).then(img=>{bitmap=img}).catch(()=>{});
+  }
+  sheet.src='fx/r28/nf27.webp';
+  R.gx_surge28=(ctx,o,q,t)=>{
+    if(!sheet.complete||!sheet.naturalWidth)return;
+    const f=Math.min(63,t/.044),i=Math.floor(f),mix=f-i;
+    ctx.translate(o.x,o.y);
+    ctx.rotate(o.a+Math.PI/2);
+    ctx.scale(1.08,o.far/265);
+    const paint=(k,alpha)=>{
+      const [sx,sy,w,h,x,y]=frames[k];
+      if(!w)return;
+      ctx.globalAlpha=alpha;
+      ctx.drawImage(bitmap||sheet,sx,sy,w,h,x-208,y*1.06-378,w,h*1.06);
+    };
+    paint(i,1-mix*mix);
+    if(mix>0)paint(i+1,mix);
+  };
+
+  FD.gx_nf27=()=>{
+    const {a}=fdT(),x=p.x,y=p.y+6,pw=FP*(window.__sgPow||1);
+    const c=Math.cos(a),s=Math.sin(a),far=Math.min(175/Math.abs(c),265);
+    add({k:'gx_surge28',x,y,r:430,a,far,dur:2.772,t:3});
+    for(let j=0;j<3;j++){
+      const d=.18+j*.34,T=.5+j*.05,r1=far*(.62+.19*j),w=250+j*75,hit=new Set();
+      const front=q=>16+(r1-16)*(1-Math.pow(1-q,1.7));
+      for(let k=0;k<7;k++){
+        const q=.25+.75*k/6,u=rnd(-.36,.36)*w,r=front(q)+12-36*(2*u/w)**2;
+        kSpray(x+c*r-s*u,y+s*r+c*u-6,5,Math.atan2(s-.9,c),.7,330,k%2?F:C,d+T*q,
+          {life:.42,g:620,w:1.5,L:5,stag:.05});
+      }
+      at(d+.06,()=>{
+        let n=0;
+        const go=()=>{
+          const r=front(++n/6);
+          for(const e of live()){
+            if(hit.has(e))continue;
+            const dx=e.x-x,dy=e.y-y,l=dx*c+dy*s,v=Math.abs(dy*c-dx*s);
+            if(l<-14||l>r+34+(e.r||0)||v>w*.4+(e.r||0))continue;
+            hit.add(e);damage(e,(j===2?40:30)*pw,C);
+            const k=(j===2?34:16)*(e.type==='boss'?.1:e.elite?.5:1);
+            e.x+=c*k;e.y+=s*k;
+            kS('flare_01',C,e.x,e.y-8,90,0,.2,{a:.6,fout:.15});
+          }
+          if(n<6)at(T/6,go);
+        };
+        go();
+      });
+      at(d+T,()=>{
+        const X=x+c*r1,Y=y+s*r1;
+        if(j===2){fuShake(.9);hitStopFx(50)}
+        for(let k=0;k<5+j*2;k++){
+          const u=(k/(4+j*2)-.5)*w*.78+rnd(-9,9),v=10-39*(2*u/w)**2;
+          kSpray(X-s*u+c*v,Y+c*u+s*v,6,-Math.PI/2+c*.5,.8,380+j*60,k%2?F:C,0,
+            {life:.5,g:700,w:1.65,L:5,stag:.07});
+        }
+        kS('flare_01','#2fa9b4',X,Y,w*.8,0,.34,{a:.18+.1*j,fout:.26});
+      });
+    }
+  };
 })();
